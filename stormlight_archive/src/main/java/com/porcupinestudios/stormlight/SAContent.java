@@ -393,6 +393,12 @@ public final class SAContent {
     /** The seas (docs/plans/roshar-regions/seas.md): sea fronds, the dark weed that crusts santhid shells (canon) on the shallow floor. */
     public static final DeferredBlock<UnderwaterPlantBlock> SEA_FROND = BLOCKS.registerBlock("sea_frond", UnderwaterPlantBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.TERRACOTTA_BROWN));
+    /** Crystal flecks in the shell beds (seas.md; canon: santhid shells crust with small crystals, WoR 1): a small
+     *  cluster on broken carapace, faintly glowing under water. */
+    public static final DeferredBlock<net.minecraft.world.level.block.AmethystClusterBlock> SHELL_CRYSTALS = BLOCKS.registerBlock("shell_crystals",
+            p -> new net.minecraft.world.level.block.AmethystClusterBlock(3.0f, 4.0f, p),
+            BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).noOcclusion().strength(0.8f).lightLevel(s -> 3)
+                    .sound(SoundType.SMALL_AMETHYST_BUD).pushReaction(PushReaction.DESTROY));
     /** Shadesmar (docs/plans/roshar-regions/shadesmar.md): glass ferns, brittle plants of glass (canon: Shadesmar's glassy flora). */
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.ShatteringPlantBlock> GLASSFERN = BLOCKS.registerBlock("glassfern", com.porcupinestudios.stormlight.block.ShatteringPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).instabreak().noCollission().noOcclusion()
@@ -584,6 +590,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(DROPDEAD_LEAVES);
         ITEMS.registerSimpleBlockItem(TRUTHBERRY_BUSH);
         ITEMS.registerSimpleBlockItem(SEA_FROND);
+        ITEMS.registerSimpleBlockItem(SHELL_CRYSTALS);
         ITEMS.registerSimpleBlockItem(GLASSFERN);
         ITEMS.registerSimpleBlockItem(GLASSFERN_BLACK);
         ITEMS.registerSimpleBlockItem(GLASSFERN_ROSE);

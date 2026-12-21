@@ -40,7 +40,9 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:shell_crystals_deep"
+    ],
     []
   ]
 }

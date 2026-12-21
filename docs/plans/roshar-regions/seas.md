@@ -21,10 +21,16 @@ Biomes: `shallow_sea`, `ocean`, `pack_ice` and `polar_ice_sheet`. Before this pa
   east side, because the storms blow east to west, and are built with our `storm_ridge` feature in packed ice.
 
 ## Not built yet
-- Small crystal flecks in the shell beds or on the fronds (a canon hint from santhid shells).
 - Santhids themselves.
 
 ## Canon review (2026-12-15)
 A separate agent checked the design against the Fandom wiki and Coppermind snippets. It found no conflicts. Canon is
 silent on sea and polar ice, and the Horneater ice fields support storm-shaped ice. It suggested the crystal flecks
 listed above, and confirmed that pack ice must stay away from the warm Reshi Sea, which it does.
+
+## Crystal flecks (pass 31)
+Small crystal clusters (`shell_crystals`: pale shards in white, blue and rose that glow faintly, at light 3) grow on
+the shell beds under water. There are more on the shallow floor and fewer in the deep ocean. Canon only says santhid
+shells crust with small crystals (WoR 1); putting crystals on the beds of broken shell is our choice. They're mined
+with a pickaxe and drop themselves. The seas GameTest checks that they grow on carapace under water. No shot yet,
+because shots under water need a lit diving devscript.

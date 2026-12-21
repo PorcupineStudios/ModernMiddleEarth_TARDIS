@@ -831,7 +831,7 @@ public final class RegionTests {
         });
     }
 
-    /** The seas: sea fronds grow on the shallow floor under water; shell beds turn the sand to broken carapace. */
+    /** The seas: sea fronds grow on the shallow floor under water; shell beds turn the sand to broken carapace and crystal flecks grow on them. */
     @GameTest(template = "empty", batch = "regions_seas", timeoutTicks = 200)
     public static void seasFeaturesGrow(GameTestHelper helper) {
         BlockPos floor = lake(helper, 4);
@@ -844,9 +844,15 @@ public final class RegionTests {
         boolean bed = place(level, "shell_beds", floor.offset(-3, 0, -3), 4410);
         Block carapace = SAContent.STONES.stream().filter(s -> s.getId().getPath().equals("dead_carapace")).findFirst().orElseThrow().get();
         int shells = count(level, floor, 8, p -> level.getBlockState(p).is(carapace));
+        for (int i = 0; i < 4; i++) {
+            place(level, "shell_crystals", floor.offset(-3, 1, -3), 4420 + i);
+        }
+        int crystals = count(level, floor, 8, p -> level.getBlockState(p).is(SAContent.SHELL_CRYSTALS.get())
+                && level.getBlockState(p.below()).is(carapace) && level.getFluidState(p).isSource());
         helper.succeedIf(() -> {
             helper.assertTrue(fronds > 0, "sea fronds grow under water (" + fronds + ")");
             helper.assertTrue(bed && shells > 0, "a shell bed (" + shells + ")");
+            helper.assertTrue(crystals > 0, "crystal flecks on the shell bed, under water (" + crystals + ")");
         });
     }
 

@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "stormlight_archive:block/shell_crystals"
+    },
+    "facing=down": {
+      "model": "stormlight_archive:block/shell_crystals",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "stormlight_archive:block/shell_crystals",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "stormlight_archive:block/shell_crystals",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stormlight_archive:block/shell_crystals",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "stormlight_archive:block/shell_crystals",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

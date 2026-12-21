@@ -142,6 +142,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:marat_grain` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:truthberry_bush` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:winterwort` | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:shell_crystals` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:breachtree_leaves` (cotton bolls) | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:breachtree_leaves` (pad) | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:dendrolith_fronds` (frond) | drawn by tools/export_mod_data.py | this project |

@@ -1698,6 +1698,19 @@ F.update({
         "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:sand", "minecraft:gravel", "minecraft:stone"]},
         "radius": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3}, "half_height": 1}},
         SEA_FLOOR(8)[:-1] + [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
+    # crystal flecks on the shell beds (canon: small crystals crust santhid shells, WoR 1; on the beds of broken shell: ours)
+    "shell_crystals": feature("shell_crystals", {"type": "minecraft:random_patch", "config": {"tries": 24, "xz_spread": 4, "y_spread": 2,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:shell_crystals", {"facing": "up", "waterlogged": "true"}))}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:water"},
+                        {"type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": f"{NS}:dead_carapace"}]}}]}}},
+        SEA_FLOOR(2)),
+    "shell_crystals_deep": feature("shell_crystals_deep", {"type": "minecraft:random_patch", "config": {"tries": 16, "xz_spread": 3, "y_spread": 2,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:shell_crystals", {"facing": "up", "waterlogged": "true"}))}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:water"},
+                        {"type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": f"{NS}:dead_carapace"}]}}]}}},
+        SEA_FLOOR(6)),
     "sea_fronds": feature("sea_fronds", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 6, "y_spread": 2,
         "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:sea_frond"))}},
                     "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
@@ -2084,8 +2097,8 @@ PLAINS_FEATURES = {
     "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
                                                                            F["steen_harbours"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
-    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["thaylen_city"], F["kasitor"], F["rossen_dar"], F["kharbranth"]]),
-    "ocean": steps(local=[F["shell_beds_deep"]]),
+    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["shell_crystals"], F["thaylen_city"], F["kasitor"], F["rossen_dar"], F["kharbranth"]]),
+    "ocean": steps(local=[F["shell_beds_deep"]], veg=[F["shell_crystals_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"], F["urithiru"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"], F["urithiru"]]),
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"], F["storm_ports"]]),
@@ -3370,6 +3383,23 @@ for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))
 credits[:] = [c for c in credits if not any(c.startswith(f"| `{NS}:{n}` |") for n in PLANT_DRAW)]
 credits.extend(f"| `{NS}:{n}` | drawn by tools/export_mod_data.py | this project |" for n in sorted(PLANT_DRAW))
+# crystal flecks (shell beds): a few pale shards of different tints, bright on one face
+_sc = np.zeros((16, 16, 4), np.uint8)
+for _bx, _tx, _ty, _col in ((7, 3, 6, (214, 236, 250)), (8, 8, 2, (236, 244, 252)), (9, 12, 5, (232, 206, 236)),
+                             (6, 5, 10, (196, 226, 244)), (10, 11, 10, (226, 240, 230))):
+    _n = 20
+    for _i in range(_n + 1):
+        _f = _i / _n
+        _x, _y = _bx + (_tx - _bx) * _f, 15 + (_ty - 15) * _f
+        for _dx in (0, 1):
+            _xi, _yi = int(round(_x)) + _dx, int(round(_y))
+            if 0 <= _xi < 16 and 0 <= _yi < 16:
+                _k = 1.0 if _dx == 0 else 0.72
+                _k *= 0.8 + 0.2 * (1 - _f)
+                _sc[_yi, _xi] = (int(_col[0] * _k), int(_col[1] * _k), int(_col[2] * _k), 255)
+    _sc[_ty, _tx] = (255, 255, 255, 255)
+Image.fromarray(_sc, "RGBA").save(os.path.join(tex, "shell_crystals.png"))
+credits.append(f"| `{NS}:shell_crystals` | drawn by tools/export_mod_data.py | this project |")
 _bo = np.zeros((16, 16, 4), np.uint8)
 _bo_rnd = np.random.default_rng(9200)
 for _y in range(16):
@@ -3760,6 +3790,14 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
     state(name, {"": {"model": f"{NS}:block/{name}"}})
+# crystal flecks: a cross that turns with the face it grows from, like vanilla's amethyst buds
+model("shell_crystals", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": f"{NS}:block/shell_crystals"}})
+write(os.path.join(ASSETS, "models", "item", "shell_crystals.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/shell_crystals"}})
+state("shell_crystals", {f"facing={f}": {"model": f"{NS}:block/shell_crystals", **r} for f, r in (
+    ("up", {}), ("down", {"x": 180}), ("north", {"x": 90}), ("south", {"x": 90, "y": 180}), ("west", {"x": 90, "y": 270}), ("east", {"x": 90, "y": 90}))})
+write(os.path.join(DATA, "loot_table", "blocks", "shell_crystals.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:shell_crystals"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+lang[f"block.{NS}.shell_crystals"] = "Shell Crystals"
 # the hinge at a hinge tree's foot (block/HingeFootBlock): looks like the trunk standing; drops a hinge tree log
 model("hingetree_foot", {"parent": "minecraft:block/cube_column", "textures": {"side": f"{NS}:block/hingetree_log", "end": f"{NS}:block/hingetree_log_top"}})
 state("hingetree_foot", {"": {"model": f"{NS}:block/hingetree_foot"}})
@@ -3919,7 +3957,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "logs.json"), {"re
 write(os.path.join(RES, "data", "minecraft", "tags", "item", "logs.json"), {"replace": False, "values": [f"{NS}:{n}" for n in LOGS]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "leaves.json"), {"replace": False, "values": [f"{NS}:{n}" for n in LEAVES]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
-      {"replace": False, "values": [f"{NS}:rockbud", f"{NS}:hardened_crem"] + [f"{NS}:{n}" for n in STONE_LIKE]
+      {"replace": False, "values": [f"{NS}:rockbud", f"{NS}:shell_crystals", f"{NS}:hardened_crem"] + [f"{NS}:{n}" for n in STONE_LIKE]
                                     + [f"{NS}:shalebark_crust_{c}" for c, _, _ in SHALEBARK_KINDS]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "axe.json"),
       {"replace": False, "values": [f"{NS}:prickletac_stem", f"{NS}:hingetree_foot", f"{NS}:vivim"] + [f"{NS}:{n}" for n in LOGS]})
