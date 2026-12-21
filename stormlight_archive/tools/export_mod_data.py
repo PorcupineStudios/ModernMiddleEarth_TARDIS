@@ -805,6 +805,8 @@ HASPER = state(f"{NS}:hasper_cluster", {"down": "true", "up": "false", "north": 
                                        "west": "false", "waterlogged": "false"})
 SONGLING_BIOMES = ("alethkar", "unclaimed_hills", "jah_keved", "kharbranth_cliffs", "herdaz_crags", "central_highlands",
                    "northern_highlands")
+# graspers (canon, TWoK 57: in holes, eating cremlings): where cremlings are many and the rock bare (our choice)
+GRASPER_BIOMES = ("shattered_plains_chasm", "unclaimed_hills", "alethkar", "natanatan", "central_highlands")
 HASPER_BIOMES = ("alethkar", "jah_keved", "purelake_shores", "steen_coast", "thaylen_highlands", "kharbranth_cliffs",
                  "reshi_coast", "herdaz_crags", "rira_woods", "iri_plains")
 F.update({
@@ -814,6 +816,10 @@ F.update({
         "block": state(f"{NS}:songling", {"down": "false", "up": "false", "north": "false", "south": "false", "east": "false",
                                           "west": "false", "waterlogged": "false"}), "side": "west", "spread": 4, "tries": 8}},
         rare_surface(4)),
+    "graspers": feature("graspers", {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:grasper", {"extended": "false"}))}},
+        rare_surface(2) + [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+            {"type": "minecraft:would_survive", "state": state(f"{NS}:grasper", {"extended": "false"})}]}}]),
     "hasper_clusters": feature("hasper_clusters", {"type": f"{NS}:faced_crust", "config": {
         "block": HASPER, "side": "up", "spread": 3, "tries": 10}}, rare_surface(3)),
     "markel_trees": feature("markel_trees", MARKEL, rare_surface(3)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
@@ -1939,6 +1945,8 @@ for _b in HASPER_BIOMES:
     PLAINS_FEATURES[_b][9].append(F["hasper_clusters"])
 for _b in SONGLING_BIOMES:       # after the haspers wherever both are
     PLAINS_FEATURES[_b][9].append(F["songlings"])
+for _b in GRASPER_BIOMES:        # last of all
+    PLAINS_FEATURES[_b][9].append(F["graspers"])
 def variant_features(d):
     """A variant's features: its parent's, with features swapped in place (so the order across biomes holds) or dropped,
     and any additions put before the parent's settlements."""
@@ -2340,6 +2348,7 @@ RAMPS = {
     "santhid_shell": [(62, 58, 52), (118, 112, 100), (176, 170, 154)],  # their gnarled shell, weathered grey (a guess)
     "santhid_tendril": [(18, 40, 90), (50, 100, 180), (130, 180, 236)],  # their drooping blue tendrils (canon)
     "sarpenthyn": [(46, 30, 40), (116, 82, 96), (196, 164, 156)],    # sarpenthyn's mottled purple-grey flesh (a guess)
+    "grasper_tentacle": [(70, 30, 40), (150, 80, 86), (214, 160, 150)],  # graspers' tentacles, raw pink-brown (a guess)
     "songling": [(60, 50, 30), (140, 116, 66), (214, 190, 128)],     # songlings' ochre peaked shells (a guess)
     "hasper": [(52, 34, 40), (112, 78, 82), (178, 150, 140)],        # haspers' dusky two-part shells (a guess)
     "kurl": [(46, 42, 38), (104, 96, 82), (168, 150, 112)],          # kurls' weathered slate-and-ochre shell (a guess)
@@ -2553,6 +2562,7 @@ THIRD_PARTY = {
     "lee_vines": (PPCE, "vine", dict(ramp="lee_vines", contrast=1.2), "multiface"),
     "lurg_cocoon": (PPCE, "white_wool", dict(ramp="lurg_silk", contrast=1.1), "multiface"),
     "kurl_eggs": (PPCE, "tube_coral_block", dict(ramp="kurl_egg", contrast=1.2), "texture"),
+    "grasper_tentacle": (PPCE, "slime_block", dict(ramp="grasper_tentacle", contrast=1.0), "texture"),
     "hasper_cluster": (PPCE, "horn_coral_block", dict(ramp="hasper", contrast=1.25), "multiface"),
     "songling": (PPCE, "horn_coral_block", dict(ramp="songling", contrast=1.3), "multiface"),
     "snarlbrush_wet": (PPCE, "dead_bush", dict(ramp="snarlbrush_wet", contrast=1.1), "texture"),
@@ -3183,6 +3193,37 @@ def _egg(x, z, w, h):
 model("kurl_eggs", {"ambientocclusion": True, "textures": {"particle": f"{NS}:block/kurl_eggs", "egg": f"{NS}:block/kurl_eggs"},
                     "elements": [_egg(3, 4, 4, 5), _egg(8, 3, 4, 4), _egg(6, 9, 5, 4)]})
 state("kurl_eggs", {"": {"model": f"{NS}:block/kurl_eggs"}})
+# graspers: a dark round hole drawn on whatever rock it lies on (a decal a pixel above the ground, cut out); struck, six
+# tentacles hang up out of it
+_gy, _gx = np.mgrid[0:16, 0:16] + 0.5
+_gd = np.hypot(_gx - 8, _gy - 8)
+_gr = np.zeros((16, 16, 4), np.uint8)
+_gr[_gd < 4.6] = (52, 46, 44, 255)                                              # the worn lip
+_gr[(_gd < 4.6) & ((_gx * 3 + _gy * 5).astype(int) % 7 == 0)] = (78, 70, 64, 255)
+_gr[_gd < 3.4] = (16, 12, 14, 255)                                              # the hole
+_gr[(_gd < 2.4) & ((_gx + _gy).astype(int) % 5 == 0)] = (90, 40, 48, 255)       # tentacle tips in the dark
+Image.fromarray(_gr, "RGBA").save(os.path.join(ASSETS, "textures", "block", "grasper_top.png"))
+def _tentacle(x, z, h, lean_x, lean_z):
+    f = {"uv": [0, 16 - h, 2, 16], "texture": "#tentacle"}
+    return {"from": [x, 0, z], "to": [x + 1.5, h, z + 1.5],
+            "rotation": {"origin": [x + 0.75, 0, z + 0.75], "axis": "x" if lean_z else "z", "angle": lean_z or lean_x},
+            "faces": {d: f for d in ("north", "south", "east", "west", "up")}}
+_grasper_decal = {"from": [0, 0.05, 0], "to": [16, 0.05, 16], "shade": False,
+                  "faces": {"up": {"texture": "#top"}, "down": {"texture": "#top"}}}
+_grasper_tex = {"particle": f"{NS}:block/grasper_tentacle", "top": f"{NS}:block/grasper_top",
+                "tentacle": f"{NS}:block/grasper_tentacle"}
+model("grasper", {"render_type": "minecraft:cutout", "textures": _grasper_tex, "elements": [_grasper_decal]})
+model("grasper_extended", {"render_type": "minecraft:cutout", "textures": _grasper_tex, "elements": [_grasper_decal,
+      _tentacle(6, 6, 9, 0, -22.5), _tentacle(8.5, 6, 7, 22.5, 0), _tentacle(8.5, 8.5, 10, 0, 22.5),
+      _tentacle(6, 8.5, 6, -22.5, 0), _tentacle(7.2, 7.2, 12, 0, 0), _tentacle(5, 7.5, 5, -45, 0)]})
+state("grasper", {"extended=false": {"model": f"{NS}:block/grasper"}, "extended=true": {"model": f"{NS}:block/grasper_extended"}})
+item("grasper", "minecraft:item/generated")
+write(os.path.join(ASSETS, "models", "item", "grasper.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/grasper_top"}})
+lang[f"block.{NS}.grasper"] = "Grasper"
+write(os.path.join(DATA, "creature", "grasper.json"), {"_comment": "Graspers (block/GrasperBlock): a cremling within "
+      "reach (blocks round the hole) on a random tick, or anything stepping on it (not sneaking), is struck; cremlings are "
+      "eaten, anything else takes nip_damage and is held (slowness hold_strength) for hold_ticks, the tentacles out as long.",
+      "reach": 1.5, "nip_damage": 1.0, "hold_ticks": 40, "hold_strength": 3})
 item("kurl_eggs")
 write(os.path.join(DATA, "loot_table", "blocks", "kurl_eggs.json"), {"type": "minecraft:block", "pools": [
     {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:kurl_eggs"}],

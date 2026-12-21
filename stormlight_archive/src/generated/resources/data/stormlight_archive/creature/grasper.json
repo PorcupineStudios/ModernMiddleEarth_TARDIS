@@ -1,0 +1,7 @@
+{
+  "_comment": "Graspers (block/GrasperBlock): a cremling within reach (blocks round the hole) on a random tick, or anything stepping on it (not sneaking), is struck; cremlings are eaten, anything else takes nip_damage and is held (slowness hold_strength) for hold_ticks, the tentacles out as long.",
+  "reach": 1.5,
+  "nip_damage": 1.0,
+  "hold_ticks": 40,
+  "hold_strength": 3
+}

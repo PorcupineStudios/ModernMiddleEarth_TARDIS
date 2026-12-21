@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "extended=false": {
+      "model": "stormlight_archive:block/grasper"
+    },
+    "extended=true": {
+      "model": "stormlight_archive:block/grasper_extended"
+    }
+  }
+}

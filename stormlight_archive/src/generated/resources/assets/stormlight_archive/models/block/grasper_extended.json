@@ -1,0 +1,439 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "stormlight_archive:block/grasper_tentacle",
+    "top": "stormlight_archive:block/grasper_top",
+    "tentacle": "stormlight_archive:block/grasper_tentacle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0.05,
+        0
+      ],
+      "to": [
+        16,
+        0.05,
+        16
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        7.5,
+        9,
+        7.5
+      ],
+      "rotation": {
+        "origin": [
+          6.75,
+          0,
+          6.75
+        ],
+        "axis": "x",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            7,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "south": {
+          "uv": [
+            0,
+            7,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "east": {
+          "uv": [
+            0,
+            7,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "west": {
+          "uv": [
+            0,
+            7,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "up": {
+          "uv": [
+            0,
+            7,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        0,
+        6
+      ],
+      "to": [
+        10.0,
+        7,
+        7.5
+      ],
+      "rotation": {
+        "origin": [
+          9.25,
+          0,
+          6.75
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            9,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "south": {
+          "uv": [
+            0,
+            9,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "east": {
+          "uv": [
+            0,
+            9,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "west": {
+          "uv": [
+            0,
+            9,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "up": {
+          "uv": [
+            0,
+            9,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        0,
+        8.5
+      ],
+      "to": [
+        10.0,
+        10,
+        10.0
+      ],
+      "rotation": {
+        "origin": [
+          9.25,
+          0,
+          9.25
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "south": {
+          "uv": [
+            0,
+            6,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "east": {
+          "uv": [
+            0,
+            6,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "up": {
+          "uv": [
+            0,
+            6,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0,
+        8.5
+      ],
+      "to": [
+        7.5,
+        6,
+        10.0
+      ],
+      "rotation": {
+        "origin": [
+          6.75,
+          0,
+          9.25
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "south": {
+          "uv": [
+            0,
+            10,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "east": {
+          "uv": [
+            0,
+            10,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "west": {
+          "uv": [
+            0,
+            10,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "up": {
+          "uv": [
+            0,
+            10,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        }
+      }
+    },
+    {
+      "from": [
+        7.2,
+        0,
+        7.2
+      ],
+      "to": [
+        8.7,
+        12,
+        8.7
+      ],
+      "rotation": {
+        "origin": [
+          7.95,
+          0,
+          7.95
+        ],
+        "axis": "z",
+        "angle": 0
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        7.5
+      ],
+      "to": [
+        6.5,
+        5,
+        9.0
+      ],
+      "rotation": {
+        "origin": [
+          5.75,
+          0,
+          8.25
+        ],
+        "axis": "z",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            11,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "south": {
+          "uv": [
+            0,
+            11,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "east": {
+          "uv": [
+            0,
+            11,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "west": {
+          "uv": [
+            0,
+            11,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        },
+        "up": {
+          "uv": [
+            0,
+            11,
+            2,
+            16
+          ],
+          "texture": "#tentacle"
+        }
+      }
+    }
+  ]
+}

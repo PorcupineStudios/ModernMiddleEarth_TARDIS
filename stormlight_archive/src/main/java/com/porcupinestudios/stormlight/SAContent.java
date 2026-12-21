@@ -441,6 +441,11 @@ public final class SAContent {
             BLOCKS.registerBlock("songling", com.porcupinestudios.stormlight.block.SonglingBlock::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN).lightLevel(st -> 0).mapColor(MapColor.TERRACOTTA_YELLOW)
                             .sound(SoundType.BASALT));
+    /** A grasper in its hole (block/GrasperBlock): a hole on the ground's rock, it eats cremlings. */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.GrasperBlock> GRASPER =
+            BLOCKS.registerBlock("grasper", com.porcupinestudios.stormlight.block.GrasperBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noCollission().noOcclusion()
+                            .strength(0.5f).sound(SoundType.SLIME_BLOCK).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
     /** Haspers out of the shell cluster (canon OB 13: steamed in the shell and eaten). */
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> HASPER = ITEMS.register("hasper",
             () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
@@ -569,6 +574,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(LURG_COCOON);
         ITEMS.registerSimpleBlockItem(HASPER_CLUSTER);
         ITEMS.registerSimpleBlockItem(SONGLING);
+        ITEMS.registerSimpleBlockItem(GRASPER);
         ITEMS.registerSimpleBlockItem(KURL_EGGS);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);

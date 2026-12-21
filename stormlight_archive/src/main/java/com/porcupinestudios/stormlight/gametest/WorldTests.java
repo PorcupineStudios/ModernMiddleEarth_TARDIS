@@ -789,6 +789,32 @@ public final class WorldTests {
         helper.succeed();
     }
 
+    /** Graspers: a cremling stepping by is eaten, a player is nipped and held; the tentacles draw back in after. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void graspersEatCremlings(GameTestHelper helper) {
+        BlockPos hole = new BlockPos(3, 2, 3);
+        helper.setBlock(hole.below(), net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(hole, SAContent.GRASPER.get());
+        var level = helper.getLevel();
+        var cremling = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.CREMLING.get(), hole);
+        helper.assertTrue(com.porcupinestudios.stormlight.block.GrasperBlock.strike(level, helper.absolutePos(hole), cremling),
+                "the grasper didn't strike");
+        helper.assertTrue(!cremling.isAlive(), "the cremling should be eaten");
+        helper.assertBlockProperty(hole, com.porcupinestudios.stormlight.block.GrasperBlock.EXTENDED, true);
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        helper.assertTrue(!com.porcupinestudios.stormlight.block.GrasperBlock.strike(level, helper.absolutePos(hole), player),
+                "a grasper with its tentacles out shouldn't strike again");
+        helper.runAfterDelay(50, () -> {
+            helper.assertBlockProperty(hole, com.porcupinestudios.stormlight.block.GrasperBlock.EXTENDED, false);
+            float h = player.getHealth();
+            helper.assertTrue(com.porcupinestudios.stormlight.block.GrasperBlock.strike(level, helper.absolutePos(hole), player),
+                    "the grasper didn't strike the player");
+            helper.assertTrue(player.getHealth() < h && player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN),
+                    "a struck player should be nipped and held");
+            helper.succeed();
+        });
+    }
+
     /** Songlings: each plays its own rhythm (at least three of eight beats), and one set on a rock face starts its song. */
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void songlingsKeepTheirOwnRhythm(GameTestHelper helper) {
