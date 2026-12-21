@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "stormlight_archive:block/fake_gemheart"
+      },
+      {
+        "model": "stormlight_archive:block/fake_gemheart",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/fake_gemheart",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/fake_gemheart",
+        "y": 270
+      }
+    ]
+  }
+}

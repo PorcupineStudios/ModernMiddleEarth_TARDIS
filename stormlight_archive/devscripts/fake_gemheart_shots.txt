@@ -1,0 +1,21 @@
+# Pass 39: fake gemhearts and shellfood beds close up (set by hand). Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -900 220 2800
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -900 220 2800
+wait 400
+/execute positioned -900 100 2800 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:fake_gemheart
+/execute positioned -902 100 2801 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:fake_gemheart
+/execute positioned -898 100 2799 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:fake_gemheart
+/execute positioned -899 100 2801 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:shellfood_bed
+/execute positioned -901 100 2799 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:shell_crystals
+wait 40
+/execute positioned -900 100 2804 positioned over world_surface run tp @s ~ ~1.2 ~ 180 30
+wait 60
+shot kr_fake_gemheart
+quit

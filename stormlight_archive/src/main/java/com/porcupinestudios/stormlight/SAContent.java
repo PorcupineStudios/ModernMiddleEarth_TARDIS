@@ -411,6 +411,11 @@ public final class SAContent {
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> COOKED_SHELLFOOD = ITEMS.register("cooked_shellfood",
             () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
                     .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationModifier(0.7f).build())));
+    /** Fake gemhearts on Akinah's beach (aimia.md; canon, Dawnshard): lumps of coloured glass among the dead greatshells. */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FakeGemheartBlock> FAKE_GEMHEART = BLOCKS.registerBlock("fake_gemheart",
+            com.porcupinestudios.stormlight.block.FakeGemheartBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).noOcclusion().strength(0.3f).sound(SoundType.GLASS)
+                    .pushReaction(PushReaction.DESTROY));
     /** Shadesmar (docs/plans/roshar-regions/shadesmar.md): glass ferns, brittle plants of glass (canon: Shadesmar's glassy flora). */
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.ShatteringPlantBlock> GLASSFERN = BLOCKS.registerBlock("glassfern", com.porcupinestudios.stormlight.block.ShatteringPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).instabreak().noCollission().noOcclusion()
@@ -604,6 +609,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(SEA_FROND);
         ITEMS.registerSimpleBlockItem(SHELL_CRYSTALS);
         ITEMS.registerSimpleBlockItem(SHELLFOOD_BED);
+        ITEMS.registerSimpleBlockItem(FAKE_GEMHEART);
         ITEMS.registerSimpleBlockItem(GLASSFERN);
         ITEMS.registerSimpleBlockItem(GLASSFERN_BLACK);
         ITEMS.registerSimpleBlockItem(GLASSFERN_ROSE);

@@ -2733,4 +2733,24 @@ public final class RegionTests {
             helper.assertTrue(stone == 0, "no stone in it (" + stone + ")");
         });
     }
+
+    /** Aimia: fake gemhearts lie on the rock, glass that shatters and gives nothing back. */
+    @GameTest(template = "empty", batch = "regions_fake_gemheart", timeoutTicks = 60)
+    public static void fakeGemheartsShatterToNothing(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        boolean placed = false;
+        for (int i = 0; i < 4 && !placed; i++) {
+            placed = place(level, "fake_gemhearts", ground.above(), 4900 + i)
+                    && count(level, ground, 8, p -> level.getBlockState(p).is(SAContent.FAKE_GEMHEART.get())) > 0;
+        }
+        BlockPos at = ground.offset(9, 1, 9);
+        level.setBlock(at, SAContent.FAKE_GEMHEART.get().defaultBlockState(), 3);
+        var drops = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(at), level, at, null);
+        boolean ok = placed;
+        helper.succeedIf(() -> {
+            helper.assertTrue(ok, "fake gemhearts on the rock");
+            helper.assertTrue(drops.isEmpty(), "broken by hand it gives nothing (" + drops + ")");
+        });
+    }
 }

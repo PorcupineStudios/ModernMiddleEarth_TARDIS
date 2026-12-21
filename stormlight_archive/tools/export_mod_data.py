@@ -1473,6 +1473,14 @@ F.update({
         "crem": state(f"{NS}:crem"), "crem_layer": state(f"{NS}:crem_layer", {"layers": "2"}),
         "spike": state("minecraft:polished_basalt", {"axis": "y"}), "dais": state("minecraft:polished_deepslate")}},
         [{"type": f"{NS}:near_point", "x": AKINAH[0], "z": AKINAH[1], "radius": 110}]),
+    # fake gemhearts strewn on Akinah's rocky beach among the dead greatshells (canon, Dawnshard): outside the spike ring
+    "fake_gemhearts": feature("fake_gemhearts", {"type": "minecraft:random_patch", "config": {"tries": 8, "xz_spread": 6, "y_spread": 2,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:fake_gemheart"))}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"}]}}]}}},
+        [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+         {"type": f"{NS}:near_point", "x": AKINAH[0], "z": AKINAH[1], "radius": 170, "exclude": 100}]),
     # Alethi towns (canon, TWoK 16 and 37: rows of wedge houses, low side to the storm, thick tarred wooden roofs, west
     # fronts nearly all window; a breakwall round the town; the commonwater, a hole cut in the rock for rain, in the
     # centre; the citylord's manor; OB 5: roofless and missing houses after the Everstorm). Size and stone: our guess.
@@ -2156,7 +2164,7 @@ PLAINS_FEATURES = {
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"],
                             F["veden_estates"], F["vedenar"], F["bavland_mines"]]),
-    "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"], F["akinah"]]),
+    "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"], F["akinah"], F["fake_gemhearts"]]),
     "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"], F["kasitor"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
     "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],
@@ -3435,6 +3443,17 @@ for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))
 credits[:] = [c for c in credits if not any(c.startswith(f"| `{NS}:{n}` |") for n in PLANT_DRAW)]
 credits.extend(f"| `{NS}:{n}` | drawn by tools/export_mod_data.py | this project |" for n in sorted(PLANT_DRAW))
+# fake gemheart: deep red glass with paler facet lines and a bright glint, partly see-through
+_fg = np.zeros((16, 16, 4), np.uint8)
+_fg_rnd = np.random.default_rng(9500)
+for _y in range(16):
+    for _x in range(16):
+        _facet = (_x + _y) % 5 == 0 or (_x - _y) % 7 == 0
+        _k = 0.8 + 0.25 * _fg_rnd.random()
+        _fg[_y, _x] = (int((210 if _facet else 150) * _k), int((70 if _facet else 24) * _k), int((90 if _facet else 40) * _k), 200 if _facet else 170)
+_fg[5, 6] = _fg[5, 7] = _fg[6, 6] = (255, 230, 230, 240)
+Image.fromarray(_fg, "RGBA").save(os.path.join(tex, "fake_gemheart.png"))
+credits.append(f"| `{NS}:fake_gemheart` | drawn by tools/export_mod_data.py | this project |")
 # shellfood: ridged fan shells, dark blue-grey and brown, in a knot (bed); one opened shell with its pale meat (items)
 def _clam(im, cx, cy, w, h, col, rnd):
     for y in range(-h, 1):
@@ -3870,6 +3889,20 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
     state(name, {"": {"model": f"{NS}:block/{name}"}})
+# fake gemhearts: a faceted lump with a smaller crown on top, see-through coloured glass
+model("fake_gemheart", {"parent": "minecraft:block/block", "render_type": "minecraft:translucent", "ambientocclusion": False,
+      "textures": {"particle": f"{NS}:block/fake_gemheart", "g": f"{NS}:block/fake_gemheart"},
+      "elements": [{"from": [4, 0, 4], "to": [12, 5, 12], "faces": {f: {"uv": [4, 4, 12, 12] if f in ("up", "down") else [4, 6, 12, 11], "texture": "#g"}
+                                                               for f in ("north", "south", "east", "west", "up", "down")}},
+                   {"from": [5.5, 5, 5.5], "to": [10.5, 7, 10.5], "rotation": {"origin": [8, 6, 8], "axis": "y", "angle": 45},
+                    "faces": {f: {"uv": [5, 5, 10, 10] if f in ("up", "down") else [5, 2, 10, 4], "texture": "#g"}
+                              for f in ("north", "south", "east", "west", "up", "down")}}]})
+item("fake_gemheart")
+state("fake_gemheart", {"": [{"model": f"{NS}:block/fake_gemheart", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]})
+write(os.path.join(DATA, "loot_table", "blocks", "fake_gemheart.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:fake_gemheart", "conditions": [{"condition": "minecraft:match_tool", "predicate": {
+        "predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]}]}]})
+lang[f"block.{NS}.fake_gemheart"] = "Fake Gemheart"
 # shellfood beds: a cross like the crystals; drops 1-3 shellfood (itself with silk touch)
 model("shellfood_bed", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": f"{NS}:block/shellfood_bed"}})
 write(os.path.join(ASSETS, "models", "item", "shellfood_bed.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/shellfood_bed"}})

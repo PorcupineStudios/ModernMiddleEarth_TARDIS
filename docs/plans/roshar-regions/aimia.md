@@ -30,8 +30,8 @@ and broken-rib chance in the feature's JSON.
 Greatshell remains, dark spires, carapace boulders; thick crem drifts.
 
 ## Not built yet
-The archipelago (map); Akinah's guarding storm, caverns, Oathgate and the Sleepless; larkin and hordelings; fake
-gemhearts.
+The archipelago (map); Akinah's guarding storm, caverns, Oathgate and the Sleepless; larkin (built) and hordelings; (fake
+gemhearts: built in pass 39 below).
 
 ## Canon review (2026-12-15)
 Checked against the Fandom wiki (Aimia, Akinah, Larkin, Lanceryn, The Sleepless, Kaza) and Coppermind snippets.
@@ -52,3 +52,12 @@ near a fixed point on the main island's northern shore (the map has no separate 
   lean and basalt, and the place. Not built: the hidden Oathgate and its caverns, the Dawnshard mural, the storm. Tuning (radius, ring step, spike
   count and height, blocks) lives in the feature's JSON.
 - Test: `RegionTests.akinahStandsInTenfoldRings` checks walls, spikes and tenfold symmetry on a small copy.
+
+- Pass 39 (claude/roshar-pass39-fake-gemhearts): fake gemhearts (block `fake_gemheart`, feature `fake_gemhearts`). Canon
+  (Dawnshard) has Akinah's rocky beach strewn with dead greatshells and fake gemhearts.
+  - Each is a faceted lump of see-through deep-red glass with a smaller crown on top. It shatters when broken and drops
+    nothing, unless broken with silk touch.
+  - They're scattered on the rock between 100 and 170 blocks from Akinah's centre: outside the spike ring, among the
+    greatshell remains.
+  - GameTest fakeGemheartsShatterToNothing. Shot: devscripts/fake_gemheart_shots.txt.
+  - The same shot showed the shellfood bed's cross model reading as crossed sticks. It needs a better model.
