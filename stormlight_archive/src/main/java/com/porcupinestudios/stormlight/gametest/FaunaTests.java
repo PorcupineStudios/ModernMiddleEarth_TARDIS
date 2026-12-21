@@ -420,6 +420,8 @@ public final class FaunaTests {
      */
     @GameTest(template = "chasm", timeoutTicks = 300)
     public static void aChasmfiendsLeapStrikesButDoesNotKill(GameTestHelper helper) {
+        // a player takes no harm from mobs in peaceful, the game test server's difficulty
+        helper.getLevel().getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
         ground(helper, -1, -2, 20, 32, (x, z) -> 1);
         Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(9, 2, 4));
         f.setSize(1.0);
@@ -446,6 +448,8 @@ public final class FaunaTests {
     /** Whoever runs once its mandibles rattle (the aim fixed) is not where it lands. */
     @GameTest(template = "chasm", timeoutTicks = 300)
     public static void aChasmfiendsLeapIsDodgedByRunningAtTheRattle(GameTestHelper helper) {
+        // a player takes no harm from mobs in peaceful, the game test server's difficulty
+        helper.getLevel().getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
         ground(helper, -1, -2, 20, 32, (x, z) -> 1);
         Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(4, 2, 4));
         f.setSize(1.0);
