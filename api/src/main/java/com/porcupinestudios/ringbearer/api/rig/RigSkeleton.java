@@ -42,6 +42,8 @@ public final class RigSkeleton {
     public final float leftRightX;
     /** Hide pose: each bone's extra turn when fully hidden (null = none), and how far it sinks (rig blocks). */
     public final Quaternionf[] hidePose;
+    /** Per bone, how it is carried on top of its rest rotation ({@code RigDef.Bone.carry}); null where it isn't. */
+    public final Quaternionf[] carryPose;
     public final float hideDrop;
     /**
      * Seat pose (null = none): each bone's extra turn seated and half way up (the lean), how far the body sinks
@@ -277,6 +279,13 @@ public final class RigSkeleton {
             reachMax = Math.max(reachMax, restWorld[i].getTranslation(new Vector3f()).length() + 1);
         }
         reach = reachMax;
+        carryPose = new Quaternionf[count];
+        for (int i = 0; i < count; i++) {
+            List<Float> cr = bones[i].carry();
+            if (cr.get(0) != 0 || cr.get(1) != 0 || cr.get(2) != 0) {
+                carryPose[i] = rotation(cr);
+            }
+        }
         hidePose = new Quaternionf[count];
         float drop = 0;
         if (def.hide().isPresent()) {

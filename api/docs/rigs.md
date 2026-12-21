@@ -138,6 +138,11 @@ the seat), `feet` (model px the feet move: x away from the middle, z forward whe
 - Server code plays one with `RiggedNpc.playAction(name, yaw)`; synced state (`rig_action`, a counter
   `rig_action_n`, `rig_action_yaw`) starts it on both sides at the same tick. A locked action holds his facing.
 - `cues`: a thud at a tick, with camera shake and dust at a point (where the staff hits the floor).
+- A bone's `carry` (degrees, like a key's pose, 2026-12-20): how it is held while the creature goes about, on top of its
+  rest rotation, eased out as an action begins (actions are posed from rest) and back in as it ends, and gone while it
+  hides or sits. The chasmfiend carries its foreclaws up like a mantis's (`fauna.py` `Rig.carry` gives the carried
+  directions; it writes the smallest turn from rest, no twist): claws' volume in rock on the noisy rough course fell
+  from 5.4-5.8% to 1.6-2.5%, and on random trips from 5.3% to 2.8%.
 - `flinch`: a hit on one of the rig's parts jerks that part's bone back (and `body_bone` a little), on top of
   anything else. `RiggedNpc.lastPartHit(within)` says which part was hit (a boss's weak spots).
 - `RiggedNpc.bonePoint(bone, x, y, z)`: where a point of a bone is in the world now (the grab's hand).

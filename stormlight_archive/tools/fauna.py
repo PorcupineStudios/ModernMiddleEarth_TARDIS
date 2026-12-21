@@ -107,6 +107,28 @@ class Rig:
         self.bone(name, parent, start, facing(end - start, roll), boxes + list(extra))
         return end
 
+    def carry(self, dirs):
+        """How bones are carried while the creature goes about: the direction (absolute, model space) each named bone
+        then points along, reached by the smallest turn from its rest facing (no twist about itself); written as each
+        bone's turn on top of its rest rotation (RigDef.Bone.carry), its parent carried too."""
+        facings = {}
+        for n, d in dirs.items():
+            r0 = self.bones[n]["r"]
+            a = r0 @ np.array([0.0, 1.0, 0.0])
+            b = np.asarray(d, float) / np.linalg.norm(d)
+            v = np.cross(a, b)
+            c = float(np.dot(a, b))
+            k = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+            facings[n] = (np.eye(3) + k + k @ k / (1 + c)) @ r0
+        for n, rc in facings.items():
+            b = self.bones[n]
+            p = b["parent"]
+            pr = self.bones[p]["r"] if p else np.eye(3)
+            prc = facings.get(p, pr)
+            rest = pr.T @ b["r"]
+            held = prc.T @ np.asarray(rc, float)
+            b["carry"] = euler(rest.T @ held)
+
     def tip(self, name, local):
         """Where a point given in a bone's own frame (relative to its pivot) is, absolute at rest."""
         b = self.bones[name]
@@ -137,7 +159,8 @@ class Rig:
                       "cubes": [{"uv": x.get("uv", [0, 0]), "origin": [round(v, 3) for v in x["origin"]],
                                  "size": [round(v, 3) for v in x["size"]],
                                  **({"inflate": x["inflate"]} if x["inflate"] else {}),
-                                 **({"mirror": True} if x["mirror"] else {})} for x in b["boxes"]]}
+                                 **({"mirror": True} if x["mirror"] else {})} for x in b["boxes"]],
+                      **({"carry": b["carry"]} if "carry" in b else {})}
         return out
 
     def foot(self, lower, length):
@@ -714,6 +737,16 @@ def chasmfiend():
             fin = wr + np.array([2 * s * sc, 2 * sc, 0])
             ftip = fin + np.array([1 * s * sc, -6 * sc, -28 * sc])
             r.limb(f"finger_{nm}", f"forearm_{nm}", fin, ftip, 6 * sc, 5 * sc, role="claw", taper=3.5 * sc)
+            # carried high while it goes about, like a mantis's (nor: claws "typically in the air"): the elbow up and
+            # out, the forearm rising, the claw held forward over the ground; the attacks still play from the rest
+            # pose above (the rig eases the carry out as one starts)
+            el_c = sh + np.array([10 * s * sc, -14 * sc, -14 * sc])
+            wr_c = el_c + np.array([-5 * s * sc, -12 * sc, -18 * sc])
+            tip_c = wr_c + np.array([-4 * s * sc, -2 * sc, -30 * sc])
+            fin_c = wr_c + np.array([2 * s * sc, 2 * sc, 0])
+            ftip_c = fin_c + np.array([1 * s * sc, -10 * sc, -26 * sc])
+            r.carry({f"arm_{nm}": el_c - sh, f"forearm_{nm}": wr_c - el_c, f"claw_{nm}": tip_c - wr_c,
+                     f"finger_{nm}": ftip_c - fin_c})
     # fourteen trunk-like legs: seven pairs splayed out like a crayfish's, thick as columns
     legs = []
     zs = [-34, -24, -14, -4, 6, 16, 25]

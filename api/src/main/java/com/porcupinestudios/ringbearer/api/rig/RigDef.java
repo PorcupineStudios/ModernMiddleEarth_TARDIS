@@ -65,14 +65,23 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      * @param parent its parent bone; empty for a root
      * @param pivot absolute pivot in model pixels
      * @param rotation rest rotation in degrees (x, y, z; applied z, y, x as Minecraft does)
+     * @param carry how it is held while the creature goes about (degrees on top of the rest rotation, as an action's
+     *        key): a mantis's claws carried up off the ground. Actions play from the rest rotation; the carry eases
+     *        out as one begins and back in as it ends, and goes while it hides or sits
      */
-    public record Bone(Optional<String> parent, List<Float> pivot, List<Float> rotation, List<Cube> cubes) {
+    public record Bone(Optional<String> parent, List<Float> pivot, List<Float> rotation, List<Cube> cubes,
+            List<Float> carry) {
         public static final Codec<Bone> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.optionalFieldOf("parent").forGetter(Bone::parent),
                 V.VEC.fieldOf("pivot").forGetter(Bone::pivot),
                 V.VEC.optionalFieldOf("rotation", List.of(0f, 0f, 0f)).forGetter(Bone::rotation),
-                Cube.CODEC.listOf().optionalFieldOf("cubes", List.of()).forGetter(Bone::cubes))
+                Cube.CODEC.listOf().optionalFieldOf("cubes", List.of()).forGetter(Bone::cubes),
+                V.VEC.optionalFieldOf("carry", List.of(0f, 0f, 0f)).forGetter(Bone::carry))
                 .apply(i, Bone::new));
+
+        public Bone(Optional<String> parent, List<Float> pivot, List<Float> rotation, List<Cube> cubes) {
+            this(parent, pivot, rotation, cubes, List.of(0f, 0f, 0f));
+        }
     }
 
     /**

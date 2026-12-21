@@ -54,6 +54,7 @@ public final class RigPose {
         int kb = -1;
         float kf = 0;
         Vector3f move = new Vector3f();
+        float acting = 0; // how far into the action's poses (0 none, 1 between its keys): the carry gives way to it
         if (act != null && act.times().length > 0 && body.actionTime <= act.ticks()) {
             float t = body.actionTime;
             float[] times = act.times();
@@ -76,6 +77,7 @@ public final class RigPose {
                     }
                 }
             }
+            acting = ka < 0 ? kf : kb < 0 ? 1 - kf : 1;
             Vector3f ma = ka >= 0 ? act.moves()[ka] : new Vector3f();
             Vector3f mb = kb >= 0 ? act.moves()[kb] : new Vector3f();
             new Vector3f(ma).lerp(mb, kf, move);
@@ -114,6 +116,16 @@ public final class RigPose {
                 Quaternionf q = new Quaternionf().rotationY(yaw + aside).rotateX(chain.droop() * walk + bob + clear);
                 int b = chain.bones()[i];
                 anim[b] = anim[b] == null ? q : anim[b].mul(q);
+            }
+        }
+
+        float carried = awake * (1 - seated) * (1 - acting);
+        if (carried > 0) {
+            for (int b = 0; b < sk.count; b++) {
+                if (sk.carryPose[b] != null) {
+                    Quaternionf q = new Quaternionf().slerp(sk.carryPose[b], carried);
+                    anim[b] = anim[b] == null ? q : anim[b].mul(q);
+                }
             }
         }
 

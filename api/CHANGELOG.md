@@ -7,6 +7,8 @@ All notable changes to this mod. Format: [Keep a Changelog](https://keepachangel
 First release (0.1.0) in development. Nothing has been released yet.
 
 ### Added
+- Rig bones can have a `carry` rotation: how they are held while the creature goes about, eased out for actions and
+  while hiding or sitting (the chasmfiend's raised foreclaws).
 - A creature crawling over rock (`SurfaceWalker`) keeps its whole length clear of it, not just its middle: rock rising
   past its belly line anywhere along its body (a big step's corner, a boulder) lifts it off until it clears, easing on
   and off (`belly`, `liftRate`).
