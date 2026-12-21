@@ -18,11 +18,11 @@ there). Never add a texture without its licence and author.
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
 | `entity/` | `Chull` (the first creature), `Cremling` (ambient), `Lurg` (cocoons: `block/LurgCocoonBlock`), `MaratDisc` (eats Marat grain, leaves polyps: `block/MaratPolypBlock`), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
-| `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `RosharAtlas` (Roshar's and Shadesmar's painted maps, labels, plains layer and teleport on the API's ink map, `api/docs/ink-map.md`), `DevScript` (dev only: scripted screenshots), `HighstormSky` and `highstorm/` (the highstorm as seen) |
+| `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `RosharAtlas` (Roshar's and Shadesmar's painted maps, labels, plains layer and teleport on the API's ink map, `api/docs/ink-map.md`), `DevScript` (dev only: scripted screenshots), `HighstormSky` and `highstorm/` (the highstorm as seen), `crem/` (soft crem baked into the chunk meshes) |
 | `compat/dh/` | Distant Horizons (optional): the highstorm's foot among its far terrain |
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
-| `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, push and damage; numbers `data/stormlight_archive/stormlight/highstorms.json`), `shelter/` (the storm shadow map: `LeeField` the sweep, `StormShelter` in play, numbers `stormlight/shelter.json`) |
-| `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's; `RegionTests`; `FaunaTests`; `ShelterTests`: the storm shadow map |
+| `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, push and damage; numbers `data/stormlight_archive/stormlight/highstorms.json`), `shelter/` (the storm shadow map: `LeeField` the sweep, `StormShelter` in play, numbers `stormlight/shelter.json`), `crem/` (what storms leave: `CremRules` the arithmetic, `Crem` in play, `CremCoat` the coat beside a chunk's blocks, numbers `stormlight/crem.json`) |
+| `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's; `RegionTests`; `FaunaTests`; `ShelterTests`: the storm shadow map; `CremTests` |
 | `mixin/` | `LevelChunkShelterMixin`: block changes that move a column's top; `NoiseBasedChunkGeneratorMixin` (`stormlight_archive.mixins.json`) |
 | `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export); `fauna.py` (axehound, chasmfiend, skyeel); `mesh_to_block.py` (free 3D models into block models, run by the export, table `MESH_BLOCKS`) |
 | `src/generated/resources/` | Everything `export_mod_data.py` writes: the map, biomes, noise settings, dimensions, world type, models, textures, lang. Don't edit by hand; change the script's tables and re-run |
@@ -123,8 +123,14 @@ there). Never add a texture without its licence and author.
   within view distance the foot again in the world; under a shader pack over the finished frame where the sky shows
   (the API's `SkyMask`); with Distant Horizons the foot as boxes among its far terrain (`compat/dh/DhHighstorm`).
   Dev runs: `-Piris` (pack in `run/shaderpacks`, `run/config/iris.properties`) and `-Pdh`. `/roshar_weather highstorm` says when the next comes; ops
-  `highstorm send [blocks_east]`. Film: `devscripts/highstorm_shots.txt`. Not built yet: crem laid by storms, the
+  `highstorm send [blocks_east]`. Film: `devscripts/highstorm_shots.txt`. Not built yet: the
   Weeping, stonegrass and rockbuds closing before a storm.
+- **Crem** (2026-12-21, `docs/plans/crem.md`): storms leave it by the storm shadow map. Soft crem: a level 0-15 and
+  faces per block in a chunk attachment (`CremCoat`, any block, 4 bytes each, only coated ones), laid each storm, thinning
+  between; from `lock_level` blocks with menus don't open until scraped (`#crem_scrapers`, the crem chisel). Banks:
+  `crem_stone` grows west of walls and ridges on `#crem_bank_ground` only, to an end worked out from the land without
+  crem-stone. Chunks catch up from the storm schedule (`Weathers.stormWallsBetween`), banks before soft crem, the same
+  in any load order. `/stormlight crem [storm [n]|clear]`. Textures: `tools/crem_coat.py`. Film: `devscripts/crem_shots.txt`.
 - **No vanilla clouds** (Aaron 2026-12-10; Roshar's own clouds come later): the dimension type's effects are
   `stormlight_archive:roshar` (`client/RosharSkyEffects`: the Overworld's, cloud height NaN). Shader packs that draw
   their own clouds (Complementary) still do.
@@ -143,5 +149,5 @@ the run, else set the API config `worlds.startWorld`), run the server once, copy
 :stormlight_archive:runClient -PquickPlay=roshar -PwindowSize=1280x720` (pictures in `run/screenshots/`).
 
 ## Not built yet (see the roadmap)
-Stonegrass tufts and their retraction renderer, crem deposition (highstorms are built; they don't lay crem yet), the Weeping,
+Stonegrass tufts and their retraction renderer, the Weeping,
 more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, other worlds on the plain between worlds, spren, Surgebinding.

@@ -11,14 +11,16 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import com.porcupinestudios.stormlight.weather.crem.Crem;
 import com.porcupinestudios.stormlight.weather.shelter.StormShelter;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * {@code /stormlight realm}: cross between Roshar and Shadesmar at the matching place (until perpendicularities and
  * Oathgates exist). {@code /stormlight where}: the map position and biome under you. {@code /stormlight lee [show|rebuild]}:
- * the storm shadow map where you stand.
+ * the storm shadow map where you stand. {@code /stormlight crem [storm|clear]}: the crem there.
  */
 public final class StormlightCommand {
     private StormlightCommand() {
@@ -30,6 +32,15 @@ public final class StormlightCommand {
                         .requires(s -> s.hasPermission(SAConfig.REALM_COMMAND_LEVEL.get()))
                         .executes(StormlightCommand::realm))
                 .then(Commands.literal("where").executes(StormlightCommand::where))
+                .then(Commands.literal("crem").executes(StormlightCommand::crem)
+                        .then(Commands.literal("storm").requires(s -> s.hasPermission(2))
+                                .executes(c -> cremStorm(c, 1))
+                                .then(Commands.argument("storms", IntegerArgumentType.integer(1, 200))
+                                        .executes(c -> cremStorm(c, IntegerArgumentType.getInteger(c, "storms")))))
+                        .then(Commands.literal("clear").requires(s -> s.hasPermission(2)).executes(c -> {
+                            Crem.clear(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()), CREM_CHUNKS);
+                            return 1;
+                        })))
                 .then(Commands.literal("lee").executes(StormlightCommand::lee)
                         .then(Commands.literal("show").requires(s -> s.hasPermission(2))
                                 .executes(c -> showLee(c, 12))
@@ -39,6 +50,30 @@ public final class StormlightCommand {
                                 .executes(c -> rebuildLee(c, 4))
                                 .then(Commands.argument("chunks", IntegerArgumentType.integer(0, 16))
                                         .executes(c -> rebuildLee(c, IntegerArgumentType.getInteger(c, "chunks")))))));
+    }
+
+    /** Chunks round you that the crem commands work on. */
+    private static final int CREM_CHUNKS = 6;
+
+    /** {@code /stormlight crem}: the soft crem on the chunk you stand in and on the block under you. */
+    private static int crem(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack src = ctx.getSource();
+        BlockPos under = BlockPos.containing(src.getPosition()).below();
+        var coat = Crem.coat(src.getLevel().getChunkAt(under));
+        int n = coat == null ? 0 : coat.blocks.size();
+        int level = Crem.level(src.getLevel(), under);
+        src.sendSuccess(() -> Component.literal("Crem " + level + " under you · " + n + " blocks coated in this chunk ("
+                + n * 4 + " bytes)"), false);
+        src.sendSuccess(() -> Component.literal(Crem.stats(src.getLevel())), false);
+        return level;
+    }
+
+    /** {@code /stormlight crem storm [n]}: lays what n highstorms would, now, on the chunks round you. */
+    private static int cremStorm(CommandContext<CommandSourceStack> ctx, int storms) {
+        CommandSourceStack src = ctx.getSource();
+        int n = Crem.storms(src.getLevel(), BlockPos.containing(src.getPosition()), CREM_CHUNKS, storms);
+        src.sendSuccess(() -> Component.literal("Laid " + storms + " storms' crem on " + n + " chunks"), true);
+        return n;
     }
 
     private static int realm(CommandContext<CommandSourceStack> ctx) {

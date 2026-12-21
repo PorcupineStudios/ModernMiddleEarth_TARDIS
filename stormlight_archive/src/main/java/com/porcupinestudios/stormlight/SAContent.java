@@ -67,6 +67,15 @@ public final class SAContent {
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.25f, 4.2f)
                     .requiresCorrectToolForDrops().sound(SoundType.STONE));
     /**
+     * Crem cured to stone: the banks that highstorms build in the lee of what stands in the wind (weather/crem). Mined, it is
+     * hardened crem, so what players build with never counts as a bank. */
+    public static final DeferredBlock<Block> CREM_STONE = BLOCKS.registerSimpleBlock("crem_stone",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.25f, 6f)
+                    .requiresCorrectToolForDrops().sound(SoundType.TUFF));
+    /** Scrapes soft crem off blocks (weather/crem/Crem). */
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> CREM_CHISEL =
+            ITEMS.registerSimpleItem("crem_chisel", new net.minecraft.world.item.Item.Properties().durability(250));
+    /**
      * A chasmfiend's chrysalis shell: what a pupating chasmfiend is drawn as (its rig's hide blocks), like an
      * enormous oblong rockbud. Not placed in the world by anything; it has no item.
      */
@@ -545,6 +554,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(CREM);
         ITEMS.registerSimpleBlockItem(DRIED_CREM);
         ITEMS.registerSimpleBlockItem(HARDENED_CREM);
+        ITEMS.registerSimpleBlockItem(CREM_STONE);
         ITEMS.registerSimpleBlockItem(CREM_LAYER);
         ITEMS.registerSimpleBlockItem(ROCKBUD);
         ITEMS.registerSimpleBlockItem(VINEBUD);

@@ -392,6 +392,8 @@ lang = {"itemGroup.stormlight_archive": "Stormlight Archive",
         "commands.stormlight_archive.realm.failed": "Could not cross: the other realm isn't loaded in this world",
         "block.stormlight_archive.stonegrass": "Stonegrass", "block.stormlight_archive.crem": "Crem",
         "block.stormlight_archive.crem_layer": "Crem Layer",
+        "block.stormlight_archive.crem_stone": "Crem-Stone", "item.stormlight_archive.crem_chisel": "Crem Chisel",
+        "message.stormlight_archive.crem_locked": "Crusted shut with crem. Scrape it off with a chisel.",
         "block.stormlight_archive.dried_crem": "Dried Crem",
         "block.stormlight_archive.vinebud": "Vinebud", "block.stormlight_archive.prickletac_stem": "Prickletac Stem",
         "block.stormlight_archive.prickletac_spines": "Prickletac Spines",
@@ -2923,7 +2925,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "logs.json"), {"re
 write(os.path.join(RES, "data", "minecraft", "tags", "item", "logs.json"), {"replace": False, "values": [f"{NS}:{n}" for n in LOGS]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "leaves.json"), {"replace": False, "values": [f"{NS}:{n}" for n in LEAVES]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
-      {"replace": False, "values": [f"{NS}:rockbud", f"{NS}:hardened_crem"] + [f"{NS}:{n}" for n in STONE_LIKE]
+      {"replace": False, "values": [f"{NS}:rockbud", f"{NS}:hardened_crem", f"{NS}:crem_stone"] + [f"{NS}:{n}" for n in STONE_LIKE]
                                     + [f"{NS}:shalebark_crust_{c}" for c, _, _ in SHALEBARK_KINDS]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "axe.json"),
       {"replace": False, "values": [f"{NS}:prickletac_stem", f"{NS}:hingetree_foot"] + [f"{NS}:{n}" for n in LOGS]})

@@ -168,6 +168,7 @@ public final class HighstormTests {
     @GameTest(template = "empty", skyAccess = true, batch = "shelter_east")
     public static void shelterIsAboutTheEast(GameTestHelper helper) {
         var level = helper.getLevel();
+        ShelterTests.ground(helper); // clears what other tests left standing round the plot: it would shelter it
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         BlockPos at = new BlockPos(3, 2, 3);
         player.moveTo(helper.absoluteVec(at.getCenter()).add(0, -0.5, 0));

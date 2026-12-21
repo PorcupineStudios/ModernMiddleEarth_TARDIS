@@ -1,0 +1,48 @@
+# Crem (weather/crem, docs/plans/crem.md): a wall and a row of odd blocks, looking east at their lee sides. The ground
+# is paved on the left (soft crem only) and bare rock on the right (banks grow there too): clean, then after 1, 4, 12 and
+# 40 storms.
+wait 100
+hud off
+/gamemode creative
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 5000
+/weather clear 99999
+/execute in stormlight_archive:roshar run tp @s 3000 200 3000 -90 20
+wait 300
+/fill 2980 110 2984 3016 130 3016 air
+/fill 2980 109 2984 3016 109 2999 polished_andesite
+/fill 2980 109 3000 3016 109 3016 stone
+/fill 3010 110 2986 3010 114 3014 stone_bricks
+/setblock 3007 110 2990 chest[facing=west]
+/setblock 3007 110 2992 furnace[facing=west]
+/setblock 3007 110 2994 crafting_table
+/setblock 3007 110 2996 oak_stairs[facing=east]
+/setblock 3007 110 2998 oak_fence
+/setblock 3005 110 2989 anvil
+/setblock 3005 110 2997 lectern[facing=west]
+/tp @s 2995 115 3000 -90 25
+wait 60
+/stormlight crem clear
+wait 60
+shot c0_clean
+/stormlight crem storm 1
+wait 60
+shot c1_one_storm
+/stormlight crem storm 3
+wait 60
+shot c2_four_storms
+/tp @s 3003 111 2993 -90 25
+wait 40
+shot c3_four_storms_close
+/tp @s 2995 115 3000 -90 25
+/stormlight crem storm 8
+wait 60
+shot c4_twelve_storms
+/stormlight crem storm 28
+wait 60
+shot c5_forty_storms
+/tp @s 2992 120 2990 -65 32
+wait 60
+shot c6_forty_storms_above
+quit

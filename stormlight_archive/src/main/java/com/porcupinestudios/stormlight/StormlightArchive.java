@@ -46,6 +46,7 @@ public final class StormlightArchive {
         com.porcupinestudios.stormlight.weather.PlantSettings.register(); // plants.json
         com.porcupinestudios.stormlight.weather.ThinAir.register(); // thin_air.json
         com.porcupinestudios.stormlight.weather.shelter.StormShelter.register(); // the storm shadow map
+        com.porcupinestudios.stormlight.weather.crem.Crem.register(modBus); // after it: crem lies by the shadow map
     }
 
     public static ResourceLocation id(String path) {

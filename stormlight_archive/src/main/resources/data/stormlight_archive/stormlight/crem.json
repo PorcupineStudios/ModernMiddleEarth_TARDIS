@@ -1,0 +1,15 @@
+{
+  "min_strength": 0.2,
+  "depth_base": 3,
+  "depth_levels": 2.5,
+  "gain": 5,
+  "thin": 3,
+  "thin_hours": 20,
+  "lock_level": 10,
+  "scrape": 5,
+  "bank_max": 4,
+  "bank_fall": 0.3,
+  "bank_storms": 8,
+  "chunks_per_tick": 4,
+  "check_ticks": 200
+}

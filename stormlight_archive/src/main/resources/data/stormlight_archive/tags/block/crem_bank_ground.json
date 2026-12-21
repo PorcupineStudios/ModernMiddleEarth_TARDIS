@@ -1,0 +1,28 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:base_stone_overworld",
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "minecraft:gravel",
+    "minecraft:calcite",
+    "minecraft:smooth_basalt",
+    "minecraft:basalt",
+    "minecraft:sandstone",
+    "minecraft:smooth_sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:light_gray_terracotta",
+    "minecraft:cobblestone",
+    "stormlight_archive:crem",
+    "stormlight_archive:dried_crem",
+    "stormlight_archive:hardened_crem",
+    "stormlight_archive:crem_stone",
+    "stormlight_archive:azish_stone",
+    "stormlight_archive:redrock",
+    "stormlight_archive:lakebed_stone",
+    "stormlight_archive:frostland_shale",
+    "stormlight_archive:horneater_slate",
+    "stormlight_archive:thaylen_marble",
+    "stormlight_archive:greatshell_carapace"
+  ]
+}

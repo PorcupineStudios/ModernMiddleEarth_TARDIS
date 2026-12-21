@@ -30,7 +30,7 @@ public final class ShelterTests {
      * The ground's surface under the plot's middle, relative to the plot (read before anything is built). First clears
      * the plot's surroundings ({@link #clearAround}).
      */
-    private static int ground(GameTestHelper helper) {
+    static int ground(GameTestHelper helper) {
         BlockPos mid = helper.absolutePos(new BlockPos(8, 0, 8));
         int g = (int) StormShelter.top(helper.getLevel(), mid.getX(), mid.getZ()) - helper.absolutePos(BlockPos.ZERO).getY();
         clearAround(helper, g);
@@ -45,7 +45,7 @@ public final class ShelterTests {
      * the ground round its plot (not the plot itself, and no block with a block entity, such as another test's
      * structure block), then reads the map there afresh.
      */
-    private static void clearAround(GameTestHelper helper, int g) {
+    static void clearAround(GameTestHelper helper, int g) {
         ServerLevel level = helper.getLevel();
         AABB plot = helper.getBounds().inflate(1);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();

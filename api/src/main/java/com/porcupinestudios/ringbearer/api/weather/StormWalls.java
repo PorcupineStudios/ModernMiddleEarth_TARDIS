@@ -226,6 +226,46 @@ public final class StormWalls {
         return departure(w, seed, k) + d / w.blocksPerTick(s);
     }
 
+    /** A wall that reached a place: which one, when its front came (game tick), how strong it is there (0-1). */
+    public record Arrival(long index, double tick, double strength) {}
+
+    /**
+     * Every wall whose front reached a place after game tick {@code from} and by {@code to}, in order of arrival (for
+     * what storms leave behind, caught up after the fact). Pure, like {@link #at}; {@code forced} as there.
+     */
+    public static java.util.List<Arrival> between(WeatherSettings s, WeatherMap map, long seed, double x, double z,
+            double from, double to, java.util.List<Forced> forced) {
+        Settings w = s.stormWalls;
+        if (w == null || to <= from) {
+            return java.util.List.of();
+        }
+        double v = w.blocksPerTick(s);
+        double period = w.periodDays * 24000;
+        double plain = along(w, map, seed, 0, x, z);
+        double margin = (w.jitterDays * 24000 + 2 * w.bendBlocks / v) / period + 1;
+        long lo = (long) Math.floor((from - plain / v) / period - margin);
+        long hi = (long) Math.ceil((to - plain / v) / period + margin);
+        java.util.List<Arrival> out = new java.util.ArrayList<>();
+        for (long k = lo; k <= hi; k++) {
+            double d = along(w, map, seed, k, x, z);
+            arrived(w, out, k, d, departure(w, seed, k) + d / v, from, to);
+        }
+        for (int i = 0; i < forced.size(); i++) {
+            long k = FORCED_INDEX + i;
+            double d = along(w, forced.get(i).originX(), map, seed, k, x, z);
+            arrived(w, out, k, d, forced.get(i).departure() + d / v, from, to);
+        }
+        out.sort(java.util.Comparator.comparingDouble(Arrival::tick));
+        return out;
+    }
+
+    private static void arrived(Settings w, java.util.List<Arrival> out, long k, double d, double tick, double from,
+            double to) {
+        if (d >= 0 && d <= w.travelBlocks && tick > from && tick <= to) {
+            out.add(new Arrival(k, tick, Math.clamp((w.travelBlocks - d) / w.fadeBlocks, 0, 1)));
+        }
+    }
+
     /** The next wall to reach a place after game tick {@code t}: {index, arrival tick}, or null (no walls there). */
     public static double[] next(WeatherSettings s, WeatherMap map, long seed, double x, double z, double t) {
         Settings w = s.stormWalls;

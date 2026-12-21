@@ -265,6 +265,26 @@ public final class Weathers {
         return shelter == 1 ? all : all.stream().map(p -> p.scaled(shelter)).toList();
     }
 
+    /**
+     * The storm walls whose fronts reached a place after game tick {@code from} and by {@code to}, in order, with the
+     * land's shelter in their strength. Empty where there are none.
+     */
+    public static List<StormWalls.Arrival> stormWallsBetween(Level level, double x, double z, double from, double to) {
+        WeatherSim sim = sim(level);
+        if (sim == null || sim.t.settings().stormWalls == null) {
+            return List.of();
+        }
+        List<StormWalls.Arrival> all = StormWalls.between(sim.t.settings(), sim.t.map, sim.seed(), x, z, from, to,
+                FORCED.getOrDefault(level.dimension(), List.of()));
+        if (all.isEmpty()) {
+            return all;
+        }
+        var key = level.getBiome(BlockPos.containing(x, sim.t.map.seaLevel(), z)).unwrapKey();
+        double shelter = key.isEmpty() ? 1 : sim.t.settings().stormWalls.shelterOf(key.get().location().getPath());
+        return shelter == 1 ? all : all.stream()
+                .map(a -> new StormWalls.Arrival(a.index(), a.tick(), a.strength() * shelter)).toList();
+    }
+
     /** The weather with any storm wall over the place laid on it (cheap when the world has none). */
     static LocalWeather withWalls(Level level, WeatherSim sim, LocalWeather w, double x, double z, double t) {
         StormWalls.Settings ws = sim.t.settings().stormWalls;
