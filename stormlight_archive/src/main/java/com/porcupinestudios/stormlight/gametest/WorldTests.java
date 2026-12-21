@@ -859,6 +859,34 @@ public final class WorldTests {
         helper.succeed();
     }
 
+    /** Cremling swarms: after a storm cremlings come up round a player, never past the cap. */
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void cremlingsSwarmAfterStorms(GameTestHelper helper) {
+        for (int x = -12; x < 13; x++) {
+            for (int z = -12; z < 13; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        var level = helper.getLevel();
+        BlockPos centre = helper.absolutePos(new BlockPos(0, 2, 0));
+        var random = net.minecraft.util.RandomSource.create(5);
+        int total = 0;
+        for (int i = 0; i < 20; i++) {
+            total += com.porcupinestudios.stormlight.entity.CremlingSwarms.spawnAround(level, centre, random);
+        }
+        var about = level.getEntitiesOfClass(com.porcupinestudios.stormlight.entity.Cremling.class,
+                new net.minecraft.world.phys.AABB(centre).inflate(14, 8, 14));
+        helper.assertTrue(total > 0 && about.size() == total, "cremlings should come up round the player: " + total + " / " + about.size());
+        helper.assertTrue(total <= 12, "no more than the cap should come: " + total);
+        about.forEach(net.minecraft.world.entity.Entity::discard);
+        for (int x = -12; x < 13; x++) {
+            for (int z = -12; z < 13; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.AIR);
+            }
+        }
+        helper.succeed();
+    }
+
     /** Songlings: each plays its own rhythm (at least three of eight beats), and one set on a rock face starts its song. */
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void songlingsKeepTheirOwnRhythm(GameTestHelper helper) {

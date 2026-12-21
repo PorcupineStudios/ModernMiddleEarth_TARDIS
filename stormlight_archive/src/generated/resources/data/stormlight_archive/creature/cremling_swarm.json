@@ -1,0 +1,8 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. Cremling swarms (entity/CremlingSwarms): in a highstorm's riddens, every check_ticks*2 ticks round each player in cremling country up to batch cremlings come up between min_distance and radius blocks away, until swarm_cap are about.",
+  "check_ticks": 50,
+  "radius": 12.0,
+  "min_distance": 4.0,
+  "batch": 4,
+  "swarm_cap": 12
+}

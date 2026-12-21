@@ -3790,6 +3790,10 @@ write(os.path.join(DATA, "creature", "purelake_fish.json"), {"_comment": _small 
       "up to scatter_speed, spread over spray_degrees, and alarms every fish within alarm_radius.",
       "max_health": 2.0, "school_max": 10, "startle_radius": 4.0, "alarm_radius": 5.0, "scatter_ticks": 16,
       "scatter_speed": 0.12, "spray_degrees": 120.0})
+write(os.path.join(DATA, "creature", "cremling_swarm.json"), {"_comment": _small + " Cremling swarms (entity/CremlingSwarms): "
+      "in a highstorm's riddens, every check_ticks*2 ticks round each player in cremling country up to batch cremlings come up "
+      "between min_distance and radius blocks away, until swarm_cap are about.",
+      "check_ticks": 50, "radius": 12.0, "min_distance": 4.0, "batch": 4, "swarm_cap": 12})
 write(os.path.join(DATA, "creature", "rat.json"), {"_comment": _small + " Rats bolt from players within flee_distance "
       "and every scavenge_interval ticks look for food lying within scavenge_radius, eating it a bite at a time.",
       "max_health": 4.0, "movement_speed": 0.3, "panic_speed": 1.6, "flee_distance": 6.0, "scavenge_radius": 10.0,
