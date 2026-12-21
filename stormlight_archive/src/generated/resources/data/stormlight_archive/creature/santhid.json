@@ -1,0 +1,16 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. Santhids keep follow_distance beside the nearest boat with a player in it within follow_range, and linger within linger_radius of where it left the water for linger_ticks; a player under water within rescue_range with less than rescue_air_share of their air is taken on its back (breathing) and swum at carry_speed to the nearest dry column within shore_search, set down within set_down_distance; whoever kills one has bad luck for unluck_ticks.",
+  "max_health": 120.0,
+  "movement_speed": 0.6,
+  "armor": 14.0,
+  "follow_range": 48.0,
+  "follow_distance": 6.0,
+  "linger_radius": 12.0,
+  "linger_ticks": 12000,
+  "rescue_range": 16.0,
+  "rescue_air_share": 0.35,
+  "shore_search": 96,
+  "carry_speed": 0.18,
+  "set_down_distance": 3.0,
+  "unluck_ticks": 72000
+}

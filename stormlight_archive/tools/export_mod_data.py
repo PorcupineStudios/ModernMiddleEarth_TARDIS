@@ -14,7 +14,7 @@ import json
 import fnmatch, re, math, os, shutil, sys
 from statistics import NormalDist
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 GD, SD, MOD = sys.argv[1:4]
 NS = "stormlight_archive"
@@ -1798,6 +1798,9 @@ WATER_CREATURES = {"purelake": [(f"{NS}:purelake_fish", 25, 6, 10)], "purelake_s
 # and pools of the western lands (where exactly is our guess); entity/Sarpenthyn
 # (not Shinovar: its life is Earth's; rarer east in Herdaz and Kharbranth, where storms are stronger)
 WATER_BIG = {b: [(f"{NS}:sarpenthyn", 4, 1, 2)] for b in ("jah_keved", "rira_woods", "babatharnam_jungle", "iri_plains")}
+# santhids (canon: rare in the seas round Roshar, a sign of luck to sailors): one at a time, rarely, in open water
+for _b in ("ocean", "shallow_sea"):
+    WATER_BIG[_b] = [(f"{NS}:santhid", 1, 1, 1)]
 WATER_BIG.update({b: [(f"{NS}:sarpenthyn", 1, 1, 1)] for b in ("herdaz_crags", "kharbranth_cliffs")})
 
 def steps(lakes=(), local=(), veg=()):
@@ -2329,6 +2332,9 @@ RAMPS = {
     "purelake_fish_1": [(14, 70, 80), (40, 150, 160), (150, 226, 220)],    # teal
     "purelake_fish_2": [(110, 30, 50), (204, 80, 96), (250, 170, 170)],    # rose
     "purelake_fish_3": [(50, 60, 90), (130, 150, 190), (226, 232, 244)],   # silver-blue
+    "santhid": [(40, 48, 60), (98, 112, 128), (170, 184, 196)],       # santhids' knotted grey-blue body (canon)
+    "santhid_shell": [(62, 58, 52), (118, 112, 100), (176, 170, 154)],  # their gnarled shell, weathered grey (a guess)
+    "santhid_tendril": [(18, 40, 90), (50, 100, 180), (130, 180, 236)],  # their drooping blue tendrils (canon)
     "sarpenthyn": [(46, 30, 40), (116, 82, 96), (196, 164, 156)],    # sarpenthyn's mottled purple-grey flesh (a guess)
     "songling": [(60, 50, 30), (140, 116, 66), (214, 190, 128)],     # songlings' ochre peaked shells (a guess)
     "hasper": [(52, 34, 40), (112, 78, 82), (178, 150, 140)],        # haspers' dusky two-part shells (a guess)
@@ -2778,6 +2784,32 @@ _sp_rgb[14:30, 0:16][::2] = _sp_rgb[14:30, 0:16][::2] * 0.7 + np.array([200, 170
 Image.fromarray(np.concatenate([np.clip(_sp_rgb, 0, 255), np.full(_sp.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
                 "RGBA").save(os.path.join(ASSETS, "textures", "entity", "sarpenthyn.png"))
 credits.append(f"| `{NS}:sarpenthyn` (entity) | Pixel Perfection CE `slime_block.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# santhids (client/SanthidModel, 128x128): Pixel Perfection CE's basalt top, pixels shuffled, ramped to the knotted
+# grey-blue body; the shell and crown (v 30-82) darker and gnarled with weed-green flecks and small pale crystals, the
+# crystals bright, the eyes dark in paler folds, the tendrils (v 96 on) blue
+_sa = np.array(Image.open(os.path.join(TP, PPCE, "basalt_top.png")).convert("RGBA"))
+_sa = np.tile(_sa, (8, 8, 1))[:128, :128]
+_sa = np.random.default_rng(31).permutation(_sa.reshape(-1, 4)).reshape(_sa.shape)
+# softened (a 3x3 box blur) so the hide reads as folds, not speckle
+_sa_l = np.array(Image.fromarray(_sa[..., :3]).filter(ImageFilter.BoxBlur(1))).astype(float)
+_sa_rgb = _ramp(_sa_l, np.full(_sa.shape[:2], 255.0), "santhid", 0.8)
+_sa_t = _ramp(_sa_l, np.full(_sa.shape[:2], 255.0), "santhid_tendril", 0.8)
+_sa_s = _ramp(_sa_l, np.full(_sa.shape[:2], 255.0), "santhid_shell", 0.9)
+_sa_rgb[96:128, 0:16] = _sa_t[96:128, 0:16]
+_sa_rgb[30:82, 0:96] = _sa_s[30:82, 0:96]
+_rng = np.random.default_rng(37)
+_weed = np.array(Image.fromarray((_rng.random((52, 96)) < 0.18).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))) > 0
+_weed &= _rng.random((52, 96)) < 0.5
+_sa_rgb[30:82, 0:96][_weed] = _sa_rgb[30:82, 0:96][_weed] * 0.45 + np.array([84, 120, 64]) * 0.55
+_xt = _rng.random((52, 96)) < 0.015
+_sa_rgb[30:82, 0:96][_xt] = (200, 224, 236)
+_sa_rgb[60:66, 70:80] = (190, 226, 240)                                                # crystals
+_sa_rgb[82:88, 40:50] = (150, 150, 140)                                                # eye folds
+_sa_rgb[85:87, 43:45] = _sa_rgb[85:87, 46:48] = (10, 12, 16)                           # eyes
+Image.fromarray(np.concatenate([np.clip(_sa_rgb, 0, 255), np.full(_sa.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
+                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "santhid.png"))
+credits.append(f"| `{NS}:santhid` (entity) | Pixel Perfection CE `basalt_top.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # minks (client/MinkModel, 32x32): Pixel Perfection CE's dark oak log, pixels shuffled, ramped to dark brown fur;
 # the belly (body bottom, u 11-14 v 0-3 area) and chin paler, the tail darker, black eyes
@@ -3614,6 +3646,16 @@ write(os.path.join(DATA, "creature", "purelake_fish.json"), {"_comment": _small 
       "up to scatter_speed, spread over spray_degrees, and alarms every fish within alarm_radius.",
       "max_health": 2.0, "school_max": 10, "startle_radius": 4.0, "alarm_radius": 5.0, "scatter_ticks": 16,
       "scatter_speed": 0.12, "spray_degrees": 120.0})
+write(os.path.join(DATA, "creature", "santhid.json"), {"_comment": _small + " Santhids keep follow_distance beside the "
+      "nearest boat with a player in it within follow_range, and linger within linger_radius of where it left the water for "
+      "linger_ticks; a player under water within rescue_range with less than rescue_air_share of their air is taken on "
+      "its back (breathing) and swum at carry_speed to the nearest dry column within shore_search, set down within "
+      "set_down_distance; whoever kills one has bad luck for unluck_ticks.",
+      "max_health": 120.0, "movement_speed": 0.6, "armor": 14.0, "follow_range": 48.0, "follow_distance": 6.0,
+      "linger_radius": 12.0, "linger_ticks": 12000, "rescue_range": 16.0, "rescue_air_share": 0.35, "shore_search": 96,
+      "carry_speed": 0.18, "set_down_distance": 3.0, "unluck_ticks": 72000})
+lang.update({f"entity.{NS}.santhid": "Santhid", f"item.{NS}.santhid_spawn_egg": "Santhid Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "santhid_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 write(os.path.join(DATA, "creature", "sarpenthyn.json"), {"_comment": _small + " Small sarpenthyn hunt small fish "
       "within hunt_range; while a highstorm is near they grip the bed (unmoved, taking anchored_damage of any hurt).",
       "max_health": 12.0, "movement_speed": 0.9, "attack_damage": 2.0, "strike_speed": 1.3, "hunt_range": 10.0,

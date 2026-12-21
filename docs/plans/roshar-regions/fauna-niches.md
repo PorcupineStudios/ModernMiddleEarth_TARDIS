@@ -13,8 +13,9 @@ sea greatshells are free for this loop (agreed with that thread 2026-12-21). Num
 | Pack mid-predator | whitespine (`entity/Whitespine`) | tusked, a den near Hearthstone (TWoK 31) | hunts by smell, hunkers for storms | `claude/roshar-pass7-whitespines` |
 | Small schooling fish | Purelake fish (`entity/PurelakeFish`) | the lake teems with tiny fish (TWoK Interlude 1); schools scatter at footsteps (OB 92) | four school colours; a startled fish alarms its school; sneaking startles none | `claude/roshar-pass8-water-life` |
 | River predator | small sarpenthyn (`entity/Sarpenthyn`) | lump of flesh, two bulging eyes, four long tentacles, warm-blooded; commoner in the west, small ones in Jah Keved (WoR 55) | hunts small fish; grips the bed through highstorms (unmoved, quarter damage); which western biomes (Jah Keved, Rira, Babatharnam, Iri; rare in Herdaz and Kharbranth; not Shinovar, whose life is Earth's) | `claude/roshar-pass8-water-life` |
+| Sea giant, sailors' luck | santhid (`entity/Santhid`) | rare; shell like a little moving island crusted with weed and crystals, thick blue tendrils trailing deep, mighty fins, two huge eyes; luckspren round it; follows ships, waits off harbours, carried a shipwrecked Shallan to a beach (TWoK 3, WoR 1, 7) | keeps beside a crewed boat, lingers where it left the water, carries a drowning player to the nearest shore; bad luck for its killer | `claude/roshar-pass9-santhids` |
 
-Next: santhids and sea greatshells (the API rig, `api/docs/rigs.md`, for big ones), rats, larkin, scavengers,
+Next: sea greatshells (the API rig, `api/docs/rigs.md`, for big ones), rats, larkin, scavengers,
 livestock beyond chulls, ambient cremling swarms.
 
 Canon check 2026-12-21 (Fandom wiki): claims confirmed; fixes applied (scatter cited to OB 92, no sarpenthyn in

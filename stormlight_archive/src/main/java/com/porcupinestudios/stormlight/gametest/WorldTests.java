@@ -716,6 +716,42 @@ public final class WorldTests {
         helper.succeed();
     }
 
+    /** Santhids: one takes a drowning swimmer on its back, keeps them breathing and sets them down on the nearest shore. */
+    @GameTest(template = "empty", timeoutTicks = 240)
+    public static void santhidsCarryTheDrowningAshore(GameTestHelper helper) {
+        for (int x = -10; x < 16; x++) {
+            for (int z = -10; z < 22; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+                for (int y = 2; y <= 5; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), x >= 13 ? net.minecraft.world.level.block.Blocks.STONE
+                            : net.minecraft.world.level.block.Blocks.WATER);
+                }
+            }
+        }
+        var santhid = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.SANTHID.get(), new BlockPos(5, 2, 6));
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(5.5, 3, 6.5)));
+        player.setAirSupply(10);
+        helper.assertTrue(santhid.rescue(player), "the santhid found no shore or couldn't take the swimmer");
+        helper.assertTrue(santhid.getPassengers().contains(player) && player.getAirSupply() == player.getMaxAirSupply(),
+                "a rescued swimmer should ride the santhid, breathing");
+        int bankX = helper.absolutePos(new BlockPos(13, 0, 0)).getX();
+        helper.assertTrue(santhid.shore() != null && santhid.shore().getX() >= bankX, "the santhid should head for the bank: " + santhid.shore());
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!player.isPassenger(), "still carrying the swimmer");
+            helper.assertTrue(player.getX() >= bankX && player.getY() >= helper.absolutePos(new BlockPos(0, 6, 0)).getY(),
+                    "the swimmer should be set down on the bank: " + player.position());
+            // clear the pool so neighbouring tests aren't flooded
+            for (int x = -10; x < 16; x++) {
+                for (int z = -10; z < 22; z++) {
+                    for (int y = 2; y <= 5; y++) {
+                        helper.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR);
+                    }
+                }
+            }
+        });
+    }
+
     /** Songlings: each plays its own rhythm (at least three of eight beats), and one set on a rock face starts its song. */
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void songlingsKeepTheirOwnRhythm(GameTestHelper helper) {

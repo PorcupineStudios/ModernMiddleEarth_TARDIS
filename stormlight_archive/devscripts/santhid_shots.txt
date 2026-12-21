@@ -1,0 +1,27 @@
+# A santhid in open water beside a boat (entity/Santhid).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 40 210 40
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 3000
+/weather clear
+wait 200
+/fill 20 192 20 60 192 60 minecraft:stone
+/fill 20 193 20 60 199 60 minecraft:water
+/fill 20 200 20 60 206 60 minecraft:air
+/kill @e[type=!player]
+/summon stormlight_archive:santhid 40.5 197.9 42.5 {Rotation:[200f,0f],NoAI:1b}
+/summon minecraft:oak_boat 34.5 199.6 38.5 {Rotation:[200f,0f]}
+/tp @s 30.5 203.5 32.5 -35 22
+wait 100
+shot kr_santhid
+/tp @s 46.5 199.4 37.5 40 4
+wait 40
+shot kr_santhid_close
+/tp @s 40.5 195.0 31.5 0 -5
+wait 40
+shot kr_santhid_under
+quit
