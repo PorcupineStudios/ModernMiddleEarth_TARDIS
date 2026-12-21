@@ -2,7 +2,7 @@
   "type": "stormlight_archive:skybreaker_compound",
   "config": {
     "x": -36812,
-    "z": 1478,
+    "z": -822,
     "wall": {
       "Name": "minecraft:smooth_basalt"
     },

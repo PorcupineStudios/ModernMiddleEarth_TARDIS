@@ -2,8 +2,8 @@
   "type": "stormlight_archive:thaylen_city",
   "config": {
     "layout": {
-      "x": -1374,
-      "z": 27013,
+      "x": -21146,
+      "z": 23462,
       "radius": 150,
       "wall_x": 110,
       "tier_run": 18,

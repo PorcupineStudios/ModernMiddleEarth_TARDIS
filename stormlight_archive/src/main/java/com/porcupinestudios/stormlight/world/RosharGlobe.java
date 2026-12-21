@@ -35,7 +35,7 @@ public final class RosharGlobe {
     private final double[] cz = new double[CubeSphere.FACES];
 
     /**
-     * @param phiDeg longitude of face 0's centre
+     * @param phiDeg longitude of face 0's centre (the face both poles' faces join)
      * @param mapWidth, mapHeight the bundled map's size in pixels (360 degrees by 180)
      * @param kholinarX, kholinarZ Kholinar's map pixel, which becomes world 0, 0
      */
@@ -48,13 +48,15 @@ public final class RosharGlobe {
         this.mapWidth = mapWidth;
         this.mapHeight = mapHeight;
         double[] k = CubeSphere.fromLonLat(lonOfMap(kholinarX), latOfMap(kholinarZ));
-        double[] ab = cube.angles(0, k);
-        if (ab == null || Math.abs(ab[0]) > Math.PI / 4 || Math.abs(ab[1]) > Math.PI / 4) {
-            throw new IllegalArgumentException("Kholinar must lie on face 0; move cube.face0_lon_deg");
-        }
-        double x0 = -ab[0] * radius;
-        double z0 = -ab[1] * radius;
         int[] order = {0, 1, 2, -1}; // face k's place in the row, from face 0 eastwards (face 3 is west of 0)
+        int kf = cube.face(k);
+        if (kf >= 4) {
+            throw new IllegalArgumentException("Kholinar must lie on an equatorial face; move cube.face0_lon_deg");
+        }
+        double[] ab = cube.angles(kf, k);
+        // Kholinar is world 0, 0: face 0's middle is where that puts it
+        double x0 = -ab[0] * radius - order[kf] * face;
+        double z0 = -ab[1] * radius;
         for (int f = 0; f < 4; f++) {
             cx[f] = x0 + order[f] * face;
             cz[f] = z0;

@@ -16,8 +16,9 @@ import net.minecraft.util.Mth;
  * (the density at cell corners every {@value #CELL} blocks, interpolated between them as Minecraft does), over the
  * tile and {@value #MARGIN} blocks round it, and floods out from the solid rock under the chasm floors through block
  * faces; rock the flood never reaches is loose. Rock that reaches the edge of that window counts as held, since it may
- * be held up outside it, so a loose piece must lie within {@value #MARGIN} blocks of the tile to be found (the chasms'
- * loose pieces are a few blocks across). Where every column in the window only ever gets less solid going up (all of
+ * be held up outside it. Where rock that only the window's sides hold reaches into the tile, the window is widened
+ * (to {@value #MAX_MARGIN} blocks round the tile) before it is judged, so a slab that just reaches the window's edge is
+ * not taken as held. Where every column in the window only ever gets less solid going up (all of
  * the plains away from the chasms), nothing can be loose and the flood is skipped. Tiles are kept, a few hundred at a
  * time, for the current world seed.
  */
@@ -27,8 +28,8 @@ public final class LooseRock {
 
     static final int TILE = 32;
     static final int MARGIN = 16;
+    static final int MAX_MARGIN = 64;
     static final int CELL = 4;
-    private static final int WINDOW = TILE + 2 * MARGIN;
     private static final int CACHED_TILES = 512;
 
     /** One tile's loose rock: a bit per block of the tile from {@code y0} for {@code height} blocks, or none. */
@@ -87,7 +88,18 @@ public final class LooseRock {
 
     /** The rock as the game has it: {@link RosharRock} at cell corners, interpolated between them. */
     static Tile build(ShatteredPlains plains, int tx, int tz) {
+        Tile t = null;
+        for (int margin = MARGIN; t == null; margin *= 2) {
+            t = build(plains, tx, tz, margin, margin >= MAX_MARGIN);
+        }
+        return t;
+    }
+
+    /** One tile's loose rock with {@code margin} blocks round it, or null when that is too narrow to tell. */
+    private static Tile build(ShatteredPlains plains, int tx, int tz, int margin, boolean last) {
         RosharMap map = RosharMap.get();
+        final int WINDOW = TILE + 2 * margin;
+        final int MARGIN = margin;
         int ox = tx * TILE - MARGIN, oz = tz * TILE - MARGIN; // a multiple of CELL
         int corners = WINDOW / CELL + 1;
         double lowBase = Double.MAX_VALUE, highBase = -Double.MAX_VALUE;
@@ -140,6 +152,20 @@ public final class LooseRock {
             }
         }
         boolean[] held = holdUp(rock, WINDOW, height);
+        if (!last) {
+            // rock the sides hold but the ground doesn't, reaching the tile: the window may cut a loose slab, widen it
+            boolean[] grounded = holdUp(rock, WINDOW, height, false);
+            for (int y = 0; y < height; y++) {
+                for (int z = 0; z < TILE; z++) {
+                    for (int x = 0; x < TILE; x++) {
+                        int w = (y * WINDOW + z + MARGIN) * WINDOW + x + MARGIN;
+                        if (rock[w] && !grounded[w]) {
+                            return null;
+                        }
+                    }
+                }
+            }
+        }
         long[] loose = new long[(TILE * TILE * height + 63) / 64];
         boolean any = false;
         for (int y = 0; y < height; y++) {
@@ -166,6 +192,11 @@ public final class LooseRock {
      * {@code rock} is x fastest, then z, then y, {@code size} square.
      */
     public static boolean[] holdUp(boolean[] rock, int size, int height) {
+        return holdUp(rock, size, height, true);
+    }
+
+    /** {@link #holdUp(boolean[], int, int)}, with or without the window's sides holding rock. */
+    static boolean[] holdUp(boolean[] rock, int size, int height, boolean sides) {
         boolean[] held = new boolean[rock.length];
         int[] queue = new int[rock.length];
         int head = 0, tail = 0;
@@ -173,7 +204,7 @@ public final class LooseRock {
             for (int z = 0; z < size; z++) {
                 for (int x = 0; x < size; x++) {
                     int idx = (y * size + z) * size + x;
-                    boolean edge = y == 0 || x == 0 || z == 0 || x == size - 1 || z == size - 1;
+                    boolean edge = y == 0 || sides && (x == 0 || z == 0 || x == size - 1 || z == size - 1);
                     if (edge && rock[idx]) {
                         held[idx] = true;
                         queue[tail++] = idx;

@@ -371,8 +371,20 @@
     }
   },
   "cube": {
-    "_comment": "Roshar is a cube-sphere (world/RosharGlobe): the longitude of face 0's middle (Kholinar's face); the equatorial faces follow every 90 degrees east, the poles' faces lie north and south of face 0. Must match CUBE_FACE0_LON_DEG in the export.",
-    "face0_lon_deg": 67.0
+    "_comment": "Roshar is a cube-sphere (world/RosharGlobe): the longitude of face 0's middle (the face the poles' faces join, holding the most land; Kholinar is on face 1 to its east); the equatorial faces follow every 90 degrees east, the poles' faces lie north and south of face 0. Must match CUBE_FACE0_LON_DEG in the export.",
+    "face0_lon_deg": -12.0,
+    "net": {
+      "_comment": "textures/gui/map/roshar_cube.png: the painted map as the world lies, one period (it repeats every width in x). World blocks.",
+      "texture": "stormlight_archive:textures/gui/map/roshar_cube.png",
+      "min_x": -161228.8,
+      "min_z": -117290.432,
+      "width": 262144,
+      "height": 196608.0,
+      "pixels": [
+        2560,
+        1920
+      ]
+    }
   },
   "shadesmar": {
     "biomes": "shadesmar_biomes.png",

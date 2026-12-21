@@ -250,9 +250,13 @@ CREATURES = {b: [CHULL] for b in ("alethkar", "unclaimed_hills", "jah_keved", "c
 # Roshar's world is a cube-sphere (world/RosharGlobe; written to roshar_map.json as "cube"): a map pixel's world block
 # is where its point on the planet lies on the cube's faces, laid out as a cross with Kholinar at 0, 0. Keep this in
 # step with RosharGlobe.block (CubeSphereTest.theExportPlacesAsTheGameDoes holds a few of these values).
-CUBE_FACE0_LON_DEG = 67.0
+# face 0 (the one both poles' faces join, so every edge round it runs straight on in the world) centred where it holds
+# the most land and the least land lies near the edges that move players (a scan of the height map, 2026-12-21: -12
+# puts 2.8% of the land within 3000 blocks of those edges, against 8.2% at 67)
+CUBE_FACE0_LON_DEG = -12.0
 ROSHAR_MAP_W, ROSHAR_MAP_H, ROSHAR_BPP = 4096, 2337, 64
 KHOLINAR_PX = (2519.2, 1447.0)
+CUBE_NET_PIXELS = 2560  # width of the painted map laid out as the world (as wide as the painted map itself)
 
 
 def _cube_axes():
@@ -274,6 +278,20 @@ def _px_point(px, pz):
     return (math.cos(lat) * math.cos(lon), math.sin(lat), math.cos(lat) * math.sin(lon))
 
 
+def _face0_middle():
+    """World (x, z) of face 0's middle: where Kholinar, on whichever equatorial face, comes out at 0, 0."""
+    n, e, s = _cube_axes()
+    dot = lambda a, b: a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+    circ = ROSHAR_MAP_W * ROSHAR_BPP
+    radius = circ / (2 * math.pi)
+    k = _px_point(*KHOLINAR_PX)
+    kf = max(range(6), key=lambda i: dot(k, n[i]))
+    assert kf < 4, "Kholinar must lie on an equatorial face"
+    order = [0, 1, 2, -1][kf]
+    d = dot(k, n[kf])
+    return (-math.atan2(dot(k, e[kf]), d) * radius - order * circ / 4, -math.atan2(dot(k, s[kf]), d) * radius)
+
+
 def cube_block(px, pz, as_int=round):
     """World (x, z) of a Roshar map pixel on the cube-sphere (the first copy east of the seam)."""
     n, e, s = _cube_axes()
@@ -281,9 +299,7 @@ def cube_block(px, pz, as_int=round):
     circ = ROSHAR_MAP_W * ROSHAR_BPP
     radius = circ / (2 * math.pi)
     face = circ / 4
-    k = _px_point(*KHOLINAR_PX)
-    x0 = -math.atan2(dot(k, e[0]), dot(k, n[0])) * radius
-    z0 = -math.atan2(dot(k, s[0]), dot(k, n[0])) * radius
+    x0, z0 = _face0_middle()
     cx = [x0, x0 + face, x0 + 2 * face, x0 - face, x0, x0]
     cz = [z0, z0, z0, z0, z0 - face, z0 + face]
     p = _px_point(px, pz)
@@ -299,6 +315,65 @@ def cube_block(px, pz, as_int=round):
 def cube_block_of_old(x, z, as_int=round):
     """A place given in the old flat map's blocks (map pixel from Kholinar's times 64) on the cube-sphere."""
     return cube_block(x / ROSHAR_BPP + KHOLINAR_PX[0], z / ROSHAR_BPP + KHOLINAR_PX[1], as_int)
+
+
+def cube_net_rect():
+    """The world rectangle one period of Roshar's cube-sphere covers: one circumference from the seam in x, the north
+    face's top to the south face's bottom in z (min_x, min_z, width, height)."""
+    n, e, s = _cube_axes()
+    dot = lambda a, b: a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+    circ = ROSHAR_MAP_W * ROSHAR_BPP
+    radius = circ / (2 * math.pi)
+    z0 = _face0_middle()[1]
+    return -KHOLINAR_PX[0] / ROSHAR_MAP_W * circ, z0 - 1.5 * circ / 4, circ, 3 * circ / 4
+
+
+def cube_net_image(src, width):
+    """The painted map (equirectangular RGB image) laid out as the world is: one period of the cube-sphere
+    (cube_net_rect), what every column shows, faces' planes carried on past their edges as RosharGlobe.point does."""
+    n, e, s = (np.array(v, dtype=np.float64) for v in _cube_axes())
+    circ = ROSHAR_MAP_W * ROSHAR_BPP
+    radius = circ / (2 * math.pi)
+    face = circ / 4
+    min_x, min_z, w_blocks, h_blocks = cube_net_rect()
+    height = int(round(width * h_blocks / w_blocks))
+    x0, z0 = _face0_middle()
+    cx = np.array([x0, x0 + face, x0 + 2 * face, x0 - face, x0, x0])
+    cz = np.array([z0, z0, z0, z0, z0 - face, z0 + face])
+    xs = min_x + (np.arange(width) + 0.5) * w_blocks / width
+    zs = min_z + (np.arange(height) + 0.5) * h_blocks / height
+    X, Z = np.meshgrid(xs, zs)
+    best = np.full(X.shape, np.inf)
+    owner = np.zeros(X.shape, dtype=np.int8)
+    for f in range(6):  # the face a column shows: the one it is on, else the nearest (RosharGlobe.owner)
+        dx = X - cx[f]
+        dx -= circ * np.floor(dx / circ + 0.5)
+        d = np.maximum(np.abs(dx), np.abs(Z - cz[f])) - face / 2
+        d = np.where(d <= 0, -1.0, d)
+        take = d < best
+        best = np.where(take, d, best)
+        owner = np.where(take, f, owner)
+    ext = 1.2  # RosharGlobe.EXTEND
+    dx = X - cx[owner]
+    dx -= circ * np.floor(dx / circ + 0.5)
+    ta = np.tan(np.clip(dx / radius, -ext, ext))[..., None]
+    tb = np.tan(np.clip((Z - cz[owner]) / radius, -ext, ext))[..., None]
+    P = n[owner] + ta * e[owner] + tb * s[owner]
+    P /= np.linalg.norm(P, axis=-1, keepdims=True)
+    lon = np.arctan2(P[..., 2], P[..., 0])
+    lat = np.arcsin(np.clip(P[..., 1], -1, 1))
+    img = np.asarray(src.convert("RGB"))
+    sh, sw = img.shape[:2]
+    u = ((lon / (2 * math.pi) + 0.5) * sw - 0.5) % sw
+    v = np.clip((0.5 - lat / math.pi) * sh - 0.5, 0, sh - 1)
+    u0 = np.floor(u).astype(np.int64) % sw; v0 = np.floor(v).astype(np.int64)
+    fu = (u - u0)[..., None]; fv = (v - v0)[..., None]
+    u1 = (u0 + 1) % sw; v1 = np.minimum(v0 + 1, sh - 1)
+    c = (img[v0, u0] * (1 - fu) * (1 - fv) + img[v0, u1] * fu * (1 - fv) + img[v1, u0] * (1 - fu) * fv
+         + img[v1, u1] * fu * fv)
+    # past the faces' edges the ground is a face's plane carried on (reached only by looking): faded towards paper
+    c = np.where((best > 0)[..., None], c * 0.6 + np.array([226.0, 214.0, 186.0]) * 0.4, c)
+    return Image.fromarray(np.clip(c + 0.5, 0, 255).astype(np.uint8), "RGB")
 
 
 # Yeddaw's middle in world blocks: its map label (1747.4, 1690.5 px) from the origin, 64 blocks a pixel
@@ -422,8 +497,13 @@ write(os.path.join(mapdir, "roshar_map.json"), {
                   {"biome": f"{NS}:shattered_plains_crem_crust", "weight": 20},
                   {"biome": f"{NS}:shattered_plains_shalebark", "weight": 15}]},
     "rivers": RIVERS,
-    "cube": {"_comment": "Roshar is a cube-sphere (world/RosharGlobe): the longitude of face 0's middle (Kholinar's face); the equatorial faces follow every 90 degrees east, the poles' faces lie north and south of face 0. Must match CUBE_FACE0_LON_DEG in the export.",
-             "face0_lon_deg": CUBE_FACE0_LON_DEG},
+    "cube": {"_comment": "Roshar is a cube-sphere (world/RosharGlobe): the longitude of face 0's middle (the face the poles' faces join, holding the most land; Kholinar is on face 1 to its east); the equatorial faces follow every 90 degrees east, the poles' faces lie north and south of face 0. Must match CUBE_FACE0_LON_DEG in the export.",
+             "face0_lon_deg": CUBE_FACE0_LON_DEG,
+             "net": {"_comment": "textures/gui/map/roshar_cube.png: the painted map as the world lies, one period (it repeats every width in x). World blocks.",
+                     "texture": f"{NS}:textures/gui/map/roshar_cube.png",
+                     "min_x": round(cube_net_rect()[0], 3), "min_z": round(cube_net_rect()[1], 3),
+                     "width": cube_net_rect()[2], "height": cube_net_rect()[3],
+                     "pixels": [CUBE_NET_PIXELS, CUBE_NET_PIXELS * 3 // 4]}},
     "shadesmar": {"biomes": "shadesmar_biomes.png", "warp": "shadesmar_warp.bin", "obsidian_height": 3,
                   "obsidian_variation": 2, "bead_min_depth": 3, "legend": sm_legend,
                   "beyond": {"_comment": "Shadesmar doesn't wrap: band_pixels past its edges the edge's land carries on (beads become shore_biome), then biome goes on forever.",
@@ -3162,6 +3242,10 @@ for i, (c, _, _) in enumerate(SHALEBARK_KINDS):
 MAP_TEX = os.path.join(ASSETS, "textures", "gui", "map")
 os.makedirs(MAP_TEX, exist_ok=True)
 Image.open(os.path.join(GD, "roshar_parchment.jpg")).convert("RGB").save(os.path.join(MAP_TEX, "roshar.png"), optimize=True)
+# the same painted map laid out as the world is (one period of the cube-sphere, cube.net in roshar_map.json): what a
+# flat map of the world draws under its block tiles, so it lines up with the ground on every face
+cube_net_image(Image.open(os.path.join(GD, "roshar_parchment.jpg")), CUBE_NET_PIXELS).save(
+    os.path.join(MAP_TEX, "roshar_cube.png"), optimize=True)
 Image.open(os.path.join(SD, "view_sm_render.jpg")).convert("RGB").save(os.path.join(MAP_TEX, "shadesmar.png"), optimize=True)
 smv = json.load(open(os.path.join(SD, "sm_view.json")))
 # zoom powers (screen px per map px = 2^power) each kind shows between, its size, colour, and whether it is a dot

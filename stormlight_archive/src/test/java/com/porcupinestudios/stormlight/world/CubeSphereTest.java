@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  */
 final class CubeSphereTest {
     // the numbers of the bundled map: 4096 x 2337 pixels, 64 blocks a pixel, Kholinar's pixel
-    private static final RosharGlobe G = new RosharGlobe(67, 262144, 4096, 2337, 2519.2, 1447.0);
+    private static final RosharGlobe G = new RosharGlobe(-12, 262144, 4096, 2337, 2519.2, 1447.0);
 
     private static double dist(double[] a, double[] b) {
         return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]));
@@ -26,7 +26,7 @@ final class CubeSphereTest {
         double[] m = G.mapAt(0, 0);
         assertEquals(2519.2, m[0], 1e-6);
         assertEquals(1447.0, m[1], 1e-6);
-        assertEquals(0, G.owner(0, 0));
+        assertEquals(1, G.owner(0, 0)); // Kholinar is on face 1, east of the face both poles join
     }
 
     @Test
@@ -109,8 +109,8 @@ final class CubeSphereTest {
     /** tools/export_mod_data.py places cities with its own copy of the projection (cube_block): the same numbers. */
     @Test
     void theExportPlacesAsTheGameDoes() {
-        double[][] cases = {{1747.4, 1690.5, -49395.2, 12172.371}, {1969.5, 1678.2, -35180.8, 12266.909},
-                {2224.3, 1796.8, -6710.507, 27326.871}, {1500, 1455, -65228.8, 427.853}};
+        double[][] cases = {{1747.4, 1690.5, -49395.2, 10950.317}, {1969.5, 1678.2, -35180.8, 9681.532},
+                {2224.3, 1796.8, -22661.348, 18711.628}, {1500, 1455, -65228.8, 428.564}};
         for (double[] c : cases) {
             double[] b = G.blockOfMap(c[0], c[1]);
             assertEquals(c[2], b[0], 0.01);
