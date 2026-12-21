@@ -184,13 +184,20 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
      * @param neighbourWait walking, a leg that is due to lift waits while the leg in front of or behind it on the same
      *        side is in the air (as Cymaera's procedural spider does), unless it has been left this many steps behind
      *        (0 = never waits); for many-legged bodies whose neighbouring legs otherwise swing through each other
+     * @param lossShift with legs lost (cut off), how far the body moves over to the side that still has them, rig
+     *        blocks for each leg more lost on one side than the other: its weight over the legs it has left
+     * @param lossSpread with a leg lost, how far its neighbours on that side reach toward the gap it left, as a share of
+     *        the way to its rest spot: they share its load
+     * @param lossLimp with legs lost, how far the weak side drops (degrees of roll) while a leg on it is in the air,
+     *        for each leg more lost on that side: the limp
      */
     public record Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse, float wallGap,
-            float wallSplay, float wallHip, float wallFan, float neighbourWait) {
-        public static final Motion DEFAULT = new Motion(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f, 0f);
+            float wallSplay, float wallHip, float wallFan, float neighbourWait, float lossShift, float lossSpread,
+            float lossLimp) {
+        public static final Motion DEFAULT = new Motion(0f, 0f, 1f, 0f, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f);
 
         public Motion(float duty, float bodyFrequency, float bodyDamping, float bodyResponse) {
-            this(duty, bodyFrequency, bodyDamping, bodyResponse, 0f, 1f, 1f, 1f, 0f);
+            this(duty, bodyFrequency, bodyDamping, bodyResponse, 0f, 1f, 1f, 1f, 0f, 0f, 0f, 0f);
         }
 
         public static final com.mojang.serialization.MapCodec<Motion> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -202,7 +209,10 @@ public record RigDef(List<String> npcTypes, List<Integer> texture, float scale, 
                 Codec.FLOAT.optionalFieldOf("wall_splay", DEFAULT.wallSplay).forGetter(Motion::wallSplay),
                 Codec.FLOAT.optionalFieldOf("wall_hip", DEFAULT.wallHip).forGetter(Motion::wallHip),
                 Codec.FLOAT.optionalFieldOf("wall_fan", DEFAULT.wallFan).forGetter(Motion::wallFan),
-                Codec.FLOAT.optionalFieldOf("neighbour_wait", DEFAULT.neighbourWait).forGetter(Motion::neighbourWait))
+                Codec.FLOAT.optionalFieldOf("neighbour_wait", DEFAULT.neighbourWait).forGetter(Motion::neighbourWait),
+                Codec.FLOAT.optionalFieldOf("loss_shift", DEFAULT.lossShift).forGetter(Motion::lossShift),
+                Codec.FLOAT.optionalFieldOf("loss_spread", DEFAULT.lossSpread).forGetter(Motion::lossSpread),
+                Codec.FLOAT.optionalFieldOf("loss_limp", DEFAULT.lossLimp).forGetter(Motion::lossLimp))
                 .apply(i, Motion::new));
     }
 

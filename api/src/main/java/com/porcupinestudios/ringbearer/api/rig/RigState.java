@@ -194,6 +194,50 @@ public final class RigState {
     public final boolean[] cut;
 
     /** Whether leg {@code i} has lost its upper or lower bone. */
+    /** How many more legs are lost on its left (+x) than on its right: the side that lost more sags. */
+    private int lossImbalance() {
+        int n = 0;
+        for (int i = 0; i < legs.length; i++) {
+            if (legLost(i)) {
+                n += skeleton.legs[i].home().x > 0 ? 1 : -1;
+            }
+        }
+        return n;
+    }
+
+    /** The most {@link #shiftX} changes a tick (rig blocks). */
+    private static final float LOSS_EASE = 0.02f;
+
+    /**
+     * Where leg {@code i}'s rest spot moves with legs lost beside it (rig x, z added): toward each lost leg next to it on
+     * its side, {@code loss_spread} of the way, so the legs left share the gap's load.
+     */
+    private Vector3d lossReach(int i, float spread) {
+        Vector3d d = new Vector3d();
+        if (spread <= 0 || legLost(i)) {
+            return d;
+        }
+        RigSkeleton.Leg me = skeleton.legs[i];
+        float side = Math.signum(me.home().x);
+        for (int j = 0; j < legs.length; j++) {
+            if (j == i || !legLost(j) || Math.signum(skeleton.legs[j].home().x) != side) {
+                continue;
+            }
+            // only its neighbours: no leg of its side stands between them
+            float zj = skeleton.legs[j].home().z;
+            boolean between = false;
+            for (int k = 0; k < legs.length && !between; k++) {
+                float zk = skeleton.legs[k].home().z;
+                between = k != i && k != j && !legLost(k) && Math.signum(skeleton.legs[k].home().x) == side
+                        && (zk - me.home().z) * (zk - zj) < 0;
+            }
+            if (!between) {
+                d.add(0, 0, (zj - me.home().z) * spread);
+            }
+        }
+        return d;
+    }
+
     public boolean legLost(int i) {
         RigSkeleton.Leg leg = skeleton.legs[i];
         return cut[leg.upper()] || cut[leg.lower()];
@@ -269,6 +313,10 @@ public final class RigState {
         prevPitch = pitch;
         prevRoll = roll;
         prevWalk = walk;
+        prevShiftX = shiftX;
+        // legs lost: the weight goes over the side that still has them, eased (a cut leg doesn't move it at once)
+        float lean = -lossImbalance() * g.motion().lossShift();
+        shiftX += clamp(lean - shiftX, LOSS_EASE);
         for (LegState l : legs) {
             l.prev.set(l.foot);
         }
@@ -305,7 +353,8 @@ public final class RigState {
         for (int i = 0; i < legs.length; i++) {
             RigSkeleton.Leg leg = skeleton.legs[i];
             // on a body that bends (a following chain carries the leg), the rest spot turns with its segment
-            Vector3d rest = bend(i).transformPosition(new Vector3d(leg.home().x, 0, leg.home().z));
+            Vector3d reachOver = lossReach(i, g.motion().lossSpread());
+            Vector3d rest = bend(i).transformPosition(new Vector3d(leg.home().x + reachOver.x, 0, leg.home().z + reachOver.z));
             // turned with the body's tilt and laid flat: a body pitched and rolled over (180 and 180 after going over
             // a roof's edge, which is upright but facing back along its yaw) had its feet's spots worked out unturned,
             // in front of it and on the wrong sides, and its legs reached across under it
@@ -911,7 +960,7 @@ public final class RigState {
     private Matrix4d drawnHip(int i) {
         org.joml.Vector3f c = skeleton.tiltCentre;
         return new Matrix4d(tickWorld)
-                .translate(standoffDir.x * standoff, lift + standoffDir.y * standoff, standoffDir.z * standoff)
+                .translate(standoffDir.x * standoff + shiftX, lift + standoffDir.y * standoff, standoffDir.z * standoff)
                 .translate(c.x, c.y, c.z).rotateX(-pitch - tickTiltPitch).rotateZ(roll + tickTiltRoll)
                 .translate(-c.x, -c.y, -c.z).mul(bend(i));
     }
@@ -1320,11 +1369,28 @@ public final class RigState {
         if (nl > 0 && nr > 0 && sk.leftRightX > 0.1f) {
             wantRoll = (float) Math.atan2(left / nl - right / nr, sk.leftRightX);
         }
+        // the limp: the side that lost more legs drops while a leg on it is in the air
+        int weak = lossImbalance();
+        if (weak != 0 && g.motion().lossLimp() > 0) {
+            // as much as the leg in the air most is through its swing (a sine over the step, so the drop and the
+            // rise are gentle: an on and off drop snapped the knees)
+            float up = 0;
+            for (int i = 0; i < n; i++) {
+                if (legs[i].stepping && !legLost(i) && Math.signum(sk.legs[i].home().x) == Math.signum(weak)) {
+                    up = Math.max(up, (float) Math.sin(Math.PI * Math.max(0, Math.min(1, legs[i].t))));
+                }
+            }
+            wantRoll -= Math.signum(weak) * up * (float) Math.toRadians(g.motion().lossLimp() * Math.abs(weak));
+        }
         thump *= 0.55f;
         lift = liftSpring.tick(wantLift - thump);
         pitch = clamp(pitchSpring.tick(clamp(wantPitch, max)), max * 1.25f);
         roll = clamp(rollSpring.tick(clamp(wantRoll, max)), max * 1.25f);
     }
+
+    /** With legs lost: how far the body has moved over toward the side that still has them (rig x, rig blocks). */
+    public float shiftX;
+    public float prevShiftX;
 
     /** Held off the wall it climbs: how far (rig blocks), last tick, and which way (rig space). */
     public float standoff;
@@ -1334,7 +1400,7 @@ public final class RigState {
     /** The body's tilted frame (as RigPose draws it at rest), world blocks. */
     private Matrix4d bodyFrame(Body body) {
         Vector3f k = skeleton.tiltCentre;
-        return toWorld(body).translate(standoffDir.x * standoff, lift + standoffDir.y * standoff, standoffDir.z * standoff)
+        return toWorld(body).translate(standoffDir.x * standoff + shiftX, lift + standoffDir.y * standoff, standoffDir.z * standoff)
                 .translate(k.x, k.y, k.z)
                 .rotateX(-pitch - body.tiltPitch).rotateZ(roll + body.tiltRoll).translate(-k.x, -k.y, -k.z);
     }

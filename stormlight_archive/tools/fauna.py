@@ -983,7 +983,10 @@ def chasmfiend_rig(r, legs):
         "gait": {"step_distance": 0.75, "step_ticks": 8, "step_height": 0.45, "lead": 4, "reach_up": 1.6,
                  "reach_down": 2.4, "max_tilt": 16, "body_spring": 0.18, "heavy": 0.8, "stomp": 8, "overlap": 0.5,
                  "brace": 3.6, "brace_rise": 0.35, "brace_lift": -1.0, "climb_tilt": 30,
-                 "wall_gap": 0.5, "wall_splay": 1.2, "wall_hip": 0.6, "wall_fan": 1.5},
+                 "wall_gap": 0.5, "wall_splay": 1.2, "wall_hip": 0.6, "wall_fan": 1.5,
+                 # legs cut off: its weight goes over the side that has them, the neighbours of a gap reach into it,
+                 # and the weak side dips a little as a leg on it swings (more dip snapped the knees)
+                 "loss_shift": 0.12, "loss_spread": 0.35, "loss_limp": 1},
         "sways": sways,
         "chains": [{"bones": ["midbody", "hindbody", "abdomen1", "abdomen2", "abdomen3", "abdomen4", "abdomen5",
                               "telson"],

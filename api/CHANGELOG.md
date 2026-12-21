@@ -7,6 +7,8 @@ All notable changes to this mod. Format: [Keep a Changelog](https://keepachangel
 First release (0.1.0) in development. Nothing has been released yet.
 
 ### Added
+- Losing legs changes how a rig stands and walks (gait `loss_shift`, `loss_spread`, `loss_limp`): its body moves over
+  the side that still has legs, the legs beside a gap reach into it, and the weak side dips as a leg on it swings.
 - A rig may have up to 96 parts (was 32), for hitboxes along every limb.
 - Following chains (a tail) follow the leader in 3D and on walls: each joint is pulled toward where it was, up and
   down too, so a tail trails over the boulders it passed and back down the rock it climbed, bending at most 0.7 radians

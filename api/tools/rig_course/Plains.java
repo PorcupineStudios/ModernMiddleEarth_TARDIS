@@ -500,10 +500,10 @@ public class Plains {
         shots.add(new Shot("Head first down a cliff", "Levelling out on the chasm floor", levelOut(85), v(24, 4, 6), false, true));
         if (System.getenv("NO_CUTS") == null) {
             String cutSub = "Two left legs and its left great claw cut off: stumps tucked, it lists and walks on slower";
-            shots.add(new Shot("Limbs cut off", cutSub, sever("shin2_left", "shin3_left", "forearm_upper_left"), v(-2, 10, 21), false, true));
-            shots.add(new Shot("Limbs cut off", cutSub, move(0, 0, 0.05, -10, false, q -> { if (q.z < 69.5) return false; q.gravity = true; return true; }), v(-2, 10, 21), false, true)); // off the cliff's foot first
-            shots.add(new Shot("Limbs cut off", cutSub, walkTo(58, 69.5, walk * 0.75f), v(-2, 10, 21), false, true));
-            shots.add(new Shot("Limbs cut off", cutSub, walkTo(47, 69.5, walk * 0.75f), v(-2, 10, 21), false, true));
+            shots.add(new Shot("Limbs cut off", cutSub, sever("shin2_left", "shin3_left", "forearm_upper_left"), CAMV != null ? CAMV : v(-2, 10, 21), false, true));
+            shots.add(new Shot("Limbs cut off", cutSub, move(0, 0, 0.05, -10, false, q -> { if (q.z < 69.5) return false; q.gravity = true; return true; }), CAMV != null ? CAMV : v(-2, 10, 21), false, true)); // off the cliff's foot first
+            shots.add(new Shot("Limbs cut off", cutSub, walkTo(58, 69.5, walk * 0.75f), CAMV != null ? CAMV : v(-2, 10, 21), false, true));
+            shots.add(new Shot("Limbs cut off", cutSub, walkTo(47, 69.5, walk * 0.75f), CAMV != null ? CAMV : v(-2, 10, 21), false, true));
         }
 
         if (curve) {

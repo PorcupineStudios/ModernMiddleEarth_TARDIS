@@ -146,6 +146,11 @@ the seat), `feet` (model px the feet move: x away from the middle, z forward whe
 - `flinch`: a hit on one of the rig's parts jerks that part's bone back (and `body_bone` a little), on top of
   anything else. `RiggedNpc.lastPartHit(within)` says which part was hit (a boss's weak spots).
 - `RiggedNpc.bonePoint(bone, x, y, z)`: where a point of a bone is in the world now (the grab's hand).
+- Legs lost (2026-12-20): gait `loss_shift` moves the body over the side that still has legs (rig blocks per leg of
+  difference, eased 0.02 a tick), `loss_spread` moves the rest spots of a gap's neighbours toward it (a share of the
+  way; without it the knees snapped three times as often after a cut), `loss_limp` drops the weak side by up to that
+  many degrees a leg of difference as one of its legs swings (a sine over the step; 4 degrees doubled the knee snaps,
+  1 is used). The chasmfiend's game-side list (`limp_roll`) still tilts the whole entity on top.
 - Hitboxes along limbs (2026-12-20): a part box can't turn, so a slanted limb gets a stair of small boxes along it, all
   named for the limb they belong to (`fauna.py` `Rig.limb_boxes`; the Ender Dragon's way). The chasmfiend has 83: every
   leg's thigh (`thigh_N_side`) and shin (`legs_N_side`), each claw's upper arm, forearm and pincer. `ChasmfiendFight`

@@ -6393,7 +6393,10 @@
   "wall_gap": 0.5,
   "wall_splay": 1.2,
   "wall_hip": 0.6,
-  "wall_fan": 1.5
+  "wall_fan": 1.5,
+  "loss_shift": 0.12,
+  "loss_spread": 0.35,
+  "loss_limp": 1
  },
  "sways": [
   {
