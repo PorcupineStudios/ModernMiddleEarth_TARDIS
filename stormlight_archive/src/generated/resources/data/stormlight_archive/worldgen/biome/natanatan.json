@@ -32,7 +32,7 @@
       },
       {
         "type": "stormlight_archive:whitespine",
-        "weight": 2,
+        "weight": 1,
         "minCount": 1,
         "maxCount": 4
       }

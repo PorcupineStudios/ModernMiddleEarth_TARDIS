@@ -267,8 +267,8 @@ public class Whitespine extends PathfinderMob implements RigHost {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
             @Nullable SpawnGroupData data) {
         SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data);
-        double lo = num("scale_min", 0.85);
-        double hi = num("scale_max", 1.15);
+        double lo = num("scale_min", 0.75);
+        double hi = num("scale_max", 1.0);
         getAttribute(Attributes.SCALE).setBaseValue(lo + random.nextDouble() * (hi - lo));
         setHealth(getMaxHealth());
         refreshDimensions();
@@ -463,13 +463,13 @@ public class Whitespine extends PathfinderMob implements RigHost {
 
     /** The mood a strength-to-threat ratio gives (the bands from the tuning). */
     public Mood moodFor(double ratio) {
-        if (ratio < num("avoid_ratio", 0.5)) {
+        if (ratio < num("avoid_ratio", 0.25)) {
             return Mood.FLEE;
         }
-        if (ratio < num("harass_ratio", 0.9)) {
+        if (ratio < num("harass_ratio", 0.7)) {
             return Mood.STALK;
         }
-        if (ratio < num("assault_ratio", 1.6)) {
+        if (ratio < num("assault_ratio", 1.3)) {
             return Mood.HARASS;
         }
         return Mood.ASSAULT;
@@ -723,15 +723,19 @@ public class Whitespine extends PathfinderMob implements RigHost {
             }
             return;
         }
-        boolean still = !rig.seated() && getTarget() == null;
+        // resting at the den doesn't count; lying down because it is penned does
+        boolean still = getTarget() == null && (!rig.seated() || penTicks > 0);
         if (!still || position().distanceTo(penAnchor) > num("pen_radius", 5)) {
             penAnchor = position();
             penTicks = 0;
             return;
         }
         penTicks += isLeashed() ? 40 : 20;
-        if (penTicks >= ticks("pen_ticks", 6000)) {
+        int need = ticks("pen_ticks", 6000);
+        if (penTicks >= need) {
             goDormant();
+        } else if (penTicks >= need * num("pen_lie_share", 0.5) && !rig.seated()) {
+            rig.setSeated(true, getYRot()); // canon: first it lies still, eyes closed; then the shell grows
         }
     }
 

@@ -1385,6 +1385,11 @@ def whitespine():
     r.abox("jaw", head + (-9, 5, -19.5), (18, 4.5, 16), "belly")
     r.abox("jaw", head + (-8.5, 4.2, -19.5), (17, 1, 14), "teeth")
     r.abox("head", head + (-8.5, 7.6, -19.5), (17, 1, 14), "teeth")
+    # canon: the white spines begin on the head: a short crest over the brow and the neck, raked back
+    for name, par, base, hgt in (("crest_head", "head", head + np.array([0, -8.5, -10]), 4),
+                                 ("crest_neck", "neck", np.array([0, -10.5, -31]), 5.5)):
+        r.limb(name, par, base, base + np.array([0, -hgt, hgt * 0.7]), 2.0, 1.5, role="spine", taper=1.0)
+    spines[:0] = ["crest_head", "crest_neck"]
     # two pairs of tusks on the upper jaw, pointing down; and sharpened mandibles closing in from the corners
     tusks = []
     for pair, (z, L) in (("front", (-18.5, 11)), ("back", (-12.5, 9))):
@@ -1670,8 +1675,8 @@ STATS = {  # attributes, read at startup (entity/CreatureStats)
     "chasmfiend": {"max_health": 600.0, "movement_speed": 0.2, "attack_damage": 24.0, "armor": 18.0,
                    "armor_toughness": 8.0, "follow_range": 48.0, "step_height": 1.0},
     "skyeel": {"max_health": 10.0, "movement_speed": 0.18, "flying_speed": 0.45, "attack_damage": 6.0},
-    # as big as a horse, armoured across the back: a match for one armed man, and they come in dens
-    "whitespine": {"max_health": 40.0, "movement_speed": 0.27, "attack_damage": 7.0, "armor": 7.0,
+    # as big as a horse, armoured across the back: one can kill several armed men (canon), and they come in dens
+    "whitespine": {"max_health": 50.0, "movement_speed": 0.27, "attack_damage": 8.0, "armor": 7.0,
                    "knockback_resistance": 0.5, "follow_range": 40.0, "step_height": 1.1},
 }
 TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game ticks (20 a second, 1000 an hour)
@@ -1721,14 +1726,14 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         "range": 28, "soar_min": 5, "soar_max": 16, "soar_speed": 1.0, "storm_sense_ticks": 1800,
         "shelter_radius": 32},
     "whitespine": {
-        "scale_min": 0.85, "scale_max": 1.15,
+        "scale_min": 0.75, "scale_max": 1.0,  # canon: as big as a horse (2.7 to 3.6 blocks, tail and all)
         # the pack: one leader (the strongest), up to pack_max, round one den
         "pack_radius": 32, "pack_max": 6, "join_radius": 24, "rally_radius": 20,
         # the reckoning: strength (health share x scale^2 x tusks, tusk_strength the tusks' share) over threat
         # (health/20 x (1 + armour x armor_threat) x (1 + (attack - 1) x weapon_threat), friends near add ally_threat
         # each, beasts weigh beast_threat); the bands it falls in: flee, stalk, harass, assault
         "tusk_strength": 0.35, "armor_threat": 0.05, "weapon_threat": 0.12, "ally_radius": 10, "ally_threat": 0.8,
-        "beast_threat": 0.5, "avoid_ratio": 0.5, "harass_ratio": 0.9, "assault_ratio": 1.6, "mood_hold_ticks": 40,
+        "beast_threat": 0.5, "avoid_ratio": 0.25, "harass_ratio": 0.7, "assault_ratio": 1.3, "mood_hold_ticks": 40,
         # what spurs and checks them
         "den_radius": 12, "den_boldness": 1.6, "hunger_boldness": 0.3, "night_boldness": 1.15,
         "wounded_boldness": 1.3, "provoked_boldness": 1.2, "provoked_ticks": 400, "blind_boldness": 0.8,
@@ -1756,8 +1761,9 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         # more tusk in it); the dead drop theirs
         "tusk_break_chance": 0.12, "wound_ticks": 600, "wound_bleed_ticks": 50, "wound_bleed_damage": 1.0,
         "tusk_drop_chance": 0.75,
-        # dormancy: still within pen_radius for pen_ticks (leashed counts double), it goes dormant in a shell
-        "pen_radius": 5, "pen_ticks": 6000, "dormant_armor": 14, "dormant_damage": 0.25},
+        # dormancy: still within pen_radius for pen_ticks (leashed counts double), it goes dormant in a shell; it lies
+        # down first, pen_lie_share of the way there
+        "pen_radius": 5, "pen_ticks": 6000, "pen_lie_share": 0.5, "dormant_armor": 14, "dormant_damage": 0.25},
 }
 
 

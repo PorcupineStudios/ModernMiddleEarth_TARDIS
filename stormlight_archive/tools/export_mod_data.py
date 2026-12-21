@@ -1704,11 +1704,10 @@ AXEHOUND = (f"{NS}:axehound", 2, 3, 5)
 for _b in ("alethkar", "unclaimed_hills", "jah_keved", "central_highlands", "northern_highlands", "natanatan",
            "marat_steppe", "iri_plains", "herdaz_crags", "shattered_plains", "shattered_plains_rockbud_fields"):
     CREATURES[_b] = list(CREATURES.get(_b, [])) + [AXEHOUND]
-# whitespines: dens of one to four in the eastern hills (canon: Alethkar and the hills by the Shattered Plains; the
-# rest our guess); a group spawn shares one den and one leader (entity/fauna/Whitespine)
-WHITESPINE = (f"{NS}:whitespine", 2, 1, 4)
-for _b in ("alethkar", "unclaimed_hills", "natanatan", "northern_highlands", "jah_keved"):
-    CREATURES[_b] = list(CREATURES.get(_b, [])) + [WHITESPINE]
+# whitespines: dens of one to four (canon places them only in Alethkar; the wild hills next to it our guess, so
+# fewer); a group spawn shares one den and one leader (entity/fauna/Whitespine)
+for _b, _w in (("alethkar", 3), ("unclaimed_hills", 2), ("natanatan", 1)):
+    CREATURES[_b] = list(CREATURES.get(_b, [])) + [(f"{NS}:whitespine", _w, 1, 4)]
 SKYEEL = (f"{NS}:skyeel", 10, 2, 4)
 AMBIENT = {b: [SKYEEL] for b in ("kharbranth_cliffs", "reshi_coast", "reshi_isles", "steen_coast", "shallow_sea",
                                  "uncharted_isles", "thaylen_highlands")}

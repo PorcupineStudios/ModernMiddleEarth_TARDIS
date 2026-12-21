@@ -78,13 +78,13 @@ public final class WhitespineTests {
                 helper.assertTrue(w.den() != null && w.den().equals(l.den()), "two dens in one pack");
             }
             helper.assertTrue(l.pack().size() == 3, "pack of " + l.pack().size());
-            helper.assertTrue(den.get(0).getMaxHealth() == 40f, "whitespine health " + den.get(0).getMaxHealth());
+            helper.assertTrue(den.get(0).getMaxHealth() == 50f, "whitespine health " + den.get(0).getMaxHealth());
         });
     }
 
     /**
-     * Against one player in iron (armour 15, a sword's 6 attack): one whitespine flees, two stalk, three harass, five
-     * attack outright; against the same player unarmed one alone already harasses.
+     * Against one player in iron (armour 15, a sword's 6 attack): one whitespine only stalks, two or three harass,
+     * four or more attack outright; against the same player unarmed one alone already harasses; the lowest band flees.
      */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void aBiggerPackDaresMore(GameTestHelper helper) {
@@ -96,8 +96,8 @@ public final class WhitespineTests {
         Player bare = helper.makeMockPlayer(GameType.SURVIVAL);
         bare.moveTo(helper.absoluteVec(new Vec3(7, 2, 40)));
         List<Whitespine> den = den(helper, 5, new BlockPos(7, 2, 3), true);
-        Whitespine.Mood[] want = {Whitespine.Mood.FLEE, Whitespine.Mood.STALK, Whitespine.Mood.HARASS,
-                Whitespine.Mood.HARASS, Whitespine.Mood.ASSAULT};
+        Whitespine.Mood[] want = {Whitespine.Mood.STALK, Whitespine.Mood.HARASS, Whitespine.Mood.HARASS,
+                Whitespine.Mood.ASSAULT, Whitespine.Mood.ASSAULT};
         helper.runAfterDelay(2, () -> {
             Whitespine l = den.get(0);
             double last = 0;
@@ -112,6 +112,7 @@ public final class WhitespineTests {
                     den.get(n - 1).discard();
                 }
             }
+            helper.assertTrue(l.moodFor(0.2) == Whitespine.Mood.FLEE, "the flee band");
             helper.assertTrue(l.moodFor(l.ratioAgainst(bare)) == Whitespine.Mood.HARASS,
                     "one alone against an unarmed player: " + l.moodFor(l.ratioAgainst(bare)));
             helper.succeed();
