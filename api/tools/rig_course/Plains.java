@@ -307,6 +307,7 @@ public class Plains {
         float su = skin.getWidth() / (float) tw, sv = skin.getHeight() / (float) th;
         for (int bi = 0; bi < f.sk.count; bi++) {
             if (HIDE != null && f.sk.names[bi].matches(HIDE)) continue;
+            if (f.state.cut[bi]) continue; // a severed bone (a limb, a carapace plate) isn't drawn, as RigRenderer
             Matrix4f m = new Matrix4f(world).mul(f.pose.bones[bi]).scale(1 / 16f, -1 / 16f, -1 / 16f);
             for (RigDef.Cube c : f.sk.bones[bi].cubes()) {
                 float g = c.inflate();
@@ -532,7 +533,7 @@ public class Plains {
         }
         Files.createDirectories(Path.of(out));
         Fiend f = new Fiend(sk, 0.8f);
-        if (curve) { f.x = 24; f.z = 29; f.yaw = -68; } else if (System.getenv("LEAP") != null) { f.x = 60; f.z = 54; f.yaw = 0; f.y = 70; } else { f.x = 122; f.z = 70; f.yaw = 90; }
+        if (curve) { f.x = 24; f.z = 29; f.yaw = -68; } else if (System.getenv("LEAP") != null) { f.x = 60; f.z = 54; f.yaw = 0; f.y = 70; } else if (System.getenv("PLATES") != null) { f.x = 60; f.z = 54; f.yaw = 180; f.y = 70; } else { f.x = 122; f.z = 70; f.yaw = 90; }
         f.y = f.groundUnder();
         f.begin(); f.end(); f.begin(); f.end();
         float walk = 0.2f;
@@ -565,6 +566,15 @@ public class Plains {
         }
         }
 
+        if (System.getenv("PLATES") != null) { // its carapace whole, then plates torn off, then burned away: the flesh under
+            shots.clear();
+            Vector3f near = CAMV != null ? CAMV : v(9, 7, 9);
+            shots.add(new Shot("Carapace whole", "Nine plates over its body segments, each with its own health", walkTo(60, 47, walk * 0.5f), near, false));
+            shots.add(new Shot("Plates torn off", "Shell, back and head plates cracked off: the soft flesh under is its weak spot (3x damage)", sever("plate_thorax", "plate_midbody", "plate_head"), near, false));
+            shots.add(new Shot("Plates torn off", "Shell, back and head plates cracked off: the soft flesh under is its weak spot (3x damage)", walkTo(60, 40, walk * 0.5f), near, false));
+            shots.add(new Shot("Burned away", "Fire chars every plate: the whole carapace gone", sever("plate_forebody", "plate_hindbody", "plate_abdomen1", "plate_abdomen2", "plate_abdomen3", "plate_abdomen4"), near, false));
+            shots.add(new Shot("Burned away", "Fire chars every plate: the whole carapace gone", walkTo(60, 33, walk * 0.5f), near, false));
+        }
         if (System.getenv("LEAP") != null) { // across the long chasm, back onto its far wall, and off the wall onto the floor
             shots.clear();
             double gapS = WALL_GAP * f.scale;
