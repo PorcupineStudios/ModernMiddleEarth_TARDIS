@@ -3197,6 +3197,89 @@ for _i, (name, form) in enumerate(sorted(FOLIAGE.items())):
     Image.fromarray(_im, "RGBA").save(os.path.join(tex, name + ".png"))
     if name in FOLDING:
         Image.fromarray(_fol_folded(form, _im), "RGBA").save(os.path.join(tex, name + "_folded.png"))
+# ------------------------------------------------------------------ small plants redrawn (pass 29)
+# Same reason as the foliage: these grew from recoloured vanilla silhouettes (fern, lily of the valley, oxeye daisy,
+# grass), which read as vanilla plants dyed. Each is redrawn here as its own shape, from canon where canon describes it:
+#   knobweed:   thin rigid stalks, knobbed, topped with delicate fronds that pull into the stem (TWoK 23)
+#   blackbane:  narrow dark leaves whose points split in three, a trefoil prong (TWoK 2, 11)
+#   frillbloom: ruffled frills on short stalks (ours: the frills fold shut, block/RetractingPlantBlock)
+#   winterwort: a low rosette of thick pale spoon leaves round a bead spike (ours)
+#   goldgrass:  curved gold blades out of a dark burrow mouth, ready to pull in (Rosharan grass, ours for Iri)
+#   bellbloom:  a grey stalk hung with pale shell-like bells (ours)
+def _plant_canvas():
+    return np.zeros((16, 16, 4), np.uint8)
+def _pp(im, ramp, x, y, t):
+    x, y = int(round(x)), int(round(y))
+    if 0 <= x < 16 and 0 <= y < 16:
+        im[y, x] = (*np.clip(_fol_colour(ramp, t), 0, 255).astype(int), 255)
+def _line(im, ramp, x0, y0, x1, y1, t0, t1=None):
+    n = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 1
+    for i in range(n + 1):
+        f = i / n
+        _pp(im, ramp, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, t0 if t1 is None else t0 + (t1 - t0) * f)
+def _draw_knobweed(r):
+    im = _plant_canvas()
+    for x, top in ((4, 3), (7, 1), (10, 4), (12, 6)):
+        _line(im, r, x, 15, x, top + 2, 0.3, 0.5)
+        for ky in range(top + 5, 15, 4):                        # knobs along the stalk
+            _pp(im, r, x - 1, ky, 0.25); _pp(im, r, x + 1, ky, 0.35)
+        for dx, dy in ((-2, -2), (-1, -2), (0, -2), (1, -2), (2, -2), (-2, -1), (2, -1)):   # the frond fan
+            _line(im, r, x, top + 2, x + dx, top + 2 + dy, 0.75, 0.95)
+    return im
+def _draw_blackbane(r):
+    im = _plant_canvas()
+    for bx, tx, ty in ((7, 3, 2), (8, 8, 0), (8, 12, 3), (7, 5, 6)):
+        _line(im, r, bx, 15, tx, ty + 2, 0.25, 0.6)
+        _line(im, r, bx + 1, 15, tx + 1, ty + 2, 0.15, 0.4)
+        for dx in (-1, 0, 1):                                    # the trefoil prong
+            _line(im, r, tx + 0.5, ty + 2, tx + 0.5 + dx * 1.5, ty + (0 if dx == 0 else 1), 0.7)
+    return im
+def _draw_frillbloom(r):
+    im = _plant_canvas()
+    for cx, cy, w in ((5, 6, 4), (11, 8, 3)):
+        _line(im, r, cx, 15, cx, cy + 2, 0.2, 0.35)
+        for dx in range(-w, w + 1):
+            wave = (dx % 2)
+            top = cy - 1 - int(1.5 * (1 - abs(dx) / (w + 1))) - wave
+            for y in range(top, cy + 2):
+                _pp(im, r, cx + dx, y, 0.95 - 0.5 * (y - top) / 3 - 0.25 * wave)
+    return im
+def _draw_winterwort(r):
+    im = _plant_canvas()
+    for x0, x1 in ((1, 6), (10, 15), (3, 7), (9, 13)):
+        y = 14 if x0 in (1, 10) else 12
+        for x in range(x0, x1 + 1):
+            _pp(im, r, x, y, 0.5); _pp(im, r, x, y + 1, 0.3)
+            if x in (x0, x1) or (x0 + x1) // 2 == x:
+                _pp(im, r, x, y - 1, 0.85)
+    _line(im, r, 8, 15, 8, 5, 0.4, 0.6)
+    for y in range(5, 12, 2):
+        _pp(im, r, 7, y, 0.95); _pp(im, r, 9, y + 1, 0.9)
+    return im
+def _draw_goldgrass(r):
+    im = _plant_canvas()
+    for x in range(5, 11):
+        _pp(im, r, x, 15, 0.0)
+    for bx, tx, ty in ((6, 1, 4), (7, 4, 1), (8, 9, 0), (9, 13, 3), (7, 2, 8), (9, 14, 7), (8, 7, 3)):
+        mx = (bx + tx) / 2 + (1 if tx > bx else -1)
+        _line(im, r, bx, 14, mx, (14 + ty) / 2, 0.35, 0.6)
+        _line(im, r, mx, (14 + ty) / 2, tx, ty, 0.6, 0.95)
+    return im
+def _draw_bellbloom(r):
+    im = _plant_canvas()
+    _line(im, r, 8, 15, 8, 2, 0.2, 0.3)
+    _line(im, r, 8, 3, 12, 2, 0.3); _line(im, r, 8, 6, 4, 5, 0.3); _line(im, r, 8, 9, 12, 8, 0.3)
+    for bx, by in ((12, 3), (4, 6), (12, 9), (8, 3)):
+        for dy in range(3):
+            for dx in range(-1 - (dy > 0), 2 + (dy > 0)):
+                _pp(im, r, bx + dx, by + dy, 0.95 - 0.2 * dy - 0.15 * (dx < 0))
+    return im
+PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom}
+for name, draw in PLANT_DRAW.items():
+    Image.fromarray(draw(THIRD_PARTY[name][2]["ramp"]), "RGBA").save(os.path.join(tex, name + ".png"))
+credits[:] = [c for c in credits if not any(c.startswith(f"| `{NS}:{n}` |") for n in PLANT_DRAW)]
+credits.extend(f"| `{NS}:{n}` | drawn by tools/export_mod_data.py | this project |" for n in sorted(PLANT_DRAW))
 _bo = np.zeros((16, 16, 4), np.uint8)
 _bo_rnd = np.random.default_rng(9200)
 for _y in range(16):

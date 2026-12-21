@@ -24,3 +24,16 @@ GameTest: RegionTests.rosharFoliageIsNeverALeafCube. Shots: devscripts/foliage_s
 
 Pass 28: banners all point west, the lee of storms that come from the east (no facing state needed, since highstorms
 always blow east to west), and breachtree pads carry white cotton bolls.
+
+## Small plants redrawn (pass 29)
+Six small plants were recoloured vanilla silhouettes: frillbloom (fern), blackbane (fern), knobweed and bellbloom
+(lily of the valley), winterwort (oxeye daisy) and goldgrass (grass). Each now has its own drawn shape:
+- Knobweed: rigid knobbed stalks, each with a frond fan on top (TWoK 23).
+- Blackbane: narrow dark leaves ending in a three-way prong (TWoK 2, 11).
+- Frillbloom: ruffled frills on short stalks.
+- Winterwort: a low rosette round a spike of beads.
+- Goldgrass: curved blades growing out of a dark burrow mouth.
+- Bellbloom: a grey stalk with pale bells shaped like shells.
+
+The last four are our own designs. Still from vanilla shapes: longroot and fourleaf (crop stages), truthberry, Eyes of
+Ishi and frostleaf (berry bushes), marat grain (wheat), the glass ferns (large fern), and the coral-shaped plants.
