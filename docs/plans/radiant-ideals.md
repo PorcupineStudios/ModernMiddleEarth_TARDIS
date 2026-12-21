@@ -5,6 +5,9 @@ How a player bonds a spren and grows into a Knight Radiant on Roshar. This fills
 first (nor, 2026-12-21), then the Dustbringers' Surges; the other orders follow the same frame and get their own
 sections later.
 
+> **Work in progress.** nor will change this design as play-testing goes. If nor says something that disagrees with
+> this doc, trust nor over the doc and update it.
+
 ## The rules for every order
 - **A bond is a spren, not a class.** The player meets a spren of one order and earns its interest before any oath.
   The spren is a companion entity (Syl-sized, follows the player, talks), and the bond lives in the player's saved data
@@ -61,8 +64,19 @@ Canon notes:
 - Squires drew Stormlight once Kaladin had sworn the Third Ideal (*Oathbringer*).
 - The Fifth Ideal's exact words should be checked against *Wind and Truth* (chapter 139) before they go in game text.
 
-## Dustbringers (Surges designed; Ideals to come)
-Ashspren; Division and Abrasion. Ideals and quests are still to be designed; these are the Surges (nor, 2026-12-21).
+## Dustbringers (work in progress)
+Ashspren; Division and Abrasion. Their theme is control of a destructive power. The Ideals below were agreed with nor
+on 2026-12-21 as a work in progress (nor's later word overrides them). The wording is the game's own, not the books'.
+
+| Ideal | Words | Unlocks |
+|---|---|---|
+| 1 | The shared First Ideal | Breathe in Stormlight |
+| 2 | "I will master the power I hold" | Abrasion and basic Division, with a real risk of scorching yourself and what's near you if you lose control |
+| 3 | "I will answer for what I destroy" | Shardblade and better control; its quest is to repair the harm you caused |
+| 4 | "I will destroy only what must be destroyed" | Shardplate and precise Division (burn away one plate or one block cleanly) |
+| 5 | "I will be the master of my own ending" | The overheating risk almost goes away (the Fifth Ideal rule) |
+
+The moral quests for the Second, Fourth and Fifth Ideals are still to be written.
 
 **Abrasion: sliding.** Movement like an elytra, but on the ground: the player slides fluidly over any surface.
 - They keep their momentum, slopes speed them up, they carve turns and can launch off ramps.
@@ -118,7 +132,7 @@ letter. Mechanically:
   `ringrealms`).
 
 ## Next
-- The Dustbringers' Ideals and moral quests; then the other eight orders in the same table shape.
+- The Dustbringers' remaining moral quests; then the other eight orders in the same table shape.
 - Design the spren factions and their alignment (who they are, what the numbers mean, the dramatic way back after a
   betrayal).
 - A first slice when building: the spren companion, the First Ideal quest and Stormlight breathing, with a GameTest that
