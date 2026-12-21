@@ -84,9 +84,11 @@ public final class RigPose {
         }
         Vector3f c = sk.tiltCentre;
         float off = RigState.lerp(partial, state.prevStandoff, state.standoff); // held off a wall it climbs
+        float surge = RigState.lerp(partial, state.prevSurge, state.surge); // its weight on its grips, climbing
         Matrix4f bodyFrame = new Matrix4f()
-                .translation(move.x + state.standoffDir.x * off + RigState.lerp(partial, state.prevShiftX, state.shiftX), lift - sk.hideDrop * h - sk.seatDrop * sink + move.y + state.standoffDir.y * off,
-                        -sk.seatBack * back + move.z + state.standoffDir.z * off)
+                .translation(move.x + state.standoffDir.x * off + RigState.lerp(partial, state.prevShiftX, state.shiftX)
+                        + state.surgeDir.x * surge, lift - sk.hideDrop * h - sk.seatDrop * sink + move.y + state.standoffDir.y * off
+                        + state.surgeDir.y * surge, -sk.seatBack * back + move.z + state.standoffDir.z * off + state.surgeDir.z * surge)
                 .translate(c)
                 .rotateX(-pitch - body.tiltPitch).rotateZ(roll + body.tiltRoll).translate(-c.x, -c.y, -c.z);
         Quaternionf bodyTurn = bodyFrame.getNormalizedRotation(new Quaternionf());

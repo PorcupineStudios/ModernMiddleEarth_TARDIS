@@ -987,7 +987,9 @@ def chasmfiend_rig(r, legs):
                  # legs cut off: its weight goes over the side that has them, the neighbours of a gap reach into it,
                  # and the weak side dips a little as a leg on it swings (more dip snapped the knees)
                  "loss_shift": 0.12, "loss_spread": 0.35, "loss_limp": 1,
-                 "fall_reach": 0.75, "land_give": 0.5},
+                 # falling: feet reach down past their reach and take the landing; climbing: the body sags while
+                 # more feet than usual are off the rock and pulls up once they grip
+                 "fall_reach": 0.75, "land_give": 0.5, "climb_surge": 4},
         "sways": sways,
         "chains": [{"bones": ["midbody", "hindbody", "abdomen1", "abdomen2", "abdomen3", "abdomen4", "abdomen5",
                               "telson"],

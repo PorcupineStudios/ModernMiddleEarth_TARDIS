@@ -321,6 +321,7 @@ public final class RigState {
         prevRoll = roll;
         prevWalk = walk;
         prevShiftX = shiftX;
+        prevSurge = surge;
         // legs lost: the weight goes over the side that still has them, eased (a cut leg doesn't move it at once)
         float lean = -lossImbalance() * g.motion().lossShift();
         shiftX += clamp(lean - shiftX, LOSS_EASE);
@@ -730,6 +731,7 @@ public final class RigState {
             }
         }
         tuck(targets);
+        climbSurge(body, g);
         settleBody(body, world, g);
         standOff(body, ground, g);
         keepClear(body, ground);
@@ -809,6 +811,43 @@ public final class RigState {
             liftSpring.kick((float) (-Math.min(speed, 1) * 20 * give / body.scale));
         }
     }
+
+    /**
+     * Climbing, the body's weight on its grips: while more of its feet than usual are off the rock it sags back down
+     * its wall, and once they grip it pulls itself up past where it was and settles (a spring a little under critical
+     * damping). On the ground or with {@code climb_surge} 0 it eases back to none.
+     */
+    private void climbSurge(Body body, RigDef.Gait g) {
+        float amount = g.motion().climbSurge();
+        float want = 0;
+        if (climbing && amount > 0) {
+            float air = 0;
+            int n = 0;
+            for (int i = 0; i < legs.length; i++) {
+                if (legLost(i)) {
+                    continue;
+                }
+                n++;
+                if (legs[i].stepping) {
+                    air += (float) Math.sin(Math.PI * Math.max(0, Math.min(1, legs[i].t)));
+                }
+            }
+            float share = n == 0 ? 0 : air / n;
+            airShare = Float.isNaN(airShare) ? share : airShare + (share - airShare) * SURGE_MEAN;
+            // at most SURGE_MOST off the average: getting onto the wall, half its feet lift to find holds at once,
+            // and the body sagged a block
+            want = -amount * clamp(share - airShare, SURGE_MOST);
+        } else {
+            airShare = Float.NaN;
+        }
+        surge = surgeSpring.tick(want);
+        surgeDir.set(0, 0, 1).rotateZ(body.tiltRoll).rotateX(-body.tiltPitch);
+    }
+
+    /** How fast the average share of legs in the air follows the share now, a tick. */
+    private static final float SURGE_MEAN = 0.05f;
+    /** The most the share of legs in the air counts above or below its average. */
+    private static final float SURGE_MOST = 0.12f;
 
     /** Lost legs' stumps ease to their tucked spot and never step. */
     private void tuck(Vector3d[] targets) {
@@ -1055,7 +1094,8 @@ public final class RigState {
     private Matrix4d drawnHip(int i) {
         org.joml.Vector3f c = skeleton.tiltCentre;
         return new Matrix4d(tickWorld)
-                .translate(standoffDir.x * standoff + shiftX, lift + standoffDir.y * standoff, standoffDir.z * standoff)
+                .translate(standoffDir.x * standoff + shiftX + surgeDir.x * surge, lift + standoffDir.y * standoff
+                        + surgeDir.y * surge, standoffDir.z * standoff + surgeDir.z * surge)
                 .translate(c.x, c.y, c.z).rotateX(-pitch - tickTiltPitch).rotateZ(roll + tickTiltRoll)
                 .translate(-c.x, -c.y, -c.z).mul(bend(i));
     }
@@ -1487,6 +1527,18 @@ public final class RigState {
     public float shiftX;
     public float prevShiftX;
 
+    /**
+     * Climbing ({@code climb_surge}): how far the body has sagged back (under 0) or pulled ahead (over 0) along its
+     * forward, rig blocks, and that forward in the turned but untilted frame the body is moved in.
+     */
+    public float surge;
+    public float prevSurge;
+    public final Vector3f surgeDir = new Vector3f(0, 0, 1);
+    /** The share of its legs in the air, on average lately: the surge is from the swings above and below it. */
+    private float airShare = Float.NaN;
+    /** Heavy and a little springy: it lurches up the rock and settles. */
+    private final SecondOrder surgeSpring = new SecondOrder(0.7f, 0.9f, 0f);
+
     /** Held off the wall it climbs: how far (rig blocks), last tick, and which way (rig space). */
     public float standoff;
     public float prevStandoff;
@@ -1495,7 +1547,8 @@ public final class RigState {
     /** The body's tilted frame (as RigPose draws it at rest), world blocks. */
     private Matrix4d bodyFrame(Body body) {
         Vector3f k = skeleton.tiltCentre;
-        return toWorld(body).translate(standoffDir.x * standoff + shiftX, lift + standoffDir.y * standoff, standoffDir.z * standoff)
+        return toWorld(body).translate(standoffDir.x * standoff + shiftX + surgeDir.x * surge, lift + standoffDir.y * standoff
+                        + surgeDir.y * surge, standoffDir.z * standoff + surgeDir.z * surge)
                 .translate(k.x, k.y, k.z)
                 .rotateX(-pitch - body.tiltPitch).rotateZ(roll + body.tiltRoll).translate(-k.x, -k.y, -k.z);
     }

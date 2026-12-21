@@ -158,6 +158,11 @@ the seat), `feet` (model px the feet move: x away from the middle, z forward whe
   into the body's height spring, so it sinks onto its legs and rises. A step under way when it falls is given up.
   Following chains fall with the body. Plains.java `FALL=1` walks the chasmfiend off a 27-block cliff: knee snaps
   over the fall and walk after it 387 to 187, against more leg-through-rock (62 to 110 leg-frames of 3360).
+- Climbing weight (2026-12-21): gait `climb_surge` (rig blocks per share of legs) moves the body along its forward
+  (`surge`, `surgeDir`) by how many more of its legs are in the air than its recent average (at most 0.12 either way),
+  through a slow, nearly critically damped spring (0.7 Hz, 0.9): it sags back down the wall while it reaches for holds
+  and pulls itself up once they grip. The chasmfiend uses 4 (about a third of a block). A quicker, springier one
+  (1.2 Hz, 0.55) looked livelier but added 15% knee snaps on random climbs; this one adds about 5%.
 - Hitboxes along limbs (2026-12-20): a part box can't turn, so a slanted limb gets a stair of small boxes along it, all
   named for the limb they belong to (`fauna.py` `Rig.limb_boxes`; the Ender Dragon's way). The chasmfiend has 83: every
   leg's thigh (`thigh_N_side`) and shin (`legs_N_side`), each claw's upper arm, forearm and pincer. `ChasmfiendFight`

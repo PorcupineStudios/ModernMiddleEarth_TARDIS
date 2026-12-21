@@ -538,6 +538,7 @@ public class Plains {
                     if (cam == null || !s.title.equals(lastTitle)) { cam = new Vector3f(wantCam); look = new Vector3f(at); lastTitle = s.title; }
                     cam.lerp(wantCam, 0.03f); look.lerp(at, 0.12f);
                     if (System.getenv("FALLDBG") != null && (s.title.startsWith("Off") || s.title.startsWith("After"))) { StringBuilder fy = new StringBuilder(); for (var l : f.state.legs) fy.append(String.format(" %.1f", l.foot.y - f.y)); System.out.printf("fall frame %d y %.2f air %b lift %.2f pitch %.0f roll %.0f tilt %.0f/%.0f feet%s%n", frame, f.y, f.body.airborne, f.state.lift, Math.toDegrees(f.state.pitch), Math.toDegrees(f.state.roll), Math.toDegrees(f.body.tiltPitch), Math.toDegrees(f.body.tiltRoll), fy); }
+                    if (System.getenv("SURGEDBG") != null && s.title.startsWith("Climbing")) System.out.printf("surge frame %d %.3f%n", frame, f.state.surge);
                     if (METRICS) { metrics(f, partial, s.title); frame++; continue; }
                     if (frame < FROM || frame > UPTO) { frame++; continue; }
                     renderFrame(img, cam, look, s.title, (sub0 == null ? "" : sub0) + (sideCut ? "   (chasm walls cut away)" : cutaway ? (curve ? "   (rock above the chasm cut away)" : "   (near wall cut away)") : ""), () -> { drawWorld(look()); drawFiend(f, partial); });
