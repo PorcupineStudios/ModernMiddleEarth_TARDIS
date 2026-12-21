@@ -54,6 +54,9 @@ public final class SAEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Gumfrem>> GUMFREM = TYPES.register("gumfrem",
             () -> EntityType.Builder.of(Gumfrem::new, MobCategory.CREATURE).sized(1.0f, 0.8f).eyeHeight(0.5f)
                     .clientTrackingRange(10).build("gumfrem"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Rat>> RAT = TYPES.register("rat",
+            () -> EntityType.Builder.of(Rat::new, MobCategory.CREATURE).sized(0.35f, 0.3f).eyeHeight(0.2f)
+                    .clientTrackingRange(8).build("rat"));
     public static final DeferredHolder<EntityType<?>, EntityType<MaratDisc>> MARAT_DISC = TYPES.register("marat_disc",
             () -> EntityType.Builder.of(MaratDisc::new, MobCategory.CREATURE).sized(0.6f, 0.3f).eyeHeight(0.2f)
                     .clientTrackingRange(8).build("marat_disc"));
@@ -97,6 +100,9 @@ public final class SAEntities {
     public static final DeferredItem<Item> GUMFREM_SPAWN_EGG = SAContent.ITEMS.register("gumfrem_spawn_egg",
             () -> new DeferredSpawnEggItem(GUMFREM, 0x7A7454, 0xC4B48A, new Item.Properties()));
 
+    public static final DeferredItem<Item> RAT_SPAWN_EGG = SAContent.ITEMS.register("rat_spawn_egg",
+            () -> new DeferredSpawnEggItem(RAT, 0x4E4844, 0xB09A90, new Item.Properties()));
+
     public static final DeferredItem<Item> MARAT_DISC_SPAWN_EGG = SAContent.ITEMS.register("marat_disc_spawn_egg",
             () -> new DeferredSpawnEggItem(MARAT_DISC, 0x8A6A3A, 0xD8C08A, new Item.Properties()));
 
@@ -129,6 +135,7 @@ public final class SAEntities {
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(SANTHID.get(), Santhid.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(LARKIN.get(), Larkin.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(GUMFREM.get(), Gumfrem.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(RAT.get(), Rat.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(MARAT_DISC.get(), MaratDisc.createAttributes().build()));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(CHULL.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Chull::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
@@ -157,6 +164,8 @@ public final class SAEntities {
                         && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)
                         && level.getRawBrightness(pos, 0) > 8,
                 RegisterSpawnPlacementsEvent.Operation.OR));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(RAT.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Rat::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(GUMFREM.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Gumfrem::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(MARAT_DISC.get(), SpawnPlacementTypes.ON_GROUND,

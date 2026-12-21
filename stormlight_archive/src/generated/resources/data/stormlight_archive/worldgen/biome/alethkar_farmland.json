@@ -47,6 +47,12 @@
         "weight": 5,
         "minCount": 2,
         "maxCount": 4
+      },
+      {
+        "type": "stormlight_archive:rat",
+        "weight": 4,
+        "minCount": 2,
+        "maxCount": 4
       }
     ],
     "ambient": [

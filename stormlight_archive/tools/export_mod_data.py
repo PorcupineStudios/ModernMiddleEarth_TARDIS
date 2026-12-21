@@ -737,6 +737,13 @@ for _v in ("alethkar_farmland", "herdaz_lavis_terraces"):
     VARIANTS[_v]["creatures"] = (VARIANTS[_v].get("creatures") or CREATURES.get(VARIANTS[_v]["parent"]) or []) + [
         GUMFREM_SPAWN, ("minecraft:pig", 5, 2, 4)]
 CREATURES["jah_keved"] = CREATURES["jah_keved"] + [(f"{NS}:gumfrem", 2, 2, 3)]
+# rats (canon: among the Earth-like animals that came with people): about the farms, a few in settled country and the
+# warcamps' plains (where is our guess)
+RAT_SPAWN = (f"{NS}:rat", 4, 2, 4)
+for _v in ("alethkar_farmland", "herdaz_lavis_terraces"):
+    VARIANTS[_v]["creatures"] = VARIANTS[_v]["creatures"] + [RAT_SPAWN]
+for _b in ("alethkar", "jah_keved", "kharbranth_cliffs", "shattered_plains", "thaylen_highlands", "azir_scrubland"):
+    CREATURES[_b] = (CREATURES.get(_b) or []) + [(f"{NS}:rat", 2, 1, 3)]
 
 # ------------------------------------------------------------------ the Reshi Isles (docs/plans/roshar-regions/reshi.md)
 # Many "islands" are living greatshells: their ground is carapace, green with lichen and crusted with small rockbuds,
@@ -2388,6 +2395,7 @@ RAMPS = {
     "purelake_fish_1": [(14, 70, 80), (40, 150, 160), (150, 226, 220)],    # teal
     "purelake_fish_2": [(110, 30, 50), (204, 80, 96), (250, 170, 170)],    # rose
     "purelake_fish_3": [(50, 60, 90), (130, 150, 190), (226, 232, 244)],   # silver-blue
+    "rat": [(34, 30, 30), (84, 76, 72), (150, 138, 128)],             # rats' grey-brown fur
     "gumfrem": [(54, 50, 36), (120, 112, 80), (190, 178, 136)],      # gumfrem: dull olive-tan plates (a guess)
     "larkin": [(30, 28, 36), (78, 72, 88), (150, 140, 160)],          # larkins' dark violet-grey shell (a guess)
     "santhid": [(40, 48, 60), (98, 112, 128), (170, 184, 196)],       # santhids' knotted grey-blue body (canon)
@@ -2844,6 +2852,20 @@ _sp_rgb[14:30, 0:16][::2] = _sp_rgb[14:30, 0:16][::2] * 0.7 + np.array([200, 170
 Image.fromarray(np.concatenate([np.clip(_sp_rgb, 0, 255), np.full(_sp.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
                 "RGBA").save(os.path.join(ASSETS, "textures", "entity", "sarpenthyn.png"))
 credits.append(f"| `{NS}:sarpenthyn` (entity) | Pixel Perfection CE `slime_block.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# rats (client/RatModel, 32x32): Pixel Perfection CE's dark oak log, shuffled, softened, ramped to grey-brown fur; the
+# tail (v 15-23) bare and pinkish, ears pink inside, black eyes
+_rt = np.array(Image.open(os.path.join(TP, PPCE, "dark_oak_log.png")).convert("RGBA"))
+_rt = np.tile(_rt, (2, 2, 1))[:32, :32]
+_rt = np.random.default_rng(47).permutation(_rt.reshape(-1, 4)).reshape(_rt.shape)
+_rt_l = np.array(Image.fromarray(_rt[..., :3]).filter(ImageFilter.BoxBlur(1))).astype(float)
+_rt_rgb = _ramp(_rt_l, np.full(_rt.shape[:2], 255.0), "rat", 1.0)
+_rt_rgb[15:24, 0:16] = _rt_rgb[15:24, 0:16] * 0.3 + np.array([186, 140, 136]) * 0.7      # tail
+_rt_rgb[9:11, 14:18] = (196, 150, 150)                                                  # ears
+_rt_rgb[10, 1] = _rt_rgb[10, 4] = (8, 8, 8)                                             # eyes
+Image.fromarray(np.concatenate([np.clip(_rt_rgb, 0, 255), np.full(_rt.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
+                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "rat.png"))
+credits.append(f"| `{NS}:rat` (entity) | Pixel Perfection CE `dark_oak_log.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # gumfrem (client/GumfremModel, 64x64): Pixel Perfection CE's horn coral block, softened, ramped to olive-tan plates;
 # the plates (v 20-36) with darker seams, the head and legs darker, small black eyes
@@ -3768,6 +3790,12 @@ write(os.path.join(DATA, "creature", "purelake_fish.json"), {"_comment": _small 
       "up to scatter_speed, spread over spray_degrees, and alarms every fish within alarm_radius.",
       "max_health": 2.0, "school_max": 10, "startle_radius": 4.0, "alarm_radius": 5.0, "scatter_ticks": 16,
       "scatter_speed": 0.12, "spray_degrees": 120.0})
+write(os.path.join(DATA, "creature", "rat.json"), {"_comment": _small + " Rats bolt from players within flee_distance "
+      "and every scavenge_interval ticks look for food lying within scavenge_radius, eating it a bite at a time.",
+      "max_health": 4.0, "movement_speed": 0.3, "panic_speed": 1.6, "flee_distance": 6.0, "scavenge_radius": 10.0,
+      "scavenge_interval": 40})
+lang.update({f"entity.{NS}.rat": "Rat", f"item.{NS}.rat_spawn_egg": "Rat Spawn Egg"})
+write(os.path.join(ASSETS, "models", "item", "rat_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 write(os.path.join(DATA, "creature", "gumfrem.json"), {"_comment": _small + " Gumfrem graze in herds, follow and breed "
       "on the chulls' food (tag chull_food), and a grown one drops a tiny gemheart when killed.",
       "max_health": 16.0, "movement_speed": 0.16, "armor": 4.0, "wander_speed": 0.8})

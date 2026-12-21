@@ -841,6 +841,24 @@ public final class WorldTests {
         });
     }
 
+    /** Rats: food left on the ground is eaten a bite at a time; anything else is left. */
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void ratsEatDroppedFood(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var rat = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.RAT.get(), new BlockPos(3, 2, 3));
+        var food = new net.minecraft.world.entity.item.ItemEntity(level, rat.getX(), rat.getY(), rat.getZ(),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 2));
+        var stone = new net.minecraft.world.entity.item.ItemEntity(level, rat.getX(), rat.getY(), rat.getZ(),
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
+        level.addFreshEntity(food);
+        level.addFreshEntity(stone);
+        helper.assertTrue(rat.eat(food) && food.getItem().getCount() == 1, "a rat should take one bite of the bread");
+        helper.assertTrue(rat.eat(food) && !food.isAlive(), "the second bite should finish the bread");
+        helper.assertTrue(!rat.eat(stone), "a rat shouldn't eat stone");
+        stone.discard();
+        helper.succeed();
+    }
+
     /** Songlings: each plays its own rhythm (at least three of eight beats), and one set on a rock face starts its song. */
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void songlingsKeepTheirOwnRhythm(GameTestHelper helper) {

@@ -1,0 +1,21 @@
+# Rats close up (entity/Rat) round dropped bread.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 40 210 40
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 3000
+/weather clear
+wait 200
+/fill 30 200 30 50 200 50 stormlight_archive:dried_crem
+/fill 30 201 30 50 206 50 minecraft:air
+/kill @e[type=!player]
+/summon stormlight_archive:rat 40.5 201 42.5 {Rotation:[160f,0f],NoAI:1b}
+/summon stormlight_archive:rat 41.6 201 43.2 {Rotation:[230f,0f],NoAI:1b}
+/summon minecraft:item 41.0 201 42.0 {Item:{id:"minecraft:bread",count:1},PickupDelay:32767,Age:-32768}
+/tp @s 41.2 202.4 40.0 10 30
+wait 80
+shot kr_rats
+quit

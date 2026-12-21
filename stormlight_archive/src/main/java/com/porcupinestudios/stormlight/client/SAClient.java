@@ -97,6 +97,8 @@ public final class SAClient {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(GumfremModel.LAYER, GumfremModel::createLayer));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
+                e.registerLayerDefinition(RatModel.LAYER, RatModel::createLayer));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(WhitespineModel.LAYER, WhitespineModel::createLayer));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(MaratDiscModel.LAYER, MaratDiscModel::createLayer));
@@ -128,6 +130,8 @@ public final class SAClient {
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.LARKIN.get(), LarkinRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.GUMFREM.get(), GumfremRenderer::new));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.RAT.get(), RatRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.WHITESPINE.get(), WhitespineRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
