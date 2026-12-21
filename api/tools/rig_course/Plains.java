@@ -52,6 +52,10 @@ public class Plains {
         final RigSkeleton sk; final RigState state; final RigPose pose; final RigState.Body body = new RigState.Body();
         double x, y, z, px, py, pz, vy; float yaw, pyaw, roll, rollTarget, proll, pitch, pitchTarget, ppitch; float scale; double speedNow;
         boolean gravity = true;
+        /** In a leap (Chasmfiend: rigLeaping): its feet let go at once, and its body turns faster in the air. */
+        boolean leaping;
+        /** The action playing (its name) and how far in, ticks; null none. */
+        String act; int actT;
         Fiend(RigSkeleton sk, float scale) { this.sk = sk; state = new RigState(sk); pose = new RigPose(sk); this.scale = scale; }
         double half() { return 2 * 0.55 * scale * sk.def.scale() / 2 / 2 * 2; }   // core half width: 2 (type) x rig 2 x 0.55 x scale / 2
         double groundUnder() {
@@ -66,8 +70,15 @@ public class Plains {
         void end() {
             body.airborne = false;
             if (gravity) { double g = groundUnder(); if (y <= g) { y = g; vy = 0; } else { vy = (vy - 0.08) * 0.98; y = Math.max(g, y + vy); if (y <= g) vy = 0; body.airborne = vy < -0.2; } } else vy = 0; // as Minecraft: steps up at once, falls under gravity
-            roll += Math.max(-4, Math.min(4, rollTarget - roll));
-            pitch += Math.max(-3, Math.min(3, pitchTarget - pitch)); // as Chasmfiend.tick eases TILT
+            if (leaping) body.airborne = true;
+            body.leap = leaping;
+            float turn = leaping ? 8 : 3; // as Chasmfiend.tick: leap_turn_rate in the air
+            roll += Math.max(-Math.max(4, turn), Math.min(Math.max(4, turn), rollTarget - roll));
+            pitch += Math.max(-turn, Math.min(turn, pitchTarget - pitch)); // as Chasmfiend.tick eases TILT
+            if (act != null) {
+                body.action = sk.action(act); body.actionTime = actT++;
+                if (body.action < 0 || actT > sk.actions[body.action].ticks()) act = null;
+            } else if (POSE_ACTION == null) body.action = -1;
             double sp = Math.hypot(x - px, z - pz);
             speedNow = sp;
             body.x = x; body.y = y; body.z = z; body.yaw = yaw; body.vx = x - px; body.vz = z - pz; body.scale = sk.def.scale() * scale;
@@ -86,6 +97,7 @@ public class Plains {
             b.tiltPitch = (float) Math.toRadians(ppitch + (pitch - ppitch) * partial);
             b.vx = body.vx; b.vz = body.vz;
             if (POSE_ACTION != null) { b.action = sk.action(POSE_ACTION); b.actionTime = POSE_TIME; } // a still of an action (POSE=name:tick)
+            else if (body.action >= 0) { b.action = body.action; b.actionTime = Math.max(0, body.actionTime - 1 + partial); }
             return b;
         }
     }
@@ -117,6 +129,46 @@ public class Plains {
             return false;
         };
     }
+    /**
+     * A leap as ChasmfiendLeap flies it: leap_windup (24) ticks of the "leap" action turning to the landing (unless
+     * on a wall), then the parabola to (tx, ty, tz) at leap_speed, apex leap_apex + leap_apex_per x distance, pitched
+     * 0.6 of the arc's slope; then "land" on the ground, or onto a wall: held there pitched {@code wallPitch}.
+     */
+    static Step leap(double tx, double ty, double tz, boolean toWall, float wallPitch) {
+        double[] st = new double[6]; int[] n = {0};
+        return f -> {
+            int t = n[0]++;
+            double s = f.scale;
+            if (t == 0) { f.act = "leap"; f.actT = 0; st[5] = f.gravity ? 0 : 1; }
+            float want = (float) Math.toDegrees(Math.atan2(tz - f.z, tx - f.x)) - 90f;
+            if (t < 24) {
+                if (st[5] == 0) f.yaw += Math.max(-12, Math.min(12, wrap(want - f.yaw)));
+                return false;
+            }
+            if (t == 24) {
+                st[0] = f.x; st[1] = f.y; st[2] = f.z;
+                double flat = Math.hypot(tx - f.x, tz - f.z);
+                st[3] = Math.max(8, Math.ceil(flat / (0.85 * (0.7 + 0.3 * s))));
+                st[4] = 2.5 * (0.6 + 0.4 * s) + 0.18 * flat;
+                f.gravity = false; f.leaping = true; f.rollTarget = 0;
+            }
+            double u = Math.min(1, (t - 24) / st[3]);
+            f.x = st[0] + (tx - st[0]) * u; f.z = st[2] + (tz - st[2]) * u;
+            f.y = st[1] + (ty - st[1]) * u + 4 * st[4] * u * (1 - u);
+            double vy = (ty - st[1]) + 4 * st[4] * (1 - 2 * u), fl = Math.hypot(tx - st[0], tz - st[2]);
+            f.pitchTarget = (float) Math.max(-40, Math.min(40, Math.toDegrees(Math.atan2(vy, Math.max(fl, 1e-3))) * 0.6));
+            if (toWall) { double k = Math.max(0, Math.min(1, (u - 0.25) / 0.55)); k = k * k * (3 - 2 * k); f.pitchTarget = (float) (f.pitchTarget + (wallPitch - f.pitchTarget) * k); }
+            f.yaw += Math.max(-12, Math.min(12, wrap(want - f.yaw)));
+            if (u >= 1) {
+                f.leaping = false;
+                if (toWall) { f.pitchTarget = wallPitch; f.gravity = false; }
+                else { f.gravity = true; f.pitchTarget = 0; f.act = "land"; f.actT = 0; }
+                return true;
+            }
+            return false;
+        };
+    }
+    static Step turnTo(float yaw) { return f -> { float off = wrap(yaw - f.yaw); f.yaw += Math.max(-4, Math.min(4, off)); return Math.abs(off) < 1; }; }
     static Step idle(int ticks, float roll) { int[] n = {0}; return f -> { f.rollTarget = roll; return ++n[0] > ticks; }; }
     static float wrap(float d) { d %= 360; if (d >= 180) d -= 360; if (d < -180) d += 360; return d; }
 
@@ -297,6 +349,8 @@ public class Plains {
     }
 
     // ---------------------------------------------------------------- the film
+    /** Shots filmed from a fixed point (by title) rather than following at an offset. */
+    static final java.util.Map<String, Vector3f> FIXED = new java.util.HashMap<>();
     record Shot(String title, String sub, Step step, Vector3f camOffset, boolean cutaway, boolean side) {
         Shot(String title, String sub, Step step, Vector3f camOffset, boolean cutaway) { this(title, sub, step, camOffset, cutaway, false); }
     }
@@ -478,7 +532,7 @@ public class Plains {
         }
         Files.createDirectories(Path.of(out));
         Fiend f = new Fiend(sk, 0.8f);
-        if (curve) { f.x = 24; f.z = 29; f.yaw = -68; } else { f.x = 122; f.z = 70; f.yaw = 90; }
+        if (curve) { f.x = 24; f.z = 29; f.yaw = -68; } else if (System.getenv("LEAP") != null) { f.x = 60; f.z = 54; f.yaw = 0; f.y = 70; } else { f.x = 122; f.z = 70; f.yaw = 90; }
         f.y = f.groundUnder();
         f.begin(); f.end(); f.begin(); f.end();
         float walk = 0.2f;
@@ -511,6 +565,24 @@ public class Plains {
         }
         }
 
+        if (System.getenv("LEAP") != null) { // across the long chasm, back onto its far wall, and off the wall onto the floor
+            shots.clear();
+            double gapS = WALL_GAP * f.scale;
+            int face = 0; // the north wall's face (its furthest bulge) over the body's height at y 36, along x 58..62
+            for (int yy = 34; yy <= 46; yy++) for (int xx = 58; xx <= 62; xx++) { int fz = 75; while (fz > 0 && !solid(xx, yy, fz - 1)) fz--; face = Math.max(face, fz); }
+            FIXED.put("The tell", v(40, 66, 74)); FIXED.put("Across the chasm", v(40, 66, 74));
+            FIXED.put("Onto the wall", v(44, 56, 74)); FIXED.put("Off the wall onto the floor", v(46, 52, 73));
+            Vector3f side = CAMV != null ? CAMV : v(-24, 4, 0);
+            shots.add(new Shot("The tell", "It sinks and coils, claws up, mandibles wide: a low trumpet, then the rattle", walkTo(60, 61, walk), side, false));
+            shots.add(new Shot("The tell", "It sinks and coils, claws up, mandibles wide: a low trumpet, then the rattle", turnTo(0), side, false));
+            shots.add(new Shot("Across the chasm", "20 blocks over a 45-deep chasm: legs drawn up, then reaching for the far rim", leap(60, 50, 82, false, 0), side, false));
+            shots.add(new Shot("Across the chasm", "It lands claws first and comes up out of the crouch", idle(34, 0), side, false));
+            shots.add(new Shot("Onto the wall", "Back at the chasm's far wall: it strikes the rock and holds on, nose up", turnTo(180), side, false));
+            shots.add(new Shot("Onto the wall", "Back at the chasm's far wall: it strikes the rock and holds on, nose up", leap(60, 36, face + gapS, true, 85), side, false));
+            shots.add(new Shot("Onto the wall", "Back at the chasm's far wall: it strikes the rock and holds on, nose up", idle(30, 0), side, false));
+            shots.add(new Shot("Off the wall onto the floor", "Prey on the chasm floor below: it coils on the wall, then drops on them", leap(72, 14, 72, false, 0), side, false));
+            shots.add(new Shot("Off the wall onto the floor", "It lands claws first and comes up out of the crouch", idle(40, 0), side, false));
+        }
         if (curve) {
             shots.clear();
             String what = System.getenv().getOrDefault("CURVE_TITLE", "Round a bend in a narrow chasm");
@@ -533,7 +605,7 @@ public class Plains {
                 for (int sub = 0; sub < 2; sub++) {
                     float partial = sub * 0.5f + 0.5f;
                     Vector3f at = v((float) (f.px + (f.x - f.px) * partial), (float) (f.py + (f.y - f.py) * partial) + 1.5f, (float) (f.pz + (f.z - f.pz) * partial));
-                    Vector3f wantCam = new Vector3f(at).add(s.camOffset);
+                    Vector3f wantCam = FIXED.containsKey(s.title) ? new Vector3f(FIXED.get(s.title)) : new Vector3f(at).add(s.camOffset);
                     // a new title is a cut: the camera jumps there (eased from the last shot's spot, the creature walked into it)
                     if (cam == null || !s.title.equals(lastTitle)) { cam = new Vector3f(wantCam); look = new Vector3f(at); lastTitle = s.title; }
                     cam.lerp(wantCam, 0.03f); look.lerp(at, 0.12f);

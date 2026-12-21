@@ -65,6 +65,7 @@
   "leap_knock": 1.4,
   "leap_slow_ticks": 40,
   "leap_slow_level": 2,
+  "leap_turn_rate": 8,
   "bite_reach": 4.5,
   "slam_reach": 13,
   "sweep_reach": 11,

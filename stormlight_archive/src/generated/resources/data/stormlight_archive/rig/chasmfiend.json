@@ -10427,7 +10427,7 @@
   },
   "leap": {
    "ticks": 60,
-   "lock": true,
+   "lock": false,
    "keys": [
     {
      "t": 6,
@@ -10799,37 +10799,37 @@
        0
       ],
       "head": [
-       14,
+       8,
        0,
        0
       ],
       "arm_upper_left": [
-       35,
+       10,
        0,
-       10
+       22
       ],
       "arm_upper_right": [
-       35,
+       10,
        0,
-       -10
+       -22
       ],
       "forearm_upper_left": [
-       30,
+       5,
        0,
        0
       ],
       "forearm_upper_right": [
-       30,
+       5,
        0,
        0
       ],
       "finger_upper_left": [
-       0,
+       -10,
        0,
        0
       ],
       "finger_upper_right": [
-       0,
+       -10,
        0,
        0
       ],
@@ -10846,7 +10846,7 @@
      },
      "move": [
       0,
-      14,
+      12,
       -2
      ]
     },
@@ -10859,44 +10859,44 @@
        0
       ],
       "head": [
-       6,
+       4,
        0,
        0
       ],
       "arm_upper_left": [
-       35,
+       10,
        0,
-       10
+       22
       ],
       "arm_upper_right": [
-       35,
+       10,
        0,
-       -10
+       -22
       ],
       "forearm_upper_left": [
-       30,
+       5,
        0,
        0
       ],
       "forearm_upper_right": [
-       30,
+       5,
        0,
        0
       ],
       "finger_upper_left": [
-       0,
+       -10,
        0,
        0
       ],
       "finger_upper_right": [
-       0,
+       -10,
        0,
        0
       ]
      },
      "move": [
       0,
-      8,
+      7,
       -1
      ]
     },

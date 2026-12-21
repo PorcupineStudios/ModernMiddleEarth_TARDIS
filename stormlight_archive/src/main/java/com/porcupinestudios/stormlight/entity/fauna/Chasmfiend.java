@@ -569,9 +569,11 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         super.tick();
         tiltPrev = tiltNow;
         float want = entityData.get(TILT);
-        tiltNow += Mth.clamp(want - tiltNow, -3f, 3f);
+        // in a leap it turns in the air (off a wall, nose up, to nose down at its prey) much faster than it tilts on rock
+        float turn = rigLeaping() ? (float) T.num("leap_turn_rate", 8) : 3f;
+        tiltNow += Mth.clamp(want - tiltNow, -turn, turn);
         rollPrev = rollNow;
-        rollNow += Mth.clamp(entityData.get(ROLL) - rollNow, -4f, 4f);
+        rollNow += Mth.clamp(entityData.get(ROLL) - rollNow, -Math.max(4f, turn), Math.max(4f, turn));
         rig.tick();
         if (level().isClientSide) {
             if (isAlive() && !pupa() && tickCount % 3 == 0) {

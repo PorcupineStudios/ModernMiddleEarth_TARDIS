@@ -139,7 +139,9 @@ final class ChasmfiendLeap {
         locked = false;
         windup = Math.max(4, (int) num("leap_windup", 24));
         lockAt = Math.max(1, windup - (int) num("leap_lock", 8));
-        face(t.position());
+        if (!offWall) {
+            face(t.position(), 12);
+        }
         f.playLeapAction("leap");
         RigBits.sound(f, Fauna.CHASMFIEND_TRUMPET.get(), 6f, 0.6f);
         return true;
@@ -168,7 +170,9 @@ final class ChasmfiendLeap {
             f.setDeltaMovement(Vec3.ZERO); // it holds the rock while it coils
         }
         if (!locked && t != null && t.isAlive()) {
-            face(t.position());
+            if (!offWall) {
+                face(t.position(), 12); // on a wall it keeps its hold as it is, and turns in the air
+            }
             if (ticks % 2 == 0) {
                 plan(t.position(), false); // follows them; keeps the last good arc if this one won't do
             }
@@ -205,7 +209,12 @@ final class ChasmfiendLeap {
         Vec3 v = to.subtract(from).add(0, 4 * apex * (1 - 2 * u), 0); // the arc's direction now
         double flat = Math.sqrt(v.x * v.x + v.z * v.z);
         float pitch = (float) Mth.clamp(Math.toDegrees(Math.atan2(v.y, Math.max(flat, 1e-3))) * 0.6, -40, 40);
+        if (atWall) { // it rears up to meet the wall, legs and claws first, nose up the rock as it strikes
+            double k = Mth.clamp((u - 0.25) / 0.55, 0, 1);
+            pitch = (float) Mth.lerp(k * k * (3 - 2 * k), pitch, num("climb_pitch", 85));
+        }
         f.setLeapTilt(pitch);
+        face(to, (float) num("leap_turn_rate", 8) * 1.5f);
         if (f.horizontalCollision && u > 0.05) {
             Vec3 into = new Vec3(d.x, 0, d.z);
             if (into.lengthSqr() < 1e-6) {
@@ -315,12 +324,14 @@ final class ChasmfiendLeap {
         locked = false;
     }
 
-    private void face(Vec3 p) {
+    /** Turns it toward {@code p}, at most {@code most} degrees. */
+    private void face(Vec3 p, float most) {
         Vec3 rel = p.subtract(f.position());
-        if (rel.horizontalDistanceSqr() < 1e-4) {
+        if (rel.horizontalDistanceSqr() < 1e-2) {
             return;
         }
-        float yaw = (float) (Mth.atan2(rel.z, rel.x) * Mth.RAD_TO_DEG) - 90f;
+        float want = (float) (Mth.atan2(rel.z, rel.x) * Mth.RAD_TO_DEG) - 90f;
+        float yaw = f.getYRot() + Mth.clamp(Mth.wrapDegrees(want - f.getYRot()), -most, most);
         f.setYRot(yaw);
         f.setYBodyRot(yaw);
         f.setYHeadRot(yaw);

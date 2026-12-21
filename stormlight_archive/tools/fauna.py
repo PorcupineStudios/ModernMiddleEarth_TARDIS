@@ -832,6 +832,8 @@ def chasmfiend_rig(r, legs):
 
     claws_up = {**both("arm_upper", (-55, 0, 25)), **both("forearm_upper", (-40, 0, 0)),
                 **both("finger_upper", (-35, 0, 0))}
+    claws_braced = {**both("arm_upper", (10, 0, 22)), **both("forearm_upper", (5, 0, 0)),
+                    **both("finger_upper", (-10, 0, 0))}
     slam_down = {**both("arm_upper", (35, 0, 10)), **both("forearm_upper", (30, 0, 0)),
                  **both("finger_upper", (0, 0, 0))}
     feeders = {}
@@ -902,8 +904,8 @@ def chasmfiend_rig(r, legs):
             "cues": [{"t": 10, "shake": 1.0, "at": [0, 24, -20]}]},
         # leap: the tell (ChasmfiendLeap: leap_windup ticks, keep the two in step): it rears its head, mandibles wide,
         # sinks low on its legs with its claws drawn up, holds there coiled, then springs (t 24) with its claws thrown
-        # forward and spread, and flies like that
-        "leap": {"ticks": 60, "lock": True, "keys": [
+        # forward and spread, and flies like that (not locked: it turns to follow its prey, and in the air)
+        "leap": {"ticks": 60, "lock": False, "keys": [
             {"t": 6, "pose": {"head": [-14, 0, 0], **both("mandible", (0, -34, 0)), **both("palp", (-25, 0, 0)),
                               **claws_up}, "move": [0, 4, 3]},
             {"t": 18, "pose": {"thorax": [8, 0, 0], "head": [-20, 0, 0], **both("mandible", (0, -38, 0)),
@@ -921,9 +923,9 @@ def chasmfiend_rig(r, legs):
              "move": [0, -2, -2]}]},
         # land: it comes down claws first, its body slamming low on its legs, and rises out of it
         "land": {"ticks": 34, "lock": True, "keys": [
-            {"t": 2, "pose": {"thorax": [10, 0, 0], "head": [14, 0, 0], **slam_down, **both("mandible", (0, -30, 0))},
-             "move": [0, 14, -2]},
-            {"t": 12, "pose": {"thorax": [6, 0, 0], "head": [6, 0, 0], **slam_down}, "move": [0, 8, -1]},
+            {"t": 2, "pose": {"thorax": [10, 0, 0], "head": [8, 0, 0], **claws_braced, **both("mandible", (0, -30, 0))},
+             "move": [0, 12, -2]},
+            {"t": 12, "pose": {"thorax": [6, 0, 0], "head": [4, 0, 0], **claws_braced}, "move": [0, 7, -1]},
             {"t": 30, "pose": {"thorax": [0, 0, 0]}, "move": [0, 1, 0]}],
             "cues": [{"t": 1, "shake": 1.0, "at": [0, 24, -20]}]},
         # hunker: braced low through a flood or a storm, claws drawn in over the head
@@ -1416,6 +1418,7 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         "leap_speed": 0.85, "leap_apex": 2.5, "leap_apex_per": 0.18, "leap_check": 10, "leap_chance": 0.25,
         "leap_cooldown": 160, "leap_impact_radius": 3.5, "leap_damage": 1.3, "leap_knock": 1.4,
         "leap_slow_ticks": 40, "leap_slow_level": 2,
+        "leap_turn_rate": 8,  # degrees a tick its body turns in the air (3 on rock)
         "bite_reach": 4.5, "slam_reach": 13, "sweep_reach": 11, "attack_cooldown": 20, "charge_speed": 1.25,
         # the fight takes a team (ChasmfiendFight): each limb's own health (a share of its max health); legs lost slow
         # it and list it, past climb_max_lost_legs it can't climb, topple_lost_legs off one side topple it; no blow
