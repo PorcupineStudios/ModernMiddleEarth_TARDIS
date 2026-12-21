@@ -7,6 +7,9 @@ All notable changes to this mod. Format: [Keep a Changelog](https://keepachangel
 First release (0.1.0) in development. Nothing has been released yet.
 
 ### Added
+- Following chains (a tail) follow the leader in 3D and on walls: each joint is pulled toward where it was, up and
+  down too, so a tail trails over the boulders it passed and back down the rock it climbed, bending at most 0.7 radians
+  a joint.
 - Rig bones can have a `carry` rotation: how they are held while the creature goes about, eased out for actions and
   while hiding or sitting (the chasmfiend's raised foreclaws).
 - A creature crawling over rock (`SurfaceWalker`) keeps its whole length clear of it, not just its middle: rock rising

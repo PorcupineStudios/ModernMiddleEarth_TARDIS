@@ -3,6 +3,7 @@ package com.porcupinestudios.ringbearer.api.rig;
 import java.util.ArrayList;
 import java.util.List;
 import org.joml.Matrix4d;
+import org.joml.Quaterniond;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 
@@ -1977,6 +1978,14 @@ public final class RigState {
         return false;
     }
 
+    /**
+     * How much of the path's rise and fall a following chain takes (the rest is left to {@code conform} and the rock
+     * check, which bend it onto the ground too: all of it bent the tail twice over a boulder).
+     */
+    private static final float FOLLOW_PITCH = 0.5f;
+    /** The most a following joint turns from the one before, either way (radians). */
+    private static final float FOLLOW_BEND = 0.7f;
+
     /** Per following chain: its joints and tip where they lay last tick, world blocks (null until placed). */
     private Vector3d[][] trail;
 
@@ -1993,13 +2002,10 @@ public final class RigState {
         }
         Matrix4d frame = null;
         Matrix4d inv = null;
-        // on a wall the path it took is up the rock, not round a bend: it lets go as it tilts to climb
-        float climbTilt = skeleton.def.gait().climbTilt();
-        float tilt = (float) Math.toDegrees(Math.max(Math.abs(body.tiltPitch), Math.abs(body.tiltRoll)));
-        float level = climbTilt > 0 ? 1 - Math.min(1, tilt / climbTilt) : 1;
+        // on a wall too: the tail trails back down the rock it came up and round onto the floor
         for (int c = 0; c < skeleton.chains.length; c++) {
             RigSkeleton.Chain ch = skeleton.chains[c];
-            float share = ch.follow() * level;
+            float share = ch.follow();
             if (share <= 0) {
                 trail[c] = null;
                 continue;
@@ -2019,45 +2025,52 @@ public final class RigState {
                 trail[c] = t;
             }
             // in the body's frame: the root where the body has it, each joint after pulled to its length from the one
-            // before, toward where it was, at its rest height
-            Vector3d[] local = new Vector3d[n + 1];
-            local[0] = new Vector3d(rest[0]);
-            for (int j = 1; j <= n; j++) {
-                Vector3d was = inv.transformPosition(new Vector3d(t[j]));
-                double len = Math.hypot(rest[j].x - rest[j - 1].x, rest[j].z - rest[j - 1].z);
-                double dx = was.x - local[j - 1].x;
-                double dz = was.z - local[j - 1].z;
-                double d = Math.hypot(dx, dz);
-                if (d < 1e-6) {
-                    dx = rest[j].x - rest[j - 1].x;
-                    dz = rest[j].z - rest[j - 1].z;
-                    d = Math.max(1e-6, Math.hypot(dx, dz));
-                }
-                local[j] = new Vector3d(local[j - 1].x + dx / d * len, rest[j].y, local[j - 1].z + dz / d * len);
-            }
-            // the yaw of each joint, relative to the one before (a joint turns all after it), from its segment's
-            // angle now against its angle at rest; JOML's rotateY adds to atan2(x, z)
+            // before, toward where it was (up and down too: over a boulder it passed, down the wall it came up), then
+            // the yaw and pitch of each joint that lays its segment that way, relative to the joints before it, within
+            // FOLLOW_BEND a joint
             float[] a = chainYaw[c];
-            float sum = 0;
-            for (int i = 0; i < n; i++) {
-                double now = Math.atan2(local[i + 1].x - local[i].x, local[i + 1].z - local[i].z);
-                double was = Math.atan2(rest[i + 1].x - rest[i].x, rest[i + 1].z - rest[i].z);
-                float rel = clamp((float) wrapRad(now - was) - sum, 0.7f);
-                sum += rel;
-                a[i] = a[i] * (1 - share) + rel * share;
-                chainYawV[c][i] *= 1 - share;
-            }
-            // where the joints are drawn now (the clamp may have pulled them in), for next tick
+            float[] pa = chainPitch[c];
+            float pshare = share * FOLLOW_PITCH;
+            Quaterniond turned = new Quaterniond();
+            Vector3d at = new Vector3d(rest[0]);
             Vector3d[] laid = new Vector3d[n + 1];
-            laid[0] = new Vector3d(rest[0]);
-            float turned = 0;
+            laid[0] = new Vector3d(at);
             for (int i = 0; i < n; i++) {
-                turned += a[i];
-                double rx = rest[i + 1].x - rest[i].x;
-                double rz = rest[i + 1].z - rest[i].z;
-                double cos = Math.cos(turned);
-                double sin = Math.sin(turned);
-                laid[i + 1] = new Vector3d(laid[i].x + rx * cos + rz * sin, rest[i + 1].y, laid[i].z - rx * sin + rz * cos);
+                Vector3d r = new Vector3d(rest[i + 1]).sub(new Vector3d(rest[i]));
+                double len = r.length();
+                if (len < 1e-6) {
+                    laid[i + 1] = new Vector3d(at);
+                    continue;
+                }
+                r.div(len);
+                Vector3d want = inv.transformPosition(new Vector3d(t[i + 1])).sub(at);
+                if (want.lengthSquared() < 1e-12) {
+                    want = turned.transform(new Vector3d(r));
+                }
+                want.normalize();
+                Vector3d d = new Quaterniond(turned).invert().transform(new Vector3d(want)); // in this joint's frame
+                // pitch (rotateX: y' = y cos - z sin) to the wanted height, the smaller of the two answers
+                double big = Math.hypot(r.y, r.z);
+                double pitch = 0;
+                if (big > 1e-6) {
+                    double phi = Math.atan2(r.z, r.y);
+                    double base = Math.acos(Math.max(-1, Math.min(1, d.y / big)));
+                    double p1 = base - phi;
+                    double p2 = -base - phi;
+                    pitch = Math.abs(wrapRad(p1)) < Math.abs(wrapRad(p2)) ? wrapRad(p1) : wrapRad(p2);
+                }
+                Vector3d v = new Vector3d(r).rotateX(pitch);
+                double yaw = wrapRad(Math.atan2(d.x, d.z) - Math.atan2(v.x, v.z));
+                float ry = clamp((float) yaw, FOLLOW_BEND);
+                float rp = clamp((float) pitch, FOLLOW_BEND);
+                a[i] = a[i] * (1 - share) + ry * share;
+                chainYawV[c][i] *= 1 - share;
+                pa[i] = pa[i] * (1 - pshare) + rp * pshare;
+                chainPitchV[c][i] *= 1 - pshare;
+                // where it is drawn now (the limits may have pulled it in), for next tick
+                turned.rotateY(a[i]).rotateX(pa[i]);
+                at = new Vector3d(at).add(turned.transform(new Vector3d(r)).mul(len));
+                laid[i + 1] = new Vector3d(at);
             }
             for (int j = 0; j <= n; j++) {
                 t[j] = frame.transformPosition(laid[j]);
