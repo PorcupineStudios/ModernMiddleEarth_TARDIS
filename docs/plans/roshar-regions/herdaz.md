@@ -30,7 +30,7 @@ granite with a little stonegrass.
 Granite boulders; rockbud fields, vinebuds, feral lavis patches, moss on granite.
 
 ## Not built yet
-Peninsulas, beaches and rivers (the map decides them); (yu-nerig: built in pass 34 below); shellfood creatures; (lavis farms in rows: built in a second pass below); (ruins: built in a second pass below)
+Peninsulas, beaches and rivers (the map decides them); (yu-nerig: built in pass 34 below); (shellfood: built in pass 36 below); (lavis farms in rows: built in a second pass below); (ruins: built in a second pass below)
 and occupation camps (built in a second pass below).
 
 ## Canon review (2026-12-15)
@@ -53,3 +53,10 @@ rivers and yu-nerig noted for later.
   - GameTest yuNerigPupateByTheSea checks it forms on a shore and never inland.
   - Shot (pass 35, devscripts/yu_nerig_shots.txt): a line of tries across the shore near (-11040, -15900). Only the
     spots by the sea took a shell.
+- Pass 36 (claude/roshar-pass36-shellfood): shellfood beds (`shellfood_bed`). Canon (Coppermind) says Herdazian food
+  is mostly shellfood; what the shellfish are and where they grow is ours.
+  - A bed is a knot of small ridged fan shells on rock under shallow water. Beds grow on the shallow sea floor
+    everywhere, and in Herdaz's own waters.
+  - Breaking a bed gives 1-3 shellfood (silk touch keeps the bed). Shellfood is food 2, or 6 once cooked in a furnace,
+    smoker or campfire.
+  - The seas GameTest checks beds grow under water.

@@ -1711,6 +1711,14 @@ F.update({
                         {"type": "minecraft:matching_blocks", "blocks": "minecraft:water"},
                         {"type": "minecraft:matching_blocks", "offset": [0, -1, 0], "blocks": f"{NS}:dead_carapace"}]}}]}}},
         SEA_FLOOR(6)),
+    # shellfood beds (canon: Herdazian food is mostly shellfood, Coppermind; where they grow is ours): knots of small
+    # shellfish on any rock floor under shallow water
+    "shellfood_beds": feature("shellfood_beds", {"type": "minecraft:random_patch", "config": {"tries": 20, "xz_spread": 5, "y_spread": 2,
+        "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:shellfood_bed", {"facing": "up", "waterlogged": "true"}))}},
+                    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+                        {"type": "minecraft:matching_blocks", "blocks": "minecraft:water"},
+                        {"type": "minecraft:has_sturdy_face", "offset": [0, -1, 0], "direction": "up"}]}}]}}},
+        SEA_FLOOR(3)),
     "sea_fronds": feature("sea_fronds", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 6, "y_spread": 2,
         "feature": {"feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state(f"{NS}:sea_frond"))}},
                     "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
@@ -2102,7 +2110,7 @@ PLAINS_FEATURES = {
     "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
                                                                            F["steen_harbours"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
-    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["shell_crystals"], F["thaylen_city"], F["kasitor"], F["rossen_dar"], F["kharbranth"]]),
+    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["shell_crystals"], F["shellfood_beds"], F["thaylen_city"], F["kasitor"], F["rossen_dar"], F["kharbranth"]]),
     "ocean": steps(local=[F["shell_beds_deep"]], veg=[F["shell_crystals_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"], F["urithiru"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"], F["urithiru"]]),
@@ -2141,7 +2149,7 @@ PLAINS_FEATURES = {
     "kharbranth_cliffs": steps(local=[F["kharbranth_boulders"]], veg=[F["shalebark_wilds"], F["rockbuds_sparse"], F["vinebuds_sparse"],
                                                                      F["bellblooms"], F["shalebark_snails"], F["kharbranth"]]),
     "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"], F["lavis_farms"],
-                                                               F["herdaz_ruins"], F["occupation_camps"], F["yu_nerig_pupae"]]),
+                                                               F["herdaz_ruins"], F["occupation_camps"], F["yu_nerig_pupae"], F["shellfood_beds"]]),
     "thaylen_highlands": steps(local=[F["marble_boulders"]], veg=[F["mastwood_groves"], F["mastwood_lone"], F["fingermoss"],
                                                                   F["frillbloom"], F["rockbuds_sparse"], F["vinebuds_sparse"], F["thaylen_harbours"],
                                                                   F["thaylen_city"]]),
@@ -3388,6 +3396,34 @@ for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))
 credits[:] = [c for c in credits if not any(c.startswith(f"| `{NS}:{n}` |") for n in PLANT_DRAW)]
 credits.extend(f"| `{NS}:{n}` | drawn by tools/export_mod_data.py | this project |" for n in sorted(PLANT_DRAW))
+# shellfood: ridged fan shells, dark blue-grey and brown, in a knot (bed); one opened shell with its pale meat (items)
+def _clam(im, cx, cy, w, h, col, rnd):
+    for y in range(-h, 1):
+        for x in range(-w, w + 1):
+            if (x / (w + 0.5)) ** 2 + (y / (h + 0.5)) ** 2 <= 1:
+                ridge = 0.78 if (x + 20) % 2 == 0 else 1.0
+                lip = 1.15 if y == -h or abs(x) == w else 1.0
+                px, py = cx + x, cy + y
+                if 0 <= px < 16 and 0 <= py < 16:
+                    k = ridge * lip * (0.9 + 0.2 * rnd.random())
+                    im[py, px] = (*[min(255, int(c * k)) for c in col], 255)
+_sf_rnd = np.random.default_rng(9300)
+_sf = np.zeros((16, 16, 4), np.uint8)
+for _cx, _cy, _w, _h, _col in ((4, 15, 3, 3, (88, 96, 112)), (11, 15, 3, 4, (112, 92, 70)), (8, 12, 3, 3, (96, 104, 122)),
+                                (3, 10, 2, 2, (120, 100, 78)), (12, 9, 2, 3, (84, 92, 108)), (7, 7, 2, 2, (130, 110, 84))):
+    _clam(_sf, _cx, _cy, _w, _h, _col, _sf_rnd)
+Image.fromarray(_sf, "RGBA").save(os.path.join(tex, "shellfood_bed.png"))
+os.makedirs(os.path.join(ASSETS, "textures", "item"), exist_ok=True)
+for _n, _meat in (("shellfood", (226, 196, 176)), ("cooked_shellfood", (214, 150, 96))):
+    _it = np.zeros((16, 16, 4), np.uint8)
+    _clam(_it, 8, 8, 6, 6, (96, 104, 120), _sf_rnd)         # the top shell, hinged open
+    _clam(_it, 8, 14, 6, 4, (110, 116, 130), _sf_rnd)       # the bottom shell
+    for _y in range(10, 14):
+        for _x in range(4, 13):
+            if ((_x - 8) / 4.5) ** 2 + ((_y - 12) / 2) ** 2 <= 1:
+                _it[_y, _x] = (*_meat, 255)
+    Image.fromarray(_it, "RGBA").save(os.path.join(ASSETS, "textures", "item", f"{_n}.png"))
+credits.append(f"| `{NS}:shellfood_bed`, `shellfood`, `cooked_shellfood` | drawn by tools/export_mod_data.py | this project |")
 # crystal flecks (shell beds): a few pale shards of different tints, bright on one face
 _sc = np.zeros((16, 16, 4), np.uint8)
 for _bx, _tx, _ty, _col in ((7, 3, 6, (214, 236, 250)), (8, 8, 2, (236, 244, 252)), (9, 12, 5, (232, 206, 236)),
@@ -3795,6 +3831,24 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
     state(name, {"": {"model": f"{NS}:block/{name}"}})
+# shellfood beds: a cross like the crystals; drops 1-3 shellfood (itself with silk touch)
+model("shellfood_bed", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": f"{NS}:block/shellfood_bed"}})
+write(os.path.join(ASSETS, "models", "item", "shellfood_bed.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/shellfood_bed"}})
+state("shellfood_bed", {f"facing={f}": {"model": f"{NS}:block/shellfood_bed", **r} for f, r in (
+    ("up", {}), ("down", {"x": 180}), ("north", {"x": 90}), ("south", {"x": 90, "y": 180}), ("west", {"x": 90, "y": 270}), ("east", {"x": 90, "y": 90}))})
+write(os.path.join(DATA, "loot_table", "blocks", "shellfood_bed.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
+        {"type": "minecraft:item", "name": f"{NS}:shellfood_bed", "conditions": [{"condition": "minecraft:match_tool", "predicate": {
+            "predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]},
+        {"type": "minecraft:item", "name": f"{NS}:shellfood", "functions": [
+            {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}},
+            {"function": "minecraft:explosion_decay"}]}]}]}]})
+for _kind, _t in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
+    write(os.path.join(DATA, "recipe", f"cooked_shellfood_{_kind}.json"), {"type": f"minecraft:{_kind}", "category": "food",
+          "ingredient": {"item": f"{NS}:shellfood"}, "result": {"id": f"{NS}:cooked_shellfood"}, "experience": 0.35, "cookingtime": _t})
+for _n in ("shellfood", "cooked_shellfood"):
+    write(os.path.join(ASSETS, "models", "item", f"{_n}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{_n}"}})
+lang.update({f"block.{NS}.shellfood_bed": "Shellfood Bed", f"item.{NS}.shellfood": "Shellfood", f"item.{NS}.cooked_shellfood": "Cooked Shellfood"})
 # crystal flecks: a cross that turns with the face it grows from, like vanilla's amethyst buds
 model("shell_crystals", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": f"{NS}:block/shell_crystals"}})
 write(os.path.join(ASSETS, "models", "item", "shell_crystals.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/shell_crystals"}})

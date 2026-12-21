@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "stormlight_archive:shellfood"
+  },
+  "result": {
+    "id": "stormlight_archive:cooked_shellfood"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

@@ -399,6 +399,18 @@ public final class SAContent {
             p -> new net.minecraft.world.level.block.AmethystClusterBlock(3.0f, 4.0f, p),
             BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).noOcclusion().strength(0.8f).lightLevel(s -> 3)
                     .sound(SoundType.SMALL_AMETHYST_BUD).pushReaction(PushReaction.DESTROY));
+    /** Shellfood beds (herdaz.md; canon: Herdazian food is mostly shellfood): a knot of small shellfish on rock under
+     *  shallow water, to be prised off for food. */
+    public static final DeferredBlock<net.minecraft.world.level.block.AmethystClusterBlock> SHELLFOOD_BED = BLOCKS.registerBlock("shellfood_bed",
+            p -> new net.minecraft.world.level.block.AmethystClusterBlock(4.0f, 2.0f, p),
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_GRAY).noOcclusion().strength(0.4f)
+                    .sound(SoundType.BONE_BLOCK).pushReaction(PushReaction.DESTROY));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> SHELLFOOD = ITEMS.register("shellfood",
+            () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.2f).build())));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> COOKED_SHELLFOOD = ITEMS.register("cooked_shellfood",
+            () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationModifier(0.7f).build())));
     /** Shadesmar (docs/plans/roshar-regions/shadesmar.md): glass ferns, brittle plants of glass (canon: Shadesmar's glassy flora). */
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.ShatteringPlantBlock> GLASSFERN = BLOCKS.registerBlock("glassfern", com.porcupinestudios.stormlight.block.ShatteringPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).instabreak().noCollission().noOcclusion()
@@ -591,6 +603,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(TRUTHBERRY_BUSH);
         ITEMS.registerSimpleBlockItem(SEA_FROND);
         ITEMS.registerSimpleBlockItem(SHELL_CRYSTALS);
+        ITEMS.registerSimpleBlockItem(SHELLFOOD_BED);
         ITEMS.registerSimpleBlockItem(GLASSFERN);
         ITEMS.registerSimpleBlockItem(GLASSFERN_BLACK);
         ITEMS.registerSimpleBlockItem(GLASSFERN_ROSE);

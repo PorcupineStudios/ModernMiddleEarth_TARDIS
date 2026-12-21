@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "stormlight_archive:block/shellfood_bed"
+    },
+    "facing=down": {
+      "model": "stormlight_archive:block/shellfood_bed",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "stormlight_archive:block/shellfood_bed",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "stormlight_archive:block/shellfood_bed",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stormlight_archive:block/shellfood_bed",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "stormlight_archive:block/shellfood_bed",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

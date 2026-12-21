@@ -874,7 +874,12 @@ public final class RegionTests {
         }
         int crystals = count(level, floor, 8, p -> level.getBlockState(p).is(SAContent.SHELL_CRYSTALS.get())
                 && level.getBlockState(p.below()).is(carapace) && level.getFluidState(p).isSource());
+        for (int i = 0; i < 4; i++) {
+            place(level, "shellfood_beds", floor.offset(3, 1, 3), 4430 + i);
+        }
+        int beds = count(level, floor, 8, p -> level.getBlockState(p).is(SAContent.SHELLFOOD_BED.get()) && level.getFluidState(p).isSource());
         helper.succeedIf(() -> {
+            helper.assertTrue(beds > 0, "shellfood beds under water (" + beds + ")");
             helper.assertTrue(fronds > 0, "sea fronds grow under water (" + fronds + ")");
             helper.assertTrue(bed && shells > 0, "a shell bed (" + shells + ")");
             helper.assertTrue(crystals > 0, "crystal flecks on the shell bed, under water (" + crystals + ")");
