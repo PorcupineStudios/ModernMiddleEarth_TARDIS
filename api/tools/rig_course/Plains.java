@@ -539,7 +539,7 @@ public class Plains {
             }
             System.out.println(s.title + " -> frame " + frame + " at " + String.format("%.1f %.1f %.1f roll %.0f braced %d", f.x, f.y, f.z, f.roll, f.state.braced()));
         }
-        if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); clips.forEach((t, c) -> System.out.printf("%-40s head in rock %4d tail in rock %4d%n", t, c[0], c[1])); crossings.forEach((t, c) -> System.out.printf("%-40s legs crossing %4d%n", t, c[0])); feet.forEach((t, c) -> System.out.printf("%-40s planted feet on air %5d shin in rock 0.25 %5d 0.75 %5d foot in rock %5d leg through rock %5d deep %5d of %6d leg-frames; trunk in rock %4d frames%n", t, c[0], c[1], c[3], c[4], c[5], c[6], c[2], trunk.getOrDefault(t, new int[1])[0])); return; }
+        if (METRICS) { bad.forEach((t, c) -> System.out.printf("%-40s frames %5d knee jumps %4d foot jumps %4d knee snaps %4d foot snaps %4d%n", t, c[2], c[0], c[1], snaps.getOrDefault(t, new int[2])[0], snaps.getOrDefault(t, new int[2])[1])); clips.forEach((t, c) -> System.out.printf("%-40s head in rock %4d tail in rock %4d%n", t, c[0], c[1])); crossings.forEach((t, c) -> System.out.printf("%-40s legs crossing %4d%n", t, c[0])); printVolume(40); feet.forEach((t, c) -> System.out.printf("%-40s planted feet on air %5d shin in rock 0.25 %5d 0.75 %5d foot in rock %5d leg through rock %5d deep %5d of %6d leg-frames; trunk in rock %4d frames%n", t, c[0], c[1], c[3], c[4], c[5], c[6], c[2], trunk.getOrDefault(t, new int[1])[0])); return; }
         if (curve) { System.out.println("frames " + frame); return; }
         if (frame > UPTO && System.getenv("SIZES") == null) { System.out.println("frames " + frame); return; }
         // the sizes on the plateau: young, grown, elder, ancient side by side
@@ -795,6 +795,35 @@ public class Plains {
                 c[2]++;
             }
         }
+        { // the share of each part's drawn volume inside solid blocks: a grid of points in every cube of its bones
+            Matrix4f world = new Matrix4f(w);
+            double[] v = vol.computeIfAbsent(title, t -> new double[REGIONS.length * 2 + REGIONS.length + 1]);
+            double[] in = new double[REGIONS.length], all = new double[REGIONS.length];
+            for (int bi = 0; bi < f.sk.count; bi++) {
+                int r = region(f.sk.names[bi]);
+                if (r < 0) continue;
+                Matrix4f m = new Matrix4f(world).mul(f.pose.bones[bi]).scale(1 / 16f, -1 / 16f, -1 / 16f);
+                Vector3f q = new Vector3f();
+                for (RigDef.Cube c : f.sk.bones[bi].cubes()) {
+                    float g = c.inflate();
+                    float sx = c.size().get(0) + 2 * g, sy = c.size().get(1) + 2 * g, sz = c.size().get(2) + 2 * g;
+                    double cell = Math.abs(sx * sy * sz) / (VG * VG * VG) * b.scale * b.scale * b.scale / 4096.0; // blocks^3 a sample
+                    if (cell <= 0) continue;
+                    for (int ix = 0; ix < VG; ix++) for (int iy = 0; iy < VG; iy++) for (int iz = 0; iz < VG; iz++) {
+                        m.transformPosition(c.origin().get(0) - g + sx * (ix + 0.5f) / VG, c.origin().get(1) - g + sy * (iy + 0.5f) / VG,
+                                c.origin().get(2) - g + sz * (iz + 0.5f) / VG, q);
+                        all[r] += cell;
+                        if (solid((int) Math.floor(q.x), (int) Math.floor(q.y), (int) Math.floor(q.z))) in[r] += cell;
+                    }
+                }
+            }
+            int R = REGIONS.length;
+            for (int r = 0; r < R; r++) {
+                v[r] += in[r]; v[R + r] += all[r];
+                if (all[r] > 0 && in[r] / all[r] > VOL_OVER) v[2 * R + r]++;
+            }
+            v[3 * R]++;
+        }
         { // the body's own trunk (not head or tail) inside a solid block
             int[] c = trunk.computeIfAbsent(title, t -> new int[1]);
             boolean in = false;
@@ -849,6 +878,33 @@ public class Plains {
         lastKnee = knee; lastFoot = foot; lastBx = b.x; lastBy = b.y; lastBz = b.z;
     }
     static Vector3d[] prevKnee1, prevKnee2, prevFoot1, prevFoot2, prevHip1, prevHip2; static Vector3d prevB1, prevB2;
+    /** Volume in rock by body region: per title, inside volume, all volume (block^3 summed over frames), frames over VOL_OVER, frames. */
+    static java.util.Map<String, double[]> vol = new java.util.LinkedHashMap<>();
+    static final String[] REGIONS = {"head", "trunk", "tail", "arms", "legs"};
+    static final int VG = 4;
+    static final double VOL_OVER = 0.05;
+    static int region(String n) {
+        if (n.startsWith("head") || n.equals("brow") || n.startsWith("mandible") || n.startsWith("palp") || n.startsWith("feeder")) return 0;
+        if (n.equals("thorax") || n.endsWith("body") || n.equals("abdomen1") || n.equals("abdomen2")) return 1;
+        if (n.startsWith("abdomen") || n.equals("telson") || n.startsWith("uropod")) return 2;
+        if (n.startsWith("arm_") || n.startsWith("forearm_") || n.startsWith("claw_") || n.startsWith("finger_")) return 3;
+        if (n.startsWith("leg") || n.startsWith("shin")) return 4;
+        return -1; // antennae: whips through the air, not counted
+    }
+    /** One line a title: each region's mean share of its volume in rock, and the share of frames with over 5% in. */
+    static void printVolume(int width) {
+        int R = REGIONS.length;
+        vol.forEach((t, v) -> {
+            StringBuilder sb = new StringBuilder(String.format("%-" + width + "s volume in rock", t));
+            for (int r = 0; r < R; r++) sb.append(String.format("  %s %.2f%% (%.1f%% of frames >5%%)", REGIONS[r], 100 * v[r] / Math.max(1e-9, v[R + r]), 100 * v[2 * R + r] / Math.max(1, v[3 * R])));
+            System.out.println(sb);
+        });
+        double[] tot = new double[3 * R + 1];
+        vol.values().forEach(v -> { for (int k = 0; k < tot.length; k++) tot[k] += v[k]; });
+        StringBuilder sb = new StringBuilder(String.format("%-" + width + "s volume in rock", "ALL"));
+        for (int r = 0; r < R; r++) sb.append(String.format("  %s %.2f%% (%.1f%% of frames >5%%)", REGIONS[r], 100 * tot[r] / Math.max(1e-9, tot[R + r]), 100 * tot[2 * R + r] / Math.max(1, tot[3 * R])));
+        System.out.println(sb);
+    }
     static java.util.Map<String, int[]> clips = new java.util.LinkedHashMap<>();
     static java.util.Map<String, int[]> snaps = new java.util.LinkedHashMap<>();
     static final int TRACE = Integer.parseInt(System.getenv().getOrDefault("TRACE", "-1")); static final String TRACE_SHOT = System.getenv().getOrDefault("TRACE_SHOT", "Up");

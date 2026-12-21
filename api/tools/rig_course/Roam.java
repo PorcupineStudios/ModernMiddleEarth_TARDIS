@@ -83,6 +83,7 @@ public class Roam {
                 Plains.clips.getOrDefault(t, new int[2])[0], Plains.clips.getOrDefault(t, new int[2])[1]));
         Plains.wobble.forEach((t, c) -> System.out.printf("%-14s wobble frames %6d bobs %5d sways %5d steps %5d short %5d back %5d spine pitch flips %5d yaw flips %5d%n", t, c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]));
         Plains.feet.forEach((t, c) -> System.out.printf("%-14s leg through rock %5d of %6d leg-frames (%.1f%%), deep %5d, foot in rock %5d%n", t, c[5], c[2], 100.0 * c[5] / Math.max(1, c[2]), c[6], c[4]));
+        Plains.printVolume(14);
     }
 
     /** What a chasmfiend of this size can do, as Chasmfiend.ability() gives the game's planner. */
