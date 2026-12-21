@@ -75,8 +75,15 @@ letter. Mechanically:
    Recreance. The player keeps a **dead Shardblade**: it takes ten heartbeats to summon (a living Blade comes at once),
    it screams in the player's head when summoned, and in Shadesmar the deadeye follows whoever holds it. No more Surges
    from that order.
-   - Open question for nor: is betrayal permanent for the save, or can a player later bond a *different* spren
-     (as some Radiants do in the books)? Recommended: a new spren is possible but slow, and the deadeye stays.
+   - **Bonding again** (nor, 2026-12-21): possible, but slow. The deadeye stays with its dead Blade, and a new spren
+     of any order takes much longer to win over than the first did.
+   - **Alignment** (nor, 2026-12-21): betrayal is a huge alignment hit with every spren faction (all ten orders' spren
+     and the other spren peoples of Shadesmar), and the hardest with the dead spren's own kind (honorspren, for a
+     Windrunner). That one is set at once to a very high negative number, not lowered by steps, so it is a deep pit
+     that only something dramatic climbs out of (a quest line of its own, not ordinary good deeds). The numbers, the
+     factions hit and the way out are data in the order's file. Spren factions use the same alignment idea as LOTR's
+     (a number per faction, read through API conditions); Roshar keeps its own factions and never depends on `lotr`.
+     A minor lapse costs only a small hit with the bonded spren's kind.
 
 ## Built on
 - `api` `condition`: the moral quests and lapse checks are condition types, so quests, the story engine and FTB
@@ -88,6 +95,7 @@ letter. Mechanically:
 
 ## Next
 - The other nine orders, Skybreakers next (nor's likely pick), in the same table shape.
-- Decide betrayal permanence (above).
+- Design the spren factions and their alignment (who they are, what the numbers mean, the dramatic way back after a
+  betrayal).
 - A first slice when building: the spren companion, the First Ideal quest and Stormlight breathing, with a GameTest that
   speaking the First Ideal with the quest done grants the Stormlight bar and without it does nothing.
