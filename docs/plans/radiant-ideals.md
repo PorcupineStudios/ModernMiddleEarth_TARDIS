@@ -2,8 +2,8 @@
 
 How a player bonds a spren and grows into a Knight Radiant on Roshar. This fills in phase 6 of
 `docs/plans/stormlight-archive.md` ("Spren and Surgebinding"). Nothing here is built yet. The Windrunners are designed
-first (nor, 2026-12-21), then the Dustbringers' Surges; the other orders follow the same frame and get their own
-sections later.
+first (nor, 2026-12-21), then the Dustbringers and Edgedancers; the other orders follow the same frame and get their
+own sections later.
 
 > **Work in progress.** nor will change this design as play-testing goes. If nor says something that disagrees with
 > this doc, trust nor over the doc and update it.
@@ -19,6 +19,11 @@ sections later.
   quests are conditions in the API's `condition` registry, so FTB Quests and the story engine can show and track them.
 - **Every number and list is data**: `data/stormlight_archive/radiant/orders/<order>.json` (Surges, spren, Ideals,
   what each unlocks, lapse rules, amends), reloadable. A pack maker can move an unlock to another Ideal without Java.
+- **Build once, use twice** (nor, 2026-12-21). Each Surge is one shared system, built once. Two orders that share a
+  Surge both call the same code; what differs is a per-order tier or modifier layer on top (strength, cost, range,
+  extra effects), set in the order's data, never a second copy of the Surge. The same goes for everything else orders
+  have in common: the Stormlight bar, the spren companion, the living Blade and Plate, squires, Ideal quests, lapses and
+  betrayal are each one system with per-order settings. Share as much as possible.
 - **Book first, game second.** Where the game moves something from where the books put it, this doc says so.
 
 ## The ten orders and their Surges
@@ -39,6 +44,43 @@ Each order uses two of the ten Surges; neighbours share one, so the orders form 
 
 Bondsmiths are capped at three in the world, one per great spren; the game keeps that cap per world.
 
+## Surges: one system each, layered per order
+Each Surge below is the shared base; the order rows are the layers on top. Surges not listed are not designed yet.
+
+**Adhesion** (Windrunners, Bondsmiths). Base: coat a block or surface in Stormlight so what touches it sticks (the Full
+Lashing). nor: an enemy that steps on a coated block is stuck there until the Stormlight runs out, and it must not hold
+everything (a chasmfiend can't be stuck fast). Proposal, not yet agreed: a strength rating per mob in data. Small mobs
+are stuck; medium ones are slowed; big ones (chasmfiends, greatshells) rip free with a stagger; bosses break free, and
+faster each time they're caught.
+- Windrunners: the base, unlocked at the Second Ideal. Bondsmiths: layer to design.
+
+**Gravitation** (Windrunners, Skybreakers). Base: Lashings. Basic changes which way gravity pulls on you (fall sideways
+or up: flight and wall-running); Reverse makes things pull toward a point (deflect arrows, draw a foe in).
+- Windrunners: the base, unlocked at the Second Ideal. Skybreakers: layer to design.
+
+**Abrasion** (Dustbringers, Edgedancers). Base: friction control. Movement like an elytra, but on the ground: the player
+slides fluidly over any surface, keeps their momentum, speeds up on slopes, carves turns and launches off ramps. It
+can make the ground frictionless for others, so enemies slip and fall. Sliding drains Stormlight steadily but cheaply;
+a boost, or freezing the ground under enemies, costs more.
+- Dustbringers and Edgedancers both use the base slide. Edgedancers' layer is graceful movement (proposed, not
+  confirmed: cheaper, smoother, weaving through crowds); Dustbringers' layer is to design.
+
+**Division** (Dustbringers, Skybreakers). Base: unmaking. Melts matter apart, quickly.
+- Blocks broken by Division are destroyed fast and drop nothing.
+- It smelts by touch: ore into ingots, wood into charcoal, like a furnace in the hand.
+- Breaking armour needs creatures with real layered armour and weak points. The chasmfiend's carapace and per-part
+  hitboxes are being built in the chasmfiend work (PRs 269 and 278; `docs/plans/roshar-fauna.md`); Division hooks
+  into those, so a Dustbringer can burn through a plate or a limb rather than lower a health number.
+- Candidates (suggested, not chosen by nor): collapsing a floor under enemies, a burning trail behind a slide,
+  breaching doors and walls, clearing land for building.
+- Dustbringers: control grows with the Ideals (scorching risk at the Second, precise at the Fourth, see below).
+  Skybreakers: layer to design.
+
+**Progression** (Edgedancers, Truthwatchers). Base: growth and healing, one system.
+- Edgedancers: quick field healing on the move (nor agreed the split, 2026-12-21). Proposed, not confirmed: vines that
+  entangle enemies, and crops that grow fast.
+- Truthwatchers: deeper, slower healing that can reach the soul (old wounds, lost limbs, ills of the mind).
+
 ## Windrunners (first order designed)
 Honorspren; Adhesion and Gravitation. Their theme is protection.
 
@@ -50,11 +92,7 @@ Honorspren; Adhesion and Gravitation. Their theme is protection.
 | 4 | "I accept that there will be those I cannot protect" | Fail to save someone despite trying, and carry on rather than give up (a scripted loss the player can't prevent) | **Living Shardplate**, made of windspren, forms round the player when summoned; regrows cracked sections from Stormlight |
 | 5 | Kaladin's Ideal in *Wind and Truth*: protecting himself too, so he can keep protecting others | Stop and look after yourself: walk away from a fight you can't win, rest, let others carry the load | **The Fifth Ideal rule** (below): the spren stops policing so strictly |
 
-### Windrunner Adhesion: sticky Stormlight (Full Lashing)
-- nor: use on a block to coat it in Stormlight; an enemy that steps on it is stuck there until the Stormlight runs out.
-  It must not hold everything: a chasmfiend can't be stuck fast.
-- Proposal (not yet agreed): a strength rating per mob, in data. Small mobs are stuck; medium ones are slowed; big ones
-  (chasmfiends, greatshells) rip free with a stagger; bosses break free, and faster each time they're caught.
+Adhesion and Gravitation: see Surges above.
 
 Canon notes:
 - In the books Kaladin uses Lashings before he says the Second Ideal; the game holds them to the Second so the First
@@ -78,19 +116,20 @@ on 2026-12-21 as a work in progress (nor's later word overrides them). The wordi
 
 The moral quests for the Second, Fourth and Fifth Ideals are still to be written.
 
-**Abrasion: sliding.** Movement like an elytra, but on the ground: the player slides fluidly over any surface.
-- They keep their momentum, slopes speed them up, they carve turns and can launch off ramps.
-- It can make the ground frictionless for others too, so enemies slip and fall.
-- It drains Stormlight steadily but cheaply while sliding. A boost, or freezing the ground under enemies, costs more.
+Division and Abrasion: see Surges above.
 
-**Division: unmaking.** Melts matter apart, quickly.
-- Blocks broken by Division are destroyed fast and drop nothing.
-- It smelts by touch: ore into ingots, wood into charcoal, like a furnace in the hand.
-- Breaking armour needs creatures with real layered armour and weak points. The chasmfiend's carapace and per-part
-  hitboxes are being built in the chasmfiend work (PRs 269 and 278; `docs/plans/roshar-fauna.md`); Division hooks
-  into those, so a Dustbringer can burn through a plate or a limb rather than lower a health number.
-- Candidates (suggested, not chosen by nor): collapsing a floor under enemies, a burning trail behind a slide,
-  breaching doors and walls, clearing land for building.
+## Edgedancers (work in progress)
+Cultivationspren; Abrasion and Progression. Their theme is remembering and listening to the overlooked.
+
+| Ideal | Words | Unlocks |
+|---|---|---|
+| 1 | The shared First Ideal | Breathe in Stormlight |
+| 2 | "I will remember those who have been forgotten" (books) | To design |
+| 3 | "I will listen to those who have been ignored" (books) | To design |
+| 4 | Not revealed in the books; the game's own, to write | To design |
+| 5 | Not revealed in the books; the game's own, to write | The Fifth Ideal rule |
+
+Abrasion (shared slide) and Progression (field healing): see Surges above. Moral quests are still to be written.
 
 ## The Fifth Ideal rule (all orders)
 Swearing the Fifth Ideal means the Radiant has become what the oaths describe, so the spren stops judging them to the
@@ -132,7 +171,8 @@ letter. Mechanically:
   `ringrealms`).
 
 ## Next
-- The Dustbringers' remaining moral quests; then the other eight orders in the same table shape.
+- The Dustbringers' remaining moral quests; the Edgedancers' unlocks, quests and Fourth and Fifth Ideals; then the
+  other seven orders, each adding only its layer to the shared Surges.
 - Design the spren factions and their alignment (who they are, what the numbers mean, the dramatic way back after a
   betrayal).
 - A first slice when building: the spren companion, the First Ideal quest and Stormlight breathing, with a GameTest that
