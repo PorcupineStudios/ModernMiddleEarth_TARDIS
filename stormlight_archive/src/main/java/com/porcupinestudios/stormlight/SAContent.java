@@ -446,6 +446,14 @@ public final class SAContent {
             BLOCKS.registerBlock("grasper", com.porcupinestudios.stormlight.block.GrasperBlock::new,
                     BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noCollission().noOcclusion()
                             .strength(0.5f).sound(SoundType.SLIME_BLOCK).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
+    /** Vivim: spindly branches that tangle into a near-impenetrable wall (block/VivimBlock), and its small leaves. */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.VivimBlock> VIVIM =
+            BLOCKS.registerBlock("vivim", com.porcupinestudios.stormlight.block.VivimBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(1.5f).noOcclusion()
+                            .sound(SoundType.WOOD).ignitedByLava());
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> VIVIM_LEAVES =
+            BLOCKS.registerBlock("vivim_leaves", net.minecraft.world.level.block.LeavesBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.AZALEA_LEAVES).mapColor(MapColor.TERRACOTTA_GREEN));
     /** Haspers out of the shell cluster (canon OB 13: steamed in the shell and eaten). */
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> HASPER = ITEMS.register("hasper",
             () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
@@ -575,6 +583,8 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(HASPER_CLUSTER);
         ITEMS.registerSimpleBlockItem(SONGLING);
         ITEMS.registerSimpleBlockItem(GRASPER);
+        ITEMS.registerSimpleBlockItem(VIVIM);
+        ITEMS.registerSimpleBlockItem(VIVIM_LEAVES);
         ITEMS.registerSimpleBlockItem(KURL_EGGS);
         ITEMS.registerSimpleBlockItem(SHADESMAR_GLASS);
         ITEMS.registerSimpleBlockItem(STONEGRASS);

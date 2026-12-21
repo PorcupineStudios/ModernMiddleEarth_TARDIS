@@ -1,0 +1,18 @@
+# Vivim hedges in an Alethkar vivim vale. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 1088 220 -14560
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s 1088 220 -14560
+wait 450
+/execute positioned 1048 100 -14600 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_alethkar_vivim_vale
+/execute positioned 1080 100 -14560 positioned over world_surface run tp @s ~ ~4 ~ -90 20
+wait 100
+shot kr_vivim_close
+quit

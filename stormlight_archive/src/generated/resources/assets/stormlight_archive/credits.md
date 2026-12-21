@@ -93,6 +93,8 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:dropdead_log` | Pixel Perfection CE `warped_stem.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:dropdead_log_top` | Pixel Perfection CE `warped_stem_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:dropdead_leaves` | Pixel Perfection CE `acacia_leaves2.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:vivim` | Pixel Perfection CE `dark_oak_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:vivim_leaves` | Pixel Perfection CE `birch_leaves1.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:truthberry_bush` | Pixel Perfection CE `sweet_berry_bush_stage3.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:sea_frond` | Pixel Perfection CE `tall_seagrass_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:glassfern` | Pixel Perfection CE `large_fern_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |

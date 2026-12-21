@@ -1,0 +1,23 @@
+{
+  "type": "stormlight_archive:vivim_thicket",
+  "config": {
+    "branch": {
+      "Name": "stormlight_archive:vivim"
+    },
+    "leaves": {
+      "Name": "stormlight_archive:vivim_leaves",
+      "Properties": {
+        "persistent": "true",
+        "distance": "7",
+        "waterlogged": "false"
+      }
+    },
+    "min_length": 6,
+    "max_length": 14,
+    "min_height": 2,
+    "max_height": 3,
+    "max_thickness": 3,
+    "fill": 0.6,
+    "leaf_chance": 0.25
+  }
+}

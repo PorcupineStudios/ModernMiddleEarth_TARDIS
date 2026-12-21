@@ -93,6 +93,10 @@ VARIANTS = {
     # shelter; groves of them are our guess): close stands of markel in snarlbrush
     "alethkar_markel_groves": {"parent": "alethkar", "weight": 14, "ground": ("stone", 0.35, 0.2, None), "tint": (-10, -2, -10),
                                "swap": {"markel_trees": "markel_groves", "lavis_farms": None}},
+    # vivim vales (canon, Coppermind: a valley of vivim forest by Hearthstone; the hedged vales across Alethkar are ours): vivim
+    # hedge after hedge, a few markel, no farms
+    "alethkar_vivim_vale": {"parent": "alethkar", "weight": 12, "ground": ("stone", 0.45, 0.15, None), "tint": (-8, 4, -10),
+                            "swap": {"vivim_thickets": "vivim_vale", "markel_trees": "markel_trees_scattered", "lavis_farms": None}},
     # the Unclaimed Hills' brushlands (canon: rocky hills of retracting grass, spiny plants and scrub, TWoK 2; thick
     # brush is our guess, and prickletac is canon on the Plains next door, TWoK 17): snarlbrush scrub and prickletac in thickets
     "unclaimed_hills_brushland": {"parent": "unclaimed_hills", "weight": 30, "ground": ("tuff", 0.3, 0.2, None), "tint": (-8, 6, -6),
@@ -905,6 +909,14 @@ F.update({
             {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}, {"type": "minecraft:would_survive", "state": SNARL}, NEAR_MARKEL]}}]}}},
         on_surface(14)),
     "snarlbrush_scrub": feature("snarlbrush_scrub", patch(simple(SNARL), 10, 4, SNARL), on_surface(1)),
+    # vivim (canon: trees that wind their branches together into an almost impenetrable wall, OB 10; Coppermind: a
+    # vivim forest in a valley Kaladin flies over leaving Hearthstone, in Alethkar). Canon calls them trees; ours are
+    # kept to low tangled hedges across the storms' path by the no-tall-trees-outside-Shinovar rule (world/
+    # VivimThicketFeature; the hedge shape, the lee leaves and the colours are ours)
+    "vivim_thickets": feature("vivim_thickets", {"type": f"{NS}:vivim_thicket", "config": {
+        "branch": state(f"{NS}:vivim"), "leaves": state(f"{NS}:vivim_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
+        "min_length": 6, "max_length": 14, "min_height": 2, "max_height": 3, "max_thickness": 3, "fill": 0.6, "leaf_chance": 0.25}},
+        rare_surface(9)),
 })
 
 # ------------------------------------------------------------------ the Horneater Peaks (docs/plans/roshar-regions/horneater.md)
@@ -1924,6 +1936,7 @@ F.update({
     "dropdeads_thick": retuned("dropdeads_thick", "dropdeads", chance=1),
     "storm_pillars_thick": retuned("storm_pillars_thick", "storm_pillars", chance=1),
     "stagm_beds": retuned("stagm_beds", "stagm_shore", chance=1),
+    "vivim_vale": retuned("vivim_vale", "vivim_thickets", type="minecraft:count", count=2),
     "granite_boulders_thick": retuned("granite_boulders_thick", "granite_boulders", chance=1),
     "breachtree_woods": retuned("breachtree_woods", "breachtree_groves", noise_level=-0.3, below_noise=2, above_noise=5),
     "winterwort_thick": retuned("winterwort_thick", "winterwort", chance=1),
@@ -1970,7 +1983,7 @@ PLAINS_FEATURES = {
     "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"], F["chasmvine"]]),
     # the rest of Roshar, region by region (keep each step's features in one order everywhere: Minecraft refuses a cycle)
     "alethkar": steps(local=[F["boulders"]], veg=[F["lurg_cocoons"], F["rockbuds_sparse"], F["shalebark_sparse"], F["vinebuds_sparse"], F["prickletac_stone"],
-                           F["markel_trees"], F["snarlbrush_thickets"], F["windblades"], F["lavis_farms"], F["alethi_towns"], F["kholinar"]]),
+                           F["markel_trees"], F["snarlbrush_thickets"], F["vivim_thickets"], F["windblades"], F["lavis_farms"], F["alethi_towns"], F["kholinar"]]),
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
     "misted_foothills": steps(local=[F["soil_pockets"], F["mossy_boulders"], F["shin_monasteries"]],
@@ -2515,6 +2528,8 @@ RAMPS = {
     "spirebud_tip": [(130, 84, 110), (196, 140, 168), (238, 200, 216)],
     "dropdead": [(70, 58, 46), (114, 96, 76), (160, 140, 112)],
     "dropdead_leaf": [(70, 80, 40), (118, 124, 66), (168, 166, 104)],
+    "vivim": [(56, 44, 36), (98, 80, 62), (140, 120, 96)],            # vivim: dark grey-brown spindly bark (a guess)
+    "vivim_leaf": [(52, 72, 40), (90, 112, 60), (134, 150, 92)],      # small dull green leaves (a guess)
     "truthberry": [(60, 40, 70), (110, 76, 120), (176, 140, 186)],
     "sea_frond": [(40, 34, 30), (78, 66, 52), (126, 108, 80)],
     "glassfern_black": [(10, 8, 16), (34, 30, 48), (84, 76, 110)],
@@ -2652,6 +2667,8 @@ THIRD_PARTY = {
     "dropdead_log": (PPCE, "warped_stem", dict(ramp="dropdead", contrast=1.3), "log"),
     "dropdead_log_top": (PPCE, "warped_stem_top", dict(ramp="dropdead", contrast=1.1), "texture"),
     "dropdead_leaves": (PPCE, "acacia_leaves2", dict(ramp="dropdead_leaf", contrast=1.2), "leaves"),
+    "vivim": (PPCE, "dark_oak_log", dict(ramp="vivim", contrast=1.3), "texture"),
+    "vivim_leaves": (PPCE, "birch_leaves1", dict(ramp="vivim_leaf", contrast=1.2), "leaves"),
     "truthberry_bush": (PPCE, "sweet_berry_bush_stage3", dict(ramp="truthberry", contrast=1.2), "cross"),
     "sea_frond": (PPCE, "tall_seagrass_top", dict(ramp="sea_frond", contrast=1.2), "water_cross"),
     "glassfern": (PPCE, "large_fern_top", dict(ramp="glassfern", contrast=1.3), "cross"),
@@ -3348,6 +3365,27 @@ state("grasper", {"extended=false": {"model": f"{NS}:block/grasper"}, "extended=
 item("grasper", "minecraft:item/generated")
 write(os.path.join(ASSETS, "models", "item", "grasper.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/grasper_top"}})
 lang[f"block.{NS}.grasper"] = "Grasper"
+# vivim (block/VivimBlock): a thin bark stem (6 px) with an arm to each joined side, like a chorus stem; drops sticks
+# (wood for the farm country: Aaron wants storm-hard, squat wood plants), itself with silk touch
+_viv = {"particle": f"{NS}:block/vivim", "bark": f"{NS}:block/vivim"}
+_vf = lambda u: {f: {"uv": u, "texture": "#bark"} for f in ("north", "south", "east", "west", "up", "down")}
+model("vivim_core", {"textures": _viv, "elements": [{"from": [5, 5, 5], "to": [11, 11, 11], "faces": _vf([5, 5, 11, 11])}]})
+model("vivim_side", {"textures": _viv, "elements": [{"from": [5, 5, 0], "to": [11, 11, 5], "faces": _vf([5, 0, 11, 5])}]})
+write(os.path.join(ASSETS, "blockstates", "vivim.json"), {"multipart": [{"apply": {"model": f"{NS}:block/vivim_core"}}] + [
+    {"when": {d: "true"}, "apply": {"model": f"{NS}:block/vivim_side", **rot}}
+    for d, rot in (("north", {}), ("east", {"y": 90}), ("south", {"y": 180}), ("west", {"y": 270}), ("up", {"x": 270}), ("down", {"x": 90}))]})
+model("vivim_inventory", {"parent": "minecraft:block/block", "textures": _viv, "elements": [
+    {"from": [5, 0, 5], "to": [11, 16, 11], "faces": _vf([5, 0, 11, 16])},
+    {"from": [0, 8, 5], "to": [16, 12, 11], "faces": _vf([0, 4, 16, 8])}]})
+item("vivim", f"{NS}:block/vivim_inventory")
+lang[f"block.{NS}.vivim"] = "Vivim"
+write(os.path.join(DATA, "loot_table", "blocks", "vivim.json"), {"type": "minecraft:block", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
+        {"type": "minecraft:item", "name": f"{NS}:vivim", "conditions": [{"condition": "minecraft:match_tool", "predicate": {
+            "predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}]},
+        {"type": "minecraft:item", "name": "minecraft:stick",
+         "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]}]}],
+     "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 write(os.path.join(DATA, "creature", "grasper.json"), {"_comment": "Graspers (block/GrasperBlock): a cremling within "
       "reach (blocks round the hole) on a random tick, or anything stepping on it (not sneaking), is struck; cremlings are "
       "eaten, anything else takes nip_damage and is held (slowness hold_strength) for hold_ticks, the tentacles out as long.",
@@ -3415,7 +3453,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "picka
       {"replace": False, "values": [f"{NS}:rockbud", f"{NS}:hardened_crem"] + [f"{NS}:{n}" for n in STONE_LIKE]
                                     + [f"{NS}:shalebark_crust_{c}" for c, _, _ in SHALEBARK_KINDS]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "axe.json"),
-      {"replace": False, "values": [f"{NS}:prickletac_stem", f"{NS}:hingetree_foot"] + [f"{NS}:{n}" for n in LOGS]})
+      {"replace": False, "values": [f"{NS}:prickletac_stem", f"{NS}:hingetree_foot", f"{NS}:vivim"] + [f"{NS}:{n}" for n in LOGS]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "hoe.json"),
       {"replace": False, "values": [f"{NS}:prickletac_spines"] + [f"{NS}:{n}" for n in LEAVES]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),

@@ -65,6 +65,7 @@ stays flat (memory: no terrain height variation for now).
 | Makabak Dropdead Stands | Makabak | small loose drop-dead patches, no brushgrass | drop-deads canon in Tashikk, small patches with each plant apart (Edgedancer 1) |
 | Storm Barrens Pillar Fields | Storm Barrens | scoured pillars thick | storms strip the east coast to rough rock (canon); name ours |
 | Purelake Stagm Beds | Purelake shores | stagm thick, no gnarlroot | stagm a tuber that grows in puddles (TWOK 54); Purelake placement ours |
+| Alethkar Vivim Vale | Alethkar | vivim hedge after hedge, few markel, no farms | a vivim forest fills a valley by Hearthstone (Coppermind); kept low as hedges, other vales ours |
 
 Pass 3 (branch `claude/roshar-pass12-variants-3`, 2026-12-21) also made hinge trees squat (3-5 long, Aaron's
 short-and-stubby rule) and fixed kurl fathers laying clutches during chunk generation (the spawn step can't write

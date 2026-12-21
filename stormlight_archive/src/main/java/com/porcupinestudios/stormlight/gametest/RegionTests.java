@@ -387,6 +387,59 @@ public final class RegionTests {
         });
     }
 
+    /** Alethkar: vivim grows in low hedges of branches all joined into one lattice, rooted on the rock; a branch set
+     *  beside another joins it. */
+    @GameTest(template = "empty", batch = "regions_vivim", timeoutTicks = 200)
+    public static void vivimHedgesTangle(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -4, -10), ground.offset(10, 0, 10))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 2; i++) {
+            place(level, "vivim_thickets", ground.above(), 4100 + i);
+        }
+        var vivim = SAContent.VIVIM.get();
+        int branches = count(level, ground, 10, p -> level.getBlockState(p).is(vivim));
+        int rooted = count(level, ground, 10, p -> level.getBlockState(p).is(vivim)
+                && level.getBlockState(p).getValue(net.minecraft.world.level.block.PipeBlock.DOWN)
+                && !level.getBlockState(p.below()).is(vivim));
+        int wrong = count(level, ground, 10, p -> {
+            var st = level.getBlockState(p);
+            if (!st.is(vivim)) {
+                return false;
+            }
+            for (var d : net.minecraft.core.Direction.values()) {
+                if (st.getValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(d))
+                        != com.porcupinestudios.stormlight.block.VivimBlock.joins(level, p, d)) {
+                    return true;
+                }
+            }
+            return false;
+        });
+        int tallest = 0;
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, 1, -10), ground.offset(10, 8, 10))) {
+            if (level.getBlockState(p).is(vivim)) {
+                tallest = Math.max(tallest, p.getY() - ground.getY());
+            }
+        }
+        // a branch placed by hand beside a stem joins it, and the stem joins back
+        BlockPos a = ground.offset(9, 1, 9), b = a.east();
+        level.setBlock(a.above(), Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(a, vivim.defaultBlockState(), 3);
+        level.setBlock(b, vivim.connected(level, b), 3);
+        boolean joined = level.getBlockState(a).getValue(net.minecraft.world.level.block.PipeBlock.EAST)
+                && level.getBlockState(b).getValue(net.minecraft.world.level.block.PipeBlock.WEST);
+        int maxHeight = tallest;
+        helper.succeedIf(() -> {
+            helper.assertTrue(branches >= 12, "vivim hedges grow (" + branches + " branches)");
+            helper.assertTrue(rooted >= 4, "stems root on the rock (" + rooted + ")");
+            helper.assertTrue(wrong == 0, "every branch joins its neighbours (" + wrong + " out of step)");
+            helper.assertTrue(maxHeight <= 3, "the hedge stays low (" + maxHeight + " high)");
+            helper.assertTrue(joined, "a branch set beside another joins it");
+        });
+    }
+
     /** Iri: goldgrass grows in a swathe on the sandstone. */
     @GameTest(template = "empty", batch = "regions_iri", timeoutTicks = 200)
     public static void iriFeaturesGrow(GameTestHelper helper) {

@@ -237,6 +237,10 @@
           {
             "biome": "stormlight_archive:alethkar_markel_groves",
             "weight": 14
+          },
+          {
+            "biome": "stormlight_archive:alethkar_vivim_vale",
+            "weight": 12
           }
         ],
         "stormlight_archive:unclaimed_hills": [
