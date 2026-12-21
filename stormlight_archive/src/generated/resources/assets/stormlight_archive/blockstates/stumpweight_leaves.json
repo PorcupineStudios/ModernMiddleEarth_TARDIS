@@ -2,51 +2,18 @@
   "variants": {
     "folded=false": [
       {
-        "model": "stormlight_archive:block/stumpweight_leaves_0"
-      },
-      {
         "model": "stormlight_archive:block/stumpweight_leaves_0",
         "y": 90
       },
       {
-        "model": "stormlight_archive:block/stumpweight_leaves_0",
-        "y": 180
-      },
-      {
-        "model": "stormlight_archive:block/stumpweight_leaves_0",
-        "y": 270
-      },
-      {
-        "model": "stormlight_archive:block/stumpweight_leaves_1"
-      },
-      {
         "model": "stormlight_archive:block/stumpweight_leaves_1",
         "y": 90
-      },
-      {
-        "model": "stormlight_archive:block/stumpweight_leaves_1",
-        "y": 180
-      },
-      {
-        "model": "stormlight_archive:block/stumpweight_leaves_1",
-        "y": 270
       }
     ],
     "folded=true": [
       {
-        "model": "stormlight_archive:block/stumpweight_leaves_folded_0"
-      },
-      {
         "model": "stormlight_archive:block/stumpweight_leaves_folded_0",
         "y": 90
-      },
-      {
-        "model": "stormlight_archive:block/stumpweight_leaves_folded_0",
-        "y": 180
-      },
-      {
-        "model": "stormlight_archive:block/stumpweight_leaves_folded_0",
-        "y": 270
       }
     ]
   }

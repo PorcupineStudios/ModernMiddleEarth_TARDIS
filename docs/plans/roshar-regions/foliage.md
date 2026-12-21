@@ -22,6 +22,5 @@ Canon check (2026-12-21, sources Coppermind and Fandom summaries):
 
 GameTest: RegionTests.rosharFoliageIsNeverALeafCube. Shots: devscripts/foliage_shots.txt.
 
-Not built yet:
-- Banners that face the lee. Models can't know the wind, so they need a facing state.
-- Breachtree cotton tufts.
+Pass 28: banners all point west, the lee of storms that come from the east (no facing state needed, since highstorms
+always blow east to west), and breachtree pads carry white cotton bolls.

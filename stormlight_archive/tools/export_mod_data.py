@@ -3197,7 +3197,15 @@ for _i, (name, form) in enumerate(sorted(FOLIAGE.items())):
     Image.fromarray(_im, "RGBA").save(os.path.join(tex, name + ".png"))
     if name in FOLDING:
         Image.fromarray(_fol_folded(form, _im), "RGBA").save(os.path.join(tex, name + "_folded.png"))
+_bo = np.zeros((16, 16, 4), np.uint8)
+_bo_rnd = np.random.default_rng(9200)
+for _y in range(16):
+    for _x in range(16):
+        _v = 222 + int(_bo_rnd.integers(-18, 18)) - (14 if (_x + 2 * _y) % 5 == 0 else 0)
+        _bo[_y, _x] = (_v, _v - 4, _v - 14, 255)
+Image.fromarray(_bo, "RGBA").save(os.path.join(tex, "breachtree_leaves_bolls.png"))
 credits[:] = [c for c in credits if not any(c.startswith(f"| `{NS}:{n}` |") for n in FOLIAGE)]
+credits.append(f"| `{NS}:breachtree_leaves` (cotton bolls) | drawn by tools/export_mod_data.py | this project |")
 credits.extend(f"| `{NS}:{n}` ({FOLIAGE[n]}{', and folded' if n in FOLDING else ''}) | drawn by tools/export_mod_data.py | this project |"
                for n in sorted(FOLIAGE))
 # blocks adapted from free 3D models (tools/mesh_to_block.py; models in tools/third_party/models/)
@@ -3317,6 +3325,14 @@ FOLIAGE_SHAPES["tendril_folded"] = [
     _stalks([(3, 4, 3, None, 0), (7, 2, 4, None, 0), (11, 5, 3, None, 0), (5, 9, 4, None, 0), (9, 8, 3, None, 0),
              (12, 11, 3, None, 0), (6, 12, 2, None, 0)]),
 ]
+def _boll(x, y, z):
+    """A cotton boll sitting on a pad (texture #c)."""
+    return {"from": [x, y, z], "to": [x + 3, y + 2, z + 3],
+            "faces": {f: {"uv": [0, 0, 3, 2] if f not in ("up", "down") else [0, 0, 3, 3], "texture": "#c"}
+                      for f in ("north", "south", "east", "west", "up", "down")}}
+# breachtrees bear cotton (canon, TWoK 25, WoR 15): white bolls on their pads, one set per shape
+FOLIAGE_EXTRA = {"breachtree_leaves": [[_boll(2, 5, 6), _boll(11, 5, 4), _boll(6, 11, 5)],
+                                       [_boll(3, 8, 3), _boll(9, 13, 9), _boll(2, 3, 10)]]}
 def foliage_models(name):
     """Models and blockstate for one foliage block: two shapes, each turned four ways, picked per position."""
     form = FOLIAGE[name]
@@ -3324,14 +3340,26 @@ def foliage_models(name):
         names = []
         for i, els in enumerate(shapes):
             mname = f"{name}{suffix}_{i}"
+            textures = {"particle": f"{NS}:block/{texture}", "t": f"{NS}:block/{texture}"}
+            if any(f["texture"] == "#c" for e in els for f in e["faces"].values()):
+                textures["c"] = f"{NS}:block/{name}_bolls"
             model(mname, {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
-                          "textures": {"particle": f"{NS}:block/{texture}", "t": f"{NS}:block/{texture}"}, "elements": els})
+                          "textures": textures, "elements": els})
             names.append(mname)
         return [{"model": f"{NS}:block/{m}", **({"y": y} if y else {})} for m in names for y in (0, 90, 180, 270)]
-    open_ = write_set("", FOLIAGE_SHAPES[form], name)
+    shapes = FOLIAGE_SHAPES[form]
+    if name in FOLIAGE_EXTRA:
+        shapes = [els + extra for els, extra in zip(shapes, FOLIAGE_EXTRA[name])]
+    open_ = write_set("", shapes, name)
+    if form == "banner":
+        # stumpweight's leaves grow only on the lee side (canon, TWoK 37); highstorms come from the east, so every
+        # banner points west (the model's rows point south; turned 90 degrees they point west)
+        open_ = [v for v in open_ if v.get("y") == 90]
     item(name, f"{NS}:block/{name}_0")
     if name in FOLDING:
         shut = write_set("_folded", FOLIAGE_SHAPES[form + "_folded"], name + "_folded")
+        if form == "banner":
+            shut = [v for v in shut if v.get("y") == 90]
         state(name, {"folded=false": open_, "folded=true": shut})
     else:
         state(name, {"": open_})

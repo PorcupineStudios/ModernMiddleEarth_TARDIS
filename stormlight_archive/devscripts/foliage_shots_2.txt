@@ -1,0 +1,23 @@
+# Pass 28: west-pointing stumpweight banners, breachtree cotton. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -900 220 2300
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -900 220 2300
+wait 450
+/execute positioned -906 100 2296 positioned over world_surface run place feature stormlight_archive:stumpweight_groves ~ ~ ~
+/execute positioned -894 100 2296 positioned over world_surface run place feature stormlight_archive:breachtree_groves ~ ~ ~
+/execute positioned -906 100 2306 positioned over world_surface run place feature stormlight_archive:stumpweight_groves ~ ~ ~
+/execute positioned -894 100 2306 positioned over world_surface run place feature stormlight_archive:breachtree_groves ~ ~ ~
+wait 60
+/execute positioned -900 100 2318 positioned over world_surface run tp @s ~ ~4 ~ 180 15
+wait 100
+shot kr_foliage_banners_cotton
+/execute positioned -888 100 2312 positioned over world_surface run tp @s ~ ~3 ~ 135 15
+wait 80
+shot kr_foliage_banners_cotton_close
+quit
