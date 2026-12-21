@@ -1357,24 +1357,36 @@ def whitespine():
             spikes.append(("hips", np.array([sx * (w / 2 - 1.5), top - 2.2, z0 + 4]), 3))
     # ---- the tail: long, banded, curling up at the end to a hooked, forked fin
     prev, pt = "hips", np.array([0, -35.0, 22])
-    tail = ((10, 14, -6), (10, 12, 0), (9.5, 10, 6), (9, 8.5, 16), (8.5, 7, 28), (8, 5.5, 42), (7.5, 4.5, 58))
+    # eleven short segments turning a little each (about 8 degrees), so it reads as one smooth upward curl; each is
+    # tapered (a thicker sleeve at its root over the joint, the core narrowing to the next one's width)
+    tail = []
+    n_tail = 11
+    for k in range(n_tail):
+        t = k / (n_tail - 1)
+        tail.append((7.2 - 2.2 * t, 14.5 - 10.5 * t, 2 + 70 * t ** 1.5))
+    tail_tips = []
     for k, (L, w, deg) in enumerate(tail):
         d = up(deg)
         nxt = pt + d * L
         name = f"tail{k + 1}"
+        w2 = tail[k + 1][1] if k + 1 < n_tail else w * 0.8
         r.bone(name, prev, pt, facing(d), [
-            ((-w / 2, 0, -w / 2), (w, L + 0.8, w), "hide"),
-            ((-w / 2 - 0.4, 0.6, -w / 2 - 1.4), (w + 0.8, L - 1.4, 2), "carapace", 0.1),
-            ((-w / 2 + 0.3, L - 0.6, -w / 2 + 0.3), (w - 0.6, 1, w - 0.6), "band")])
-        if k < 5:
+            ((-w / 2, -0.6, -w / 2), (w, L * 0.55 + 0.6, w), "hide"),
+            ((-(w + w2) / 4, L * 0.4, -(w + w2) / 4), ((w + w2) / 2, L * 0.6 + 0.8, (w + w2) / 2), "hide"),
+            ((-w / 2 + 0.6, 0.2, -w / 2 - 1.1), (w - 1.2, L - 0.4, 1.6), "carapace", 0.05)])
+        if k % 2 == 1:
+            r.box(name, (-w / 2 + 0.1, -0.3, -w / 2 + 0.1), (w - 0.2, 0.8, w - 0.2), "band", 0.05)
+        if k < 7 and k % 2 == 0:
             for sx in (-1, 1):
-                spikes.append((name, r.tip(name, (sx * (w / 2 - 0.8), L * 0.5, -w / 2 - 1.4)), 2.2 - k * 0.25))
+                spikes.append((name, r.tip(name, (sx * (w / 2 - 0.8), L * 0.5, -w / 2 - 1.1)), 2.2 - k * 0.2))
+        tail_tips.append((name, L, w))
         prev, pt = name, nxt
+    last = f"tail{n_tail}"
     # the fin: an upper blade raked back and a lower hooked lobe (the fork), flat, edge-on to the side
-    r.box("tail7", (-0.7, 4, -9), (1.4, 8, 6), "fin")              # upper blade, over the tail's top
-    r.box("tail7", (-0.7, 9, -12), (1.4, 5, 3.5), "fin")           # its hooked tip
-    r.box("tail7", (-0.7, 5, 2), (1.4, 7, 5), "fin")               # the lower lobe
-    r.box("tail7", (-0.7, 10, 5.5), (1.4, 4, 3), "fin")            # its hook
+    r.box(last, (-0.7, 2, -9), (1.4, 8, 6), "fin")                # upper blade, over the tail's top
+    r.box(last, (-0.7, 7, -12), (1.4, 5, 3.5), "fin")             # its hooked tip
+    r.box(last, (-0.7, 3, 2), (1.4, 7, 5), "fin")                 # the lower lobe
+    r.box(last, (-0.7, 8, 5.5), (1.4, 4, 3), "fin")               # its hook
     # ---- neck and head: a short thick neck, the skull low and square, carried level and forward
     r.bone("neck", "torso", (0, -33, -34), facing((0, 0.15, -1)))
     r.box("neck", (-8.5, -1, -8), (17, 11, 15), "hide")
@@ -1382,26 +1394,31 @@ def whitespine():
     head = r.tip("neck", (0, 10, 0))
     r.bone("head", "neck", head)
     H = lambda x, y, z: head + np.array([x, y, z], float)
-    r.abox("head", H(-9.5, -7, -18), (19, 12.5, 18), "hide")                    # the square skull
-    r.abox("head", H(-9, -8.6, -12), (18, 2, 12), "carapace", 0.15)             # the plate behind the brow
+    # a wedge: broad and deep at the back, narrowing and lowering step by step to a long snout
+    for x, y0, y1, z0, z1 in ((9.5, -8, 5.5, -9, 1), (8.2, -7.2, 5.2, -16, -8.5), (6.8, -6.2, 4.8, -22, -15.5),
+                                   (5.4, -5, 4.5, -27, -21.5), (4.2, -3.8, 4.2, -30.5, -26.6)):
+        r.abox("head", H(-x, y0, z0), (2 * x, y1 - y0, z1 - z0), "hide" if z1 > -22 else "snout")
+    r.abox("head", H(-9, -9.4, -9), (18, 2, 10), "carapace", 0.15)              # the plate behind the brow
+    r.abox("head", H(-4.5, -6.9, -27), (9, 1.4, 11), "carapace", 0.1)          # a ridge down the muzzle
     for sx in (-1, 1):
-        r.abox("head", H(sx * 5.5 - 3.8, -8.8, -19), (7.6, 3.2, 7), "brow", 0.1)   # heavy brow ridges
-        r.abox("head", H(sx * 9.4 - 0.9, -4.4, -16.2), (1.8, 1.8, 1.8), "socket")  # sunk under them
-        r.abox("head", H(sx * 9.95 - 0.4, -4, -15.9), (0.8, 1, 1), "eye")          # tiny eyes
-        r.abox("head", H(sx * 4 - 1.8, -2.5, -21.1), (3.6, 3.2, 1), "nostril")    # big nasal cavities
-    r.abox("head", H(-8.5, -6, -21), (17, 10.5, 3.2), "snout")                   # the blunt face
+        r.abox("head", H(sx * 5.2 - 3.6, -9.6, -16), (7.2, 3, 7), "brow", 0.1)    # heavy brow ridges
+        r.abox("head", H(sx * 8.3 - 0.9, -4.8, -13.2), (1.8, 1.8, 1.8), "socket")  # sunk under them
+        r.abox("head", H(sx * 8.85 - 0.4, -4.4, -12.9), (0.8, 1, 1), "eye")        # tiny eyes
+        r.abox("head", H(sx * 2.3 - 1.1, -1.8, -30.8), (2.2, 2, 1), "nostril")     # nasal cavities at the tip
+        r.abox("head", H(sx * 4.2 - 0.5, -2.4, -28.5), (1, 2.4, 3.5), "nostril")   # and slits back along the sides
     r.bone("jaw", "head", H(0, 5, -6))
-    r.abox("jaw", H(-8.5, 5, -20.5), (17, 4, 15), "belly")
-    r.abox("jaw", H(-8, 4.2, -20.5), (16, 1, 13), "teeth")
-    r.abox("head", H(-8, 5.2, -20.5), (16, 1, 13), "teeth")
+    r.abox("jaw", H(-8, 5, -16), (16, 4, 16), "belly")
+    r.abox("jaw", H(-5.5, 4.6, -29.5), (11, 3.6, 14), "belly")
+    r.abox("jaw", H(-5, 4.2, -29.5), (10, 1, 13), "teeth")
+    r.abox("head", H(-4, 4.2, -30), (8, 1, 13), "teeth")
     for side, sx in (("left", 1), ("right", -1)):                               # mandibles closing from the corners
-        root = H(sx * 8.2, 6.5, -19.5)
-        r.limb(f"mandible_{side}", "head", root, root + np.array([-sx * 4.2, 1.8, -5]), 2.2, 2.2, role="mandible",
-               taper=1.2)
+        root = H(sx * 5.6, 6.2, -25)
+        r.limb(f"mandible_{side}", "head", root, root + np.array([-sx * 3.4, 1.6, -4.5]), 2, 2, role="mandible",
+               taper=1.1)
     # tusks: long and curving down then back (sabres), the front pair much longer; each a root bone and a tip
     tusks = []
-    for pair, root, mid, tip, w in (("front", (7, 5, -19), (8.2, 19, -22), (7.4, 29, -18.5), 2.8),
-                                    ("back", (8.4, 5, -12), (9, 13, -13.5), (8.6, 18.5, -11), 2.2)):
+    for pair, root, mid, tip, w in (("front", (5, 4, -24), (6.2, 18, -27.5), (5.4, 28, -24), 2.8),
+                                    ("back", (7.2, 4.5, -15), (7.8, 12.5, -16.5), (7.4, 18, -14), 2.2)):
         for side, sx in (("left", 1), ("right", -1)):
             a, b, c = (H(sx * p[0], p[1], p[2]) for p in (root, mid, tip))
             n = f"tusk_{pair}_{side}"
@@ -1410,13 +1427,13 @@ def whitespine():
             tusks.append(n)
     # ---- spines: tall, ivory, curving back; a crest on the head, biggest mid-back, dwindling down the tail
     spines = []
-    rows = (("crest_head", "head", H(0, -8.6, -9), 7), ("crest_neck", "neck", np.array([0, -37.5, -36]), 10),
+    rows = (("crest_head", "head", H(0, -9.4, -5), 7), ("crest_neck", "neck", np.array([0, -37.5, -36]), 10),
             ("spine1", "torso", np.array([0, -42.2, -30]), 13), ("spine2", "torso", np.array([0, -45.2, -22]), 18),
             ("spine3", "torso", np.array([0, -47.2, -14]), 23), ("spine4", "torso", np.array([0, -47.2, -6]), 25),
             ("spine5", "torso", np.array([0, -46.2, 2]), 22), ("spine6", "hips", np.array([0, -45.2, 10]), 18),
-            ("spine7", "hips", np.array([0, -42.2, 18]), 13), ("spine8", "tail1", r.tip("tail1", (0, 5, -8.4)), 9),
-            ("spine9", "tail2", r.tip("tail2", (0, 5, -7.4)), 7), ("spine10", "tail3", r.tip("tail3", (0, 5, -6.4)), 5),
-            ("spine11", "tail4", r.tip("tail4", (0, 4.5, -5.6)), 3.5))
+            ("spine7", "hips", np.array([0, -42.2, 18]), 13),
+            *[(f"spine{8 + j}", n, r.tip(n, (0, L * 0.5, -w / 2 - 1.1)), h)
+              for j, ((n, L, w), h) in enumerate(zip(tail_tips[1::2], (9, 7, 5, 3.5)))])
     for name, par, base, h in rows:
         w = 1.6 + h * 0.2                                     # blades: broad fore and aft, thin side to side
         mid = base + np.array([0, -h * 0.62, h * 0.2])
@@ -1490,7 +1507,7 @@ WHITESPINE_PAL = {
 
 
 # where its strikes land (bone, the point in its frame): the snout, the front tusks' tips, the tail's swing
-WS_POINTS = {"head_tip": ("head", (0, 0, -22)), "tusk_tip": ("head", (0, 27, -19)), "tail_tip": ("tail4", (0, 9, 0))}
+WS_POINTS = {"head_tip": ("head", (0, 0, -30)), "tusk_tip": ("head", (0, 26, -25)), "tail_tip": ("tail4", (0, 16, 0))}
 
 
 def whitespine_rig(r, legs, spines, tusks):
@@ -1579,7 +1596,7 @@ def whitespine_rig(r, legs, spines, tusks):
             {"t": 16, "pose": pose(torso=(0, 0, -3), hips=(0, 0, 3))}]},
     }
     parts = [
-        {"name": "snout", "bone": "head", "center": r.bb_point("head", (0, 0, -17)), "width": 0.6, "height": 0.6,
+        {"name": "snout", "bone": "head", "center": r.bb_point("head", (0, 0, -24)), "width": 0.55, "height": 0.55,
          "damage": 1.4},
         {"name": "head", "bone": "head", "center": r.bb_point("head", (0, -1, -6)), "width": 0.75, "height": 0.7,
          "damage": 1.1},
@@ -1589,7 +1606,7 @@ def whitespine_rig(r, legs, spines, tusks):
          "damage": 0.8, "solid": True},
         {"name": "tail", "bone": "tail2", "center": r.bb_point("tail2", (0, 5, 0)), "width": 0.65, "height": 0.65,
          "damage": 0.8},
-        {"name": "tail", "bone": "tail4", "center": r.bb_point("tail4", (0, 4, 0)), "width": 0.5, "height": 0.5,
+        {"name": "tail", "bone": "tail6", "center": r.bb_point("tail6", (0, 3, 0)), "width": 0.5, "height": 0.5,
          "damage": 0.8},
         *[x for s in ("left", "right") for x in (r.limb_boxes(f"hind_{s}", f"hind_thigh_{s}", 1, 1.0)
                                                  + r.limb_boxes(f"hind_{s}", f"hind_shin_{s}", 1, 1.0)
@@ -1627,7 +1644,7 @@ def whitespine_rig(r, legs, spines, tusks):
                   *[{"bone": n, "axis": "x", "amount": 1.5, "speed": 0.09, "phase": k * 0.5}
                     for k, n in enumerate(spines)]],
         # the tail swings and lags, but keeps its upward curl (no "follow": that lays a chain flat along the path)
-        "chains": [{"bones": [f"tail{k}" for k in range(1, 6)], "drag": 0.5, "stiffness": 0.18,
+        "chains": [{"bones": [f"tail{k}" for k in range(1, 5)], "drag": 0.5, "stiffness": 0.25,
                     "wobble": 0.5, "bounce": 2, "clear": 0.3},
                    {"bones": ["neck", "head"], "drag": 0.6, "stiffness": 0.25, "clear": 0.3, "anticipate": 1.0},
                    *[{"bones": [n, n + "_tip"], "drag": 0.3, "stiffness": 0.22, "wobble": 0.9, "bounce": 6}
