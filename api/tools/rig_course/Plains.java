@@ -85,6 +85,7 @@ public class Plains {
             b.tiltRoll = (float) Math.toRadians(proll + (roll - proll) * partial);
             b.tiltPitch = (float) Math.toRadians(ppitch + (pitch - ppitch) * partial);
             b.vx = body.vx; b.vz = body.vz;
+            if (POSE_ACTION != null) { b.action = sk.action(POSE_ACTION); b.actionTime = POSE_TIME; } // a still of an action (POSE=name:tick)
             return b;
         }
     }
@@ -253,6 +254,7 @@ public class Plains {
         int tw = f.sk.def.texture().get(0), th = f.sk.def.texture().get(1);
         float su = skin.getWidth() / (float) tw, sv = skin.getHeight() / (float) th;
         for (int bi = 0; bi < f.sk.count; bi++) {
+            if (HIDE != null && f.sk.names[bi].matches(HIDE)) continue;
             Matrix4f m = new Matrix4f(world).mul(f.pose.bones[bi]).scale(1 / 16f, -1 / 16f, -1 / 16f);
             for (RigDef.Cube c : f.sk.bones[bi].cubes()) {
                 float g = c.inflate();
@@ -880,15 +882,16 @@ public class Plains {
     static Vector3d[] prevKnee1, prevKnee2, prevFoot1, prevFoot2, prevHip1, prevHip2; static Vector3d prevB1, prevB2;
     /** Volume in rock by body region: per title, inside volume, all volume (block^3 summed over frames), frames over VOL_OVER, frames. */
     static java.util.Map<String, double[]> vol = new java.util.LinkedHashMap<>();
-    static final String[] REGIONS = {"head", "trunk", "tail", "arms", "legs"};
+    static final String[] REGIONS = {"head", "trunk", "tail", "arms", "claws", "legs"};
     static final int VG = 4;
     static final double VOL_OVER = 0.05;
     static int region(String n) {
         if (n.startsWith("head") || n.equals("brow") || n.startsWith("mandible") || n.startsWith("palp") || n.startsWith("feeder")) return 0;
         if (n.equals("thorax") || n.endsWith("body") || n.equals("abdomen1") || n.equals("abdomen2")) return 1;
         if (n.startsWith("abdomen") || n.equals("telson") || n.startsWith("uropod")) return 2;
-        if (n.startsWith("arm_") || n.startsWith("forearm_") || n.startsWith("claw_") || n.startsWith("finger_")) return 3;
-        if (n.startsWith("leg") || n.startsWith("shin")) return 4;
+        if (n.startsWith("arm_") || n.startsWith("forearm_")) return 3;
+        if (n.startsWith("claw_") || n.startsWith("finger_")) return 4;
+        if (n.startsWith("leg") || n.startsWith("shin")) return 5;
         return -1; // antennae: whips through the air, not counted
     }
     /** One line a title: each region's mean share of its volume in rock, and the share of frames with over 5% in. */
@@ -908,6 +911,9 @@ public class Plains {
     static java.util.Map<String, int[]> clips = new java.util.LinkedHashMap<>();
     static java.util.Map<String, int[]> snaps = new java.util.LinkedHashMap<>();
     static final int TRACE = Integer.parseInt(System.getenv().getOrDefault("TRACE", "-1")); static final String TRACE_SHOT = System.getenv().getOrDefault("TRACE_SHOT", "Up");
+    static final String HIDE = System.getenv("HIDEBONE");
+    static final String POSE_ACTION = System.getenv("POSE") == null ? null : System.getenv("POSE").split(":")[0];
+    static final float POSE_TIME = System.getenv("POSE") == null ? 0 : Float.parseFloat(System.getenv("POSE").split(":")[1]);
     static final boolean SNAPLOG = System.getenv("SNAPLOG") != null;
     static final boolean WALLLOG = System.getenv("WALLLOG") != null;
     static Vector3f lookAt;
