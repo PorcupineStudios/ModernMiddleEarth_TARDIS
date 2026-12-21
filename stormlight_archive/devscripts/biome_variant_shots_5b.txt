@@ -1,0 +1,25 @@
+# Biome variants, pass 5 (part 2). Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -40704 220 -15712
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -40704 220 -15712
+wait 450
+/execute positioned -40744 100 -15752 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_rira_lily_fens
+/tp @s 87040 220 -60000
+wait 450
+/execute positioned 87000 100 -60040 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_uncharted_ochre_reefs
+/tp @s -35584 220 11424
+wait 450
+/execute positioned -35624 100 11384 positioned over world_surface run tp @s ~ ~14 ~ -45 22
+wait 140
+shot kr_urithiru_scree
+quit

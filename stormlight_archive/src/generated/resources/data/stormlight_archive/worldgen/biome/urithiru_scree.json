@@ -1,0 +1,49 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.2,
+  "downfall": 0.3,
+  "effects": {
+    "fog_color": 14081772,
+    "sky_color": 7904470,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 9478020,
+    "foliage_color": 9478020
+  },
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stonegrass_sparse",
+      "stormlight_archive:rockbuds_scree",
+      "stormlight_archive:frost_snow_patches",
+      "stormlight_archive:urithiru"
+    ],
+    []
+  ]
+}

@@ -200,6 +200,34 @@ VARIANTS = {
     # and the beds are ours; the lake is shallow, so it fits)
     "purelake_stagm_beds": {"parent": "purelake_shores", "weight": 25, "tint": (-6, 8, -6),
                             "swap": {"stagm_shore": "stagm_beds", "gnarlroot_shore": None}},
+    # --- pass 5 (2026-12-21): biomes that had no variants yet, and second ones for Jah Keved
+    # Rira's lily fens (canon names Rira's "sunken forests", OB 66; the fens are ours): the flooded hollows, lily pads
+    # thick, no sinkwood on the dry ground (more hollows made a closed canopy: more tall trees, which we avoid)
+    "rira_lily_fens": {"parent": "rira_woods", "weight": 25, "tint": (-8, 6, -4),
+                       "swap": {"sinkwood_dry": None, "minecraft:patch_waterlily": "lilies_thick"}},
+    # the Kharbranth coast's bellbloom ledges (bellblooms are ours, named for the City of Bells): bellblooms and garden
+    # shalebark thick in the boulders' lee
+    "kharbranth_bellbloom_ledges": {"parent": "kharbranth_cliffs", "weight": 25, "tint": (4, 4, 10),
+                                    "swap": {"bellblooms": "bellblooms_thick", "vinebuds_sparse": None}},
+    # the Reshi coast's tidecup strand (tidecups ours): tidecups thick, no frondtrees
+    "reshi_coast_tidecup_strand": {"parent": "reshi_coast", "weight": 25, "tint": (8, 8, -2),
+                                   "swap": {"tidecups": "tidecups_thick", "frondtrees_coast": None}},
+    # the Misted foothills' open slopes (canon: the Misted Mountains wall Shinovar off; slopes ours): grass and soil
+    # pockets, no trees, more mossy boulders
+    "misted_open_slopes": {"parent": "misted_foothills", "weight": 25, "tint": (6, 10, 0),
+                           "swap": {"misted_trees": None, "soil_pockets": "soil_pockets_thick", "mossy_boulders": "mossy_boulders_thick"}},
+    # the Uncharted isles' ochre reefs (canon: no one has sailed into the Origin and come back, TWoK 12; legends tell of
+    # an inhabited island out there, the Uvara; the reefs are ours): ochre spirebuds thick,
+    # few of the pale ones
+    "uncharted_ochre_reefs": {"parent": "uncharted_isles", "weight": 30, "tint": (12, 4, -6),
+                              "swap": {"spirebud_colonies": None, "spirebud_ochre": "spirebud_ochre_thick"}},
+    # Urithiru's foothills scree (canon: the tower stands high in the mountains of Ur; the scree is ours): mostly bare
+    # rock and rockbuds, snow only in patches
+    "urithiru_scree": {"parent": "urithiru_foothills", "weight": 25, "tint": (4, 0, 6),
+                       "swap": {"frost_snow": "frost_snow_patches", "rockbuds_sparse": "rockbuds_scree"}},
+    # Jah Keved's emberbloom meadows (emberblooms ours, see jahkeved.md): open, emberblooms and valaplumes thick
+    "jah_keved_emberbloom_meadows": {"parent": "jah_keved", "weight": 20, "tint": (12, 2, -6),
+                                     "swap": {"emberblooms": "emberblooms_thick", "jella_trees": None, "markel_trees_common": None}},
     # the Hexi ripples (our guess): open ripple country with no trees
     "hexi_open_ripples": {"parent": "hexi_highlands", "weight": 25, "tint": (10, 6, 0), "swap": {"hexi_trees": None}},
 }
@@ -1937,6 +1965,15 @@ F.update({
     "storm_pillars_thick": retuned("storm_pillars_thick", "storm_pillars", chance=1),
     "stagm_beds": retuned("stagm_beds", "stagm_shore", chance=1),
     "vivim_vale": retuned("vivim_vale", "vivim_thickets", type="minecraft:count", count=2),
+    "frost_snow_patches": retuned("frost_snow_patches", "frost_snow", chance=6),
+    "lilies_thick": (write(os.path.join(DATA, "worldgen", "placed_feature", "lilies_thick.json"),
+                           {"feature": "minecraft:patch_waterlily", "placement": on_surface(6)}), f"{NS}:lilies_thick")[1],
+    "bellblooms_thick": retuned("bellblooms_thick", "bellblooms", chance=1),
+    "soil_pockets_thick": retuned("soil_pockets_thick", "soil_pockets", count=4),
+    "mossy_boulders_thick": retuned("mossy_boulders_thick", "mossy_boulders", type="minecraft:count", count=1),
+    "spirebud_ochre_thick": retuned("spirebud_ochre_thick", "spirebud_ochre", type="minecraft:count", count=2),
+    "rockbuds_scree": retuned("rockbuds_scree", "rockbuds_sparse", type="minecraft:count", count=2),
+    "emberblooms_thick": retuned("emberblooms_thick", "emberblooms", type="minecraft:count", count=1),
     "granite_boulders_thick": retuned("granite_boulders_thick", "granite_boulders", chance=1),
     "breachtree_woods": retuned("breachtree_woods", "breachtree_groves", noise_level=-0.3, below_noise=2, above_noise=5),
     "winterwort_thick": retuned("winterwort_thick", "winterwort", chance=1),

@@ -347,6 +347,10 @@
           {
             "biome": "stormlight_archive:jah_keved_jella_woods",
             "weight": 30
+          },
+          {
+            "biome": "stormlight_archive:jah_keved_emberbloom_meadows",
+            "weight": 20
           }
         ],
         "stormlight_archive:azir_scrubland": [
@@ -492,6 +496,66 @@
           },
           {
             "biome": "stormlight_archive:purelake_stagm_beds",
+            "weight": 25
+          }
+        ],
+        "stormlight_archive:rira_woods": [
+          {
+            "biome": "stormlight_archive:rira_woods",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:rira_lily_fens",
+            "weight": 25
+          }
+        ],
+        "stormlight_archive:kharbranth_cliffs": [
+          {
+            "biome": "stormlight_archive:kharbranth_cliffs",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:kharbranth_bellbloom_ledges",
+            "weight": 25
+          }
+        ],
+        "stormlight_archive:reshi_coast": [
+          {
+            "biome": "stormlight_archive:reshi_coast",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:reshi_coast_tidecup_strand",
+            "weight": 25
+          }
+        ],
+        "stormlight_archive:misted_foothills": [
+          {
+            "biome": "stormlight_archive:misted_foothills",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:misted_open_slopes",
+            "weight": 25
+          }
+        ],
+        "stormlight_archive:uncharted_isles": [
+          {
+            "biome": "stormlight_archive:uncharted_isles",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:uncharted_ochre_reefs",
+            "weight": 30
+          }
+        ],
+        "stormlight_archive:urithiru_foothills": [
+          {
+            "biome": "stormlight_archive:urithiru_foothills",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:urithiru_scree",
             "weight": 25
           }
         ],

@@ -66,6 +66,13 @@ stays flat (memory: no terrain height variation for now).
 | Storm Barrens Pillar Fields | Storm Barrens | scoured pillars thick | storms strip the east coast to rough rock (canon); name ours |
 | Purelake Stagm Beds | Purelake shores | stagm thick, no gnarlroot | stagm a tuber that grows in puddles (TWOK 54); Purelake placement ours |
 | Alethkar Vivim Vale | Alethkar | vivim hedge after hedge, few markel, no farms | a vivim forest fills a valley by Hearthstone (Coppermind); kept low as hedges, other vales ours |
+| Rira Lily Fens | Rira | flooded hollows, lily pads thick, no dry-ground sinkwood | Rira's "sunken forests" canon (OB 66); fens ours |
+| Kharbranth Bellbloom Ledges | Kharbranth coast | bellblooms and garden shalebark thick | bellblooms ours |
+| Reshi Coast Tidecup Strand | Reshi coast | tidecups thick, no frondtrees | tidecups ours |
+| Misted Open Slopes | Misted foothills | grass, soil pockets and mossy boulders, no trees | the Misted Mountains shelter Shinovar (canon); slopes ours |
+| Uncharted Ochre Reefs | Uncharted isles | ochre spirebuds thick | no one has come back from the Origin's ocean (canon, TWoK 12); reefs ours |
+| Urithiru Scree | Urithiru foothills | bare rock and rockbuds, snow in patches | the tower stands high in the mountains of Ur (canon); scree ours |
+| Jah Keved Emberbloom Meadows | Jah Keved | open, emberblooms thick, no jella or markel | emberblooms ours |
 
 Pass 3 (branch `claude/roshar-pass12-variants-3`, 2026-12-21) also made hinge trees squat (3-5 long, Aaron's
 short-and-stubby rule) and fixed kurl fathers laying clutches during chunk generation (the spawn step can't write
