@@ -77,6 +77,8 @@ public final class NatureSpren {
     public enum Kind { LIFE, WIND, RAIN, RIVER, STEAM, FLAME }
 
     /** Fires flamespren dance in (data tag, written by the export): a spot in one, or over one. Lit ones only. */
+    /** What towns are built of (data tag): lifespren thin out where these lie (our reading of canon's wild lifespren). */
+    public static final TagKey<Block> TOWN_BLOCKS = TagKey.create(Registries.BLOCK, StormlightArchive.id("town_blocks"));
     public static final TagKey<Block> FLAMESPREN_FIRES = TagKey.create(Registries.BLOCK, StormlightArchive.id("flamespren_fires"));
 
     /**
@@ -106,9 +108,9 @@ public final class NatureSpren {
             double windMinSpeed, double rainChance, int frontLeadTicks, int wallTicks, double frontWindBoost,
             int riddensTicks, int afterStormTicks, double afterStormLifeBoost, double riverChance, double steamChance,
             double flameChance, double puddleBoost, int flameSamples, int flameRadius, double windLeafShare,
-            double windFigureShare) {
+            double windFigureShare, double townLifeFactor) {
         public static final Settings DEFAULT = new Settings(16, 12, 0.25, 0, 0.004, 6, 0.03, 600, 100, 40, 3100, 2400, 3,
-                0.08, 0.2, 0.6, 4, 48, 6, 0.3, 0.1);
+                0.08, 0.2, 0.6, 4, 48, 6, 0.3, 0.1, 0.25);
 
         public Settings(int samples, int radius, double lifeChance, int lifeMinSkyLight, double windChance,
                 double windMinSpeed, double rainChance, int frontLeadTicks, int wallTicks, double frontWindBoost,
@@ -116,7 +118,7 @@ public final class NatureSpren {
             this(samples, radius, lifeChance, lifeMinSkyLight, windChance, windMinSpeed, rainChance, frontLeadTicks,
                     wallTicks, frontWindBoost, riddensTicks, afterStormTicks, afterStormLifeBoost, riverChance,
                     steamChance, DEFAULT.flameChance(), DEFAULT.puddleBoost(), DEFAULT.flameSamples(), DEFAULT.flameRadius(),
-                    DEFAULT.windLeafShare(), DEFAULT.windFigureShare());
+                    DEFAULT.windLeafShare(), DEFAULT.windFigureShare(), DEFAULT.townLifeFactor());
         }
 
         public static Settings of(JsonObject o) {
@@ -141,7 +143,8 @@ public final class NatureSpren {
                     Math.max(0, GsonHelper.getAsInt(o, "flamespren_samples_per_tick", d.flameSamples())),
                     Math.max(1, GsonHelper.getAsInt(o, "flamespren_radius", d.flameRadius())),
                     GsonHelper.getAsDouble(o, "windspren_leaf_share", d.windLeafShare()),
-                    GsonHelper.getAsDouble(o, "windspren_figure_share", d.windFigureShare()));
+                    GsonHelper.getAsDouble(o, "windspren_figure_share", d.windFigureShare()),
+                    GsonHelper.getAsDouble(o, "town_lifespren_factor", d.townLifeFactor()));
         }
     }
 
@@ -183,7 +186,7 @@ public final class NatureSpren {
             return roll < s.windChance() * s.frontWindBoost() ? Kind.WIND : null;
         }
         if (c.skyLight() >= s.lifeMinSkyLight() && nearPlant(level, p)
-                && roll < s.lifeChance() * (after ? s.afterStormLifeBoost() : 1)) {
+                && roll < s.lifeChance() * (after ? s.afterStormLifeBoost() : 1) * (built(level, p) ? s.townLifeFactor() : 1)) {
             return Kind.LIFE;
         }
         if (c.openSky() && c.windSpeed() >= s.windMinSpeed()
@@ -219,6 +222,19 @@ public final class NatureSpren {
         }
         return !s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)
                 || s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT);
+    }
+
+    /** Built ground under the spot or beside it (block tag {@code town_blocks}): lifespren are fewer in towns. */
+    static boolean built(BlockGetter level, BlockPos p) {
+        if (level.getBlockState(p.below()).is(TOWN_BLOCKS)) {
+            return true;
+        }
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (level.getBlockState(p.relative(d)).is(TOWN_BLOCKS) || level.getBlockState(p.relative(d).below()).is(TOWN_BLOCKS)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A plant under the spot or beside it. */

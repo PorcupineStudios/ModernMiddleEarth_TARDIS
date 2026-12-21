@@ -51,5 +51,5 @@ rivers and yu-nerig noted for later.
     greatshell carapace and broken carapace, with crem on its back.
   - About a third have split along the back and stand hollow, the creature gone.
   - GameTest yuNerigPupateByTheSea checks it forms on a shore and never inland.
-  - The first shot (devscripts/yu_nerig_shots.txt) aimed at a Herdaz-to-sea biome edge from RosharMap and landed in
-    open water, so there's no shot yet. Point it at real shoreline.
+  - Shot (pass 35, devscripts/yu_nerig_shots.txt): a line of tries across the shore near (-11040, -15900). Only the
+    spots by the sea took a shell.

@@ -24,5 +24,7 @@
   "flamespren_radius": 6,
   "_comment_wind_shapes": "share of windspren that show as a tumbling leaf and as a little skipping figure; the rest are ribbons",
   "windspren_leaf_share": 0.3,
-  "windspren_figure_share": 0.1
+  "windspren_figure_share": 0.1,
+  "_comment_town": "lifespren_chance is multiplied by town_lifespren_factor where built blocks (block tag town_blocks) lie under or beside the spot",
+  "town_lifespren_factor": 0.25
 }

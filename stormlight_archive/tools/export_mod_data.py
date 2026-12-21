@@ -4094,6 +4094,10 @@ for _f, _rows in enumerate(_FL_POSES):
                 _fl.putpixel((_x, _y), (255, 150, 50, 220))
     _fl.save(os.path.join(ASSETS, "textures", "particle", f"flamespren_{_f}.png"))
 write(os.path.join(ASSETS, "particles", "flamespren.json"), {"textures": [f"{NS}:flamespren_{f}" for f in range(4)]})
+write(os.path.join(DATA, "tags", "block", "town_blocks.json"), {"replace": False, "values": [
+    "#minecraft:planks", "#minecraft:stone_bricks", "minecraft:bricks", "minecraft:mud_bricks", "#minecraft:wool",
+    "#minecraft:slabs", "#minecraft:stairs", "minecraft:smooth_stone", "minecraft:polished_andesite", "minecraft:polished_granite",
+    "minecraft:polished_diorite", "minecraft:cobblestone", "minecraft:dirt_path", f"{NS}:hardened_crem"]})
 write(os.path.join(DATA, "tags", "block", "flamespren_fires.json"), {"replace": False, "values": [
     "minecraft:fire", "minecraft:soul_fire", "minecraft:campfire", "minecraft:soul_campfire", "minecraft:lava",
     "#minecraft:candles", "minecraft:torch", "minecraft:wall_torch", "minecraft:soul_torch", "minecraft:soul_wall_torch"]})
@@ -4166,7 +4170,9 @@ write(os.path.join(ASSETS, "spren", "nature.json"), {"_comment": "Nature spren r
     "flamespren_fires); rainspren_puddle_boost: rainspren_chance is multiplied by this where water lies at or beside the ground",
     "flamespren_chance": 0.6, "rainspren_puddle_boost": 4, "flamespren_samples_per_tick": 48, "flamespren_radius": 6,
     "_comment_wind_shapes": "share of windspren that show as a tumbling leaf and as a little skipping figure; the rest are ribbons",
-    "windspren_leaf_share": 0.3, "windspren_figure_share": 0.1})
+    "windspren_leaf_share": 0.3, "windspren_figure_share": 0.1,
+    "_comment_town": "lifespren_chance is multiplied by town_lifespren_factor where built blocks (block tag town_blocks) lie under or beside the spot",
+    "town_lifespren_factor": 0.25})
 write(os.path.join(DATA, "tags", "block", "lifespren_plants.json"), {"replace": False, "values":
     [f"{NS}:{n}" for n, v in THIRD_PARTY.items() if v[3] in ("cross", "water_cross", "leaves") and "dead" not in n]
     + [f"{NS}:stonegrass", f"{NS}:rockbud", f"{NS}:vinebud", f"{NS}:vivim"]})

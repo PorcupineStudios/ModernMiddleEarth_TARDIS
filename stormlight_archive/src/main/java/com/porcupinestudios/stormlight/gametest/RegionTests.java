@@ -469,6 +469,9 @@ public final class RegionTests {
         BlockPos pool = ground.offset(-2, 0, 2);
         level.setBlock(pool, Blocks.WATER.defaultBlockState(), 2);
         BlockPos fireAt = pool.offset(0, 0, 4), coldAt = pool.offset(4, 0, 0);
+        BlockPos inTown = ground.offset(6, 1, -6), townPlant = inTown.east();
+        level.setBlock(inTown.below(), Blocks.OAK_PLANKS.defaultBlockState(), 2);
+        level.setBlock(inTown, Blocks.AIR.defaultBlockState(), 2);
         level.setBlock(fireAt, Blocks.CAMPFIRE.defaultBlockState(), 2);
         level.setBlock(coldAt, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false), 2);
         level.setBlock(fireAt.above(), Blocks.AIR.defaultBlockState(), 2);
@@ -519,6 +522,13 @@ public final class RegionTests {
                     == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.STEAM, "steam over warm water");
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, pool.above(), 0, S, day)
                     != com.porcupinestudios.stormlight.spren.NatureSpren.Kind.STEAM, "no steam over cold water");
+            // lifespren thin out in towns: by a plant on planks the usual chance isn't enough
+            level.setBlock(townPlant, SAContent.VIVIM_LEAVES.get().defaultBlockState(), 2);
+            double townRoll = S.lifeChance() * 0.5;
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, townRoll, S, day)
+                    == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.LIFE, "lifespren by a wild plant");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, inTown, townRoll, S, day) == null,
+                    "fewer lifespren by a plant in town");
             // rainspren gather where water lies; flamespren dance over a lit campfire, not an unlit one
             double wetRoll = S.rainChance() * 2;
             helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, pool.above(), wetRoll, S, rain)
