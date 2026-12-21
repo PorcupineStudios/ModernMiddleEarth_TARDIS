@@ -2,7 +2,7 @@
 
 How a player bonds a spren and grows into a Knight Radiant on Roshar. This fills in phase 6 of
 `docs/plans/stormlight-archive.md` ("Spren and Surgebinding"). Nothing here is built yet. The Windrunners are designed
-first (nor, 2026-12-21), then the Dustbringers, Edgedancers and Truthwatchers; the other orders follow the same frame and get their
+first (nor, 2026-12-21), then the Dustbringers, Edgedancers, Truthwatchers and Lightweavers; the other orders follow the same frame and get their
 own sections later.
 
 > **Work in progress.** nor will change this design as play-testing goes. If nor says something that disagrees with
@@ -85,9 +85,29 @@ a boost, or freezing the ground under enemies, costs more.
 **Illumination** (Truthwatchers, Lightweavers). Base: light shaped by will.
 - Truthwatchers: tuned toward seeing. Reveals invisible enemies, hidden loot, weak points (the same part hitboxes
   Division uses) and illusions, including a Lightweaver's.
-- Lightweavers: layer to design.
+- Lightweavers: an illusion tier: disguises, decoys and fake walls. Disguises reuse race selection (below).
+
+**Transformation** (Lightweavers, Elsecallers). Base: Soulcasting, one system. It builds on the gem and Essence table
+and the Soulcaster fabrial already planned in `docs/plans/stormlight-archive.md` (Soulcasting): a Radiant casts
+without the fabrial, with their spren's help, but the same rules and data apply.
+- **The ten Essences**, each tied to a gem: Zephyr (sapphire) air, or removing blocks; Vapor (smokestone) smoke; Spark
+  (ruby) fire; Lucentia (diamond) glass; Pulp (emerald) wood and plants; Blood (garnet) liquids; Tallow (zircon) oil and
+  fuel; Foil (amethyst) metal; Talus (topaz) stone; Sinew (heliodor) flesh and food.
+- **Targets**: most non-living blocks and items can be changed. Living mobs are off-limits or extremely resistant.
+  Every target has a will (resistance) rating in data.
+- **Persuasion** (nor): a base persuasion level, plus a familiarity bonus that grows each time you make the same
+  material. That score makes a rhythm minigame easier at first. At a high enough Ideal, if the score beats the target's
+  will, the cast succeeds at once and skips the minigame. Failure, or reaching too far, can backfire.
+- **Economy** (nor): casting into a more valuable material costs exponentially more Stormlight per value tier, so most
+  upgrades are out of reach and some take your whole bar. Sideways or downward casts stay cheap. Candidates only (not
+  chosen): requiring inputs of equal value, and results that are hollow or can't be smelted.
+- Lightweavers and Elsecallers: their layers on the base are to design.
 
 ### Shared systems the Surges reuse
+- **Race disguise** (nor): LOTR already has race selection that changes the player's model (`lotr/.../client/
+  RacePlayers`, `RaceSkins`, `colonist/RaceDef`). By the shared-systems rule it moves into `api`; Lightweaver illusions
+  then use it to make the player look like another race, possibly only races they have discovered. Height can change
+  too: in the books an illusion only lies over your real body, so this is a deliberate gameplay departure.
 - **Scrying** (nor's idea): reuse the Palantír seeing system (`docs/plans/palantiri.md`, code in
   `lotr/.../palantir/`) with a Truthwatcher tier: costs Stormlight instead of needing a stone, the images are hazier and
   dreamlike, and higher Ideals sharpen them and reach further. Since `stormlight_archive` can't depend on `lotr`, the
@@ -160,6 +180,14 @@ game's own (the books don't give them), agreed with nor on 2026-12-21 as a work 
 
 Progression, Illumination, scrying and storm foresight: see Surges above. Moral quests are still to be written.
 
+## Lightweavers (work in progress)
+Cryptics; Illumination and Transformation. Lightweavers don't swear set Ideals: they progress by speaking truths about
+themselves. Proposed, not objected to by nor: each step is a quest in which the player admits a past failure (one the
+game recorded, such as a lapse, a death they caused or a quest they abandoned) to their cryptic. The same unlock ladder
+as other orders (Stormlight, Surges, Blade, Plate, the Fifth Ideal rule) follows the truths spoken.
+
+Illumination (illusions) and Transformation (Soulcasting): see Surges above.
+
 ## The Fifth Ideal rule (all orders)
 Swearing the Fifth Ideal means the Radiant has become what the oaths describe, so the spren stops judging them to the
 letter. Mechanically:
@@ -200,7 +228,8 @@ letter. Mechanically:
   `ringrealms`).
 
 ## Next
-- The Dustbringers' remaining moral quests; the Edgedancers' unlocks, quests and Fourth and Fifth Ideals; the Truthwatchers' quests; moving the Palantír seeing core into `api`; then
+- The Dustbringers' remaining moral quests; the Edgedancers' unlocks, quests and Fourth and Fifth Ideals; the Truthwatchers' quests; moving the Palantír seeing core and race selection into `api`;
+  the Lightweavers' truths; then
   the other six orders, each adding only its layer to the shared Surges.
 - Design the spren factions and their alignment (who they are, what the numbers mean, the dramatic way back after a
   betrayal).
