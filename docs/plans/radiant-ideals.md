@@ -2,7 +2,7 @@
 
 How a player bonds a spren and grows into a Knight Radiant on Roshar. This fills in phase 6 of
 `docs/plans/stormlight-archive.md` ("Spren and Surgebinding"). Nothing here is built yet. The Windrunners are designed
-first (nor, 2026-12-21), then the Dustbringers and Edgedancers; the other orders follow the same frame and get their
+first (nor, 2026-12-21), then the Dustbringers, Edgedancers and Truthwatchers; the other orders follow the same frame and get their
 own sections later.
 
 > **Work in progress.** nor will change this design as play-testing goes. If nor says something that disagrees with
@@ -79,7 +79,22 @@ a boost, or freezing the ground under enemies, costs more.
 **Progression** (Edgedancers, Truthwatchers). Base: growth and healing, one system.
 - Edgedancers: quick field healing on the move (nor agreed the split, 2026-12-21). Proposed, not confirmed: vines that
   entangle enemies, and crops that grow fast.
-- Truthwatchers: deeper, slower healing that can reach the soul (old wounds, lost limbs, ills of the mind).
+- Truthwatchers: the same healing at a deeper tier: slower and stronger, it cures lasting injuries, poison and curses,
+  and can reach the soul.
+
+**Illumination** (Truthwatchers, Lightweavers). Base: light shaped by will.
+- Truthwatchers: tuned toward seeing. Reveals invisible enemies, hidden loot, weak points (the same part hitboxes
+  Division uses) and illusions, including a Lightweaver's.
+- Lightweavers: layer to design.
+
+### Shared systems the Surges reuse
+- **Scrying** (nor's idea): reuse the Palantír seeing system (`docs/plans/palantiri.md`, code in
+  `lotr/.../palantir/`) with a Truthwatcher tier: costs Stormlight instead of needing a stone, the images are hazier and
+  dreamlike, and higher Ideals sharpen them and reach further. Since `stormlight_archive` can't depend on `lotr`, the
+  seeing core (gaze, vague and clear views) moves into `api` and both mods layer on it.
+- **Storm foresight** (nor chose this as the Truthwatchers' "seeing the future"): a vision of the coming highstorm read
+  from the API's deterministic weather model: the stormwall approaching, how far off it is and how strong it will be.
+  Higher Ideals see further ahead. Not chosen: mob-intent previews, path previews, quest foreshadowing.
 
 ## Windrunners (first order designed)
 Honorspren; Adhesion and Gravitation. Their theme is protection.
@@ -131,6 +146,20 @@ Cultivationspren; Abrasion and Progression. Their theme is remembering and liste
 
 Abrasion (shared slide) and Progression (field healing): see Surges above. Moral quests are still to be written.
 
+## Truthwatchers (work in progress)
+Mistspren; Progression and Illumination. Their theme is truth: finding it, sharing it, accepting it. The Ideals are the
+game's own (the books don't give them), agreed with nor on 2026-12-21 as a work in progress.
+
+| Ideal | Words | Unlocks |
+|---|---|---|
+| 1 | The shared First Ideal | Breathe in Stormlight |
+| 2 | "I will seek the truth, even when it is hidden" | Basic Illumination sight, minor healing |
+| 3 | "I will share the truth I find" | Shardblade, scrying, and what they reveal is shown to allies nearby |
+| 4 | "I will accept truths I cannot change" | Shardplate, deep healing, sharper and longer-range scrying |
+| 5 | "I will be the truth" | The Fifth Ideal rule, plus storm foresight |
+
+Progression, Illumination, scrying and storm foresight: see Surges above. Moral quests are still to be written.
+
 ## The Fifth Ideal rule (all orders)
 Swearing the Fifth Ideal means the Radiant has become what the oaths describe, so the spren stops judging them to the
 letter. Mechanically:
@@ -171,8 +200,8 @@ letter. Mechanically:
   `ringrealms`).
 
 ## Next
-- The Dustbringers' remaining moral quests; the Edgedancers' unlocks, quests and Fourth and Fifth Ideals; then the
-  other seven orders, each adding only its layer to the shared Surges.
+- The Dustbringers' remaining moral quests; the Edgedancers' unlocks, quests and Fourth and Fifth Ideals; the Truthwatchers' quests; moving the Palantír seeing core into `api`; then
+  the other six orders, each adding only its layer to the shared Surges.
 - Design the spren factions and their alignment (who they are, what the numbers mean, the dramatic way back after a
   betrayal).
 - A first slice when building: the spren companion, the First Ideal quest and Stormlight breathing, with a GameTest that
