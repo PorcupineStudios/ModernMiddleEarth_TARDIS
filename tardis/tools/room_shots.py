@@ -11,6 +11,9 @@ Run from the repo root: python3 tardis/tools/room_shots.py [structure id] [out d
   With "interior", the room is placed in the TARDIS interior dimension (its own sky, client/InteriorSky) and the
   views are VIEWS plus WRECK_VIEWS (the dead TARDIS's holes). A 4th argument style=<id> sets the tuning's console
   style for the shots (a console outside a TARDIS follows it), e.g. style=tardis_rb:wreck.
+  swap=<block>><block> (any number, anywhere after the script name) replaces one block with another through the
+  placed room before the shots, to try a palette without writing a structure, e.g.
+  swap=create:weathered_iron_block>cybermanmod:roundel_polished_andesite.
 """
 import os
 import re
@@ -63,7 +66,10 @@ ROOM_VIEWS = {
 }
 
 
-def datapack(structure, rooms=False, interior=False, style=None):
+SIZE = (31, 25, 26)         # the Create room's size (create_room.SIZE), the box swaps fill
+
+
+def datapack(structure, rooms=False, interior=False, style=None, swaps=()):
     ox, oy, oz = (CORNER[i] - ROOM_MIN[i] for i in range(3))   # the console block
     fn = os.path.join(SAVE, "datapacks", "shots", "data", "shots", "function")
     os.makedirs(fn, exist_ok=True)
@@ -85,6 +91,10 @@ def datapack(structure, rooms=False, interior=False, style=None):
         td = os.path.join(SAVE, "datapacks", "shots", "data", "tardis_rb", "tardis", "tuning")
         os.makedirs(td, exist_ok=True)
         json.dump(tuning, open(os.path.join(td, "main.json"), "w"))
+    box = " ".join(str(v) for v in CORNER) + " " + " ".join(str(CORNER[i] + SIZE[i] - 1) for i in range(3))
+    i = lines["place"].index("gamemode spectator @a")
+    pre = "execute in tardis_rb:interior run " if interior else ""
+    lines["place"][i:i] = [f"{pre}fill {box} {b} replace {a}" for a, b in swaps]
     views = ROOM_VIEWS if rooms else dict(VIEWS, **WRECK_VIEWS) if interior else VIEWS
     if interior:
         here = "execute in tardis_rb:interior run "
@@ -131,12 +141,15 @@ def save():
 
 
 def main():
+    swaps = [tuple(a[5:].split(">", 1)) for a in sys.argv[1:] if a.startswith("swap=")]
+    sys.argv = [a for a in sys.argv if not a.startswith("swap=")]
     structure = sys.argv[1] if len(sys.argv) > 1 else "tardis_rb:interior/console_room_create"
     out = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "create_room", "in_game"))
     os.makedirs(out, exist_ok=True)
     save()
     datapack(structure, len(sys.argv) > 3 and sys.argv[3] == "rooms", len(sys.argv) > 3 and sys.argv[3] == "interior",
-             sys.argv[4].split("=", 1)[1] if len(sys.argv) > 4 and sys.argv[4].startswith("style=") else None)
+             sys.argv[4].split("=", 1)[1] if len(sys.argv) > 4 and sys.argv[4].startswith("style=") else None,
+             swaps)
     xvfb = subprocess.Popen(["Xvfb", ":98", "-screen", "0", "1280x720x24"], stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)
     env = dict(os.environ, DISPLAY=":98", LIBGL_ALWAYS_SOFTWARE="1")

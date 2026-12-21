@@ -140,7 +140,7 @@ public final class Regenerator {
     /** Whether a block standing in the interior is the interior's own (or nothing), so regenerating may replace it. */
     static boolean ours(BlockState have) {
         return have.isAir() || have.canBeReplaced() || have.is(REGENERATES)
-                || TardisContent.tuning().interior().hull().blocks().contains(have.getBlock());
+                || Themes.allHullBlocks().contains(have.getBlock());
     }
 
     private enum Phase { CLEAN, BUILD, COMPARE, PAY, APPLY, TIDY, DONE }
@@ -270,6 +270,7 @@ public final class Regenerator {
                     if (cursor >= at.size()) {
                         applied = true;
                         Interiors.setVersion(record, to.id());
+                        Themes.restyle(level, origin, record);        // rooms and corridors take its theme
                         unstick();
                         phase = Phase.TIDY;
                         cursor = 0;

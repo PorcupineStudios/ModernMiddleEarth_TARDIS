@@ -5,7 +5,7 @@ import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.core.TardisRecord.Cell;
 import com.porcupinestudios.tardisrb.core.TardisRecord.GridSpot;
 import com.porcupinestudios.tardisrb.progression.ArchitectTuning;
-import com.porcupinestudios.tardisrb.progression.Hull;
+import com.porcupinestudios.tardisrb.progression.HullBlocks;
 import com.porcupinestudios.tardisrb.progression.Room;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
 import com.porcupinestudios.tardisrb.progression.Tuning;
@@ -28,7 +28,6 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /**
@@ -133,13 +132,12 @@ public final class Grid {
     }
 
     /** Builds a bare room on its grid spot: its template, or the shell's hull. */
-    public static void buildRoom(ServerLevel level, Room room, Rooms.Placement at) {
+    public static void buildRoom(ServerLevel level, net.minecraft.resources.ResourceLocation id, Room room,
+            Rooms.Placement at, Themes.Applied theme) {
         if (room.shell().isPresent()) {
-            Rooms.shell(level, at, Rooms.hull(room));
+            Rooms.shell(level, at, Rooms.hull(room, theme));
         } else {
-            room.template().flatMap(t -> level.getServer().getStructureManager().get(t)).ifPresent(t ->
-                    t.placeInWorld(level, at.corner(), at.corner(),
-                            new StructurePlaceSettings().setRotation(at.rotation()), level.getRandom(), FLAGS));
+            theme.place(level, id, room, at, FLAGS);
         }
     }
 
@@ -441,13 +439,13 @@ public final class Grid {
      * {@code roomFloor} says whether a block in a room is the room's own floor, which the room's duct may replace with
      * grating (a player's floor stays).
      */
-    public static void build(ServerLevel level, Geo g, Plan plan, Plan before, Hull hull, List<BoundingBox> solid,
-            BiPredicate<BlockPos, BlockState> roomFloor) {
-        BlockState wall = Hull.state(hull.wall());
-        BlockState floor = Hull.state(hull.floor());
-        BlockState ceiling = Hull.state(hull.ceiling());
-        BlockState light = Hull.state(hull.light());
-        BlockState ductWall = Hull.state(hull.ductWall());
+    public static void build(ServerLevel level, Geo g, Plan plan, Plan before, HullBlocks hull,
+            List<BoundingBox> solid, BiPredicate<BlockPos, BlockState> roomFloor) {
+        BlockState wall = hull.wall();
+        BlockState floor = hull.floor();
+        BlockState ceiling = hull.ceiling();
+        BlockState light = hull.light();
+        BlockState ductWall = hull.ductWall();
         BlockState air = Blocks.AIR.defaultBlockState();
         int y = g.floorY();
         int h = g.height();
@@ -507,8 +505,8 @@ public final class Grid {
     }
 
     /** The duct's grating at {@code p}, framed on the sides where the duct ends. */
-    static BlockState grating(Hull hull, BlockPos p, Set<Long> ducts) {
-        BlockState g = Hull.state(hull.grating());
+    static BlockState grating(HullBlocks hull, BlockPos p, Set<Long> ducts) {
+        BlockState g = hull.grating();
         if (g.getBlock() instanceof CatwalkBlock) {
             g = g.setValue(CatwalkBlock.PART, CatwalkBlock.part(p));
             for (Direction d : Direction.Plane.HORIZONTAL) {
@@ -552,8 +550,8 @@ public final class Grid {
      * Closes a room's wall where a corridor no longer meets it: at every cell's lane along its sides, an open doorway
      * that isn't one now is walled up with the hull's wall.
      */
-    public static void wallUp(ServerLevel level, Geo g, BoundingBox room, Plan plan, Hull hull) {
-        BlockState wall = Hull.state(hull.wall());
+    public static void wallUp(ServerLevel level, Geo g, BoundingBox room, Plan plan, HullBlocks hull) {
+        BlockState wall = hull.wall();
         int y = g.floorY();
         List<long[]> lanes = new ArrayList<>();
         for (int x = room.minX(); x <= room.maxX(); x++) {

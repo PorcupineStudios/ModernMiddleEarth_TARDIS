@@ -7,7 +7,7 @@ import com.porcupinestudios.tardisrb.core.TardisRecord.GridSpot;
 import com.porcupinestudios.tardisrb.core.TardisRecord.PlacedRoom;
 import com.porcupinestudios.tardisrb.progression.ArchitectTuning;
 import com.porcupinestudios.tardisrb.progression.Cost;
-import com.porcupinestudios.tardisrb.progression.Hull;
+import com.porcupinestudios.tardisrb.progression.HullBlocks;
 import com.porcupinestudios.tardisrb.progression.Room;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
 import com.porcupinestudios.tardisrb.repair.Repairs;
@@ -333,6 +333,9 @@ public final class Architect {
         if (unpaid.isPresent()) {
             return new Repairs.Outcome(unpaid);
         }
+        // what stands comes to the themes it should be in first, so moved rooms and new corridors match
+        Themes.restyle(level, origin, t);
+        s = scene(level, origin, t);
         Proposal now = Proposal.of(s);
         Grid.Plan before = plan(server, s, now);
         List<Integer> moved = moved(s, p);
@@ -373,7 +376,7 @@ public final class Architect {
         }
         Grid.Plan after = plan(server, s, p);
         List<BoundingBox> solid = solid(server, s, p);
-        Hull hull = TardisContent.tuning().interior().hull();
+        HullBlocks hull = corridorHull(t);
         // what stands still: the old corridors, except where moved rooms were lifted from or set down
         List<BoundingBox> shifted = new ArrayList<>();
         lifted.forEach(l -> shifted.add(l.from()));
@@ -388,7 +391,8 @@ public final class Architect {
                 Room room = TardisContent.room(s.rooms().get(i).room()).orElse(null);
                 Rooms.Placement at = Grid.placement(s.geo(), p.spots().get(i).get(), size.get());
                 BoundingBox b = Grid.box(at);
-                Grid.wallUp(level, s.geo(), b, after, room == null ? hull : Rooms.hull(room));
+                Grid.wallUp(level, s.geo(), b, after, room == null ? hull
+                        : Rooms.hull(room, Themes.applied(Themes.built(s.rooms().get(i)))));
             }
         }
         t.rearrange(rooms, p.tiles());
@@ -423,11 +427,12 @@ public final class Architect {
                         || local.getZ() >= size.get().getZ() || local.getY() != 0) {
                     continue;
                 }
+                Themes.Applied theme = Themes.applied(Themes.built(s.rooms().get(i)));
                 if (room.get().shell().isPresent()) {
-                    return state.is(Hull.state(Rooms.hull(room.get()).floor()).getBlock());
+                    return state.is(Rooms.hull(room.get(), theme).floor().getBlock());
                 }
-                Block mine = Protection.blocks(level, room.get().template().get()).get(local);
-                return mine != null && state.is(mine);
+                BlockState mine = theme.expected(level.getServer(), s.rooms().get(i).room(), room.get()).get(local);
+                return mine != null && state.is(mine.getBlock());
             }
             return false;
         };
@@ -580,15 +585,20 @@ public final class Architect {
         Grid.Plan old = plan(level.getServer(), before, Proposal.of(before));
         Proposal p = Proposal.of(after);
         Grid.Plan now = plan(level.getServer(), after, p);
-        Grid.build(level, after.geo(), now, old, TardisContent.tuning().interior().hull(),
-                solid(level.getServer(), after, p), floors(level, after, p));
+        Grid.build(level, after.geo(), now, old, corridorHull(t), solid(level.getServer(), after, p),
+                floors(level, after, p));
     }
 
     /** Builds every corridor of a TARDIS again (a rebuilt interior). */
     static void rebuildCorridors(ServerLevel level, BlockPos origin, TardisRecord t) {
         Scene s = scene(level, origin, t);
         Proposal p = Proposal.of(s);
-        Grid.build(level, s.geo(), plan(level.getServer(), s, p), Grid.Plan.NONE,
-                TardisContent.tuning().interior().hull(), solid(level.getServer(), s, p), floors(level, s, p));
+        Grid.build(level, s.geo(), plan(level.getServer(), s, p), Grid.Plan.NONE, corridorHull(t),
+                solid(level.getServer(), s, p), floors(level, s, p));
+    }
+
+    /** What this TARDIS's corridors are built from: the tuning's hull in the theme they were built in. */
+    static HullBlocks corridorHull(TardisRecord t) {
+        return Themes.applied(Themes.builtCorridors(t)).hull(TardisContent.tuning().interior().hull());
     }
 }
