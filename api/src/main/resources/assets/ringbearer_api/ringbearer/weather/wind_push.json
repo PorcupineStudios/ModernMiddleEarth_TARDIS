@@ -1,0 +1,13 @@
+{
+  "comment": "A gale pushes exposed players in every world on the simulated weather (client/WindPush, api/docs/exposure.md; every namespace's ringbearer/weather/wind_push.json is merged after this one). Above 'from' m/s, k x (speed - from)^2 blocks/tick each tick, times exposure (rays upwind, 'length' blocks long; none under a roof found within roof_scan blocks) and gusts, at most 'max'; sneaking braces, in the air you are pushed more, in water less. worlds_off: dimensions whose mod pushes players its own way.",
+  "from": 12,
+  "k": 0.00012,
+  "sneak": 0.3,
+  "air": 1.6,
+  "water": 0.3,
+  "max": 0.08,
+  "rays": 3,
+  "length": 6,
+  "roof_scan": 32,
+  "worlds_off": []
+}

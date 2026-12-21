@@ -1,12 +1,14 @@
-package com.porcupinestudios.lotrport.survival;
+package com.porcupinestudios.ringbearer.api.exposure;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.porcupinestudios.ringbearer.api.data.MergedJsonLoader;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.ToDoubleFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,18 +21,21 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
 /**
- * Rooms keep out the weather ({@code data/<ns>/temperature/rooms.json}; lotr/docs/temperature.md). The air a player
- * stands in is flood-filled through every block air passes (air, plants, torches, carpets) up to {@code max_volume}
- * blocks and {@code max_radius} from them; what stops it is the room's walls, floor and roof. Leaks: air under the
- * open sky (a hole in the roof, counted once a column, {@code sky_weight} times), and blocks air goes through though they bound the
- * room (open doors and trapdoors, fences, bars, leaves: {@code leaky}, counted {@code leak_weight} times). Running past
- * the volume or radius, or more than {@code max_sky} columns of open sky (or standing under it), is being outdoors. A room's shelter is
- * 1 - {@code leak_gain} x its leaks' share of its bounds; its walls' insulation is the mean of their blocks'
- * ({@code walls}: wool, thatch and snow warm, stone middling, glass poor); the heat sources inside it or in its walls
- * warm all of it, by their power over the room's size. As Cold Sweat's hearth fills a roofed room with its air, and
- * RimWorld counts a room under 75% roof as outdoors.
+ * Rooms keep out the weather (api/docs/exposure.md; data {@code data/<ns>/ringbearer/exposure/rooms.json}, every
+ * namespace's file merged). The air a player stands in is flood-filled through every block air passes (air, plants,
+ * torches, carpets) up to {@code max_volume} blocks and {@code max_radius} from them; what stops it is the room's
+ * walls, floor and roof. Leaks: air under the open sky (a hole in the roof, counted once a column, {@code sky_weight}
+ * times), and blocks air goes through though they bound the room (open doors and trapdoors, fences, bars, leaves:
+ * {@code leaky}, counted {@code leak_weight} times). Running past the volume or radius, or more than {@code max_sky}
+ * columns of open sky (or standing under it), is being outdoors. A room's shelter is 1 - {@code leak_gain} x its
+ * leaks' share of its bounds; its walls' insulation is the mean of their blocks' ({@code walls}: wool, thatch and snow
+ * warm, stone middling, glass poor); the heat sources inside it or in its walls ({@link #heatPower}, which a mod with
+ * body temperature sets) warm all of it, by their power over the room's size. As Cold Sweat's hearth fills a roofed
+ * room with its air, and RimWorld counts a room under 75% roof as outdoors. Moved from the LOTR port (2026-12-18).
  */
 public final class Rooms {
     /** A scanned room: {@code open} is outdoors; walls, leaks and sky cells are counts of faces and cells. */
@@ -47,16 +52,30 @@ public final class Rooms {
     private static final Map<ServerPlayer, Cached> CACHE = new WeakHashMap<>();
     private static final Direction[] DIRS = Direction.values();
 
+    /**
+     * A heat source's power (its heat times its reach, 0 none) at a block: set by the mod that owns body temperature
+     * (the LOTR port's survival code). Without one, rooms have no heat.
+     */
+    public static volatile ToDoubleFunction<BlockState> heatPower = st -> 0;
+
     private Rooms() {}
 
-    static synchronized void load(JsonObject o) {
+    /** Registers the data loader ({@code data/<ns>/ringbearer/exposure/rooms.json}). */
+    public static void register() {
+        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) ->
+                e.addListener(new MergedJsonLoader("ringbearer/exposure", "rooms", Rooms::load)));
+    }
+
+    /** Uses these settings (the loader calls it; tests may too). */
+    public static synchronized void load(JsonObject o) {
         data = o;
         WALLS.clear();
         LEAKY.clear();
         CACHE.clear();
     }
 
-    static double num(String key, double def) {
+    /** A number from the rooms data, for mods that tune their own use of rooms there (e.g. {@code open_roof_pull}). */
+    public static double num(String key, double def) {
         return GsonHelper.getAsDouble(data, key, def);
     }
 
@@ -201,8 +220,7 @@ public final class Rooms {
 
     /** Whether a block of air has no roof over it (the heightmap, which follows each block placed, unlike sky light). */
     static boolean open(ServerLevel level, BlockPos pos) {
-        return pos.getY() >= level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
-                pos.getX(), pos.getZ());
+        return Exposure.open(level, pos);
     }
 
     /** Whether air passes through a block: no collision, or one no higher than {@code low_block} (carpets, plates). */
@@ -250,8 +268,7 @@ public final class Rooms {
 
     /** A heat source's power (its heat times its reach), or 0. */
     static double power(BlockState st) {
-        JsonObject e = BodyTemperature.heatOf(st);
-        return e == null ? 0 : GsonHelper.getAsDouble(e, "heat", 0) * GsonHelper.getAsDouble(e, "radius", 3);
+        return heatPower.applyAsDouble(st);
     }
 
     /** A pattern: #tag, or an id with * standing for any run of characters. */
@@ -261,7 +278,7 @@ public final class Rooms {
             return b.builtInRegistryHolder().is(TagKey.create(Registries.BLOCK, ResourceLocation.parse(pattern.substring(1))));
         }
         String id = BuiltInRegistries.BLOCK.getKey(b).toString();
-        return pattern.contains("*") ? BodyTemperature.Loader.glob(pattern, id) : pattern.equals(id);
+        return pattern.contains("*") ? glob(pattern, id) : pattern.equals(id);
     }
 
     /** The warmth a room's heat sources give all of it (C): power over the room's size, by its shelter. */
@@ -277,5 +294,29 @@ public final class Rooms {
     /** How far a room draws the air toward the shelter's temperature (0-1): its shelter and its walls. */
     public static double pull(Room r) {
         return r.open() ? 0 : r.shelter() * (1 - Math.exp(-r.insulation() * num("wall_k", 0.7)));
+    }
+
+    /** Whether an id matches a pattern where * stands for any run of characters. */
+    public static boolean glob(String pattern, String id) {
+        String[] parts = pattern.split("\\*", -1);
+        int at = 0;
+        for (int i = 0; i < parts.length; i++) {
+            String part = parts[i];
+            if (i == 0) {
+                if (!id.startsWith(part)) {
+                    return false;
+                }
+                at = part.length();
+            } else if (i == parts.length - 1) {
+                return id.length() - part.length() >= at && id.endsWith(part);
+            } else {
+                int k = id.indexOf(part, at);
+                if (k < 0) {
+                    return false;
+                }
+                at = k + part.length();
+            }
+        }
+        return at == id.length();
     }
 }

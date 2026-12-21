@@ -7,6 +7,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.porcupinestudios.lotrport.LotrConfig;
 import com.porcupinestudios.lotrport.LotrPort;
 import com.porcupinestudios.lotrport.season.Seasons;
+import com.porcupinestudios.ringbearer.api.exposure.Exposure;
+import com.porcupinestudios.ringbearer.api.exposure.Rooms;
 import com.porcupinestudios.ringbearer.api.weather.LocalWeather;
 import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import java.util.HashMap;
@@ -55,7 +57,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * Body temperature (lotr/docs/temperature.md), after the survival mods (Cold Sweat, Tough As Nails) but driven by the
  * weather model. Each second a player's <b>felt</b> temperature is worked out: the model's air temperature where they
  * stand (outside Middle-earth the biome's), warmed by full sun, pulled toward a mild constant under a roof and in
- * caves, chilled by the wind (the wind chill index, by how exposed they are: {@link WindExposure}), by wet clothes and
+ * caves, chilled by the wind (the wind chill index, by how exposed they are: {@link Exposure#wind}), by wet clothes and
  * by water, and warmed by heat sources near them (campfires, lit furnaces and forges, hearths, lava). Outside the
  * comfort band, which armour's insulation widens (fur for the cold, robes for the heat), the body's core temperature
  * drifts; inside it, it recovers, faster by a fire. Then: shivering, hypothermia (slow, weak), freezing; or heat
@@ -120,6 +122,11 @@ public final class BodyTemperature {
                 (p, ctx) -> ctx.enqueueWork(() -> clientHandler.accept(p))));
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new Loader()));
         NeoForge.EVENT_BUS.addListener(BodyTemperature::tick);
+        // fires warm the room they are in (the API's rooms ask the heat sources here)
+        Rooms.heatPower = st -> {
+            JsonObject e = heatOf(st);
+            return e == null ? 0 : GsonHelper.getAsDouble(e, "heat", 0) * GsonHelper.getAsDouble(e, "radius", 3);
+        };
         NeoForge.EVENT_BUS.addListener(BodyTemperature::commands);
         NeoForge.EVENT_BUS.addListener(BodyTemperature::consumed);
         Avalanches.register();
@@ -347,7 +354,7 @@ public final class BodyTemperature {
             double cloud = w == null ? (level.isRaining() ? 1 : 0) : w.cloud();
             t += num("sun", 4) * (1 - cloud);
         }
-        // a room keeps the weather out by its walls and its leaks (survival/Rooms); deep in the earth it is the cave's
+        // a room keeps the weather out by its walls and its leaks (the API's exposure/Rooms); deep in the earth it is the cave's
         Rooms.Room room = Rooms.of(p);
         double pull = Rooms.pull(room);
         if (room.open() && !sky) { // under a roof but open to the air (a porch, an overhang)
@@ -357,7 +364,7 @@ public final class BodyTemperature {
         // underground the earth insulates, however large the cave (Moria): the air is the deep's, the wind is gone
         double under = Rooms.underground(level, at.above());
         t += (num("cave_temp", 11) - t) * under;
-        float exposure = WindExposure.of(level, p, windU, windV, (int) num("wind_exposure_rays", 3),
+        float exposure = Exposure.wind(level, p, windU, windV, (int) num("wind_exposure_rays", 3),
                 num("wind_exposure_length", 6));
         double wind = Math.hypot(windU, windV) * exposure * (1 - Math.max(room.shelter(), under));
         double chilled = windChill(t, wind);
@@ -590,7 +597,6 @@ public final class BodyTemperature {
             insulation = obj(files, "insulation");
             heat = obj(files, "heat_sources");
             consumables = obj(files, "consumables");
-            Rooms.load(obj(files, "rooms"));
             Map<Block, JsonObject> blocks = new IdentityHashMap<>();
             double radius = 1;
             JsonObject list = GsonHelper.getAsJsonObject(heat, "blocks", new JsonObject());
