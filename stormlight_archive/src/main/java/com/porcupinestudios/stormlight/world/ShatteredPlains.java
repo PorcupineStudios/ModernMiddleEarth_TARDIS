@@ -293,7 +293,8 @@ public final class ShatteredPlains {
         if (s.t() >= 1) {
             return top;
         }
-        double floor = base - s.depth() * s.fade() + 1.5 * noise.getValue(x / 11.0, z / 11.0);
+        // the floor's roughness fades with the depth, so the rim path meets the land exactly at the plains' edge
+        double floor = base - (s.depth() - 1.5 * noise.getValue(x / 11.0, z / 11.0)) * s.fade();
         double w = Mth.clamp((s.t() - 0.88) / 0.12, 0, 1);
         return Mth.lerp(w * w, floor, top);
     }
@@ -358,7 +359,8 @@ public final class ShatteredPlains {
         if (s.t() > 2.2) {
             return rock;
         }
-        double floor = base - s.depth() * s.fade() + 1.5 * noise.getValue(x / 11.0, z / 11.0);
+        // the floor's roughness fades with the depth, so the rim path meets the land exactly at the plains' edge
+        double floor = base - (s.depth() - 1.5 * noise.getValue(x / 11.0, z / 11.0)) * s.fade();
         if (y <= floor) {
             return Math.min(rock, floor - y + 0.5);
         }
