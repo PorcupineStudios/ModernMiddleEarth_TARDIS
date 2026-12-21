@@ -355,7 +355,7 @@ def cremlings(b):
     return None if b in CREMLING_NONE else [(f"{NS}:cremling", CREMLING_WEIGHTS.get(b, 6), 2, 5)]
 
 def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5, 5, 51), precip=True, grass=None,
-               features=None, creatures=None, water_creatures=None, ambient=None):
+               features=None, creatures=None, water_creatures=None, ambient=None, water_big=None):
     to_int = lambda c: (c[0] << 16) | (c[1] << 8) | c[2]
     eff = {"fog_color": to_int(fog), "sky_color": to_int(sky), "water_color": to_int(water),
            "water_fog_color": to_int(water_fog),
@@ -368,7 +368,9 @@ def biome_json(temp, down, colour, sky, fog, water=(63, 118, 228), water_fog=(5,
                          **({"ambient": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
                                          for t, w, a, b in ambient]} if ambient else {}),
                          **({"water_ambient": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
-                                               for t, w, a, b in water_creatures]} if water_creatures else {})}, "spawn_costs": {}, "carvers": {}, "features": features or []}
+                                               for t, w, a, b in water_creatures]} if water_creatures else {}),
+                         **({"water_creature": [{"type": t, "weight": w, "minCount": a, "maxCount": b}
+                                                for t, w, a, b in water_big]} if water_big else {})}, "spawn_costs": {}, "carvers": {}, "features": features or []}
 
 # ------------------------------------------------------------------ the map files
 mapdir = os.path.join(DATA, "map")
@@ -1789,7 +1791,13 @@ REGION_LOOK = {"purelake": PURELAKE_LOOK, "purelake_shores": PURELAKE_LOOK,
                "urithiru_peaks": URITHIRU_LOOK, "urithiru_foothills": URITHIRU_LOOK,
                "misted_mountains": MISTED_LOOK, "misted_foothills": MISTED_LOOK, "hexi_highlands": HEXI_LOOK, "marat_steppe": MARAT_LOOK,
                "central_highlands": CENTRAL_LOOK, "northern_highlands": NORTHERN_LOOK, "steen_coast": STEEN_LOOK, "uncharted_isles": ISLES_LOOK, "shallow_sea": SEA_LOOK, "ocean": SEA_LOOK}
-WATER_CREATURES = {"purelake": [("minecraft:tropical_fish", 25, 8, 8)]}
+# the Purelake's tiny fish (canon, TWoK Interlude 1: they flit round a wader's feet and scatter at each step), in schools
+# of one colour (entity/PurelakeFish); they replace vanilla's tropical fish
+WATER_CREATURES = {"purelake": [(f"{NS}:purelake_fish", 25, 6, 10)], "purelake_shores": [(f"{NS}:purelake_fish", 15, 4, 8)]}
+# small sarpenthyn (canon, WoR 55: commoner in the west where storms are weaker, small ones in Jah Keved): in the rivers
+# and pools of the western lands (where exactly is our guess); entity/Sarpenthyn
+WATER_BIG = {b: [(f"{NS}:sarpenthyn", 4, 1, 2)] for b in ("jah_keved", "rira_woods", "babatharnam_jungle", "iri_plains",
+                                                          "shinovar", "herdaz_crags", "kharbranth_cliffs")}
 
 def steps(lakes=(), local=(), veg=()):
     out = [[] for _ in range(11)]
@@ -1979,7 +1987,8 @@ for c, b in list(meta["biomes"].items()) + [(None, v) for v in VARIANTS]:
                      water=look.get("water", PLAINS_WATER if plains else (63, 118, 228)),
                      water_fog=look.get("water_fog", PLAINS_WATER_FOG if plains else (5, 5, 51)),
                      precip=t < 1.1, grass=look.get("grass", PLAINS_GRASS if plains else grass), features=with_stonegrass(b),
-                     creatures=VARIANTS.get(b, {}).get("creatures", CREATURES.get(p)), water_creatures=WATER_CREATURES.get(p), ambient=cremlings(b)))
+                     creatures=VARIANTS.get(b, {}).get("creatures", CREATURES.get(p)), water_creatures=WATER_CREATURES.get(p), ambient=cremlings(b),
+                     water_big=WATER_BIG.get(p)))
     lang[f"biome.{NS}.{b}"] = title(b)
 for c, b in meta["shadesmar_biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -2314,6 +2323,12 @@ RAMPS = {
     "marat_disc": [(70, 50, 30), (140, 108, 64), (210, 184, 128)],    # Marat discs' dusty ochre shell (a guess)
     "whitespine": [(40, 38, 34), (98, 92, 80), (158, 150, 130)],      # whitespines' grey-brown hide (a guess)
     "mink": [(38, 26, 20), (92, 62, 44), (150, 116, 86)],            # minks' dark brown fur (a guess)
+    # Purelake fish, four school colours (a guess: the lake's life is bright, its cremlings colourful)
+    "purelake_fish_0": [(120, 60, 16), (214, 144, 40), (250, 214, 120)],   # amber
+    "purelake_fish_1": [(14, 70, 80), (40, 150, 160), (150, 226, 220)],    # teal
+    "purelake_fish_2": [(110, 30, 50), (204, 80, 96), (250, 170, 170)],    # rose
+    "purelake_fish_3": [(50, 60, 90), (130, 150, 190), (226, 232, 244)],   # silver-blue
+    "sarpenthyn": [(46, 30, 40), (116, 82, 96), (196, 164, 156)],    # sarpenthyn's mottled purple-grey flesh (a guess)
     "songling": [(60, 50, 30), (140, 116, 66), (214, 190, 128)],     # songlings' ochre peaked shells (a guess)
     "hasper": [(52, 34, 40), (112, 78, 82), (178, 150, 140)],        # haspers' dusky two-part shells (a guess)
     "kurl": [(46, 42, 38), (104, 96, 82), (168, 150, 112)],          # kurls' weathered slate-and-ochre shell (a guess)
@@ -2734,6 +2749,34 @@ _ws_rgb[7:9, 58:60] = _ws_rgb[7:9, 64:66] = (12, 10, 8)                         
 Image.fromarray(np.concatenate([np.clip(_ws_rgb, 0, 255), np.full(_ws.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
                 "RGBA").save(os.path.join(ASSETS, "textures", "entity", "whitespine.png"))
 credits.append(f"| `{NS}:whitespine` (entity) | Pixel Perfection CE `basalt_top.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# Purelake fish (client/PurelakeFishModel, 32x16): Pixel Perfection CE's horn coral block, pixels shuffled, one ramp a
+# colour; a paler belly band, darker fins and tail, black eyes
+_pf = np.array(Image.open(os.path.join(TP, PPCE, "horn_coral_block.png")).convert("RGBA"))
+_pf = np.tile(_pf, (2, 2, 1))[:16, :32]
+_pf = np.random.default_rng(23).permutation(_pf.reshape(-1, 4)).reshape(_pf.shape)
+for _v in range(4):
+    _pf_rgb = _ramp(_pf[..., :3].astype(float), np.full(_pf.shape[:2], 255.0), f"purelake_fish_{_v}", 1.1)
+    _pf_rgb[6:9, 0:16] = _pf_rgb[6:9, 0:16] * 0.6 + np.array([236, 230, 214]) * 0.4    # belly
+    _pf_rgb[0:16, 16:32] = _pf_rgb[0:16, 16:32] * 0.75                                  # fins
+    _pf_rgb[9:16, 0:8] = _pf_rgb[9:16, 0:8] * 0.75                                      # tail
+    _pf_rgb[7, 6] = _pf_rgb[7, 14] = (8, 8, 10)                                        # eyes (sides of the head)
+    Image.fromarray(np.concatenate([np.clip(_pf_rgb, 0, 255), np.full(_pf.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
+                    "RGBA").save(os.path.join(ASSETS, "textures", "entity", f"purelake_fish_{_v}.png"))
+credits.append(f"| `{NS}:purelake_fish` (entity, 4 colours) | Pixel Perfection CE `horn_coral_block.png` | "
+               "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
+# sarpenthyn (client/SarpenthynModel, 64x32): Pixel Perfection CE's slime block, pixels shuffled, ramped to mottled
+# purple-grey flesh; bulging pale eyes with dark pupils, tentacles paler underneath in bands
+_sp = np.array(Image.open(os.path.join(TP, PPCE, "slime_block.png")).convert("RGBA"))
+_sp = np.tile(_sp, (4, 2, 1))[:32, :64]
+_sp = np.random.default_rng(29).permutation(_sp.reshape(-1, 4)).reshape(_sp.shape)
+_sp_rgb = _ramp(_sp[..., :3].astype(float), np.full(_sp.shape[:2], 255.0), "sarpenthyn", 1.2)
+_sp_rgb[0:4, 28:36] = np.array([226, 214, 180])                                         # eye domes
+_sp_rgb[2:4, 30:32] = _sp_rgb[2:4, 33:35] = (14, 10, 12)                                # pupils
+_sp_rgb[14:30, 0:16][::2] = _sp_rgb[14:30, 0:16][::2] * 0.7 + np.array([200, 170, 160]) * 0.3   # tentacle bands
+Image.fromarray(np.concatenate([np.clip(_sp_rgb, 0, 255), np.full(_sp.shape[:2] + (1,), 255.0)], -1).astype(np.uint8),
+                "RGBA").save(os.path.join(ASSETS, "textures", "entity", "sarpenthyn.png"))
+credits.append(f"| `{NS}:sarpenthyn` (entity) | Pixel Perfection CE `slime_block.png` | "
                "XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |")
 # minks (client/MinkModel, 32x32): Pixel Perfection CE's dark oak log, pixels shuffled, ramped to dark brown fur;
 # the belly (body bottom, u 11-14 v 0-3 area) and chin paler, the tail darker, black eyes
@@ -3449,6 +3492,35 @@ def paint_items():
     img[band, :3] = (img[band, :3] * 0.7).astype(np.uint8)
     Image.fromarray(img, "RGBA").save(os.path.join(out, "whitespine_tusk.png"))
     hasper("steamed_hasper", (196, 140, 110), (110, 66, 52), 1.0)
+    def fish(light, dark, eye=True):
+        """A little fish lying on a slant: an oval body, a forked tail, a fin on its back."""
+        img = np.zeros((16, 16, 4), np.uint8)
+        u, v = (xx - 8 + yy - 8) / 1.414, (yy - 8 - (xx - 8)) / 1.414      # along and across the slant
+        body = (u / 5.0) ** 2 + (v / 2.2) ** 2 < 1
+        tail = (u < -4) & (u > -7) & (np.abs(v) < (-u - 3.5) * 0.9)
+        fin = (np.abs(u) < 1.5) & (v < -1.8) & (v > -3.2)
+        shade = np.clip(0.5 - v / 5, 0, 1)[..., None]
+        col = np.array(dark) * (1 - shade) + np.array(light) * shade
+        m = body | tail | fin
+        img[m, :3] = col[m]
+        img[(tail | fin) & ~body, :3] = (np.array(dark) * 0.8).astype(np.uint8)
+        img[m, 3] = 255
+        if eye:
+            img[5, 11] = (10, 10, 12, 255)
+        return img
+    Image.fromarray(fish((250, 200, 100), (150, 80, 20)), "RGBA").save(os.path.join(out, "purelake_fish.png"))
+    Image.fromarray(fish((214, 160, 100), (120, 70, 40), False), "RGBA").save(os.path.join(out, "cooked_purelake_fish.png"))
+    # the bucket: a plain iron pail drawn here, water in it, a fish leaping out
+    img = np.zeros((16, 16, 4), np.uint8)
+    pail = (yy > 7) & (yy < 15) & (np.abs(xx - 8) < 4 + (15 - yy) * 0.25)
+    img[pail] = (168, 168, 172, 255)
+    img[pail & (np.abs(xx - 8) > 3 + (15 - yy) * 0.25)] = (110, 110, 116, 255)
+    img[(yy > 7) & (yy < 9) & pail] = (70, 120, 210, 255)
+    small = fish((250, 200, 100), (150, 80, 20))
+    small = np.array(Image.fromarray(small).resize((10, 10), Image.NEAREST))
+    sel = small[..., 3] > 0
+    img[0:10, 4:14][sel] = small[sel]
+    Image.fromarray(img, "RGBA").save(os.path.join(out, "purelake_fish_bucket.png"))
     gem("tiny_gemheart", 3.4, (150, 230, 170), (20, 90, 50))
     gem("small_gemheart", 5.0, (130, 245, 165), (10, 100, 45))
     img = np.zeros((16, 16, 4), np.uint8)  # the shell: a curved plate with segment lines
@@ -3536,6 +3608,30 @@ write(os.path.join(DATA, "creature", "whitespine.json"), {"_comment": _small + "
 write(os.path.join(DATA, "loot_table", "entities", "whitespine.json"), {"type": "minecraft:entity", "pools": [
     {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:whitespine_tusk", "functions": [
         {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]}]}]})
+write(os.path.join(DATA, "creature", "purelake_fish.json"), {"_comment": _small + " Purelake fish swim in schools of "
+      "up to school_max; one startled by a player wading (not sneaking) within startle_radius bolts for scatter_ticks at "
+      "up to scatter_speed, spread over spray_degrees, and alarms every fish within alarm_radius.",
+      "max_health": 2.0, "school_max": 10, "startle_radius": 4.0, "alarm_radius": 5.0, "scatter_ticks": 16,
+      "scatter_speed": 0.12, "spray_degrees": 120.0})
+write(os.path.join(DATA, "creature", "sarpenthyn.json"), {"_comment": _small + " Small sarpenthyn hunt small fish "
+      "within hunt_range; while a highstorm is near they grip the bed (unmoved, taking anchored_damage of any hurt).",
+      "max_health": 12.0, "movement_speed": 0.9, "attack_damage": 2.0, "strike_speed": 1.3, "hunt_range": 10.0,
+      "anchored_damage": 0.25})
+write(os.path.join(DATA, "loot_table", "entities", "purelake_fish.json"), {"type": "minecraft:entity", "pools": [
+    {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:purelake_fish", "functions": [
+        {"function": "minecraft:furnace_smelt", "conditions": [{"condition": "minecraft:entity_properties", "entity": "this",
+                                                                "predicate": {"flags": {"is_on_fire": True}}}]}]}]}]})
+for _kind, _t in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
+    write(os.path.join(DATA, "recipe", f"cooked_purelake_fish_{_kind}.json"), {"type": f"minecraft:{_kind}", "category": "food",
+          "ingredient": {"item": f"{NS}:purelake_fish"}, "result": {"id": f"{NS}:cooked_purelake_fish"}, "experience": 0.35, "cookingtime": _t})
+lang.update({f"entity.{NS}.purelake_fish": "Purelake Fish", f"item.{NS}.purelake_fish_spawn_egg": "Purelake Fish Spawn Egg",
+             f"item.{NS}.purelake_fish": "Purelake Fish", f"item.{NS}.cooked_purelake_fish": "Cooked Purelake Fish",
+             f"item.{NS}.purelake_fish_bucket": "Bucket of Purelake Fish",
+             f"entity.{NS}.sarpenthyn": "Sarpenthyn", f"item.{NS}.sarpenthyn_spawn_egg": "Sarpenthyn Spawn Egg"})
+for _n in ("purelake_fish_spawn_egg", "sarpenthyn_spawn_egg"):
+    write(os.path.join(ASSETS, "models", "item", f"{_n}.json"), {"parent": "minecraft:item/template_spawn_egg"})
+for _n in ("purelake_fish", "cooked_purelake_fish", "purelake_fish_bucket"):
+    write(os.path.join(ASSETS, "models", "item", f"{_n}.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{_n}"}})
 write(os.path.join(DATA, "creature", "mink.json"), {"_comment": _small + " Minks hunt cremlings and lurgs, pick hasper "
       "clusters within forage_radius (one look every forage_interval ticks), bolt from players within flee_distance, and "
       "den up (hidden, unharmed) while a highstorm is near.",

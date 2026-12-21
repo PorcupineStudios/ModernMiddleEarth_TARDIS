@@ -448,6 +448,18 @@ public final class SAContent {
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> STEAMED_HASPER = ITEMS.register("steamed_hasper",
             () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
                     .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.5f).build())));
+    /** The Purelake's tiny fish (entity/PurelakeFish): netted raw, cooked whole. */
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> PURELAKE_FISH = ITEMS.register("purelake_fish",
+            () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(1).saturationModifier(0.1f).build())));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> COOKED_PURELAKE_FISH = ITEMS.register("cooked_purelake_fish",
+            () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties()
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(3).saturationModifier(0.5f).build())));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> PURELAKE_FISH_BUCKET = ITEMS.register("purelake_fish_bucket",
+            () -> new net.minecraft.world.item.MobBucketItem(com.porcupinestudios.stormlight.entity.SAEntities.PURELAKE_FISH.get(),
+                    net.minecraft.world.level.material.Fluids.WATER, net.minecraft.sounds.SoundEvents.BUCKET_EMPTY_FISH,
+                    new net.minecraft.world.item.Item.Properties().stacksTo(1)
+                            .component(net.minecraft.core.component.DataComponents.BUCKET_ENTITY_DATA, net.minecraft.world.item.component.CustomData.EMPTY)));
     /** A kurl clutch (entity/Kurl): the father keeps near it until it hatches. */
     public static final DeferredBlock<com.porcupinestudios.stormlight.block.KurlEggsBlock> KURL_EGGS =
             BLOCKS.registerBlock("kurl_eggs", com.porcupinestudios.stormlight.block.KurlEggsBlock::new,

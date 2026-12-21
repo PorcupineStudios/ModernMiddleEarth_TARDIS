@@ -1,0 +1,32 @@
+# Purelake fish and a sarpenthyn close up (entity/PurelakeFish, entity/Sarpenthyn), seen through a glass wall.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 40 210 40
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 3000
+/weather clear
+wait 200
+/fill 30 198 30 50 198 50 stormlight_archive:lakebed_stone
+/fill 30 199 30 50 206 50 minecraft:air
+/fill 34 199 34 46 201 46 minecraft:glass
+/fill 35 199 35 45 201 45 minecraft:water
+/kill @e[type=!player]
+/summon stormlight_archive:purelake_fish 39.5 199.6 38.5 {Rotation:[90f,0f],NoAI:1b,Variant:0}
+/summon stormlight_archive:purelake_fish 40.2 200.2 39.0 {Rotation:[80f,0f],NoAI:1b,Variant:0}
+/summon stormlight_archive:purelake_fish 38.8 200.4 39.6 {Rotation:[100f,0f],NoAI:1b,Variant:0}
+/summon stormlight_archive:purelake_fish 41.0 199.8 37.8 {Rotation:[95f,0f],NoAI:1b,Variant:1}
+/summon stormlight_archive:purelake_fish 42.0 200.5 38.4 {Rotation:[85f,0f],NoAI:1b,Variant:1}
+/summon stormlight_archive:purelake_fish 37.4 199.7 37.6 {Rotation:[270f,0f],NoAI:1b,Variant:2}
+/summon stormlight_archive:purelake_fish 43.0 199.9 39.4 {Rotation:[300f,0f],NoAI:1b,Variant:3}
+/summon stormlight_archive:sarpenthyn 40.5 199.4 41.5 {Rotation:[160f,0f],NoAI:1b}
+/summon stormlight_archive:sarpenthyn 43.5 199.0 42.5 {Rotation:[220f,0f],NoAI:1b,Anchored:1b}
+/tp @s 40.5 199.9 33.4 0 4
+wait 80
+shot kr_water_life
+/tp @s 41.5 201.6 37.0 10 50
+wait 40
+shot kr_water_life_top
+quit

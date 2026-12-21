@@ -149,6 +149,8 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:lurg` (entity) | Pixel Perfection CE `slime_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:marat_disc` (entity) | Pixel Perfection CE `horn_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:whitespine` (entity) | Pixel Perfection CE `basalt_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:purelake_fish` (entity, 4 colours) | Pixel Perfection CE `horn_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
+| `stormlight_archive:sarpenthyn` (entity) | Pixel Perfection CE `slime_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:mink` (entity) | Pixel Perfection CE `dark_oak_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:kurl` (entity) | Pixel Perfection CE `tube_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:jella_leaves_gold` (folded) | the block's own texture above, thinned and darkened | as above |

@@ -87,6 +87,10 @@ public final class SAClient {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(MinkModel.LAYER, MinkModel::createLayer));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
+                e.registerLayerDefinition(PurelakeFishModel.LAYER, PurelakeFishModel::createLayer));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
+                e.registerLayerDefinition(SarpenthynModel.LAYER, SarpenthynModel::createLayer));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(WhitespineModel.LAYER, WhitespineModel::createLayer));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(MaratDiscModel.LAYER, MaratDiscModel::createLayer));
@@ -108,6 +112,10 @@ public final class SAClient {
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.KURL.get(), KurlRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.MINK.get(), MinkRenderer::new));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.PURELAKE_FISH.get(), PurelakeFishRenderer::new));
+        modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.SARPENTHYN.get(), SarpenthynRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.WHITESPINE.get(), WhitespineRenderer::new));
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->

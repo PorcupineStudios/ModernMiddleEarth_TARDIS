@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "stormlight_archive:purelake_fish"
+  },
+  "result": {
+    "id": "stormlight_archive:cooked_purelake_fish"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}

@@ -659,6 +659,63 @@ public final class WorldTests {
         helper.succeed();
     }
 
+    /** Purelake fish: one startled by a wader alarms its school, which bolts away from the footsteps. */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void purelakeFishScatterAtFootsteps(GameTestHelper helper) {
+        for (int x = 0; x < 11; x++) {
+            for (int z = 0; z < 11; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+                helper.setBlock(new BlockPos(x, 2, z), net.minecraft.world.level.block.Blocks.WATER);
+                helper.setBlock(new BlockPos(x, 3, z), net.minecraft.world.level.block.Blocks.WATER);
+            }
+        }
+        var type = com.porcupinestudios.stormlight.entity.SAEntities.PURELAKE_FISH.get();
+        java.util.List<com.porcupinestudios.stormlight.entity.PurelakeFish> school = new java.util.ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            var f = helper.spawn(type, new net.minecraft.world.phys.Vec3(4.5 + (i % 2) * 0.6, 2.5, 4.5 + i * 0.4));
+            f.setNoAi(false);
+            school.add(f);
+        }
+        var from = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2.5, 5.5));
+        double before = school.stream().mapToDouble(f -> f.getX()).average().orElseThrow();
+        school.get(0).startle(from, true);
+        helper.assertTrue(school.stream().allMatch(com.porcupinestudios.stormlight.entity.PurelakeFish::scattering),
+                "the whole school should bolt when one is startled");
+        helper.runAfterDelay(12, () -> {
+            double after = school.stream().mapToDouble(f -> f.getX()).average().orElseThrow();
+            helper.assertTrue(after > before + 1.0, "the school should flee away from the footsteps: " + before + " -> " + after);
+            helper.succeed();
+        });
+    }
+
+    /** Sarpenthyn: anchored for a storm it is unmoved and hard to hurt; let go, it takes the full blow. */
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void sarpenthynGripTheBedInStorms(GameTestHelper helper) {
+        for (int x = 0; x < 7; x++) {
+            for (int z = 0; z < 7; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.STONE);
+                helper.setBlock(new BlockPos(x, 2, z), net.minecraft.world.level.block.Blocks.WATER);
+                helper.setBlock(new BlockPos(x, 3, z), net.minecraft.world.level.block.Blocks.WATER);
+            }
+        }
+        var s = helper.spawn(com.porcupinestudios.stormlight.entity.SAEntities.SARPENTHYN.get(), new BlockPos(3, 2, 3));
+        s.setAnchored(true);
+        float h0 = s.getHealth();
+        s.hurt(helper.getLevel().damageSources().generic(), 4);
+        float lost = h0 - s.getHealth();
+        helper.assertTrue(lost > 0 && lost < 2, "an anchored sarpenthyn should take a quarter of the blow, lost " + lost);
+        net.minecraft.world.phys.Vec3 v = s.getDeltaMovement();
+        s.knockback(2, 1, 0);
+        helper.assertTrue(s.getDeltaMovement().equals(v) && !s.isPushable() && !s.isPushedByFluid(),
+                "an anchored sarpenthyn should not be moved");
+        s.setAnchored(false);
+        s.invulnerableTime = 0;
+        float h1 = s.getHealth();
+        s.hurt(helper.getLevel().damageSources().generic(), 4);
+        helper.assertTrue(h1 - s.getHealth() >= 3.9f, "a free sarpenthyn should take the full blow");
+        helper.succeed();
+    }
+
     /** Songlings: each plays its own rhythm (at least three of eight beats), and one set on a rock face starts its song. */
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void songlingsKeepTheirOwnRhythm(GameTestHelper helper) {

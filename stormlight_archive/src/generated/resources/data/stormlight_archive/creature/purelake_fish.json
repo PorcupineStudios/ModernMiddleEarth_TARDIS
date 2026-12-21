@@ -1,0 +1,10 @@
+{
+  "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py. Purelake fish swim in schools of up to school_max; one startled by a player wading (not sneaking) within startle_radius bolts for scatter_ticks at up to scatter_speed, spread over spray_degrees, and alarms every fish within alarm_radius.",
+  "max_health": 2.0,
+  "school_max": 10,
+  "startle_radius": 4.0,
+  "alarm_radius": 5.0,
+  "scatter_ticks": 16,
+  "scatter_speed": 0.12,
+  "spray_degrees": 120.0
+}

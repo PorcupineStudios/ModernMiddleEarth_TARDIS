@@ -39,6 +39,12 @@ public final class SAEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Whitespine>> WHITESPINE = TYPES.register("whitespine",
             () -> EntityType.Builder.of(Whitespine::new, MobCategory.CREATURE).sized(1.4f, 1.2f).eyeHeight(0.9f)
                     .clientTrackingRange(10).build("whitespine"));
+    public static final DeferredHolder<EntityType<?>, EntityType<PurelakeFish>> PURELAKE_FISH = TYPES.register("purelake_fish",
+            () -> EntityType.Builder.of(PurelakeFish::new, MobCategory.WATER_AMBIENT).sized(0.35f, 0.25f).eyeHeight(0.15f)
+                    .clientTrackingRange(4).build("purelake_fish"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Sarpenthyn>> SARPENTHYN = TYPES.register("sarpenthyn",
+            () -> EntityType.Builder.of(Sarpenthyn::new, MobCategory.WATER_CREATURE).sized(0.6f, 0.45f).eyeHeight(0.35f)
+                    .clientTrackingRange(8).build("sarpenthyn"));
     public static final DeferredHolder<EntityType<?>, EntityType<MaratDisc>> MARAT_DISC = TYPES.register("marat_disc",
             () -> EntityType.Builder.of(MaratDisc::new, MobCategory.CREATURE).sized(0.6f, 0.3f).eyeHeight(0.2f)
                     .clientTrackingRange(8).build("marat_disc"));
@@ -67,6 +73,12 @@ public final class SAEntities {
     public static final DeferredItem<Item> WHITESPINE_TUSK = SAContent.ITEMS.register("whitespine_tusk",
             () -> new Item(new Item.Properties()));
 
+    public static final DeferredItem<Item> PURELAKE_FISH_SPAWN_EGG = SAContent.ITEMS.register("purelake_fish_spawn_egg",
+            () -> new DeferredSpawnEggItem(PURELAKE_FISH, 0xD8A040, 0x3A9AA8, new Item.Properties()));
+
+    public static final DeferredItem<Item> SARPENTHYN_SPAWN_EGG = SAContent.ITEMS.register("sarpenthyn_spawn_egg",
+            () -> new DeferredSpawnEggItem(SARPENTHYN, 0x7A5A6A, 0xE0C8A0, new Item.Properties()));
+
     public static final DeferredItem<Item> MARAT_DISC_SPAWN_EGG = SAContent.ITEMS.register("marat_disc_spawn_egg",
             () -> new DeferredSpawnEggItem(MARAT_DISC, 0x8A6A3A, 0xD8C08A, new Item.Properties()));
 
@@ -94,6 +106,8 @@ public final class SAEntities {
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(KURL.get(), Kurl.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(MINK.get(), Mink.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(WHITESPINE.get(), Whitespine.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(PURELAKE_FISH.get(), PurelakeFish.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(SARPENTHYN.get(), Sarpenthyn.createAttributes().build()));
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(MARAT_DISC.get(), MaratDisc.createAttributes().build()));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(CHULL.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Chull::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
@@ -107,6 +121,10 @@ public final class SAEntities {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mink::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(WHITESPINE.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Whitespine::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(PURELAKE_FISH.get(), SpawnPlacementTypes.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PurelakeFish::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(SARPENTHYN.get(), SpawnPlacementTypes.IN_WATER,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Sarpenthyn::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> e.register(MARAT_DISC.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, MaratDisc::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE));
     }
