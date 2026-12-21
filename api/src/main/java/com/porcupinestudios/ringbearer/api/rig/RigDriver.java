@@ -358,8 +358,8 @@ public final class RigDriver {
 
     // ---------------------------------------------------------------- severed limbs
 
-    /** How many limbs can be cut (synced slots in the host's rig state). */
-    public static final int MAX_CUTS = 24;
+    /** How many bones can be cut (synced slots in the host's rig state): limbs, and plates torn off a carapace. */
+    public static final int MAX_CUTS = 40;
 
     /**
      * Cuts a bone off, with everything that hangs from it (server; synced): it is no longer drawn, its parts' boxes

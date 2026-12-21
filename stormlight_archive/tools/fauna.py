@@ -792,7 +792,40 @@ def chasmfiend():
                          "foot": r.foot(f"shin{i + 1}_{side}", L), "group": (i + (0 if side == "left" else 1)) % 2,
                          "phase": round(((len(zs) - 1 - i) * 0.08 + (0 if side == "left" else 0.5)) % 1, 4),
                          "spread": 1.05, "brace": not front_back})
+    carapace(r, ("head", "forebody", "thorax", "midbody", "hindbody", "abdomen1", "abdomen2", "abdomen3", "abdomen4"),
+             {"brow": "head"})
     return r, legs
+
+
+# the chasmfiend's carapace is a layer of its own (nor 2026-12-21): its body segments' armour (shell, top plates,
+# keel, flank plates) on bones plate_<segment> over soft flesh, so a plate cracked or burned off (ChasmfiendFight)
+# is cut from the rig and the flesh beneath shows, and is its weak spot
+CARAPACE_ROLES = ("shell", "shell_top", "ridge", "plate")
+
+
+def carapace(r, segments, onto):
+    """Moves each segment's armour boxes onto a bone {@code plate_<segment>} at the same pivot (it moves exactly with
+    the segment), and lays a flesh box a little inside each shell box on the segment itself; {@code onto}: bones
+    (crests) that hang from a segment's plate instead, so they come off with it."""
+    for seg in segments:
+        b = r.bones[seg]
+        armour = [x for x in b["boxes"] if x["role"] in CARAPACE_ROLES]
+        keep = [x for x in b["boxes"] if x["role"] not in CARAPACE_ROLES]
+        for x in armour:
+            if x["role"] != "shell":
+                continue
+            o, sz = x["origin"], x["size"]
+            inset = min(2.0, min(sz) * 0.15)
+            keep.append({"origin": [v + inset for v in o], "size": [v - 2 * inset for v in sz], "role": "flesh",
+                         "inflate": 0.0, "mirror": False})
+        b["boxes"] = keep
+        name = f"plate_{seg}"
+        r.bones[name] = {"parent": seg, "pos": b["pos"].copy(), "r": b["r"].copy(), "boxes": armour}
+        r.order.insert(r.order.index(seg) + 1, name)
+    for bone, seg in onto.items():
+        r.bones[bone]["parent"] = f"plate_{seg}"
+        r.order.remove(bone)
+        r.order.insert(r.order.index(f"plate_{seg}") + 1, bone)
 
 
 CHASMFIEND_PAL = {
@@ -816,6 +849,9 @@ CHASMFIEND_PAL = {
     "barb": {"top": (184, 172, 158), "side": (162, 151, 139), "bottom": (141, 129, 120), "rim": 0.05},
     "fan": {"top": (96, 80, 108), "side": (82, 68, 94), "bottom": (103, 89, 113), "veins": (3, 0.8)},
     "antenna": {"top": (87, 70, 96), "side": (77, 63, 87), "bottom": (77, 63, 87), "bands": (6, (122, 108, 120))},
+    # the soft body under the carapace, seen where a plate is torn or burned away: wet, pale violet-pink, veined
+    "flesh": {"top": (156, 98, 124), "side": (138, 84, 110), "bottom": (124, 76, 100), "mottle": 0.22, "blob": 4,
+              "spots": (0.04, (196, 142, 164)), "shade": 0.3},
     "eye": {"top": (47, 108, 70), "side": (54, 141, 84), "bottom": (42, 94, 61), "eye": (70, 184, 106), "eye_all": True,
             "rim": 0.1, "glow": (40, 96, 54)},  # canon: green eyes; a faint sheen is ours
 }
@@ -1429,6 +1465,13 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         "limp_roll_max": 14, "climb_max_lost_legs": 3, "topple_lost_legs": 3, "max_hit_share": 0.6,
         "grab_reach": 9, "grab_radius": 2.5, "grab_every": 3, "squeeze_share": 0.15, "squeeze_ticks": 20,
         "hold_ticks": 100, "held_bite": 2.0, "grip_break": 0.25, "held_self_factor": 0.4,
+        # its carapace (ChasmfiendFight, nor 2026-12-21): each body segment's plates (head, shoulders, shell, back,
+        # hind, the first four abdomen segments) have plate_health of its max health; blows on them count once,
+        # fire plate_fire times, carapace_breakers (pickaxes, a mace) plate_tool times, divides_carapace damage
+        # plate_division times; burning it chars every plate by plate_burn of the fire's harm. A plate gone leaves soft
+        # flesh that takes flesh_damage times a blow there; the torn plate drops plate_drop carapace (times its size)
+        "plate_health": 0.04, "plate_fire": 2.5, "plate_burn": 0.5, "plate_tool": 2.0, "plate_division": 40,
+        "flesh_damage": 3.0, "plate_drop": 2,
         "topple_share": 0.1, "topple_ticks": 120, "toppled_mouth_damage": 3.0, "death_ichor": 120, "mature_ticks": 48000, "pupate_lead_ticks": 9000,
         "pupa_min_ticks": 2400, "pupa_max_ticks": 96000, "pupa_armor_loss": 12, "pupa_growth": 1.12,
         "max_climb": 60, "plateau_depth": 18, "walk_in": 12, "climb_speed": 0.12, "climb_pitch": 85,
@@ -1479,6 +1522,28 @@ def gem_icon(path, r, light, dark):
     Image.fromarray(img, "RGBA").save(path)
 
 
+def carapace_icon(path):
+    """A torn piece of chasmfiend carapace: a curved dark-violet plate, segment seams, a pale torn edge below."""
+    rng = np.random.default_rng(277)
+    yy, xx = np.mgrid[0:16, 0:16] + 0.5
+    img = np.zeros((16, 16, 4), np.uint8)
+    top = 3.5 + 0.06 * (xx - 8) ** 2                    # an arched upper edge
+    bottom = 12.5 - 0.04 * (xx - 8) ** 2 + rng.uniform(-0.8, 0.8, (16, 16))
+    inside = (yy > top) & (yy < bottom) & (np.abs(xx - 8) < 7)
+    shade = np.clip(1.1 - (yy - top) / 12 - (xx - 8) / 30, 0.4, 1.1)
+    base = np.array([84, 66, 96])[None, None, :] * shade[..., None]
+    base *= (1 + rng.uniform(-0.08, 0.08, (16, 16)))[..., None]
+    img[inside, :3] = np.clip(base[inside], 0, 255)
+    seams = inside & (np.abs(((xx - 8) % 5) - 2.5) > 2.1)
+    img[seams, :3] = (img[seams, :3] * 0.7).astype(np.uint8)
+    rim = inside & (yy < top + 1.2)
+    img[rim, :3] = (110, 92, 120)
+    torn = inside & (yy > bottom - 1.6)
+    img[torn, :3] = (168, 112, 136)                    # flesh still on its underside
+    img[inside, 3] = 255
+    Image.fromarray(img, "RGBA").save(path)
+
+
 def chrysalis_texture(path):
     """The chrysalis shell: rockbud-like, grey-mauve, ridged in rings, crusted pale."""
     rng = np.random.default_rng(91)
@@ -1511,6 +1576,11 @@ def export_data(res, write, lang):
     write(os.path.join(data, "tags", "entity_type", "axehound_prey.json"), {"values": [
         "minecraft:rabbit", "minecraft:chicken", "minecraft:sheep", "minecraft:pig", "minecraft:goat",
         "minecraft:silverfish"]})
+    # what cracks a chasmfiend's carapace plates faster (ChasmfiendFight: plate_tool), and damage that divides it
+    # outright (plate_division: a Dustbringer's Division when Surgebinding comes; empty until then)
+    write(os.path.join(data, "tags", "item", "carapace_breakers.json"), {"values": [
+        "#minecraft:pickaxes", {"id": "minecraft:mace", "required": False}]})
+    write(os.path.join(data, "tags", "damage_type", "divides_carapace.json"), {"values": []})
     write(os.path.join(data, "tags", "item", "chasmfiend_bait.json"), {"values": [
         "minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit",
         "minecraft:rotten_flesh", "minecraft:cod", "minecraft:salmon"]})
@@ -1546,7 +1616,9 @@ def export_data(res, write, lang):
     os.makedirs(items, exist_ok=True)
     gem_icon(os.path.join(items, "large_gemheart.png"), 6.2, (120, 240, 160), (8, 92, 44))
     gem_icon(os.path.join(items, "great_gemheart.png"), 7.4, (150, 255, 180), (6, 84, 40))
-    for n, title in (("large_gemheart", "Large Gemheart"), ("great_gemheart", "Great Gemheart")):
+    carapace_icon(os.path.join(items, "chasmfiend_carapace.png"))
+    for n, title in (("large_gemheart", "Large Gemheart"), ("great_gemheart", "Great Gemheart"),
+                     ("chasmfiend_carapace", "Chasmfiend Carapace")):
         write(os.path.join(assets, "models", "item", n + ".json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{n}"}})
         lang[f"item.{NS}.{n}"] = title

@@ -56,7 +56,16 @@ final class ChasmfiendFight {
         }
     }
 
+    /**
+     * Its carapace: the hit part over each body segment, and the plate bone (fauna.py {@code carapace}) that covers it
+     * and comes off when cracked through or burned away, baring the flesh beneath.
+     */
+    static final Map<String, String> PLATES = Map.of("head", "plate_head", "shoulders", "plate_forebody",
+            "shell", "plate_thorax", "back", "plate_midbody", "hind", "plate_hindbody", "abdomen_front",
+            "plate_abdomen1", "abdomen", "plate_abdomen2", "abdomen_back", "plate_abdomen3", "tail", "plate_abdomen4");
+
     private final Chasmfiend fiend;
+    /** Harm done so far to each limb (by part) and each plate (by plate bone). */
     private final Map<String, Float> damage = new HashMap<>();
     /** Who its claw holds, which claw, how long, and the harm done to that claw since. */
     @Nullable
@@ -162,7 +171,93 @@ final class ChasmfiendFight {
         }
     }
 
-    /** Every limb grows back (out of the chrysalis). */
+    // ---------------------------------------------------------------- the carapace
+
+    /** Whether the part's plate has come off (the flesh there is bare: its weak spot). */
+    boolean bared(@Nullable String part) {
+        String plate = part == null ? null : PLATES.get(part);
+        return plate != null && fiend.rig().severed(plate);
+    }
+
+    /** Plates still on. */
+    int plates() {
+        int n = 0;
+        for (String plate : PLATES.values()) {
+            if (!fiend.rig().severed(plate)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    float plateHealth() {
+        return (float) (fiend.getMaxHealth() * num("plate_health", 0.04));
+    }
+
+    /**
+     * A blow that landed on a part (server): its plate, if it still has one, takes it (fire, Division and a pickaxe
+     * more), and comes off when cracked through. Returns whether a plate came off.
+     */
+    boolean hitPlate(String part, DamageSource source, float amount) {
+        String plate = PLATES.get(part);
+        if (plate == null || fiend.rig().severed(plate)) {
+            return false;
+        }
+        double k = 1;
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
+            k *= num("plate_fire", 2.5);
+        }
+        if (source.is(Fauna.DIVIDES_CARAPACE)) {
+            k *= num("plate_division", 40);
+        }
+        if (source.getEntity() instanceof LivingEntity by && by.getMainHandItem().is(Fauna.CARAPACE_BREAKERS)) {
+            k *= num("plate_tool", 2.0);
+        }
+        return wear(plate, (float) (amount * k));
+    }
+
+    /** It burns: the fire chars every plate still on. Returns whether one came off. */
+    boolean burn(float amount) {
+        boolean off = false;
+        for (String plate : PLATES.values()) {
+            if (!fiend.rig().severed(plate)) {
+                off |= wear(plate, (float) (amount * num("plate_burn", 0.5)));
+            }
+        }
+        return off;
+    }
+
+    private boolean wear(String plate, float by) {
+        float now = damage.getOrDefault(plate, 0f) + by;
+        damage.put(plate, now);
+        if (now < plateHealth()) {
+            return false;
+        }
+        strip(plate);
+        return true;
+    }
+
+    /** The plate comes off: cut from the rig (the flesh shows), a crack, chips, and the torn carapace falls. */
+    void strip(String plate) {
+        Vec3 at = fiend.rig().bonePoint(plate, 0, -8, 0);
+        if (!fiend.rig().sever(plate)) {
+            return;
+        }
+        damage.remove(plate);
+        RigBits.sound(fiend, Fauna.CHASMFIEND_SLAM.get(), 3f, 1.5f);
+        RigBits.sound(fiend, Fauna.CHASMFIEND_HURT.get(), 3f, 0.8f);
+        if (fiend.level() instanceof ServerLevel sl) {
+            sl.sendParticles(new DustParticleOptions(new Vector3f(0.33f, 0.26f, 0.38f), 2.5f), at.x, at.y, at.z, 30,
+                    0.8, 0.5, 0.8, 0.05);
+            int n = Math.max(1, Math.round((float) num("plate_drop", 2) * fiend.getScale()));
+            var item = new net.minecraft.world.entity.item.ItemEntity(sl, at.x, at.y, at.z,
+                    new net.minecraft.world.item.ItemStack(Fauna.CHASMFIEND_CARAPACE.get(), n));
+            item.setDeltaMovement(fiend.getRandom().nextGaussian() * 0.1, 0.25, fiend.getRandom().nextGaussian() * 0.1);
+            sl.addFreshEntity(item);
+        }
+    }
+
+    /** Every limb grows back, and every plate (out of the chrysalis). */
     void mend() {
         fiend.rig().mendAll();
         damage.clear();

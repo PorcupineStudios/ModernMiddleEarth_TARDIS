@@ -208,6 +208,16 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         return fight.lost(part);
     }
 
+    /** Whether the carapace plate over a body part (shell, back, head...) has come off, baring the flesh. */
+    public boolean plateOff(String part) {
+        return fight.bared(part);
+    }
+
+    /** Carapace plates still on (nine whole). */
+    public int platesLeft() {
+        return fight.plates();
+    }
+
     /** The most one of its blows does to {@code e} (a player is never killed outright by one). */
     public static float cappedHit(LivingEntity e, float damage) {
         return ChasmfiendFight.capped(e, damage);
@@ -441,8 +451,18 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         if ("mouth".equals(part) && toppled > 0) { // head down: a blade up through the mouth's roof (canon's kill)
             amount *= (float) T.num("toppled_mouth_damage", 3.0);
         }
+        float onPlate = amount;
+        if (fight.bared(part)) { // its plate torn off there: soft flesh, the weak spot
+            amount *= (float) T.num("flesh_damage", 3.0);
+        }
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide) {
+            // its carapace takes the blow where it lands (or chars all over when it burns), and comes off in plates
+            if (part != null) {
+                fight.hitPlate(part, source, onPlate);
+            } else if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
+                fight.burn(onPlate);
+            }
             // each limb has its own health: cut through, it comes off; legs enough off one side topple it
             if (part != null && fight.hit(part, source, amount)) {
                 updateLegSlow();

@@ -529,4 +529,60 @@ public final class FaunaTests {
             helper.assertTrue(seen[1], "it didn't cling to the wall (y " + y + ", " + f.life() + "; " + f.leapDebug() + ")");
         });
     }
+
+    /**
+     * Its carapace comes off in plates (nor 2026-12-21): blows on the shell crack its plate off, which drops carapace
+     * and bares the flesh, which takes several times what the same blow does to a plated part.
+     */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aChasmfiendsPlatesComeOffAndBareItsFlesh(GameTestHelper helper) {
+        floor(helper, -4, -4, 20, 20);
+        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(8, 2, 8));
+        f.setNoAi(true);
+        f.setSize(1.0);
+        helper.runAfterDelay(5, () -> {
+            var hit = helper.getLevel().damageSources().generic();
+            RigPart shell = part(f, "shell");
+            helper.assertTrue(shell != null && part(f, "back") != null, "the shell and back have boxes");
+            helper.assertTrue(f.platesLeft() == 9, "nine plates on: " + f.platesLeft());
+            for (int i = 0; i < 6 && !f.plateOff("shell"); i++) {
+                f.invulnerableTime = 0;
+                shell.hurt(hit, f.getMaxHealth() * 0.05f);
+            }
+            helper.assertTrue(f.plateOff("shell"), "the shell's plate came off");
+            helper.assertTrue(!f.plateOff("back") && f.platesLeft() == 8, "the rest stay on");
+            helper.assertTrue(part(f, "shell") != null, "the flesh under it can still be hit");
+            var drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, f.getBoundingBox().inflate(12),
+                    i -> i.getItem().is(Fauna.CHASMFIEND_CARAPACE.get()));
+            helper.assertTrue(!drops.isEmpty(), "the torn plate drops carapace");
+            float before = f.getHealth();
+            f.invulnerableTime = 0;
+            part(f, "back").hurt(hit, 20);
+            float plated = before - f.getHealth();
+            before = f.getHealth();
+            f.invulnerableTime = 0;
+            part(f, "shell").hurt(hit, 20);
+            float bare = before - f.getHealth();
+            helper.assertTrue(plated > 0 && bare > plated * 2, "bare flesh takes far more: " + bare + " vs " + plated);
+            helper.succeed();
+        });
+    }
+
+    /** Burning chars every plate, and enough fire burns the whole carapace off. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aChasmfiendsCarapaceBurnsAway(GameTestHelper helper) {
+        floor(helper, -4, -4, 20, 20);
+        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(8, 2, 8));
+        f.setNoAi(true);
+        f.setSize(1.0);
+        helper.runAfterDelay(5, () -> {
+            for (int i = 0; i < 80 && f.platesLeft() > 0 && f.isAlive(); i++) {
+                f.invulnerableTime = 0;
+                f.hurt(helper.getLevel().damageSources().onFire(), 1f);
+            }
+            helper.assertTrue(f.platesLeft() == 0, "plates left after burning: " + f.platesLeft());
+            helper.assertTrue(f.isAlive(), "the fire alone hasn't killed it");
+            helper.succeed();
+        });
+    }
 }
