@@ -56,6 +56,11 @@ public final class SAClient {
         NeoForge.EVENT_BUS.addListener(StonegrassMotion::tick);
         NeoForge.EVENT_BUS.addListener(StonegrassMotion::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(DevScript::tick); // dev only: off unless -Dstormlight_archive.devscript is set
+        // nature spren round the player on Roshar (lifespren, windspren, rainspren)
+        NeoForge.EVENT_BUS.addListener(NatureSprenFx::tick);
+        modBus.addListener(NatureSprenFx::providers);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
+                e.registerReloadListener(NatureSprenFx.RELOAD));
         MapNet.clientHandler = MapScreen::open;
         // highstorms: the wall coming, the storm's fog (client/HighstormSky); spheres glow when infused
         NeoForge.EVENT_BUS.addListener(HighstormSky::fog);

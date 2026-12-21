@@ -1,0 +1,10 @@
+{
+  "_comment": "Nature spren round the player on Roshar (client/NatureSprenFx): spots sampled per tick within radius; chance per spot for each spren; lifespren need at least lifespren_min_sky_light (0: day and night, as in canon), windspren a wind of at least windspren_min_wind m/s (more in stronger wind, up to x4).",
+  "samples_per_tick": 16,
+  "radius": 12,
+  "lifespren_chance": 0.25,
+  "lifespren_min_sky_light": 0,
+  "windspren_chance": 0.004,
+  "windspren_min_wind": 6,
+  "rainspren_chance": 0.03
+}

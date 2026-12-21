@@ -449,6 +449,47 @@ public final class RegionTests {
         });
     }
 
+    /** Nature spren: lifespren over plants, not over bare rock, nor in the dark when a pack sets a light floor; rainspren on open ground in the
+     *  rain; windspren only in a strong wind under open sky. */
+    @GameTest(template = "empty", batch = "regions_spren", timeoutTicks = 100)
+    public static void natureSprenChooseTheirPlaces(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-3, 0, -3), ground.offset(3, 0, 3))) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        }
+        level.setBlock(ground.offset(2, 1, 0), SAContent.VIVIM_LEAVES.get().defaultBlockState(), 2);
+        var S = com.porcupinestudios.stormlight.spren.NatureSpren.Settings.DEFAULT;
+        var day = new com.porcupinestudios.stormlight.spren.NatureSpren.Conditions(true, 15, 2, false);
+        var night = new com.porcupinestudios.stormlight.spren.NatureSpren.Conditions(true, 4, 2, false);
+        var rain = new com.porcupinestudios.stormlight.spren.NatureSpren.Conditions(true, 12, 2, true);
+        var gale = new com.porcupinestudios.stormlight.spren.NatureSpren.Conditions(true, 15, 14, false);
+        var galeCovered = new com.porcupinestudios.stormlight.spren.NatureSpren.Conditions(false, 15, 14, false);
+        BlockPos byLeaves = ground.offset(1, 1, 0), bare = ground.offset(-2, 1, -2);
+        helper.succeedIf(() -> {
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, 0, S, day)
+                    == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.LIFE, "lifespren by a plant by day");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, bare, 0, S, day) == null,
+                    "no lifespren over bare rock");
+            var lit = new com.porcupinestudios.stormlight.spren.NatureSpren.Settings(S.samples(), S.radius(),
+                    S.lifeChance(), 10, S.windChance(), S.windMinSpeed(), S.rainChance());
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, 0, S, night)
+                    == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.LIFE, "lifespren at night too");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, 0, lit, night) == null,
+                    "a light floor keeps them to the day");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, bare, 0, S, rain)
+                    == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.RAIN, "rainspren on open ground in rain");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, bare, 0, S, gale)
+                    == com.porcupinestudios.stormlight.spren.NatureSpren.Kind.WIND, "windspren in a gale");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, bare, 0, S, galeCovered) == null,
+                    "no windspren under cover");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, ground, 0, S, day) == null,
+                    "no spren inside rock");
+            helper.assertTrue(com.porcupinestudios.stormlight.spren.NatureSpren.pick(level, byLeaves, 0.99, S, day) == null,
+                    "spren are uncommon");
+        });
+    }
+
     /** Iri: goldgrass grows in a swathe on the sandstone. */
     @GameTest(template = "empty", batch = "regions_iri", timeoutTicks = 200)
     public static void iriFeaturesGrow(GameTestHelper helper) {

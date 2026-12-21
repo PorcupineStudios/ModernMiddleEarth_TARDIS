@@ -1,0 +1,18 @@
+# Nature spren: lifespren over Jah Keved's emberbloom meadows by day (close, looking down), then the same at dusk. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -19712 220 2336
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 6000
+/weather clear
+wait 300
+/tp @s -19712 220 2336
+wait 400
+/execute positioned -19712 100 2336 positioned over world_surface run tp @s ~ ~1.8 ~ -45 40
+wait 200
+shot kr_lifespren
+/time set 12000
+wait 200
+shot kr_lifespren_dusk
+quit

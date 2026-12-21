@@ -3580,6 +3580,56 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
         {"rolls": 1, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 lang.update({f"block.{NS}.{n}": n.replace("_", " ").title().replace(" Of ", " of ") for n, v in THIRD_PARTY.items() if v[3] != "texture"})
+# ------------------------------------------------------------------ nature spren (spren/NatureSpren, client/NatureSprenFx)
+# Canon: lifespren are tiny glowing green motes round healthy plants; windspren ribbons of light riding the wind;
+# rainspren blue, candle-like, ankle-high, with one eye near the top, standing on the ground in rain (Coppermind). Particles drawn here (ours):
+# a soft green dot; a pale blue-white ribbon in four frames (it ripples); a blue candle with a pale eye at its tip.
+os.makedirs(os.path.join(ASSETS, "textures", "particle"), exist_ok=True)
+def _glow_dot(size, rgb):
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    c = (size - 1) / 2
+    for y in range(size):
+        for x in range(size):
+            d = ((x - c) ** 2 + (y - c) ** 2) ** 0.5 / (size / 2)
+            a = max(0.0, 1 - d) ** 1.6
+            core = 1 if d < 0.3 else 0
+            im.putpixel((x, y), (min(255, rgb[0] + 90 * core), min(255, rgb[1] + 60 * core), min(255, rgb[2] + 90 * core), int(255 * a)))
+    return im
+_glow_dot(8, (120, 230, 90)).save(os.path.join(ASSETS, "textures", "particle", "lifespren.png"))
+import math as _m
+for f in range(4):
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x in range(16):
+        yc = 7.5 + 3.2 * _m.sin(x / 15 * _m.pi * 2 + f * _m.pi / 2)
+        fade = _m.sin(x / 15 * _m.pi)
+        for y in range(16):
+            a = max(0.0, 1 - abs(y - yc) / 1.6) * fade
+            if a > 0.02:
+                im.putpixel((x, y), (220, 236, 255, int(255 * a)))
+    im.save(os.path.join(ASSETS, "textures", "particle", f"windspren_{f}.png"))
+_rs = Image.new("RGBA", (8, 16), (0, 0, 0, 0))
+for y in range(3, 16):
+    half = 1.2 if y > 5 else 1.2 * (y - 2) / 3
+    for x in range(8):
+        a = max(0.0, 1 - abs(x - 3.5) / max(0.3, half + 0.5))
+        if a > 0.05:
+            shade = 0.75 + 0.25 * (1 - (y - 3) / 13)
+            _rs.putpixel((x, y), (int(70 * shade), int(130 * shade), int(255 * shade), int(235 * a)))
+for x, y in ((3, 4), (4, 4), (3, 5), (4, 5)):
+    _rs.putpixel((x, y), (235, 245, 255, 255))
+_rs.putpixel((3, 4), (30, 40, 80, 255))
+_rs.save(os.path.join(ASSETS, "textures", "particle", "rainspren.png"))
+write(os.path.join(ASSETS, "particles", "lifespren.json"), {"textures": [f"{NS}:lifespren"]})
+write(os.path.join(ASSETS, "particles", "windspren.json"), {"textures": [f"{NS}:windspren_{f}" for f in range(4)]})
+write(os.path.join(ASSETS, "particles", "rainspren.json"), {"textures": [f"{NS}:rainspren"]})
+write(os.path.join(ASSETS, "spren", "nature.json"), {"_comment": "Nature spren round the player on Roshar "
+    "(client/NatureSprenFx): spots sampled per tick within radius; chance per spot for each spren; lifespren need at "
+    "least lifespren_min_sky_light (0: day and night, as in canon), windspren a wind of at least windspren_min_wind m/s (more in stronger wind, up to x4).",
+    "samples_per_tick": 16, "radius": 12, "lifespren_chance": 0.25, "lifespren_min_sky_light": 0,
+    "windspren_chance": 0.004, "windspren_min_wind": 6, "rainspren_chance": 0.03})
+write(os.path.join(DATA, "tags", "block", "lifespren_plants.json"), {"replace": False, "values":
+    [f"{NS}:{n}" for n, v in THIRD_PARTY.items() if v[3] in ("cross", "water_cross", "leaves") and "dead" not in n]
+    + [f"{NS}:stonegrass", f"{NS}:rockbud", f"{NS}:vinebud", f"{NS}:vivim"]})
 # hasper clusters give haspers (by hand: no shears needed)
 write(os.path.join(DATA, "loot_table", "blocks", "hasper_cluster.json"), {"type": "minecraft:block", "pools": [
     {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:hasper",

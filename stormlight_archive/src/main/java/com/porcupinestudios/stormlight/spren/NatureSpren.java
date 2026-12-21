@@ -1,0 +1,118 @@
+package com.porcupinestudios.stormlight.spren;
+
+import com.google.gson.JsonObject;
+import com.porcupinestudios.stormlight.StormlightArchive;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Nature spren: the small spren drawn to the world itself, which show Roshar is alive (docs/plans/roshar-regions/
+ * nature-spren.md). Canon: lifespren, tiny glowing green motes, gather round healthy plants; windspren, ribbons of light,
+ * ride the wind (they can change shape; ribbons are their usual look); rainspren, blue and candle-like with a single eye
+ * near the top, ankle-high, stand on the ground in the rain. Only the
+ * looks are drawn here (particles, client/NatureSprenFx); which spren a spot draws is {@link #pick}, kept pure so a
+ * GameTest can check it. Numbers come from {@code assets/stormlight_archive/spren/nature.json}.
+ */
+public final class NatureSpren {
+    private NatureSpren() {
+    }
+
+    public static final DeferredRegister<ParticleType<?>> PARTICLES =
+            DeferredRegister.create(Registries.PARTICLE_TYPE, StormlightArchive.MOD_ID);
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LIFESPREN =
+            PARTICLES.register("lifespren", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WINDSPREN =
+            PARTICLES.register("windspren", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RAINSPREN =
+            PARTICLES.register("rainspren", () -> new SimpleParticleType(false));
+
+    /** Plants lifespren gather round (data tag, written by the export: Roshar's plants and every leaf block). */
+    public static final TagKey<Block> LIFESPREN_PLANTS = TagKey.create(Registries.BLOCK, StormlightArchive.id("lifespren_plants"));
+
+    public static void register(IEventBus modBus) {
+        PARTICLES.register(modBus);
+    }
+
+    public enum Kind { LIFE, WIND, RAIN }
+
+    /** What the spot is like: sky over it, its sky light (0-15), the wind's speed there (m/s), rain falling on it. */
+    public record Conditions(boolean openSky, int skyLight, double windSpeed, boolean raining) {
+    }
+
+    /**
+     * How often each spren shows (chance per sampled spot), how many spots the client samples round the player each
+     * tick and how far out, the sky light lifespren need (0 by default: canon ties them to living things, not to the
+     * day; a pack can raise it), and the wind windspren need.
+     */
+    public record Settings(int samples, int radius, double lifeChance, int lifeMinSkyLight, double windChance,
+            double windMinSpeed, double rainChance) {
+        public static final Settings DEFAULT = new Settings(16, 12, 0.25, 0, 0.004, 6, 0.03);
+
+        public static Settings of(JsonObject o) {
+            Settings d = DEFAULT;
+            return new Settings(Math.max(0, GsonHelper.getAsInt(o, "samples_per_tick", d.samples())),
+                    Math.max(2, GsonHelper.getAsInt(o, "radius", d.radius())),
+                    GsonHelper.getAsDouble(o, "lifespren_chance", d.lifeChance()),
+                    GsonHelper.getAsInt(o, "lifespren_min_sky_light", d.lifeMinSkyLight()),
+                    GsonHelper.getAsDouble(o, "windspren_chance", d.windChance()),
+                    GsonHelper.getAsDouble(o, "windspren_min_wind", d.windMinSpeed()),
+                    GsonHelper.getAsDouble(o, "rainspren_chance", d.rainChance()));
+        }
+    }
+
+    /**
+     * Which spren the empty spot {@code p} draws, or null. {@code roll} is a random number in [0, 1). Rainspren stand on
+     * open ground in the rain; lifespren hover over or beside a plant (in enough sky light) when no rain falls; windspren ride a
+     * strong wind under open sky, more often the stronger it blows.
+     */
+    public static Kind pick(BlockGetter level, BlockPos p, double roll, Settings s, Conditions c) {
+        BlockState here = level.getBlockState(p);
+        if (!here.isAir()) {
+            return null;
+        }
+        BlockPos below = p.below();
+        if (c.raining() && c.openSky()) {
+            if (level.getBlockState(below).isFaceSturdy(level, below, Direction.UP) && roll < s.rainChance()) {
+                return Kind.RAIN;
+            }
+            return null;
+        }
+        if (c.skyLight() >= s.lifeMinSkyLight() && nearPlant(level, p) && roll < s.lifeChance()) {
+            return Kind.LIFE;
+        }
+        if (c.openSky() && c.windSpeed() >= s.windMinSpeed()
+                && roll < s.windChance() * Math.min(4, c.windSpeed() / s.windMinSpeed())) {
+            return Kind.WIND;
+        }
+        return null;
+    }
+
+    /** A plant under the spot or beside it. */
+    static boolean nearPlant(BlockGetter level, BlockPos p) {
+        if (plant(level.getBlockState(p.below()))) {
+            return true;
+        }
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (plant(level.getBlockState(p.relative(d)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean plant(BlockState s) {
+        return s.is(LIFESPREN_PLANTS) || s.is(BlockTags.LEAVES);
+    }
+}
