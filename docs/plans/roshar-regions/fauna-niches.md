@@ -22,3 +22,6 @@ Canon check 2026-12-21 (Fandom wiki): claims confirmed; fixes applied (scatter c
 Shinovar, rare in the east). Usable later: named Purelake fish kolgril (lucky, eases aching joints) and stumpy cort
 (elusive); graspers (small tentacled hole-dwellers that eat cremlings, TWoK 57); in highstorms the lake drains into
 holes and Purelakers shelter in crevices.
+Santhid canon check 2026-12-21 (Fandom): every canon claim confirmed (rescue is WoR 7); nothing contradicts our
+guesses (carrying "on its back", killer's bad luck, spawns, size are ours). Usable later: it notices and watches
+people studying it; carcasses only ever wash ashore rotted.
