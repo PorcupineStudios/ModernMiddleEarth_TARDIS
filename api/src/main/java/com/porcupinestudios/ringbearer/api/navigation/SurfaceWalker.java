@@ -38,6 +38,16 @@ public final class SurfaceWalker {
     public double step;
     /** How far it has pitched over an edge with nothing under it, radians (it gives up past 150 degrees). */
     private double wrapped;
+    /**
+     * How far under its middle its body reaches, as a share of {@link #height}: rock that rises above that line anywhere
+     * along its length (a step's corner, a boulder under its belly) lifts it off the rock until its body clears it. 0
+     * turns that off.
+     */
+    public double belly = 0.5;
+    /** The most that lift changes a tick, blocks. */
+    public double liftRate = 0.2;
+    /** How far it is held off the rock past its height this tick, blocks. */
+    public double lifted;
     /** Rays that hit rock this tick (0: it has nothing to hold). */
     public int held;
     /** Minecraft yaw, pitch (nose up) and roll (its left side over), degrees, continuous tick to tick. */
@@ -183,8 +193,41 @@ public final class SurfaceWalker {
         forward.normalize();
         // and to its height off the plane through the points it felt
         double off = up.dot(new Vector3d(centre).sub(point));
-        double fix = clamp(height - off, -0.15, 0.15);
+        double fix = clamp(height + lifted - off, -0.15, 0.15); // the lift (below) kept, not eased back off
         centre.add(new Vector3d(up).mul(fix));
+        if (belly > 0) {
+            // its whole length clear of the rock, not just its middle: lifted as far as the highest rock under it
+            // reaches past its belly line, easing on and off
+            double want = clearance(v, new Vector3d(up).cross(forward).normalize());
+            double was = lifted;
+            lifted += clamp(want - lifted, -liftRate, liftRate);
+            centre.add(new Vector3d(up).mul(lifted - was));
+        }
+    }
+
+    /** How far rock under its body (along its length, its middle and both sides) rises past its belly line, blocks. */
+    private double clearance(RoutePlanner.Voxels v, Vector3d side) {
+        double line = -belly * height; // its belly, from its middle along up, at its plain height
+        double base = -lifted; // where its middle would be without the lift, along up
+        double most = 0;
+        int n = Math.max(2, (int) Math.ceil(reach / 0.5));
+        for (int i = -n; i <= n; i++) {
+            double t = reach * i / n;
+            for (double sd : new double[] {0, -0.6 * height, 0.6 * height}) {
+                Vector3d top = new Vector3d(centre).add(new Vector3d(forward).mul(t)).add(new Vector3d(side).mul(sd))
+                        .add(new Vector3d(up).mul(base + height));
+                if (v.solid((int) Math.floor(top.x), (int) Math.floor(top.y), (int) Math.floor(top.z))) {
+                    continue; // rock over its back too there (a roof, a wall it heads into): not for a lift to clear
+                }
+                Hit h = cast(v, top, new Vector3d(up).negate(), 2 * height);
+                if (h == null) {
+                    continue;
+                }
+                double rock = base + height - h.dist; // the rock's top there, from its middle along up
+                most = Math.max(most, rock - (base + line));
+            }
+        }
+        return Math.min(most, height);
     }
 
     /**
