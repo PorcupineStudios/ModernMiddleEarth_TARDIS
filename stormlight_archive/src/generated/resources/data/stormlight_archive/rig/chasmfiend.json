@@ -10425,6 +10425,509 @@
     }
    ]
   },
+  "leap": {
+   "ticks": 60,
+   "lock": true,
+   "keys": [
+    {
+     "t": 6,
+     "pose": {
+      "head": [
+       -14,
+       0,
+       0
+      ],
+      "mandible_left": [
+       0,
+       -34,
+       0
+      ],
+      "mandible_right": [
+       0,
+       34,
+       0
+      ],
+      "palp_left": [
+       -25,
+       0,
+       0
+      ],
+      "palp_right": [
+       -25,
+       0,
+       0
+      ],
+      "arm_upper_left": [
+       -55,
+       0,
+       25
+      ],
+      "arm_upper_right": [
+       -55,
+       0,
+       -25
+      ],
+      "forearm_upper_left": [
+       -40,
+       0,
+       0
+      ],
+      "forearm_upper_right": [
+       -40,
+       0,
+       0
+      ],
+      "finger_upper_left": [
+       -35,
+       0,
+       0
+      ],
+      "finger_upper_right": [
+       -35,
+       0,
+       0
+      ]
+     },
+     "move": [
+      0,
+      4,
+      3
+     ]
+    },
+    {
+     "t": 18,
+     "pose": {
+      "thorax": [
+       8,
+       0,
+       0
+      ],
+      "head": [
+       -20,
+       0,
+       0
+      ],
+      "mandible_left": [
+       0,
+       -38,
+       0
+      ],
+      "mandible_right": [
+       0,
+       38,
+       0
+      ],
+      "palp_left": [
+       -30,
+       0,
+       0
+      ],
+      "palp_right": [
+       -30,
+       0,
+       0
+      ],
+      "arm_upper_left": [
+       -55,
+       0,
+       25
+      ],
+      "arm_upper_right": [
+       -55,
+       0,
+       -25
+      ],
+      "forearm_upper_left": [
+       -40,
+       0,
+       0
+      ],
+      "forearm_upper_right": [
+       -40,
+       0,
+       0
+      ],
+      "finger_upper_left": [
+       -35,
+       0,
+       0
+      ],
+      "finger_upper_right": [
+       -35,
+       0,
+       0
+      ],
+      "arm_lower_left": [
+       -20,
+       0,
+       15
+      ],
+      "arm_lower_right": [
+       -20,
+       0,
+       -15
+      ]
+     },
+     "move": [
+      0,
+      10,
+      6
+     ]
+    },
+    {
+     "t": 22,
+     "pose": {
+      "thorax": [
+       9,
+       0,
+       0
+      ],
+      "head": [
+       -20,
+       0,
+       0
+      ],
+      "mandible_left": [
+       0,
+       -38,
+       0
+      ],
+      "mandible_right": [
+       0,
+       38,
+       0
+      ],
+      "arm_upper_left": [
+       -55,
+       0,
+       25
+      ],
+      "arm_upper_right": [
+       -55,
+       0,
+       -25
+      ],
+      "forearm_upper_left": [
+       -40,
+       0,
+       0
+      ],
+      "forearm_upper_right": [
+       -40,
+       0,
+       0
+      ],
+      "finger_upper_left": [
+       -35,
+       0,
+       0
+      ],
+      "finger_upper_right": [
+       -35,
+       0,
+       0
+      ],
+      "arm_lower_left": [
+       -20,
+       0,
+       15
+      ],
+      "arm_lower_right": [
+       -20,
+       0,
+       -15
+      ]
+     },
+     "move": [
+      0,
+      11,
+      7
+     ]
+    },
+    {
+     "t": 26,
+     "pose": {
+      "thorax": [
+       -10,
+       0,
+       0
+      ],
+      "head": [
+       -10,
+       0,
+       0
+      ],
+      "mandible_left": [
+       0,
+       -40,
+       0
+      ],
+      "mandible_right": [
+       0,
+       40,
+       0
+      ],
+      "arm_upper_left": [
+       -35,
+       -25,
+       40
+      ],
+      "arm_upper_right": [
+       -35,
+       25,
+       -40
+      ],
+      "forearm_upper_left": [
+       -10,
+       0,
+       0
+      ],
+      "forearm_upper_right": [
+       -10,
+       0,
+       0
+      ],
+      "finger_upper_left": [
+       -40,
+       0,
+       0
+      ],
+      "finger_upper_right": [
+       -40,
+       0,
+       0
+      ],
+      "arm_lower_left": [
+       -30,
+       -20,
+       25
+      ],
+      "arm_lower_right": [
+       -30,
+       20,
+       -25
+      ]
+     },
+     "move": [
+      0,
+      -3,
+      -4
+     ]
+    },
+    {
+     "t": 56,
+     "pose": {
+      "thorax": [
+       -8,
+       0,
+       0
+      ],
+      "head": [
+       -8,
+       0,
+       0
+      ],
+      "mandible_left": [
+       0,
+       -36,
+       0
+      ],
+      "mandible_right": [
+       0,
+       36,
+       0
+      ],
+      "arm_upper_left": [
+       -35,
+       -25,
+       40
+      ],
+      "arm_upper_right": [
+       -35,
+       25,
+       -40
+      ],
+      "forearm_upper_left": [
+       -10,
+       0,
+       0
+      ],
+      "forearm_upper_right": [
+       -10,
+       0,
+       0
+      ],
+      "finger_upper_left": [
+       -40,
+       0,
+       0
+      ],
+      "finger_upper_right": [
+       -40,
+       0,
+       0
+      ],
+      "arm_lower_left": [
+       -30,
+       -20,
+       25
+      ],
+      "arm_lower_right": [
+       -30,
+       20,
+       -25
+      ]
+     },
+     "move": [
+      0,
+      -2,
+      -2
+     ]
+    }
+   ]
+  },
+  "land": {
+   "ticks": 34,
+   "lock": true,
+   "keys": [
+    {
+     "t": 2,
+     "pose": {
+      "thorax": [
+       10,
+       0,
+       0
+      ],
+      "head": [
+       14,
+       0,
+       0
+      ],
+      "arm_upper_left": [
+       35,
+       0,
+       10
+      ],
+      "arm_upper_right": [
+       35,
+       0,
+       -10
+      ],
+      "forearm_upper_left": [
+       30,
+       0,
+       0
+      ],
+      "forearm_upper_right": [
+       30,
+       0,
+       0
+      ],
+      "finger_upper_left": [
+       0,
+       0,
+       0
+      ],
+      "finger_upper_right": [
+       0,
+       0,
+       0
+      ],
+      "mandible_left": [
+       0,
+       -30,
+       0
+      ],
+      "mandible_right": [
+       0,
+       30,
+       0
+      ]
+     },
+     "move": [
+      0,
+      14,
+      -2
+     ]
+    },
+    {
+     "t": 12,
+     "pose": {
+      "thorax": [
+       6,
+       0,
+       0
+      ],
+      "head": [
+       6,
+       0,
+       0
+      ],
+      "arm_upper_left": [
+       35,
+       0,
+       10
+      ],
+      "arm_upper_right": [
+       35,
+       0,
+       -10
+      ],
+      "forearm_upper_left": [
+       30,
+       0,
+       0
+      ],
+      "forearm_upper_right": [
+       30,
+       0,
+       0
+      ],
+      "finger_upper_left": [
+       0,
+       0,
+       0
+      ],
+      "finger_upper_right": [
+       0,
+       0,
+       0
+      ]
+     },
+     "move": [
+      0,
+      8,
+      -1
+     ]
+    },
+    {
+     "t": 30,
+     "pose": {
+      "thorax": [
+       0,
+       0,
+       0
+      ]
+     },
+     "move": [
+      0,
+      1,
+      0
+     ]
+    }
+   ],
+   "cues": [
+    {
+     "t": 1,
+     "shake": 1.0,
+     "at": [
+      0,
+      24,
+      -20
+     ]
+    }
+   ]
+  },
   "hunker": {
    "ticks": 200,
    "lock": false,

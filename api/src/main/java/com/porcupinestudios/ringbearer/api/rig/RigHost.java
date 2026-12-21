@@ -44,6 +44,15 @@ public interface RigHost {
         return true;
     }
 
+    /**
+     * Whether it is in the air by its own doing (a leap): its feet let go at once and reach for where it will land,
+     * rising or falling, rather than only once a fall has dropped past their reach. Asked on both sides each tick, so
+     * keep it in synced data.
+     */
+    default boolean rigLeaping() {
+        return false;
+    }
+
     /** Whether a creature is on its side (a landing foot doesn't stomp it). */
     default boolean rigAlly(Entity other) {
         return false;

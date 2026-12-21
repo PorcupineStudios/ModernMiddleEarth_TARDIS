@@ -89,6 +89,8 @@ public final class RigState {
         public float hide;
         /** Off the ground (flying, falling, swimming): feet hang instead of stepping. */
         public boolean airborne;
+        /** In the air by its own leap ({@link RigHost#rigLeaping}): the feet let go at once, tucked while it rises. */
+        public boolean leap;
         /** How far into sitting on its seat, 0 standing to 1 seated, linear (the pose eases it). */
         public float sit;
         /** The action playing ({@code RigSkeleton.actions} index, -1 none) and how far into it, ticks. */
@@ -660,7 +662,7 @@ public final class RigState {
             fallen -= drop;
             // a drop the legs can step down (a ledge a little lower) is walked, not fallen: its feet let go only once
             // it has dropped further than they reach down
-            hung |= fallen > g.reachDown() * s;
+            hung |= body.leap || fallen > g.reachDown() * s;
             if (hung) {
                 hang(body, world, g, floorTargets, floorFound, drop);
             }
@@ -742,6 +744,8 @@ public final class RigState {
 
     /** The most a foot moves a tick toward where it hangs in a fall, a share of the way. */
     private static final double HANG_EASE = 0.2;
+    /** Rising in a leap, how far its feet reach down, a share of {@code fall_reach}. */
+    private static final float LEAP_TUCK = 0.45f;
     /** Landing steps take this share of a stand step's time: the legs are already reaching for the ground. */
     private static final double LAND_STEP = 0.6;
 
@@ -754,6 +758,9 @@ public final class RigState {
         float reach = g.motion().fallReach();
         if (reach <= 0) {
             return;
+        }
+        if (body.leap && drop > 0) {
+            reach *= LEAP_TUCK; // rising in a leap, its legs drawn up under it; they reach down as it comes down
         }
         for (int i = 0; i < legs.length; i++) {
             LegState l = legs[i];

@@ -900,6 +900,32 @@ def chasmfiend_rig(r, legs):
             {"t": 100, "pose": {"thorax": [9, 0, 10], "head": [24, 0, 0], **both("arm_upper", (30, 0, -10))},
              "move": [0, 22, 0]}],
             "cues": [{"t": 10, "shake": 1.0, "at": [0, 24, -20]}]},
+        # leap: the tell (ChasmfiendLeap: leap_windup ticks, keep the two in step): it rears its head, mandibles wide,
+        # sinks low on its legs with its claws drawn up, holds there coiled, then springs (t 24) with its claws thrown
+        # forward and spread, and flies like that
+        "leap": {"ticks": 60, "lock": True, "keys": [
+            {"t": 6, "pose": {"head": [-14, 0, 0], **both("mandible", (0, -34, 0)), **both("palp", (-25, 0, 0)),
+                              **claws_up}, "move": [0, 4, 3]},
+            {"t": 18, "pose": {"thorax": [8, 0, 0], "head": [-20, 0, 0], **both("mandible", (0, -38, 0)),
+                               **both("palp", (-30, 0, 0)), **claws_up, **both("arm_lower", (-20, 0, 15))},
+             "move": [0, 10, 6]},
+            {"t": 22, "pose": {"thorax": [9, 0, 0], "head": [-20, 0, 0], **both("mandible", (0, -38, 0)),
+                               **claws_up, **both("arm_lower", (-20, 0, 15))}, "move": [0, 11, 7]},
+            {"t": 26, "pose": {"thorax": [-10, 0, 0], "head": [-10, 0, 0], **both("mandible", (0, -40, 0)),
+                               **both("arm_upper", (-35, -25, 40)), **both("forearm_upper", (-10, 0, 0)),
+                               **both("finger_upper", (-40, 0, 0)), **both("arm_lower", (-30, -20, 25))},
+             "move": [0, -3, -4]},
+            {"t": 56, "pose": {"thorax": [-8, 0, 0], "head": [-8, 0, 0], **both("mandible", (0, -36, 0)),
+                               **both("arm_upper", (-35, -25, 40)), **both("forearm_upper", (-10, 0, 0)),
+                               **both("finger_upper", (-40, 0, 0)), **both("arm_lower", (-30, -20, 25))},
+             "move": [0, -2, -2]}]},
+        # land: it comes down claws first, its body slamming low on its legs, and rises out of it
+        "land": {"ticks": 34, "lock": True, "keys": [
+            {"t": 2, "pose": {"thorax": [10, 0, 0], "head": [14, 0, 0], **slam_down, **both("mandible", (0, -30, 0))},
+             "move": [0, 14, -2]},
+            {"t": 12, "pose": {"thorax": [6, 0, 0], "head": [6, 0, 0], **slam_down}, "move": [0, 8, -1]},
+            {"t": 30, "pose": {"thorax": [0, 0, 0]}, "move": [0, 1, 0]}],
+            "cues": [{"t": 1, "shake": 1.0, "at": [0, 24, -20]}]},
         # hunker: braced low through a flood or a storm, claws drawn in over the head
         "hunker": {"ticks": 200, "lock": False, "keys": [
             {"t": 20, "pose": {"head": [16, 0, 0], **both("arm_upper", (20, 0, -15)), **both("forearm_upper", (40, 0, 0)),
@@ -1376,6 +1402,20 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         "crawl_speed": 0.14, "crawl_reach": 4, "crawl_step": 2, "crawl_tilt_rate": 3, "crawl_turn_rate": 4,
         "crawl_min_distance": 6, "crawl_timeout": 600, "crawl_cooldown": 100, "hunger_ticks": 9000, "carrion_ticks": 6000, "carrion_radius": 40,
         "bait_radius": 24, "feed_ticks": 240, "feed_ignore": 7, "aggro_radius": 20, "reach_up": 10,
+        # prey below it (on the chasm floor while it is up a wall or a ledge) is noticed from further: ambush_radius
+        "ambush_radius": 32, "ambush_below": 3,
+        # the leap (ChasmfiendLeap): a wind-up of leap_windup ticks (a low trumpet, it sinks and coils; the rig's "leap"
+        # action springs at its tick 24), its aim following the prey until leap_lock ticks before it springs (a click
+        # rattle): whoever moves then is not where it lands. Range leap_min..leap_reach blocks (times 0.6 + 0.4 x its
+        # size), up to leap_up higher, leap_drop lower; flies leap_speed blocks a tick (times 0.7 + 0.3 x size), its arc
+        # leap_apex + leap_apex_per x distance high (higher if that hits rock). It tries a leap every leap_check ticks
+        # with leap_chance (always when walking can't get there); leap_cooldown between. The landing: everything within
+        # leap_impact_radius x size takes leap_damage x its attack (half at the edge; capped like every blow), thrown
+        # leap_knock and slowed (leap_slow_level) for leap_slow_ticks. Hitting a wall in flight it clings and crawls.
+        "leap_windup": 24, "leap_lock": 8, "leap_min": 7, "leap_reach": 26, "leap_up": 8, "leap_drop": 30,
+        "leap_speed": 0.85, "leap_apex": 2.5, "leap_apex_per": 0.18, "leap_check": 10, "leap_chance": 0.25,
+        "leap_cooldown": 160, "leap_impact_radius": 3.5, "leap_damage": 1.3, "leap_knock": 1.4,
+        "leap_slow_ticks": 40, "leap_slow_level": 2,
         "bite_reach": 4.5, "slam_reach": 13, "sweep_reach": 11, "attack_cooldown": 20, "charge_speed": 1.25,
         # the fight takes a team (ChasmfiendFight): each limb's own health (a share of its max health); legs lost slow
         # it and list it, past climb_max_lost_legs it can't climb, topple_lost_legs off one side topple it; no blow

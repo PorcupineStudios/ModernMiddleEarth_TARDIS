@@ -400,4 +400,123 @@ public final class FaunaTests {
             helper.succeed();
         });
     }
+
+    /** Stone from (x0, z0) to (x1, z1), each column {@code height} blocks up from y 1, air above it to y 24. */
+    private static void ground(GameTestHelper helper, int x0, int z0, int x1, int z1,
+            java.util.function.BiFunction<Integer, Integer, Integer> height) {
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                int h = height.apply(x, z);
+                for (int y = 1; y <= 24; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), y <= h ? Blocks.STONE : Blocks.AIR);
+                }
+            }
+        }
+    }
+
+    /**
+     * Its leap's landing hurts whoever stands under it, throws and slows them, but never kills a player outright:
+     * a mock player who doesn't move is struck and lives.
+     */
+    @GameTest(template = "chasm", timeoutTicks = 300)
+    public static void aChasmfiendsLeapStrikesButDoesNotKill(GameTestHelper helper) {
+        ground(helper, -1, -2, 20, 32, (x, z) -> 1);
+        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(9, 2, 4));
+        f.setSize(1.0);
+        var p = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        p.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(9.5, 2, 20.5)));
+        boolean[] flew = new boolean[1];
+        float[] after = {-1};
+        helper.runAfterDelay(5, () -> helper.assertTrue(!f.leapPhase().equals("NONE") || f.leapAt(p), "it plans a leap at them: " + f.leapDebug()));
+        helper.onEachTick(() -> {
+            flew[0] |= f.leapPhase().equals("FLY");
+            if (flew[0] && after[0] < 0 && f.leapPhase().equals("NONE")) {
+                after[0] = p.getHealth();
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(flew[0], "it never sprang: " + f.leapDebug());
+            helper.assertTrue(after[0] >= 0, "still in the air: " + f.leapDebug());
+            helper.assertTrue(after[0] < p.getMaxHealth(), "the landing missed them standing still: " + f.leapDebug());
+            helper.assertTrue(after[0] > 0 && p.isAlive(), "the landing killed them outright");
+            helper.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "they are not slowed");
+        });
+    }
+
+    /** Whoever runs once its mandibles rattle (the aim fixed) is not where it lands. */
+    @GameTest(template = "chasm", timeoutTicks = 300)
+    public static void aChasmfiendsLeapIsDodgedByRunningAtTheRattle(GameTestHelper helper) {
+        ground(helper, -1, -2, 20, 32, (x, z) -> 1);
+        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(4, 2, 4));
+        f.setSize(1.0);
+        var p = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        p.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 2, 20.5)));
+        boolean[] flew = new boolean[2];
+        float[] after = {-1};
+        helper.runAfterDelay(5, () -> helper.assertTrue(!f.leapPhase().equals("NONE") || f.leapAt(p), "it plans a leap at them: " + f.leapDebug()));
+        helper.onEachTick(() -> {
+            if (f.leapLocked() && !flew[1]) {
+                flew[1] = true; // the rattle: they run aside
+                p.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(16.5, 2, 20.5)));
+            }
+            flew[0] |= f.leapPhase().equals("FLY");
+            if (flew[0] && after[0] < 0 && f.leapPhase().equals("NONE")) {
+                after[0] = p.getHealth();
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(flew[1], "its aim never fixed: " + f.leapDebug());
+            helper.assertTrue(after[0] >= 0, "not down yet: " + f.leapDebug());
+            helper.assertTrue(after[0] == p.getMaxHealth(), "it struck them anyway: " + after[0]);
+        });
+    }
+
+    /**
+     * Prey across a chasm too deep to step down into and back out of: it leaps the gap (walking doesn't get there)
+     * rather than climbing down and up.
+     */
+    @GameTest(template = "chasm", timeoutTicks = 600)
+    public static void aChasmfiendLeapsAcrossAChasm(GameTestHelper helper) {
+        ground(helper, -1, -2, 20, 32, (x, z) -> z >= 11 && z <= 19 ? 1 : 7);
+        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(9, 8, 5));
+        f.setSize(0.5);
+        var prey = helper.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(9, 8, 24));
+        prey.setNoAi(true);
+        prey.setInvulnerable(true);
+        boolean[] flew = new boolean[1];
+        helper.onEachTick(() -> {
+            if (f.getTarget() != prey) {
+                f.setTarget(prey);
+            }
+            flew[0] |= f.leapPhase().equals("FLY");
+        });
+        helper.succeedWhen(() -> {
+            double y = f.getY() - helper.absolutePos(BlockPos.ZERO).getY();
+            double z = f.getZ() - helper.absolutePos(BlockPos.ZERO).getZ();
+            helper.assertTrue(flew[0], "it never leapt (y " + y + ", z " + z + "; " + f.leapDebug() + "; " + f.routeDebug() + ")");
+            helper.assertTrue(z > 20 && y > 7.5, "across: y " + y + ", z " + z + "; " + f.leapDebug());
+        });
+    }
+
+    /** A wall too high to leap over between it and its prey: it leaps onto the wall and crawls on from there. */
+    @GameTest(template = "chasm", timeoutTicks = 300)
+    public static void aChasmfiendLeapsOntoAWall(GameTestHelper helper) {
+        ground(helper, -1, -2, 20, 32, (x, z) -> z >= 16 && z <= 17 ? 20 : 1);
+        Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(9, 2, 4));
+        f.setSize(0.5);
+        var prey = helper.spawn(net.minecraft.world.entity.EntityType.PIG, new BlockPos(9, 2, 24));
+        prey.setNoAi(true);
+        prey.setInvulnerable(true);
+        boolean[] seen = new boolean[2];
+        helper.runAfterDelay(5, () -> helper.assertTrue(!f.leapPhase().equals("NONE") || f.leapAt(prey), "it plans a leap onto the wall: " + f.leapDebug()));
+        helper.onEachTick(() -> {
+            seen[0] |= f.leapPhase().equals("FLY");
+            seen[1] |= seen[0] && f.life() == Chasmfiend.Life.CRAWL;
+        });
+        helper.succeedWhen(() -> {
+            double y = f.getY() - helper.absolutePos(BlockPos.ZERO).getY();
+            helper.assertTrue(seen[0], "it never sprang: " + f.leapDebug());
+            helper.assertTrue(seen[1], "it didn't cling to the wall (y " + y + ", " + f.life() + "; " + f.leapDebug() + ")");
+        });
+    }
 }
