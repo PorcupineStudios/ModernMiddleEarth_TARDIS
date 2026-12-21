@@ -418,18 +418,21 @@ public final class FaunaTests {
      * Its leap's landing hurts whoever stands under it, throws and slows them, but never kills a player outright:
      * a mock player who doesn't move is struck and lives.
      */
-    @GameTest(template = "chasm", timeoutTicks = 300)
+    @GameTest(template = "chasm", timeoutTicks = 400, batch = "chasmfiend_leap_players")
     public static void aChasmfiendsLeapStrikesButDoesNotKill(GameTestHelper helper) {
         // a player takes no harm from mobs in peaceful, the game test server's difficulty
         helper.getLevel().getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
         ground(helper, -1, -2, 20, 32, (x, z) -> 1);
         Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(9, 2, 4));
         f.setSize(1.0);
-        var p = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        f.setNoAi(true); // only the leap the test starts (its own tick flies it), no charge or grab first
+        // a player in the level (its entity lookups find it), in survival; its own batch, so no other test's fiend hunts it
+        var p = helper.makeMockServerPlayerInLevel();
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         p.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(9.5, 2, 20.5)));
         boolean[] flew = new boolean[1];
         float[] after = {-1};
-        helper.runAfterDelay(5, () -> helper.assertTrue(!f.leapPhase().equals("NONE") || f.leapAt(p), "it plans a leap at them: " + f.leapDebug()));
+        helper.runAfterDelay(70, () -> helper.assertTrue(!f.leapPhase().equals("NONE") || f.leapAt(p), "it plans a leap at them: " + f.leapDebug()));
         helper.onEachTick(() -> {
             flew[0] |= f.leapPhase().equals("FLY");
             if (flew[0] && after[0] < 0 && f.leapPhase().equals("NONE")) {
@@ -446,18 +449,21 @@ public final class FaunaTests {
     }
 
     /** Whoever runs once its mandibles rattle (the aim fixed) is not where it lands. */
-    @GameTest(template = "chasm", timeoutTicks = 300)
+    @GameTest(template = "chasm", timeoutTicks = 400, batch = "chasmfiend_leap_players")
     public static void aChasmfiendsLeapIsDodgedByRunningAtTheRattle(GameTestHelper helper) {
         // a player takes no harm from mobs in peaceful, the game test server's difficulty
         helper.getLevel().getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
         ground(helper, -1, -2, 20, 32, (x, z) -> 1);
         Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(4, 2, 4));
         f.setSize(1.0);
-        var p = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        f.setNoAi(true); // only the leap the test starts (its own tick flies it), no charge or grab first
+        // a player in the level (its entity lookups find it), in survival; its own batch, so no other test's fiend hunts it
+        var p = helper.makeMockServerPlayerInLevel();
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         p.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(4.5, 2, 20.5)));
         boolean[] flew = new boolean[2];
         float[] after = {-1};
-        helper.runAfterDelay(5, () -> helper.assertTrue(!f.leapPhase().equals("NONE") || f.leapAt(p), "it plans a leap at them: " + f.leapDebug()));
+        helper.runAfterDelay(70, () -> helper.assertTrue(!f.leapPhase().equals("NONE") || f.leapAt(p), "it plans a leap at them: " + f.leapDebug()));
         helper.onEachTick(() -> {
             if (f.leapLocked() && !flew[1]) {
                 flew[1] = true; // the rattle: they run aside

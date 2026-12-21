@@ -351,25 +351,23 @@ final class ChasmfiendLeap {
         if (flat < num("leap_min", 7) * sizeFactor(0.6, 0.4) || flat > reach + 2) {
             return false;
         }
-        if (rel.y > num("leap_up", 8) * sizeFactor(0.6, 0.4) + (wallToo ? 64 : 0) || rel.y < -num("leap_drop", 30)) {
+        if (rel.y > num("leap_up", 8) * sizeFactor(0.6, 0.4) || rel.y < -num("leap_drop", 30)) {
             return false;
         }
         Vec3 dir = new Vec3(rel.x / flat, 0, rel.z / flat);
-        if (rel.y <= num("leap_up", 8) * sizeFactor(0.6, 0.4)) {
-            // land a little short of them, its front over them: step back toward itself until it can stand there
-            for (int k = 0; k <= 4; k++) {
-                Vec3 c = goal.subtract(dir.scale(k * 1.0 + f.getBbWidth() * 0.25));
-                Vec3 g = ground(c);
-                if (g != null && g.subtract(here).horizontalDistance() <= reach && arcClear(here, g, false)) {
-                    to = g;
-                    atWall = false;
-                    timeFlight();
-                    return true;
-                }
+        // land a little short of them, its front over them: step back toward itself until it can stand there
+        for (int k = 0; k <= 4; k++) {
+            Vec3 c = goal.subtract(dir.scale(k * 1.0 + f.getBbWidth() * 0.25));
+            Vec3 g = ground(c);
+            if (g != null && g.subtract(here).horizontalDistance() <= reach && arcClear(here, g, false)) {
+                to = g;
+                atWall = false;
+                timeFlight();
+                return true;
             }
         }
-        if (!wallToo) {
-            return false;
+        if (!wallToo || rel.y > num("leap_up", 8) * sizeFactor(0.6, 0.4)) {
+            return false; // prey up on a plateau: a route climbs to it (ChasmfiendRoute), head first up the face
         }
         // onto the wall between: the face its line to them strikes, high enough to be a wall
         Vec3 eye = here.add(0, f.getBbHeight() * 0.5, 0);
