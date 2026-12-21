@@ -568,7 +568,7 @@ public final class FaunaTests {
         });
     }
 
-    /** Burning chars every plate, and enough fire burns the whole carapace off. */
+    /** Fire doesn't harm it (it is fire immune), but chars every plate, and enough burns the whole carapace off. */
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void aChasmfiendsCarapaceBurnsAway(GameTestHelper helper) {
         floor(helper, -4, -4, 20, 20);
@@ -581,7 +581,7 @@ public final class FaunaTests {
                 f.hurt(helper.getLevel().damageSources().onFire(), 1f);
             }
             helper.assertTrue(f.platesLeft() == 0, "plates left after burning: " + f.platesLeft());
-            helper.assertTrue(f.isAlive(), "the fire alone hasn't killed it");
+            helper.assertTrue(f.getHealth() == f.getMaxHealth(), "the fire doesn't harm the greatshell itself");
             helper.succeed();
         });
     }

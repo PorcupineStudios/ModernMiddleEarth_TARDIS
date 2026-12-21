@@ -204,7 +204,8 @@ final class ChasmfiendFight {
             return false;
         }
         double k = 1;
-        if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)
+                || source.getDirectEntity() != null && source.getDirectEntity().isOnFire()) { // a flaming arrow too
             k *= num("plate_fire", 2.5);
         }
         if (source.is(Fauna.DIVIDES_CARAPACE)) {

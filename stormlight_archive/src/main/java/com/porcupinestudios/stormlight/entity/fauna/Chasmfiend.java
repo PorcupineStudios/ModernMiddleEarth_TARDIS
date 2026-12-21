@@ -455,13 +455,16 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         if (fight.bared(part)) { // its plate torn off there: soft flesh, the weak spot
             amount *= (float) T.num("flesh_damage", 3.0);
         }
+        if (part == null && source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && !level().isClientSide
+                && isAlive()) {
+            // fire doesn't harm the greatshell itself (fire immune), but it chars its carapace off, plate by plate
+            fight.burn(onPlate);
+        }
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide) {
-            // its carapace takes the blow where it lands (or chars all over when it burns), and comes off in plates
+            // its carapace takes the blow where it lands, and comes off in plates
             if (part != null) {
                 fight.hitPlate(part, source, onPlate);
-            } else if (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
-                fight.burn(onPlate);
             }
             // each limb has its own health: cut through, it comes off; legs enough off one side topple it
             if (part != null && fight.hit(part, source, amount)) {
