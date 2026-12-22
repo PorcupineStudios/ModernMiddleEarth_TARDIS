@@ -84,3 +84,6 @@ the ground. Portrait at (-12432, -496), added to devscripts/biome_portraits_7.tx
 
 ## Crestwort (pass 166, ours)
 A storm-proof plant for the Herdaz boulder fields: a low foot with a rust-red comb of rounded scales stood on edge; before a storm the scales fold down over each other into a flat, hard pile. Patches of 40 tries, two a chunk (four crowded the fields). Block stormlight_archive:crestwort (RockPlantBlock), drawn texture, GameTest crestwortsCombTheHerdazGranite. Shots: /mnt/project-files/stormlight/regions/kr_crestwort_close_b.jpg, kr_crestwort_field_b.jpg
+
+## Spearwort (pass 179, ours)
+A storm-proof plant for the broken fields: a straight green stem with two low leaves, crowned by a pale pointed head of overlapping bracts; before a storm the bracts clamp into a hard point and the stem lies flat downwind. Patches of 40 tries, two a chunk. Block stormlight_archive:spearwort (RockPlantBlock), drawn texture, GameTest spearwortsStandInTheBrokenFields. Shots: /mnt/project-files/stormlight/regions/kr_spearwort_close_b.jpg, kr_spearwort_field_b.jpg

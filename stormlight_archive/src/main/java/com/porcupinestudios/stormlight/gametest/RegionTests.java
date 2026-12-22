@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Spearwort: stems grow in the broken fields' coarse dirt. */
+    @GameTest(template = "empty", batch = "regions_spearwort", timeoutTicks = 60)
+    public static void spearwortsStandInTheBrokenFields(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "spearworts", ground.offset(0, 1, -3 + 2 * i), 9965 + i);
+        }
+        Block spear = SAContent.SPEARWORT.get();
+        int spears = count(level, ground.above(), 9, p -> level.getBlockState(p).is(spear));
+        // clear every stem the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(spear)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(spears >= 5, "spearwort in the broken fields (" + spears + ")"));
+    }
+
     /** Rollpad: pads grow on the longroot-flat mud. */
     @GameTest(template = "empty", batch = "regions_rollpad", timeoutTicks = 60)
     public static void rollpadsSpreadOnTheLongrootFlats(GameTestHelper helper) {

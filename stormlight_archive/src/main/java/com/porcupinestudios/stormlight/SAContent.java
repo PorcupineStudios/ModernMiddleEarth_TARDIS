@@ -416,6 +416,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> ROLLPAD = BLOCKS.registerBlock("rollpad", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Spearwort (ours; docs/plans/roshar-regions/herdaz.md): an upright green stem crowned with pale bracts in Herdaz's
+     *  broken, abandoned fields; before a storm the bracts clamp into a hard point and the stem lies flat downwind. */
+    public static final DeferredBlock<RockPlantBlock> SPEARWORT = BLOCKS.registerBlock("spearwort", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -757,6 +762,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(BEADWORT);
         ITEMS.registerSimpleBlockItem(PLATELEAF);
         ITEMS.registerSimpleBlockItem(ROLLPAD);
+        ITEMS.registerSimpleBlockItem(SPEARWORT);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
