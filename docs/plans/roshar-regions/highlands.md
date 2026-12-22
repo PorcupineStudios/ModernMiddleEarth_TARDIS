@@ -103,3 +103,9 @@ little of Marat. This is open country thick with brushgrass (`brushgrass_sea`, s
 Grain grows only in a few patches (`grain_fields_sparse`, one chunk in 9) for the discs. Packed mud covers 30% of the
 ground. Portrait at (-40080, 19984), added to devscripts/biome_portraits_7.txt:
 /mnt/project-files/stormlight/regions/kr_biome_marat_brush_flats_s.jpg.
+
+## Sub-biome: Tu Fallia nomad steppe (pass 118, 2026-12-22)
+- Canon: Tu Fallia has nomads (Oathbringer 106). Open upland where they camp is our guess.
+- `central_nomad_steppe` (weight 18 in the central highlands): no stumpweights, dendroliths or scalespray; Hexi's
+  nomad camps (stone windbreak, hide tents) about 1 chunk in 24 (`nomad_camps_tufallia`), coarse dirt over 30% of the
+  ground. Portrait: regions/kr_biome_central_nomad_steppe_s.jpg.

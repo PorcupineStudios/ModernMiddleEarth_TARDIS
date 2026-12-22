@@ -615,6 +615,10 @@
             "weight": 25
           },
           {
+            "biome": "stormlight_archive:central_nomad_steppe",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:central_dendrolith_fields",
             "weight": 20
           }

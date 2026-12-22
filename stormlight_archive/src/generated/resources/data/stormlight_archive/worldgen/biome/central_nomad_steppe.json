@@ -1,0 +1,62 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.6,
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 13554380,
+    "sky_color": 9875660,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 7771232,
+    "foliage_color": 7771232
+  },
+  "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:chull",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stonegrass_lush",
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:vinebuds_sparse",
+      "stormlight_archive:urithiru",
+      "stormlight_archive:songlings",
+      "stormlight_archive:graspers",
+      "stormlight_archive:leetails",
+      "stormlight_archive:stormlichen_sparse",
+      "stormlight_archive:nomad_camps_tufallia"
+    ],
+    []
+  ]
+}

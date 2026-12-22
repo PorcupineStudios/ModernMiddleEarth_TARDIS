@@ -255,6 +255,11 @@ VARIANTS = {
     # central highlands' stumpweight groves (stumpweight is canon; groves here ours): stumpweights close, no scalespray
     "central_stumpweight_groves": {"parent": "central_highlands", "weight": 25, "tint": (-10, 2, -8),
                                    "swap": {"stumpweight_groves": "stumpweight_thick", "scalespray_trees": None, "stormlichen_sparse": None}},
+    # pass 118: Tu Fallia's nomad steppe (canon: Tu Fallia's nomads, Oathbringer 106; open grazed upland where they camp
+    # is ours): bare andesite steppe, no stumpweights, dendroliths or scalespray, a nomad camp every few dozen chunks
+    "central_nomad_steppe": {"parent": "central_highlands", "weight": 18, "tint": (8, 6, 0),
+                             "swap": {"stumpweight_groves": None, "dendroliths": None, "scalespray_trees": None},
+                             "add": ["nomad_camps_tufallia"]},
     # central highlands' dendrolith fields (dendrolith is canon; fields ours)
     "central_dendrolith_fields": {"parent": "central_highlands", "weight": 20, "tint": (6, 4, 8),
                                   "swap": {"dendroliths": "dendrolith_fields", "stumpweight_groves": None}},
@@ -495,6 +500,7 @@ VARIANT_PATCH = {
     "emul_war_marches": ("coarse_dirt", 0.25),
     "purelake_wading_flats": ("clay", 0.35),
     "reshi_coast_carapace_strand": ("calcite", 0.2),
+    "central_nomad_steppe": ("coarse_dirt", 0.3),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2590,6 +2596,7 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "nomad_camps_tufallia": retuned("nomad_camps_tufallia", "nomad_camps", chance=24),
     "carapace_spines_strand": retuned("carapace_spines_strand", "carapace_spines", chance=2),
     "purelake_shore_pools": retuned("purelake_shore_pools", "iri_ponds", chance=1),
     "tukari_war_camps": feature("tukari_war_camps", {"type": f"{NS}:occupation_camp", "config": {
