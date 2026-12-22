@@ -2991,6 +2991,33 @@ public final class RegionTests {
         });
     }
 
+    /** Iri's strands: sand and shingle only where the golden ground meets water. */
+    @GameTest(template = "empty", batch = "regions_iri_strands", timeoutTicks = 60)
+    public static void iriStrandsLineTheWater(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-10, -3, -10), ground.offset(10, 4, 10))) {
+            boolean pool = p.getX() <= ground.getX() - 4 && p.getY() == ground.getY();
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState()
+                    : pool ? Blocks.WATER.defaultBlockState() : Blocks.SMOOTH_SANDSTONE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "iri_strands", ground.offset(0, 1, -6 + 4 * i), 8100 + i);
+        }
+        int near = 0, far = 0;
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-3, 0, -10), ground.offset(10, 0, 10))) {
+            var st = level.getBlockState(p);
+            if (st.is(Blocks.SAND) || st.is(Blocks.GRAVEL) || st.is(Blocks.SANDSTONE)) {
+                if (p.getX() <= ground.getX() - 4 + 3) near++; else far++;
+            }
+        }
+        final int n = near, f = far;
+        helper.succeedIf(() -> {
+            helper.assertTrue(n >= 6, "sand and shingle along the water (" + n + ")");
+            helper.assertTrue(f == 0, "none away from it (" + f + ")");
+        });
+    }
+
     /** Rock moss, the storm-hardened ground patch: natural stone to worldgen, mined with a pickaxe, soft underfoot. */
     @GameTest(template = "empty", batch = "regions_rock_moss", timeoutTicks = 20)
     public static void rockMossIsStoneUnderfoot(GameTestHelper helper) {

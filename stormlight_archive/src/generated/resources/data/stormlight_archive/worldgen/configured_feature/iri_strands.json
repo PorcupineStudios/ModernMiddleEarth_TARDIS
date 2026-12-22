@@ -1,0 +1,184 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "tries": 96,
+    "xz_spread": 7,
+    "y_spread": 2,
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:weighted_state_provider",
+            "entries": [
+              {
+                "weight": 3,
+                "data": {
+                  "Name": "minecraft:sand"
+                }
+              },
+              {
+                "weight": 4,
+                "data": {
+                  "Name": "minecraft:gravel"
+                }
+              },
+              {
+                "weight": 1,
+                "data": {
+                  "Name": "minecraft:sandstone"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": [
+                  "minecraft:smooth_sandstone",
+                  "stormlight_archive:stonegrass",
+                  "minecraft:yellow_terracotta",
+                  "stormlight_archive:crem",
+                  "minecraft:mud"
+                ]
+              },
+              {
+                "type": "minecraft:matching_blocks",
+                "offset": [
+                  0,
+                  1,
+                  0
+                ],
+                "blocks": [
+                  "minecraft:air",
+                  "minecraft:short_grass",
+                  "stormlight_archive:goldgrass"
+                ]
+              },
+              {
+                "type": "minecraft:any_of",
+                "predicates": [
+                  {
+                    "type": "minecraft:matching_fluids",
+                    "offset": [
+                      1,
+                      0,
+                      0
+                    ],
+                    "fluids": "minecraft:water"
+                  },
+                  {
+                    "type": "minecraft:matching_fluids",
+                    "offset": [
+                      -1,
+                      0,
+                      0
+                    ],
+                    "fluids": "minecraft:water"
+                  },
+                  {
+                    "type": "minecraft:matching_fluids",
+                    "offset": [
+                      0,
+                      0,
+                      1
+                    ],
+                    "fluids": "minecraft:water"
+                  },
+                  {
+                    "type": "minecraft:matching_fluids",
+                    "offset": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "fluids": "minecraft:water"
+                  },
+                  {
+                    "type": "minecraft:matching_fluids",
+                    "offset": [
+                      2,
+                      0,
+                      0
+                    ],
+                    "fluids": "minecraft:water"
+                  },
+                  {
+                    "type": "minecraft:matching_fluids",
+                    "offset": [
+                      -2,
+                      0,
+                      0
+                    ],
+                    "fluids": "minecraft:water"
+                  },
+                  {
+                    "type": "minecraft:matching_fluids",
+                    "offset": [
+                      0,
+                      0,
+                      2
+                    ],
+                    "fluids": "minecraft:water"
+                  },
+                  {
+                    "type": "minecraft:matching_fluids",
+                    "offset": [
+                      0,
+                      0,
+                      -2
+                    ],
+                    "fluids": "minecraft:water"
+                  },
+                  {
+                    "type": "minecraft:matching_fluids",
+                    "offset": [
+                      3,
+                      0,
+                      0
+                    ],
+                    "fluids": "minecraft:water"
+                  },
+                  {
+                    "type": "minecraft:matching_fluids",
+                    "offset": [
+                      -3,
+                      0,
+                      0
+                    ],
+                    "fluids": "minecraft:water"
+                  },
+                  {
+                    "type": "minecraft:matching_fluids",
+                    "offset": [
+                      0,
+                      0,
+                      3
+                    ],
+                    "fluids": "minecraft:water"
+                  },
+                  {
+                    "type": "minecraft:matching_fluids",
+                    "offset": [
+                      0,
+                      0,
+                      -3
+                    ],
+                    "fluids": "minecraft:water"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

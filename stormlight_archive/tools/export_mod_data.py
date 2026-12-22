@@ -2202,6 +2202,20 @@ F.update({
         "xz_radius": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 6}, "extra_edge_column_chance": 0.5}},
         rare_surface(6)),
     "iri_boulders": feature("iri_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:smooth_sandstone")}}, rare_surface(5)),
+    # pass 81: Iri's shores (canon: a warm, golden land; its coast is not described): the golden ground breaks down into
+    # strands of sand and shingle where it meets the water, sea or pond (ours)
+    "iri_strands": feature("iri_strands", {"type": "minecraft:random_patch", "config": {"tries": 96, "xz_spread": 7, "y_spread": 2, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": weighted([(state("minecraft:sand"), 3), (state("minecraft:gravel"), 4),
+                                                                                      (state("minecraft:sandstone"), 1)])}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": ["minecraft:smooth_sandstone", f"{NS}:stonegrass", "minecraft:yellow_terracotta",
+                                                             f"{NS}:crem", "minecraft:mud"]},
+            {"type": "minecraft:matching_blocks", "offset": [0, 1, 0], "blocks": ["minecraft:air", "minecraft:short_grass", f"{NS}:goldgrass"]},
+            {"type": "minecraft:any_of", "predicates": [{"type": "minecraft:matching_fluids", "offset": o, "fluids": "minecraft:water"}
+                                                         for o in ([1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [2, 0, 0], [-2, 0, 0], [0, 0, 2], [0, 0, -2],
+                                                                   [3, 0, 0], [-3, 0, 0], [0, 0, 3], [0, 0, -3])]}]}}]}}},
+        [{"type": "minecraft:count", "count": 5}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
 })
 IRI_LOOK = {"grass": (150, 162, 82), "fog": (204, 212, 194), "sky": (140, 176, 208), "water": (64, 150, 160), "water_fog": (28, 74, 80)}
 
@@ -2485,7 +2499,7 @@ PLAINS_FEATURES = {
                             F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"],
                             F["veden_estates"], F["davar_quarries"], F["davar_estate"], F["vedenar"], F["bavland_mines"]]),
     "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"], F["akinah"], F["fake_gemhearts"], F["broken_fabrials"]]),
-    "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"], F["kasitor"]]),
+    "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"], F["iri_strands"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"], F["kasitor"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"], F["panatham"]]),
     "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],
                                                            F["vinebuds"], F["rira_mines"]]),

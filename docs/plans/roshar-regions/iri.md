@@ -27,7 +27,7 @@ Dripgrass ponds; sandstone boulders; goldgrass swathes (thick where a broad nois
 sparse rockbuds.
 
 ## Not built yet
-Lake Iri, the coast, the northern mountains (map); Rall Elorim (its mountain overhang needs terrain); Cusicesh (built in passes 46-47, then removed: see below);
+Lake Iri, the northern mountains (map); (the coast: strands, pass 81 below); Rall Elorim (its mountain overhang needs terrain); Cusicesh (built in passes 46-47, then removed: see below);
 (Kasitor: second pass below).
 
 ## Canon review (2026-12-15)
@@ -78,3 +78,9 @@ Cusicesh rises in Kasitor's bay, at (-55080, -11740) north-west of the city.
   remove it". The spren, its particles and textures, the golden pedestals, their tests and the devscript are gone. The
   code is on branches claude/roshar-pass46-cusicesh and claude/roshar-pass47-cusicesh-pedestals, to restore or redo
   if a better look comes up.
+
+## Pass 81: strands (2026-12-22)
+Where Iri's golden ground meets water, sea or pond, it breaks down into strands of sand and shingle (`iri_strands`:
+random patches within 3 blocks of water, mostly gravel and sand). They read at the water's edge up close, not from
+portrait height. GameTest `iriStrandsLineTheWater`. Close shot:
+/mnt/project-files/stormlight/regions/kr_iri_strand_close_t.jpg.
