@@ -203,4 +203,44 @@ wait 520
 /execute positioned -35969 100 16669 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_snow_shoulders
+/tp @s -52919 220 1290
+wait 520
+/execute positioned -52919 100 1290 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_babatharnam_vine_tangles
+/tp @s -18913 220 22148
+wait 520
+/execute positioned -18913 100 22148 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_kharbranth_shalebark_terraces
+/tp @s -44032 220 6804
+wait 520
+/execute positioned -44032 100 6804 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_purelake_gnarl_banks
+/tp @s -41348 220 -278
+wait 520
+/execute positioned -41348 100 -278 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_reshi_coast_frond_groves
+/tp @s -34962 220 -16192
+wait 520
+/execute positioned -34962 100 -16192 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_reshi_shell_ridges
+/tp @s 10250 220 11750
+wait 520
+/execute positioned 10250 100 11750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_shattered_plains_stormseat
+/tp @s -199594 220 -28100
+wait 520
+/tp @s -199594 120 -28100 35 18
+wait 80
+shot kr_biome_uncharted_spirebud_thickets
+/tp @s 3688 220 -6801
+wait 520
+/execute positioned 3688 100 -6801 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_unclaimed_hills_rockbud_slopes
 quit
