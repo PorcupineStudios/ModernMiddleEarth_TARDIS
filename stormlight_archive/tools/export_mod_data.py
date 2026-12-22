@@ -175,6 +175,10 @@ VARIANTS = {
     "horneater_snowfields": {"parent": "horneater_foothills", "weight": 25, "tint": (8, 10, 14), "swap": {"slate_boulders": None},
                              "add": ["frost_snow_drifts"]},
     # Reshi tidecup flats (tidecups are ours): low greatshell backs covered in tidecups, few frondtrees
+    # pass 98: the Reshi frond jungle (canon: the Reshi Isles are warm and tropical; the jungle is ours): squat frondtrees
+    # close together, vines in tangles, mossy shell between them
+    "reshi_frond_jungle": {"parent": "reshi_isles", "weight": 20, "tint": (-10, 12, -8),
+                           "swap": {"frondtrees": "frondtrees_jungle", "vinebuds_sparse": "vinebuds_tangle"}},
     "reshi_tidecup_flats": {"parent": "reshi_isles", "weight": 25, "tint": (6, 8, -4), "swap": {"tidecups": "tidecups_thick", "frondtrees": None}},
     # Babatharnam's hinge thickets (canon: Babatharnam's trees lie down on hinges for a highstorm; "hingetree" and the
     # thickets are ours)
@@ -398,7 +402,7 @@ VARIANT_PATCH = {
     "emul_redrock_badlands": ("red_terracotta", 0.35), "rira_lavis_fields": ("coarse_dirt", 0.3), "azir_wind_pavement": ("smooth_sandstone", 0.3),
     "frostlands_ice_pans": ("packed_ice", 0.3), "jah_keved_vine_highlands": (f"{NS}:rock_moss", 0.35),
     "natanatan_desolate_plains": (f"{NS}:hardened_crem", 0.35),
-    "thaylen_rime_heath": ("calcite", 0.3),
+    "thaylen_rime_heath": ("calcite", 0.3), "reshi_frond_jungle": (f"{NS}:rock_moss", 0.3),
     "misted_mist_dells": (f"{NS}:rock_moss", 0.4), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
@@ -2500,6 +2504,7 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "frondtrees_jungle": retuned("frondtrees_jungle", "frondtrees", count=6),
     "marble_boulders_thick": retuned("marble_boulders_thick", "marble_boulders", chance=1),
     "rimefrost_heath": feature("rimefrost_heath", {"type": "minecraft:multiface_growth", "config": {   # rime on marble and andesite
         "block": f"{NS}:rimefrost", "search_range": 12, "can_place_on_floor": False, "can_place_on_ceiling": False,

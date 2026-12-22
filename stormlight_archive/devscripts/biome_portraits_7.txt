@@ -82,4 +82,9 @@ wait 520
 /execute positioned -14832 100 26976 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_thaylen_rime_heath
+/tp @s -34288 220 -13984
+wait 520
+/execute positioned -34288 100 -13984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_reshi_frond_jungle
 quit

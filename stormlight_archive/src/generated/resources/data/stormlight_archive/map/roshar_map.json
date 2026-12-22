@@ -451,6 +451,10 @@
             "weight": 50
           },
           {
+            "biome": "stormlight_archive:reshi_frond_jungle",
+            "weight": 20
+          },
+          {
             "biome": "stormlight_archive:reshi_tidecup_flats",
             "weight": 25
           },

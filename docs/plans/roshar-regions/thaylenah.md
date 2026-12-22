@@ -91,4 +91,4 @@ heath itself is ours. There is no mastwood and no frillbloom. Marble boulders ar
 carry rime on their faces (`rimefrost_heath`, the Frostlands' rimefrost allowed on marble, andesite and calcite). Pale
 calcite covers 30% of the ground. Portrait at (-14832, 26976), added to devscripts/biome_portraits_7.txt:
 /mnt/project-files/stormlight/regions/kr_biome_thaylen_rime_heath_s.jpg. Not checked yet: what the brown patches in the
-shot are.
+shot are. (Checked in pass 98: they are crem, which the Thaylen highlands lay over 25% of their ground by design.)

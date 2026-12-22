@@ -52,3 +52,9 @@ and the spines are taller. Citations fixed (who "goes with" the island; Kadrix f
   - at the nearest shore, a feeding post with an arm out over the water and a rope (chain) hanging down to it.
 
   Shot: pass2_reshi_village.jpg. The same commit fixes our settlement features under `/place` and in tests: they now read the final surface heightmap there (`world/FeatureSurface`). The generation one goes stale in a running world.
+
+## Frond jungle (pass 98, 2026-12-22)
+`reshi_frond_jungle` is the Reshi isles' third sub-biome. Canon says the isles are warm and tropical; the jungle itself
+is ours. Squat frondtrees stand close together (`frondtrees_jungle`, count 6), vines grow in tangles
+(`vinebuds_tangle`), and rock moss covers 30% of the shell ground. Portrait at (-34288, -13984), added to
+devscripts/biome_portraits_7.txt: /mnt/project-files/stormlight/regions/kr_biome_reshi_frond_jungle_s.jpg.
