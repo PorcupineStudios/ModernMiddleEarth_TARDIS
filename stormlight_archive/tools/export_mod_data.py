@@ -488,7 +488,7 @@ VARIANTS = {
     # stripped by the storms, no ripples, grass, trees or lichen, gravel and loose boulders
     "hexi_scoured_slopes": {"parent": "hexi_highlands", "weight": 16, "tint": (-4, -6, 2),
                             "swap": {"hexi_ripples": None, "hexi_trees": None, "stormlichen": None, "leetails": None, "nomad_camps": None},
-                            "add": ["hexi_scour_boulders"]},
+                            "add": ["hexi_scour_boulders", "clasproots"]},
     "hexi_open_ripples": {"parent": "hexi_highlands", "weight": 25, "tint": (10, 6, 0), "swap": {"hexi_trees": None, "hexi_ripples": "hexi_ripples_open"}},
 }
 VARIANT_PARENT = {v: d["parent"] for v, d in VARIANTS.items()}
@@ -2417,6 +2417,9 @@ BARNACLEBUD = state(f"{NS}:barnaclebud")
 # pass 116: floodwrack (ours) on the Plains' chasm floors: strap leaves hooked into the rock that lie flat in the floods
 FLOODWRACK = state(f"{NS}:floodwrack")
 F["floodwrack"] = feature("floodwrack", patch(simple(FLOODWRACK), 48, 6, FLOODWRACK), on_surface(4))
+# pass 138: clasproot (ours) on the Hexi scoured slopes: a flat leathery disc rooted all round its rim, no edge to lift
+CLASPROOT = state(f"{NS}:clasproot")
+F["clasproots"] = feature("clasproots", patch(simple(CLASPROOT), 40, 6, CLASPROOT), on_surface(6))
 # pass 128: shellcap (ours) on the Reshi isles' shell ridges: flat scale-leaf rosettes that close down flat before a storm
 SHELLCAP = state(f"{NS}:shellcap")
 F["shellcaps"] = feature("shellcaps", patch(simple(SHELLCAP), 40, 6, SHELLCAP), on_surface(5))
@@ -3371,6 +3374,7 @@ RAMPS = {
     "stonefist": [(46, 44, 50), (98, 94, 96), (172, 156, 120)],
     "barnaclebud": [(40, 52, 56), (150, 146, 132), (226, 220, 200)],
     "shellcap": [(52, 30, 20), (160, 92, 48), (232, 176, 112)],
+    "clasproot": [(28, 38, 30), (88, 112, 80), (176, 196, 140)],
     "floodwrack": [(30, 40, 26), (92, 112, 60), (170, 178, 112)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
@@ -3606,6 +3610,7 @@ THIRD_PARTY = {
     "stonefist": (PPCE, "grass", dict(ramp="stonefist", contrast=1.1), "cross"),
     "barnaclebud": (PPCE, "grass", dict(ramp="barnaclebud", contrast=1.1), "cross"),
     "shellcap": (PPCE, "grass", dict(ramp="shellcap", contrast=1.1), "cross"),
+    "clasproot": (PPCE, "grass", dict(ramp="clasproot", contrast=1.1), "cross"),
     "floodwrack": (PPCE, "grass", dict(ramp="floodwrack", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
@@ -4210,6 +4215,21 @@ def _draw_barnaclebud(r):
     for x, y in ((5, 6), (6, 5), (7, 6), (4, 6), (8, 6), (11, 8), (10, 8), (12, 8)):   # the tallest cone's fronds, half out
         _pp(im, r, x, y, 0.95)
     return im
+def _draw_clasproot(r):
+    """Clasproot: seen from the side, a low flat dome hugging the ground, darker rim roots splayed at its edge, a ring of
+    pale buds on top."""
+    im = _plant_canvas()
+    for y in range(11, 16):                               # the flat dome: wide at the foot, low
+        half = 7 - max(0, 13 - y) * 2
+        for x in range(8 - half, 8 + half + 1):
+            if 0 <= x < 16:
+                _pp(im, r, x, y, 0.35 + 0.3 * (15 - y) / 4 + 0.08 * ((x + y) % 2))
+    for x in (0, 1, 14, 15, 3, 12):                       # rim roots splayed into the rock
+        _pp(im, r, x, 15, 0.06)
+    for x in (5, 7, 9, 11):                               # the ring of buds
+        _pp(im, r, x, 10, 0.95)
+    _pp(im, r, 8, 9, 0.85)
+    return im
 def _draw_shellcap(r):
     """Shellcap: a low rosette of flat overlapping scale-leaves, each with a pale rim and a dark seam under it, like roof
     tiles or a greatshell's plates; two scales on top lifted half open."""
@@ -4351,7 +4371,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

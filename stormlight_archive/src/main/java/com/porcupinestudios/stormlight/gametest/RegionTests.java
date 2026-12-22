@@ -3064,6 +3064,22 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Clasproot: discs grow on the Hexi scoured slopes' bare rock. */
+    @GameTest(template = "empty", batch = "regions_clasproot", timeoutTicks = 60)
+    public static void clasprootsHugBareRock(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.ANDESITE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "clasproots", ground.offset(0, 1, -6 + 4 * i), 8700 + i);
+        }
+        Block disc = SAContent.CLASPROOT.get();
+        int discs = count(level, ground.above(), 9, p -> level.getBlockState(p).is(disc));
+        helper.succeedIf(() -> helper.assertTrue(discs >= 5, "clasproots on the bare rock (" + discs + ")"));
+    }
+
     /** Shellcap: rosettes grow on the Reshi isles' shell ridges. */
     @GameTest(template = "empty", batch = "regions_shellcap", timeoutTicks = 60)
     public static void shellcapsGrowOnShellRidges(GameTestHelper helper) {

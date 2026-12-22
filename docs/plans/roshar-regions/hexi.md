@@ -60,3 +60,10 @@ the same depth. It suggested Marat's burrowing grain as a signature plant, which
 - `hexi_scoured_slopes` (weight 16): no ripples, trees, lichen, leetails or nomad camps; one loose andesite boulder a
   chunk (`hexi_scour_boulders`), gravel over 30% of the ground. Portrait: regions/kr_biome_hexi_scoured_slopes_s.jpg.
   Adding it moved the grove hollows' and open ripples' portraits out of their biomes; both were moved back and re-shot.
+
+## Plant: clasproot (pass 138, 2026-12-22)
+- Ours. On the scoured slopes nothing stands up to the storms; a plant there would lie flat and leave no edge to lift.
+- Clasproot (`stormlight_archive:clasproot`, a RockPlantBlock): a flat leathery grey-green disc pressed to the rock,
+  rooted all round its rim, a ring of pale buds at its centre. Feature `clasproots` (40 tries, spread 6, 6 patches a
+  chunk), only in `hexi_scoured_slopes` (through the variant's add list).
+- GameTest `clasprootsHugBareRock`. Shots: regions/kr_clasproot_close_b.jpg and the scoured slopes' portrait.

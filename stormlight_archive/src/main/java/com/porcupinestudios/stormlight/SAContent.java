@@ -316,6 +316,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> SHELLCAP = BLOCKS.registerBlock("shellcap", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Clasproot (ours; docs/plans/roshar-regions/hexi.md): a flat leathery disc pressed to the bare rock of the Hexi
+     *  scoured slopes, rooted all round its rim so the storms find no edge to lift; a ring of buds at its centre. */
+    public static final DeferredBlock<RockPlantBlock> CLASPROOT = BLOCKS.registerBlock("clasproot", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_GREEN).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -637,6 +642,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(RUSTCUP);
         ITEMS.registerSimpleBlockItem(BARNACLEBUD);
         ITEMS.registerSimpleBlockItem(SHELLCAP);
+        ITEMS.registerSimpleBlockItem(CLASPROOT);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
