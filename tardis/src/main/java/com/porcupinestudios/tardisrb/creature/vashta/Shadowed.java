@@ -141,6 +141,10 @@ public final class Shadowed {
             }
             return;
         }
+        if (p.level().getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) {
+            remove(p);
+            return;
+        }
         if (!Prey.edible(p)) {
             return;
         }

@@ -79,7 +79,7 @@ public class SwarmSuit extends Monster {
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return super.canAttack(target) && (level().isClientSide || huntable(target));
+        return level().getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL && super.canAttack(target) && (level().isClientSide || huntable(target));
     }
 
     /**
@@ -142,7 +142,8 @@ public class SwarmSuit extends Monster {
         }
         age++;
         VashtaTuning t = VashtaTuning.get();
-        if (tickCount % t.swarm().biteTicks() == 0) {
+        if (tickCount % t.swarm().biteTicks() == 0
+                && level().getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL) {
             shadowFeeds(t);
         }
         if (random.nextInt(t.suit().speakTicks()) == 0) {
@@ -211,6 +212,12 @@ public class SwarmSuit extends Monster {
                 VashtaContent.award(p, "who_turned_out_the_lights");
             }
         }
+    }
+
+    /** It wears somebody's armour: going peaceful must not take that with it. */
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return false;
     }
 
     @Override
