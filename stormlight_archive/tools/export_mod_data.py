@@ -225,7 +225,7 @@ VARIANTS = {
     # the Reshi isles' shell ridges (canon: the isles are the backs of living greatshells, WoR; the ridges of bare shell
     # are ours): carapace spines close set, no frondtrees
     "reshi_shell_ridges": {"parent": "reshi_isles", "weight": 22, "tint": (10, 6, 0),
-                           "swap": {"carapace_spines": "carapace_spines_thick", "frondtrees": None}},
+                           "swap": {"carapace_spines": "carapace_spines_thick", "frondtrees": None}, "add": ["shellcaps"]},
     # --- pass 51 (2026-12-22): second variants for the last parents with one
     # gnarled banks on the Purelake's shores (gnarlroots at the water are ours, see purelake.md): gnarlroots close set
     "purelake_gnarl_banks": {"parent": "purelake_shores", "weight": 22, "tint": (-4, 2, -8),
@@ -2360,6 +2360,9 @@ BARNACLEBUD = state(f"{NS}:barnaclebud")
 # pass 116: floodwrack (ours) on the Plains' chasm floors: strap leaves hooked into the rock that lie flat in the floods
 FLOODWRACK = state(f"{NS}:floodwrack")
 F["floodwrack"] = feature("floodwrack", patch(simple(FLOODWRACK), 48, 6, FLOODWRACK), on_surface(4))
+# pass 128: shellcap (ours) on the Reshi isles' shell ridges: flat scale-leaf rosettes that close down flat before a storm
+SHELLCAP = state(f"{NS}:shellcap")
+F["shellcaps"] = feature("shellcaps", patch(simple(SHELLCAP), 40, 6, SHELLCAP), on_surface(5))
 F["barnaclebuds"] = feature("barnaclebuds", patch(simple(BARNACLEBUD), 36, 5, BARNACLEBUD), on_surface(4))
 F["stonefists"] = feature("stonefists", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 8, "y_spread": 2, "feature": {
     "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(STONEFIST)}},
@@ -3290,6 +3293,7 @@ RAMPS = {
     "rustcup": [(74, 34, 22), (146, 70, 38), (206, 132, 78)],
     "stonefist": [(46, 44, 50), (98, 94, 96), (172, 156, 120)],
     "barnaclebud": [(40, 52, 56), (150, 146, 132), (226, 220, 200)],
+    "shellcap": [(52, 30, 20), (160, 92, 48), (232, 176, 112)],
     "floodwrack": [(30, 40, 26), (92, 112, 60), (170, 178, 112)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
@@ -3524,6 +3528,7 @@ THIRD_PARTY = {
     "rustcup": (PPCE, "grass", dict(ramp="rustcup", contrast=1.1), "cross"),
     "stonefist": (PPCE, "grass", dict(ramp="stonefist", contrast=1.1), "cross"),
     "barnaclebud": (PPCE, "grass", dict(ramp="barnaclebud", contrast=1.1), "cross"),
+    "shellcap": (PPCE, "grass", dict(ramp="shellcap", contrast=1.1), "cross"),
     "floodwrack": (PPCE, "grass", dict(ramp="floodwrack", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
@@ -4128,6 +4133,22 @@ def _draw_barnaclebud(r):
     for x, y in ((5, 6), (6, 5), (7, 6), (4, 6), (8, 6), (11, 8), (10, 8), (12, 8)):   # the tallest cone's fronds, half out
         _pp(im, r, x, y, 0.95)
     return im
+def _draw_shellcap(r):
+    """Shellcap: a low rosette of flat overlapping scale-leaves, each with a pale rim and a dark seam under it, like roof
+    tiles or a greatshell's plates; two scales on top lifted half open."""
+    im = _plant_canvas()
+    rows = ((15, 1, 15, 0.35), (13, 2, 14, 0.45), (11, 3, 13, 0.55), (9, 5, 11, 0.65))   # bottom row first, overlapped
+    for y0, x0, x1, tone in rows:
+        for sx in range(x0, x1, 3):                    # one scale every 3 pixels
+            for dx in range(3):
+                x = sx + dx
+                if x > x1: continue
+                _pp(im, r, x, y0 - 1, tone + 0.25)     # the scale's pale rim
+                _pp(im, r, x, y0, tone - 0.1 * (dx == 2))
+            _pp(im, r, sx + 2 if sx + 2 <= x1 else x1, y0 - 1, 0.08)   # dark seam between scales
+    for x, y in ((6, 6), (7, 5), (8, 5), (10, 6), (11, 5)):  # two scales lifted, half open
+        _pp(im, r, x, y, 0.9)
+    return im
 def _draw_floodwrack(r):
     """Floodwrack: broad strap leaves combed one way, low over the ground, from a knot of dark hooked roots."""
     im = _plant_canvas()
@@ -4253,7 +4274,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

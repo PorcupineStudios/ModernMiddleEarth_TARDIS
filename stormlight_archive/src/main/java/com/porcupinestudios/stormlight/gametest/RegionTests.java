@@ -3064,6 +3064,23 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Shellcap: rosettes grow on the Reshi isles' shell ridges. */
+    @GameTest(template = "empty", batch = "regions_shellcap", timeoutTicks = 60)
+    public static void shellcapsGrowOnShellRidges(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        Block carapace = SAContent.STONES.stream().filter(b -> b.getId().getPath().equals("dead_carapace")).findFirst().orElseThrow().get();
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : carapace.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "shellcaps", ground.offset(0, 1, -6 + 4 * i), 8600 + i);
+        }
+        Block cap = SAContent.SHELLCAP.get();
+        int caps = count(level, ground.above(), 9, p -> level.getBlockState(p).is(cap));
+        helper.succeedIf(() -> helper.assertTrue(caps >= 5, "shellcaps on the shell ridge (" + caps + ")"));
+    }
+
     /** Rustcup: cups grow on Emul's red rock. */
     @GameTest(template = "empty", batch = "regions_rustcup", timeoutTicks = 60)
     public static void rustcupsGrowOnRedRock(GameTestHelper helper) {

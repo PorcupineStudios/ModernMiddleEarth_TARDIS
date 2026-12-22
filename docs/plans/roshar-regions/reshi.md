@@ -65,3 +65,11 @@ devscripts/biome_portraits_7.txt: /mnt/project-files/stormlight/regions/kr_biome
 - `reshi_coast_carapace_strand` (weight 18): carapace spines (the isles' feature, 1 chunk in 2 as
   `carapace_spines_strand`) standing in the sand, no frondtrees, tidecups kept, pale calcite shell grit over 20% of the
   ground. Portrait: regions/kr_biome_reshi_coast_carapace_strand_s.jpg.
+
+## Plant: shellcap (pass 128, 2026-12-22)
+- Ours. Canon has the Reshi isles be the backs of living greatshells; a plant that grows on bare shell has to hold on
+  through every highstorm with nothing to shelter it.
+- Shellcap (`stormlight_archive:shellcap`, a RockPlantBlock): a low rosette of flat scale-leaves that overlap like roof
+  tiles, the orange of the shell it grows on. Before a storm the scales close down flat; two on top lift half open in
+  calm air. Feature `shellcaps` (40 tries, spread 6, 5 patches a chunk), only in `reshi_shell_ridges`.
+- GameTest `shellcapsGrowOnShellRidges`. Shots: regions/kr_shellcap_close_b.jpg, and the shell ridges' portrait.

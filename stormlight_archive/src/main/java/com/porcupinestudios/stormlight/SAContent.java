@@ -311,6 +311,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> BARNACLEBUD = BLOCKS.registerBlock("barnaclebud", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Shellcap (ours; docs/plans/roshar-regions/reshi.md): a rosette of flat overlapping scale-leaves on the Reshi isles'
+     *  shell ridges, the colour of the greatshell it grows on; before a storm the scales close down flat like roof tiles. */
+    public static final DeferredBlock<RockPlantBlock> SHELLCAP = BLOCKS.registerBlock("shellcap", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -631,6 +636,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(RIMEKNOT);
         ITEMS.registerSimpleBlockItem(RUSTCUP);
         ITEMS.registerSimpleBlockItem(BARNACLEBUD);
+        ITEMS.registerSimpleBlockItem(SHELLCAP);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
