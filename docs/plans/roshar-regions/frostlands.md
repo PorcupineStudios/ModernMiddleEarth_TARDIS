@@ -75,3 +75,6 @@ issue fixed in pass 94: there the rockbuds keep off the ice (`rockbuds_off_ice`,
 - Bug found here: `retuned(..., count=N)` on a feature whose first step is a rarity filter only added an ignored
   "count" key, so the "thick" copy was no thicker. Only pass 129's `ribbonfrond_meadow` was affected besides this one;
   fixed, and the export now refuses it (pass `type="minecraft:count"`).
+
+## Lait country (pass 187, fifth Frostlands sub-biome)
+Canon: a lait is a sheltered pocket out of the storms where plants and people can live, and the Frostlands hold a few, Defiance among them (RoW). Ours: a stretch where laits cluster. Lait hollows about every 4 chunks (lait_hollows_often, against 14 in the parent), no snow or rime features between them, rock moss patches. Weight 12. Portrait: /mnt/project-files/stormlight/biomes/frostlands_lait_country.jpg (spot checked in-game); Frostlands sibling portraits re-centred.

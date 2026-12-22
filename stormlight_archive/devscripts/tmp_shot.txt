@@ -4,24 +4,29 @@ hud off
 /execute in stormlight_archive:roshar run tp @s -77516 220 2240
 /gamemode spectator
 /gamerule doDaylightCycle false
-/tp @s -27800 220 12500
+/tp @s -2976 220 20540
 wait 520
-/execute positioned -27800 100 12500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -2976 100 20540 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_jah_keved
-/tp @s -27187 220 9586
+shot kr_biome_frostlands_crustspine_brakes
+/tp @s -739 220 18404
 wait 520
-/execute positioned -27187 100 9586 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -739 100 18404 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_jah_keved_emberbloom_meadows
-/tp @s -27084 220 10116
+shot kr_biome_frostlands_rime_flats
+/tp @s -2258 220 20522
 wait 520
-/execute positioned -27084 100 10116 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -2258 100 20522 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_jah_keved_vine_highlands
-/tp @s -25750 220 12500
+shot kr_biome_frostlands_ice_pans
+/tp @s -3897 220 20608
 wait 520
-/execute positioned -25750 100 12500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -3897 100 20608 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_jah_keved_estate_country
+shot kr_biome_frostlands_frostleaf_drifts
+/tp @s -500 220 25250
+wait 520
+/execute positioned -500 100 25250 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_frostlands_lait_country
 quit

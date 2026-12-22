@@ -247,6 +247,32 @@
             "weight": 12
           }
         ],
+        "stormlight_archive:frostlands": [
+          {
+            "biome": "stormlight_archive:frostlands",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:frostlands_lait_country",
+            "weight": 12
+          },
+          {
+            "biome": "stormlight_archive:frostlands_rime_flats",
+            "weight": 30
+          },
+          {
+            "biome": "stormlight_archive:frostlands_ice_pans",
+            "weight": 20
+          },
+          {
+            "biome": "stormlight_archive:frostlands_frostleaf_drifts",
+            "weight": 18
+          },
+          {
+            "biome": "stormlight_archive:frostlands_crustspine_brakes",
+            "weight": 20
+          }
+        ],
         "stormlight_archive:jah_keved": [
           {
             "biome": "stormlight_archive:jah_keved",
@@ -297,28 +323,6 @@
           {
             "biome": "stormlight_archive:unclaimed_hills_rockbud_slopes",
             "weight": 25
-          }
-        ],
-        "stormlight_archive:frostlands": [
-          {
-            "biome": "stormlight_archive:frostlands",
-            "weight": 50
-          },
-          {
-            "biome": "stormlight_archive:frostlands_rime_flats",
-            "weight": 30
-          },
-          {
-            "biome": "stormlight_archive:frostlands_ice_pans",
-            "weight": 20
-          },
-          {
-            "biome": "stormlight_archive:frostlands_frostleaf_drifts",
-            "weight": 18
-          },
-          {
-            "biome": "stormlight_archive:frostlands_crustspine_brakes",
-            "weight": 20
           }
         ],
         "stormlight_archive:natanatan": [

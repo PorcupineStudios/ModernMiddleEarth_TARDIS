@@ -48,14 +48,14 @@ wait 520
 /execute positioned -3647 100 20608 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_frostlands
-/tp @s -1726 220 19540
+/tp @s -2976 220 20540
 wait 520
-/execute positioned -1726 100 19540 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -2976 100 20540 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_frostlands_crustspine_brakes
-/tp @s -1989 220 20654
+/tp @s -739 220 18404
 wait 520
-/execute positioned -1989 100 20654 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -739 100 18404 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_frostlands_rime_flats
 /tp @s -14540 220 -10816
