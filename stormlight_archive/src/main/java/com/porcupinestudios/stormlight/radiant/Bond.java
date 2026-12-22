@@ -81,8 +81,11 @@ public final class Bond {
         }
     }
 
-    /** What a deed newly done means for the bond. {@link Deeds#done} calls it once per person helped or wronged. */
-    static void onDeed(ServerPlayer player, String deed) {
+    /**
+     * What a deed newly done means for the bond. {@link Deeds#done} calls it once per person helped or wronged;
+     * {@code wasReady}: the next Ideal could be sworn before it, so its words have been said.
+     */
+    static void onDeed(ServerPlayer player, String deed, boolean wasReady) {
         RadiantData d = Radiant.data(player);
         Order order = RadiantDefs.order(d.order).orElse(null);
         if (order == null) {
@@ -105,7 +108,7 @@ public final class Bond {
             d.amends = Math.min(d.strain, d.amends + good);
             say(player, Component.translatable("radiant.stormlight_archive.amends.ready"));
         }
-        if (ready(player)) {
+        if (!wasReady && ready(player)) {
             Ideal next = next(player);
             if (!next.truth()) {
                 say(player, Component.translatable("radiant.stormlight_archive.words_come",
@@ -156,6 +159,9 @@ public final class Bond {
             return false;
         }
         bond(player, d.courting.get());
+        if (ready(player)) { // the deeds that drew the spren can be the First Ideal's
+            speak(player);
+        }
         return true;
     }
 

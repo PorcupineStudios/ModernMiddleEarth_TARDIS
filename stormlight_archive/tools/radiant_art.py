@@ -15,6 +15,10 @@ RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "gen
 GLASS, EDGE, CORE, GRIP = (206, 236, 226), (246, 255, 250), (178, 128, 72), (70, 58, 82)
 DEAD = {GLASS: (112, 114, 120), EDGE: (150, 150, 154), CORE: (74, 66, 62), GRIP: (44, 42, 48)}
 
+# the shapes are broad: smaller in the player's own view, so they don't fill its corner
+SMALLER = {"firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.5, 0.5, 0.5]},
+           "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.5, 0.5, 0.5]}}
+
 
 def canvas():
     im = Image.new("RGBA", (32, 32))
@@ -88,7 +92,8 @@ def main():
     for name, im in shapes.items():
         im.save(os.path.join(items, f"oathblade_{name}.png"))
         write(os.path.join(RES, "models", "item", f"oathblade_{name}.json"),
-              {"parent": "minecraft:item/handheld", "textures": {"layer0": f"stormlight_archive:item/oathblade_{name}"}})
+              {"parent": "minecraft:item/handheld", "textures": {"layer0": f"stormlight_archive:item/oathblade_{name}"},
+               "display": SMALLER})
     order = ["sword", "spear", "hammer", "shield", "dead"]
     write(os.path.join(RES, "models", "item", "oathblade.json"),
           {"parent": "minecraft:item/handheld", "textures": {"layer0": "stormlight_archive:item/oathblade_sword"},

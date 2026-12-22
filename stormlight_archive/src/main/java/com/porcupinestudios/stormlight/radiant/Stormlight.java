@@ -137,8 +137,8 @@ public final class Stormlight {
                 player.heal(s.heal());
             }
             player.getFoodData().setExhaustion(0);
-            player.serverLevel().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY(0.6), player.getZ(), 1, 0.3,
-                    0.5, 0.3, 0.01);
+            player.serverLevel().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY(0.25), player.getZ(), 1, 0.3,
+                    0.15, 0.3, 0.01); // low, out of the player's own eyes
         }
         Plate.second(player);
         Blade.second(player);

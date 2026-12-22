@@ -103,7 +103,8 @@ public final class Deeds {
         final ServerLevel level;
         final Set<UUID> attackers = new HashSet<>();
         final Map<UUID, Part> parts = new HashMap<>();
-        long lastHurt;
+        /** When anyone last struck the victim or was after them. */
+        long lastDanger;
 
         Threat(ServerLevel level) {
             this.level = level;
@@ -178,9 +179,10 @@ public final class Deeds {
     }
 
     static void done(ServerPlayer player, String deed, UUID subject, @Nullable ResourceLocation onlyPeople) {
+        boolean wasReady = Bond.ready(player);
         if (Radiant.data(player).note(deed, subject)) {
             Standing.onDeed(player, deed, onlyPeople);
-            Bond.onDeed(player, deed);
+            Bond.onDeed(player, deed, wasReady);
         }
     }
 
@@ -238,10 +240,14 @@ public final class Deeds {
             victim.setData(HURT_AT, now);
         }
         if (attacker instanceof Mob && (helpless(victim) || !read(victim, WRONGED, List.<UUID>of()).isEmpty())) {
-            Threat t = THREATS.computeIfAbsent(victim.getUUID(), k -> new Threat(level));
-            t.attackers.add(attacker.getUUID());
-            t.lastHurt = now;
+            threaten(level, attacker, victim);
         }
+    }
+
+    private static void threaten(ServerLevel level, LivingEntity attacker, LivingEntity victim) {
+        Threat t = THREATS.computeIfAbsent(victim.getUUID(), k -> new Threat(level));
+        t.attackers.add(attacker.getUUID());
+        t.lastDanger = level.getGameTime();
     }
 
     private static void playerStruck(ServerPlayer player, LivingEntity victim, long now) {
@@ -285,6 +291,9 @@ public final class Deeds {
     private static void onTarget(LivingChangeTargetEvent event) {
         if (event.getNewAboutToBeSetTarget() != null && read(event.getEntity(), SURRENDERED, false)) {
             event.setCanceled(true);
+        } else if (event.getNewAboutToBeSetTarget() instanceof LivingEntity victim && helpless(victim)
+                && event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level) {
+            threaten(level, mob, victim); // stopping it before its first blow is a defence too
         }
     }
 
@@ -354,7 +363,10 @@ public final class Deeds {
             }
             t.attackers.removeIf(id -> !(t.level.getEntity(id) instanceof LivingEntity a) || !a.isAlive()
                     || read(a, SURRENDERED, false) || a.distanceTo(victim) > n.near() * 2);
-            if (t.attackers.isEmpty() || t.level.getGameTime() - t.lastHurt > n.safeTicks()) {
+            if (t.attackers.stream().anyMatch(id -> t.level.getEntity(id) instanceof Mob m && m.getTarget() == victim)) {
+                t.lastDanger = t.level.getGameTime();
+            }
+            if (t.attackers.isEmpty() || t.level.getGameTime() - t.lastDanger > n.safeTicks()) {
                 it.remove();
                 for (var part : t.parts.entrySet()) {
                     ServerPlayer p = server.getPlayerList().getPlayer(part.getKey());
@@ -488,11 +500,10 @@ public final class Deeds {
         if (given >= n.food() && share(person) >= n.saved() && read(person, DOOMED, 0L) == 0) {
             FED.remove(pair);
             Radiant.data(player).addCharge(person.getUUID());
-            if (alone) {
-                done(player, "tended_forgotten", person.getUUID());
-            }
-            if (DYING.remove(pair)) {
+            if (DYING.remove(pair)) { // whoever is dying needs saving, alone or not
                 done(player, "succoured_dying", person.getUUID());
+            } else if (alone) {
+                done(player, "tended_forgotten", person.getUUID());
             }
             helped(player, person.getUUID());
         }

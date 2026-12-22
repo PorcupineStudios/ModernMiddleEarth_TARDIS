@@ -63,6 +63,9 @@ public final class Trials {
         } else if (d.courting.isEmpty()) {
             RadiantDefs.orders().values().forEach(o -> wanted.addAll(o.drawnBy().keySet()));
         }
+        if (d.count("lost_someone", false) == 0) {
+            wanted.remove("carried_on"); // only someone who has lost a person can carry on
+        }
         return RadiantDefs.trials().values().stream().filter(x -> wanted.contains(x.deed())).toList();
     }
 
@@ -82,7 +85,8 @@ public final class Trials {
                 continue;
             }
             BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
-            if (Math.abs(top.getY() - player.getY()) < 16 && level.getFluidState(top.below()).isEmpty()) {
+            if (Math.abs(top.getY() - player.getY()) < 16 && level.getFluidState(top.below()).isEmpty()
+                    && !byDrop(level, top)) {
                 LivingEntity person = place(level, top, trial);
                 if (person != null) {
                     Direction way = Direction.getNearest(top.getX() - player.getX(), 0, top.getZ() - player.getZ());
@@ -93,6 +97,42 @@ public final class Trials {
             }
         }
         return null;
+    }
+
+    /**
+     * Whether the ground falls away within a few steps, before any wall: a roof, or a chasm's edge, where nobody could
+     * get to them.
+     */
+    static boolean byDrop(ServerLevel level, BlockPos top) {
+        for (Direction way : Direction.Plane.HORIZONTAL) {
+            int y = top.getY();
+            for (int i = 1; i <= 10; i++) {
+                BlockPos at = top.relative(way, i);
+                int next = level.hasChunkAt(at) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) : y;
+                if (next < y - 2) {
+                    return true;
+                }
+                if (next > y + 1) {
+                    break; // a wall: what is past it doesn't matter
+                }
+                y = next;
+            }
+        }
+        return false;
+    }
+
+    /** Ground for a foe a few steps from someone, on their level; beside them when there is none. */
+    private static BlockPos foeGround(ServerLevel level, BlockPos at) {
+        for (int i = 0; i < 12; i++) {
+            double a = level.random.nextDouble() * Math.PI * 2;
+            int r = 6 + level.random.nextInt(4);
+            BlockPos by = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    at.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r)));
+            if (Math.abs(by.getY() - at.getY()) <= 3) {
+                return by;
+            }
+        }
+        return at;
     }
 
     /** Puts a trial's person and foes at a place. */
@@ -112,9 +152,7 @@ public final class Trials {
             person.setData(Deeds.DOOMED, level.getGameTime() + trial.doomedTicks());
         }
         for (var foe : trial.foes()) {
-            BlockPos by = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    at.offset(level.random.nextInt(9) - 4, 0, 6 + level.random.nextInt(4)));
-            if (BuiltInRegistries.ENTITY_TYPE.get(foe).spawn(level, by, MobSpawnType.EVENT) instanceof Mob mob) {
+            if (BuiltInRegistries.ENTITY_TYPE.get(foe).spawn(level, foeGround(level, at), MobSpawnType.EVENT) instanceof Mob mob) {
                 mob.addTag(TAG);
                 mob.setTarget(person);
             }

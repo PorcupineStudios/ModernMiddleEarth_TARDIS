@@ -166,15 +166,50 @@ public final class RadiantTests {
                 "one loaf was enough");
         h.assertTrue(Deeds.feed(p, person, bread, 5) && Radiant.data(p).count("succoured_dying", true) == 1
                 && bread.getCount() == 1, "not saved: health " + person.getHealth() + ", bread left " + bread.getCount());
+        h.assertTrue(Radiant.data(p).count("tended_forgotten", true) == 0, "saving the dying counted as company for the lonely too");
+        h.succeed();
+    }
+
+    /** The people trials place stand where a player can get to them: a street between houses, never a roof. */
+    @GameTest(template = "empty", batch = "radiant")
+    public static void trialsKeepOffRoofs(GameTestHelper h) {
+        for (int x = -12; x <= 12; x++) {
+            for (int z = -12; z <= 12; z++) {
+                h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+                for (int y = 2; y <= 12; y++) {
+                    boolean house = y <= 6 && x >= 3 && x <= 6;
+                    h.setBlock(new BlockPos(x, y, z), house ? Blocks.STONE : Blocks.AIR);
+                }
+            }
+        }
+        h.assertFalse(Trials.byDrop(h.getLevel(), h.absolutePos(new BlockPos(0, 2, 0))), "a street by a house was refused");
+        h.assertTrue(Trials.byDrop(h.getLevel(), h.absolutePos(new BlockPos(4, 7, 0))), "a roof was taken");
+        for (int x = -12; x <= 12; x++) {
+            for (int z = -12; z <= 12; z++) {
+                for (int y = 1; y <= 6; y++) {
+                    h.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                }
+            }
+        }
         h.succeed();
     }
 
     /** Someone set upon, and a player who steps in: through the real events, with a player in the world. */
     @GameTest(template = "empty", batch = "radiant", timeoutTicks = 200)
     public static void steppingInDefendsTheHelpless(GameTestHelper h) {
+        defends(h, true);
+    }
+
+    /** The attacker cut down before it has landed a blow: as good a defence. */
+    @GameTest(template = "empty", batch = "radiant", timeoutTicks = 200)
+    public static void stoppingItBeforeTheFirstBlowDefendsToo(GameTestHelper h) {
+        defends(h, false);
+    }
+
+    private static void defends(GameTestHelper h, boolean struckFirst) {
         h.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
         var server = h.getLevel().getServer();
-        GameProfile profile = new GameProfile(UUID.randomUUID(), "radiant_guard");
+        GameProfile profile = new GameProfile(UUID.randomUUID(), struckFirst ? "radiant_guard" : "radiant_early");
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
         ServerPlayer p = new ServerPlayer(server, h.getLevel(), profile, cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
@@ -185,7 +220,11 @@ public final class RadiantTests {
         p.moveTo(at.x, at.y, at.z);
         var person = h.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(1, 2, 1));
         var foe = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
-        person.hurt(foe.damageSources().mobAttack(foe), 2);
+        if (struckFirst) {
+            person.hurt(foe.damageSources().mobAttack(foe), 2);
+        } else {
+            foe.setTarget(person);
+        }
         foe.hurt(p.damageSources().playerAttack(p), 1000);
         h.succeedWhen(() -> {
             int n = Radiant.data(p).count("defended_helpless", true);

@@ -2,7 +2,9 @@ package com.porcupinestudios.stormlight.client;
 
 import com.porcupinestudios.stormlight.StormlightArchive;
 import java.nio.file.Files;
+import java.util.Arrays;
 import java.util.List;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -16,6 +18,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * (window pixels), {@code click <x> <y>} (GUI-scaled, in the open screen), {@code key <glfw key>} (in the open screen),
  * {@code scroll <n>} (in the open screen), {@code shot <name>} ({@code screenshots/<name>.png}), {@code quit};
  * {@code #} starts a comment.
+ * <p>Playing with the keys: {@code press <key mapping>} (once, as {@code key.use} or {@code key.stormlight_archive.oaths}),
+ * {@code hold <key mapping> on|off}, {@code say <words>} (in chat).
  */
 final class DevScript {
     private static final String FILE = System.getProperty("stormlight_archive.devscript");
@@ -119,6 +123,9 @@ final class DevScript {
                         mc.screen.mouseScrolled(0, 0, 0, Double.parseDouble(w[1]));
                     }
                 }
+                case "press" -> KeyMapping.click(mapping(mc, w[1]).getKey());
+                case "hold" -> mapping(mc, w[1]).setDown("on".equals(w[2]));
+                case "say" -> mc.player.connection.sendChat(line.substring(4));
                 case "quit" -> {
                     mc.stop();
                     return;
@@ -132,6 +139,10 @@ final class DevScript {
                 }
             }
         }
+    }
+
+    private static KeyMapping mapping(Minecraft mc, String name) {
+        return Arrays.stream(mc.options.keyMappings).filter(k -> k.getName().equals(name)).findFirst().orElseThrow();
     }
 
     /** Singleplayer only: moves the player to the nearest column of a biome (within 6400 blocks), on its surface. */
