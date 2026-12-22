@@ -75,7 +75,7 @@ public final class Bond {
                 lenderIdeal, lent, d.plate, d.plateIntegrity,
                 d.broken.stream().map(RadiantDefs::order).filter(java.util.Objects::nonNull).map(Order::spren).toList(),
                 order == null ? 0xFFFFFF : order.color());
-        if (!v.equals(player.getData(Radiant.VIEW))) {
+        if (!v.equals(Radiant.view(player))) { // nothing is stored or sent for a player with no bond
             player.setData(Radiant.VIEW, v);
         }
     }
