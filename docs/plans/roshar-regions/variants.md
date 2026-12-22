@@ -215,3 +215,6 @@ A fourth northern highlands sub-biome: high open moor where stormlichen (ours, p
 
 ## Hasper crags (pass 153)
 A fourth Kharbranth cliffs sub-biome. Canon: haspers are shellfish that cling to rock. Ours: broken andesite crags on the wet coast, crusted with haspers (three clusters a chunk), no bellblooms; tuff patches. No ships.
+
+## Ridge waters (pass 154)
+A fourth Purelake sub-biome. Canon: rock breaks the surface more near the shores, and stone ridges with crevices shelter rafts in a storm, with holy grottos among them (TWoK Interlude 1). Ours: a stretch thick with them, outcrops in half the chunks, grottos about one in twelve, no stagm.

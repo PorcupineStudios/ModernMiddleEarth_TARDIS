@@ -53,9 +53,9 @@ wait 520
 /execute positioned -60078 100 -5492 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_misted_mist_dells
-/tp @s -39658 220 6972
+/tp @s -39408 220 3972
 wait 520
-/execute positioned -39658 100 6972 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -39408 100 3972 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_open_waters
 /tp @s -54208 220 14176
@@ -243,9 +243,9 @@ wait 520
 /execute positioned 2688 100 -6051 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_hills_rockbud_slopes
-/tp @s -40464 220 5392
+/tp @s -38214 220 5892
 wait 520
-/execute positioned -40464 100 5392 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -38214 100 5892 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_village_waters
 /tp @s -1647 220 20108
@@ -358,4 +358,9 @@ wait 520
 /execute positioned -20250 100 22500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_kharbranth_hasper_crags
+/tp @s -40000 220 6750
+wait 520
+/execute positioned -40000 100 6750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_purelake_ridge_waters
 quit

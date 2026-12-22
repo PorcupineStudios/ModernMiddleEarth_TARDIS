@@ -48,9 +48,9 @@ wait 520
 /execute positioned -40214 100 5392 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake
-/tp @s -39145 220 4415
+/tp @s -39145 220 6165
 wait 520
-/execute positioned -39145 100 4415 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -39145 100 6165 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_gnarled_shallows
 /tp @s -45032 220 6804

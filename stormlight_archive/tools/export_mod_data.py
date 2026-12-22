@@ -157,6 +157,12 @@ VARIANTS = {
                                "swap": {"ribbonfrond": "ribbonfrond_meadow", "lakebed_pebbles": "lakebed_pebbles_thick",
                                         "lake_outcrops": None, "gnarlroot_shallows": None,
                                         "purelake_villages": "purelake_villages_often"}},
+    # pass 154: the Purelake's ridge waters (canon: rock breaks the surface more often near the shores, and stone ridges
+    # with crevices give rafts shelter in a storm, holy grottos among them, TWoK Interlude 1; a stretch thick with them
+    # is ours): outcrops in most chunks, grottos far more often, no stagm
+    "purelake_ridge_waters": {"parent": "purelake", "weight": 16, "tint": (4, -2, -6),
+                              "swap": {"lake_outcrops": "lake_outcrops_often", "purelake_grottos": "purelake_grottos_often",
+                                       "stagm_shallows": None}},
     "purelake_gnarled_shallows": {"parent": "purelake", "weight": 30, "tint": (-10, 4, -12),
                                   "swap": {"gnarlroot_shallows": "gnarlroot_stands"}},
     # Iri's goldgrass prairie (goldgrass is our Iriali plant, after their golden hair): wide swathes, no ponds
@@ -2784,6 +2790,8 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "lake_outcrops_often": retuned("lake_outcrops_often", "lake_outcrops", chance=2),
+    "purelake_grottos_often": retuned("purelake_grottos_often", "purelake_grottos", chance=12),
     "stormlichen_moors": retuned("stormlichen_moors", "stormlichen", count=9),
     "scalespray_stands": retuned("scalespray_stands", "scalespray_trees", count=4),
     "reshi_villages_isles": retuned("reshi_villages_isles", "reshi_villages", chance=10),
