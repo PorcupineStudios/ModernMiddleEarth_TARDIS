@@ -1,0 +1,155 @@
+{
+  "hull": {
+    "health": 120,
+    "armor": 12,
+    "speed": 0.26,
+    "sprint": 1.5,
+    "damage": 9,
+    "offline_health": 40,
+    "reboot_at": 0.6,
+    "glitch_below": 0.4,
+    "repair": {
+      "tardis_rb:teselecta_tile": 20,
+      "minecraft:iron_ingot": 6,
+      "minecraft:copper_ingot": 3,
+      "create:iron_sheet": 7,
+      "create:copper_sheet": 4
+    }
+  },
+  "power": {
+    "max": 10000,
+    "reboot_at": 1500,
+    "daylight": 1.0,
+    "reactor": 0.5,
+    "piloted": 0.25,
+    "shift": 250,
+    "scan": 60,
+    "beam": 12,
+    "miniaturise": 1200,
+    "fuel": {
+      "minecraft:redstone": 150,
+      "minecraft:redstone_block": 1350,
+      "minecraft:glowstone_dust": 250,
+      "minecraft:amethyst_shard": 300,
+      "minecraft:quartz": 120,
+      "minecraft:nether_star": 10000
+    }
+  },
+  "shape": {
+    "max_width": 1.5,
+    "max_height": 3.0,
+    "min_height": 0.5,
+    "memory": 40,
+    "scan_ticks": 30,
+    "scan_range": 24,
+    "shift_ticks": 40,
+    "tell": 0.0015
+  },
+  "weapons": {
+    "beam_range": 14,
+    "beam_damage": 3,
+    "beam_every": 10,
+    "shrink_range": 10,
+    "shrink_ticks": 30,
+    "shrink_to": 0.0625,
+    "max_victim_size": 3.5
+  },
+  "inside": {
+    "structure": "tardis_rb:teselecta/interior",
+    "spacing": 256,
+    "floor_y": 64,
+    "receiver": [
+      10,
+      1,
+      31
+    ],
+    "helm": [
+      10,
+      2,
+      9
+    ],
+    "crew": [
+      [
+        8,
+        2,
+        10
+      ],
+      [
+        5,
+        1,
+        6
+      ],
+      [
+        15,
+        1,
+        6
+      ],
+      [
+        10,
+        1,
+        19
+      ]
+    ],
+    "docks": [
+      [
+        6,
+        3,
+        28
+      ],
+      [
+        14,
+        3,
+        28
+      ],
+      [
+        6,
+        3,
+        32
+      ],
+      [
+        14,
+        3,
+        32
+      ]
+    ],
+    "antibodies": 3,
+    "antibody_every": 300,
+    "warning_ticks": 100,
+    "antibody_damage": 4,
+    "eyes": {
+      "windows": [
+        [
+          6.0,
+          5.0,
+          1.03
+        ],
+        [
+          15.0,
+          5.0,
+          1.03
+        ]
+      ],
+      "width": 6,
+      "height": 4,
+      "scale": 0.0625
+    }
+  },
+  "law": {
+    "enabled": true,
+    "check_ticks": 1200,
+    "wanted_at": 100,
+    "arrest_chance": 0.25,
+    "commended_at": 150,
+    "invite_chance": 0.25,
+    "patrol_chance": 0.15,
+    "forget_per_day": 4,
+    "watch_ticks": 900,
+    "capture_after": 160,
+    "give_up_ticks": 6000,
+    "spawn_distance": 32,
+    "shapes": [
+      "minecraft:villager",
+      "minecraft:wandering_trader"
+    ]
+  }
+}

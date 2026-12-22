@@ -44,6 +44,7 @@ public final class TardisRB {
         com.porcupinestudios.tardisrb.engine.EngineFluids.register(modBus);
         com.porcupinestudios.tardisrb.engine.EnginePorts.register(modBus);
         TardisEntities.register(modBus);
+        com.porcupinestudios.tardisrb.creature.teselecta.TeselectaContent.register(modBus);
         Piloting.register();
         Vortex.register();
         com.porcupinestudios.tardisrb.flight.Materialise.register();
