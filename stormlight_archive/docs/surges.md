@@ -27,7 +27,7 @@ scroll); X lets everything go.
 | Abrasion | Slide (sprint: a boost). Slick ground: others slip and fall | Edgedancers cheaper and nimbler |
 | Division | Hold: unmake a block (no drops), or burn the very part of a creature touched, and its armour. Smelt: a furnace in the hand | Dustbringers heat up, scorch and spill until they master it; Skybreakers base |
 | Progression | Hold: heal who you look at, or yourself. Growth: plants near where you look | Edgedancers quick, on the move; Truthwatchers standing still, slower and stronger, cures and lifts curses from the Fourth |
-| Illumination | Truthwatchers: sight (the invisible, unopened loot, weak points, illusions; shared from the Third), storm foresight at the Fifth. Lightweavers: a double, a false wall | the order's list of modes |
+| Illumination | Truthwatchers: sight (the invisible, unopened loot, weak points, illusions; shared from the Third), scrying from the Third (`ScryingArt`, on the API's `scry/`: Roshar's cities and players in range), storm foresight at the Fifth. Lightweavers: a double, a false wall, disguise as a race they have met (the API's `race/Disguises`) | the order's list of modes |
 | Transformation | The ten Essences on a block or a dropped item | base |
 
 Damage type `stormlight_archive:division` is in the tag `divides_carapace`, which a chasmfiend's plates give way to.
@@ -38,6 +38,8 @@ Damage type `stormlight_archive:division` is in the tag `divides_carapace`, whic
 - Growth ages crops. Vines that entangle are not built (only proposed).
 - Lashed, the camera stays upright.
 - Dustbringers lose control by holding Division too long, not by bare chance.
+- A Lightweaver wears only races they have met (`disguise_known_only`), at that race's size. Roshar has no races of its
+  own yet, so there are only LOTR's, when that mod is installed.
 - Skybreakers, Bondsmiths and Elsecallers, and the Dustbringers' slide, use the base until their layers are designed.
 
 ## Tests

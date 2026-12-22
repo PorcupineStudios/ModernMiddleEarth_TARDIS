@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
 /** What one player's Surges are doing now. On the server and not saved: logging out lets everything go. */
@@ -30,6 +31,9 @@ final class SurgeState {
     boolean sliding;
     long boostReady;
     boolean sight;
+    /** A Lightweaver's disguise: the race shown, or null. */
+    @Nullable
+    ResourceLocation disguise;
 
     /** Division: how far control has slipped (lost past 1), and the block being unmade. */
     double heat;

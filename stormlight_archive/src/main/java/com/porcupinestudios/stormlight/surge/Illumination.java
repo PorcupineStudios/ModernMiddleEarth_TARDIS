@@ -1,7 +1,13 @@
 package com.porcupinestudios.stormlight.surge;
 
+import com.porcupinestudios.ringbearer.api.race.Disguise;
+import com.porcupinestudios.ringbearer.api.race.Disguises;
+import com.porcupinestudios.ringbearer.api.race.Race;
+import com.porcupinestudios.ringbearer.api.race.RaceDiscovery;
+import com.porcupinestudios.ringbearer.api.race.Races;
 import com.porcupinestudios.ringbearer.api.rig.RigHost;
 import com.porcupinestudios.ringbearer.api.rig.RigSkeleton;
+import com.porcupinestudios.ringbearer.api.scry.Scrying;
 import com.porcupinestudios.ringbearer.api.weather.StormWalls;
 import com.porcupinestudios.ringbearer.api.weather.WeatherSim;
 import com.porcupinestudios.ringbearer.api.weather.Weathers;
@@ -12,6 +18,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -41,7 +48,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Illumination, light shaped by will. Truthwatchers see by it ({@code sight}, {@code foresight}); Lightweavers show
  * things that are not there ({@code decoy}, {@code wall}). Which modes a Radiant has is their order's tier. Disguise
- * as another race and scrying wait for the shared systems in the API.
+ * as another race ({@link Disguises}) and scrying ({@link ScryingArt}) are the API's shared systems, paid for here.
  */
 public final class Illumination {
     private static final DeferredRegister<EntityType<?>> TYPES =
@@ -52,11 +59,16 @@ public final class Illumination {
     /** How often the sight looks, and how long what it saw stays shown. */
     private static final int LOOK = 10;
 
+    /** What puts a Lightweaver's disguise on. */
+    private static final ResourceLocation WEAVING = StormlightArchive.id("lightweaving");
+
     private Illumination() {}
 
     static void register(IEventBus modBus) {
         TYPES.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(DECOY.get(), LightDecoy.createAttributes().build()));
+        Scrying.register(ScryingArt.INSTANCE);
+        Disguises.seer((viewer, disguised) -> Surges.state(viewer).sight);
         // nothing picks a target it can't see for a wall of light
         NeoForge.EVENT_BUS.addListener((LivingChangeTargetEvent e) -> {
             LivingEntity target = e.getNewAboutToBeSetTarget();
@@ -69,10 +81,14 @@ public final class Illumination {
     static boolean use(ServerPlayer player, SurgeState s, SurgeTier t, String mode) {
         return switch (mode) {
             case "sight" -> {
-                s.sight = !s.sight && Surges.pay(player, t.num("cost", 2));
-                Surges.sendActive(player, s);
+                setSight(player, s, !s.sight && Surges.pay(player, t.num("cost", 2)));
                 yield true;
             }
+            case "scry" -> {
+                Scrying.use(player, ScryingArt.INSTANCE);
+                yield true;
+            }
+            case "disguise" -> disguise(player, s, t);
             case "foresight" -> foresee(player, t);
             case "decoy" -> decoy(player, s, t);
             case "wall" -> wall(player, t);
@@ -80,14 +96,57 @@ public final class Illumination {
         };
     }
 
+    static void setSight(ServerPlayer player, SurgeState s, boolean on) {
+        if (s.sight != on) {
+            s.sight = on;
+            Surges.sendActive(player, s);
+            Disguises.refreshFor(player); // disguises fall away before true sight
+        }
+    }
+
+    /** Puts on the look of the next race the Lightweaver has met, and after the last, their own again. */
+    static boolean disguise(ServerPlayer player, SurgeState s, SurgeTier t) {
+        List<ResourceLocation> races = (t.num("disguise_known_only", 1) > 0 ? RaceDiscovery.known(player)
+                : Races.sorted().stream().map(java.util.Map.Entry::getKey).toList()).stream()
+                .filter(r -> !Races.of(player).filter(r::equals).isPresent()).toList();
+        int next = s.disguise == null ? 0 : races.indexOf(s.disguise) + 1;
+        if (next >= races.size()) {
+            Surges.say(player, s.disguise == null ? "no_faces" : "own_face");
+            undisguise(player, s);
+            return false;
+        }
+        if (!Surges.pay(player, t.num("disguise_cost", 8))) {
+            return false;
+        }
+        ResourceLocation race = races.get(next);
+        if (!Disguises.put(player, Disguise.as(WEAVING, race))) {
+            return false;
+        }
+        s.disguise = race;
+        Surges.say(player, "disguised", Race.name(race, Races.all().get(race)));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 0.8f,
+                1.2f);
+        return true;
+    }
+
+    static void undisguise(ServerPlayer player, SurgeState s) {
+        if (s.disguise != null) {
+            s.disguise = null;
+            Disguises.remove(player, WEAVING);
+        }
+    }
+
     static void tick(ServerPlayer player, SurgeState s) {
         SurgeTier t = s.tier(Surge.ILLUMINATION);
+        if (s.disguise != null && t != null && player.tickCount % 20 == 0
+                && !Surges.pay(player, t.num("disguise_cost_per_second", 0.3))) {
+            undisguise(player, s);
+        }
         if (!s.sight || t == null) {
             return;
         }
         if (player.tickCount % 20 == 0 && !Surges.pay(player, t.num("cost_per_second", 0.4))) {
-            s.sight = false;
-            Surges.sendActive(player, s);
+            setSight(player, s, false);
             return;
         }
         if (player.tickCount % LOOK == 0) {

@@ -488,4 +488,58 @@ public final class SurgeTests {
         helper.assertTrue(seen.strength() > 0, "with some strength: " + seen);
         helper.succeed();
     }
+
+    /** The real bond opens the Surges and its Stormlight pays for them. */
+    @GameTest(template = "empty")
+    public static void theBondOpensTheSurges(GameTestHelper helper) {
+        floor(helper, 5);
+        ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(UUID.randomUUID(), "surge_test"));
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        Vec3 at = helper.absoluteVec(new Vec3(2.5, 2, 1.5));
+        p.moveTo(at.x, at.y, at.z, 0, 0);
+        look(helper, p, middle(2, 1, 3));
+        SurgeState s = Surges.state(p);
+        for (int ideal = 1; ideal <= 2; ideal++) {
+            for (String command : List.of("reset", "bond stormlight_archive:windrunner " + ideal, "fill")) {
+                helper.getLevel().getServer().getCommands().performPrefixedCommand(
+                        p.createCommandSourceStack().withPermission(4), "stormlight radiant " + command);
+            }
+            Surges.refresh(p, s);
+            helper.assertTrue(s.slots.size() == (ideal == 1 ? 0 : 2), "Surges at Ideal " + ideal + ": " + s.slots);
+        }
+        double before = SurgeUser.held(p);
+        helper.assertTrue(before > 6 && use(p, Surge.ADHESION, "stick"), "coated with " + before);
+        near(helper, Math.round(before - SurgeUser.held(p)), 6, "Stormlight paid");
+        helper.succeed();
+    }
+
+    /** Truthwatchers scry from the Third Ideal, more clearly as they rise, among Roshar's cities. */
+    @GameTest(template = "empty")
+    public static void truthwatchersScryFromTheThird(GameTestHelper helper) {
+        Vec3 at = new Vec3(2.5, 2, 2.5);
+        ServerPlayer two = radiant(helper, at, middle(2, 2, 5), "truthwatcher", 2, 100, Surge.ILLUMINATION);
+        ServerPlayer three = radiant(helper, at, middle(2, 2, 5), "truthwatcher", 3, 100, Surge.ILLUMINATION);
+        ServerPlayer five = radiant(helper, at, middle(2, 2, 5), "truthwatcher", 5, 100, Surge.ILLUMINATION);
+        ServerPlayer dun = radiant(helper, at, middle(2, 2, 5), "truthwatcher", 5, 0, Surge.ILLUMINATION);
+        ScryingArt art = ScryingArt.INSTANCE;
+        helper.assertTrue(art.focus(two).isEmpty() && art.focus(three).isPresent(), "from the Third Ideal");
+        helper.assertTrue(art.focus(dun).isEmpty(), "not without Stormlight");
+        helper.assertTrue(art.settings(three).vagueClarity() < 0.75 && art.settings(five).vagueClarity() >= 0.75,
+                "hazy at the Third, clear at the Fifth");
+        double before = SurgeUser.held(three);
+        helper.assertTrue(art.upkeep(three, 20) && SurgeUser.held(three) < before, "it costs Stormlight");
+        helper.assertTrue(ScryingArt.cities().stream().anyMatch(c -> c.name().equals("Kholinar")
+                && Math.hypot(c.x(), c.z()) < 200), "Kholinar at the world's middle: " + ScryingArt.cities());
+        helper.succeed();
+    }
+
+    /** With no other people met there is no face to wear, and nothing is spent. */
+    @GameTest(template = "empty")
+    public static void disguisesNeedAFaceToWear(GameTestHelper helper) {
+        ServerPlayer p = radiant(helper, new Vec3(2.5, 2, 2.5), middle(2, 2, 5), "lightweaver", 2, 100, Surge.ILLUMINATION);
+        helper.assertTrue(!use(p, Surge.ILLUMINATION, "disguise") && Surges.state(p).disguise == null, "no face known");
+        near(helper, SurgeUser.held(p), 100, "Stormlight kept");
+        helper.succeed();
+    }
 }

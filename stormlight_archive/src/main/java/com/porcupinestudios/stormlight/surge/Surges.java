@@ -145,7 +145,12 @@ public final class Surges {
             Abrasion.stop(player, s);
         }
         SurgeTier light = s.tier(Surge.ILLUMINATION);
-        s.sight &= light != null && light.modes().contains("sight");
+        if (s.sight && (light == null || !light.modes().contains("sight"))) {
+            Illumination.setSight(player, s, false);
+        }
+        if (s.disguise != null && (light == null || !light.modes().contains("disguise"))) {
+            Illumination.undisguise(player, s);
+        }
         sendLoadout(player, s);
     }
 
@@ -224,7 +229,8 @@ public final class Surges {
     static void stop(ServerPlayer player, SurgeState s) {
         letGo(s);
         s.casting = null;
-        s.sight = false;
+        Illumination.setSight(player, s, false);
+        Illumination.undisguise(player, s);
         Gravitation.release(player, s);
         Abrasion.stop(player, s);
     }

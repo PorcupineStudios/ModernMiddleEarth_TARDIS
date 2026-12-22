@@ -1,5 +1,6 @@
 package com.porcupinestudios.stormlight.surge;
 
+import com.porcupinestudios.stormlight.radiant.Radiant;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,25 +23,25 @@ public final class SurgeUser {
         boolean spend(ServerPlayer player, double amount);
     }
 
-    /** Nobody is bonded. */
-    private static final Source NONE = new Source() {
+    /** The player's bond ({@code radiant/}): a full Radiant's, or a squire's borrowed one. */
+    private static final Source BOND = new Source() {
         @Override
         public Optional<Access> access(ServerPlayer player, Surge surge) {
-            return Optional.empty();
+            return Radiant.surge(player, surge.key).map(a -> new Access(a.order(), a.ideal(), a.lesser()));
         }
 
         @Override
         public double held(ServerPlayer player) {
-            return 0;
+            return player.isCreative() ? Double.MAX_VALUE : Radiant.stormlight(player); // creative never pays
         }
 
         @Override
         public boolean spend(ServerPlayer player, double amount) {
-            return false;
+            return Radiant.spend(player, amount);
         }
     };
 
-    private static volatile Source source = NONE;
+    private static volatile Source source = BOND;
 
     private SurgeUser() {}
 

@@ -48,6 +48,11 @@ public final class SurgeTier {
         return (int) Math.round(num(key, fallback) * 20);
     }
 
+    /** A table among the numbers ({@code scry}); empty if there is none. */
+    public JsonObject table(String key) {
+        return SurgeData.object(numbers, key);
+    }
+
     /** What this Radiant can do with the Surge, in the order the mode key steps through. */
     public List<String> modes() {
         List<String> out = new ArrayList<>();

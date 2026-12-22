@@ -28,6 +28,8 @@ LANG = {
     S + "no_stormlight": "Not enough Stormlight",
     S + "division_slipping": "Division is slipping from your control",
     S + "no_storm_seen": "You see no storm coming here",
+    S + "no_faces": "You have met no other people to look like",
+    S + "own_face": "You wear your own face", S + "disguised": "You look like: %s",
     S + "soulcast_refused": "It will not change",
     S + "soulcast_nothing": "That Essence makes nothing of it",
     S + "soulcast_living": "The living will not be Soulcast",
