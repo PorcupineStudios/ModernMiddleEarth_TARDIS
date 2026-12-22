@@ -58,7 +58,7 @@ import net.neoforged.neoforge.common.NeoForge;
  *
  * <p>It can follow a player ({@link #setCompanion}), hide from everyone but them ({@link #setPrivateToCompanion}), speak
  * ({@link #speak}, {@link SprenInteractEvent}) and be a deadeye ({@link #setDeadeye}). It knows nothing of oaths or
- * standing: whatever bonds spren keeps those with the player and calls these.
+ * standing: those are kept with the player, and {@link SprenBonds} calls these.
  */
 public class RadiantSpren extends PathfinderMob {
     /** Which form it shows. {@code REALM} is the rule; the others are for commands, scenes and tests. */
@@ -67,6 +67,8 @@ public class RadiantSpren extends PathfinderMob {
     }
 
     static final String DEADEYE_KEY = "Deadeye";
+    static final String PRIVATE_KEY = "Private";
+    static final String BOND_KEY = "OfBond";
     private static final CreatureStats STATS = CreatureStats.load("spren");
     private static final double DRAG = 0.7;
 
@@ -87,6 +89,7 @@ public class RadiantSpren extends PathfinderMob {
     // no initialiser: the entity's constructor asks for the kind before this class's fields are set
     private SprenKind kind;
     private boolean settled;
+    private boolean ofBond;
     private long quietUntil;
     @Nullable
     private Vec3 home;
@@ -215,9 +218,20 @@ public class RadiantSpren extends PathfinderMob {
         settle();
         entityData.set(COMPANION, Optional.ofNullable(player).map(Entity::getUUID));
         if (player == null) {
+            ofBond = false;
             home = position();
             setPersistenceRequired();
         }
+        changed();
+    }
+
+    /** Whether it is with its companion through their oaths, so {@link SprenBonds} looks after it. */
+    public boolean isOfBond() {
+        return ofBond;
+    }
+
+    void setOfBond(boolean ofBond) {
+        this.ofBond = ofBond;
         changed();
     }
 
@@ -627,7 +641,8 @@ public class RadiantSpren extends PathfinderMob {
         tag.putInt("dataVersion", 1);
         tag.putString("Form", form().name());
         tag.putBoolean(DEADEYE_KEY, isDeadeye());
-        tag.putBoolean("Private", isPrivateToCompanion());
+        tag.putBoolean(PRIVATE_KEY, isPrivateToCompanion());
+        tag.putBoolean(BOND_KEY, ofBond);
         if (settled) {
             tag.putInt("Look", entityData.get(LOOK));
         }
@@ -645,7 +660,8 @@ public class RadiantSpren extends PathfinderMob {
             }
         }
         entityData.set(DEADEYE, tag.getBoolean(DEADEYE_KEY));
-        entityData.set(PRIVATE, tag.getBoolean("Private"));
+        entityData.set(PRIVATE, tag.getBoolean(PRIVATE_KEY));
+        ofBond = tag.getBoolean(BOND_KEY);
         entityData.set(COMPANION, tag.hasUUID("Companion") ? Optional.of(tag.getUUID("Companion")) : Optional.empty());
         if (tag.contains("Look")) {
             entityData.set(LOOK, tag.getInt("Look"));

@@ -1,6 +1,7 @@
 package com.porcupinestudios.stormlight.radiant;
 
 import com.porcupinestudios.ringbearer.api.condition.ConditionContext;
+import com.porcupinestudios.stormlight.entity.spren.SprenBonds;
 import com.porcupinestudios.stormlight.radiant.RadiantDefs.Ideal;
 import com.porcupinestudios.stormlight.radiant.RadiantDefs.Lapse;
 import com.porcupinestudios.stormlight.radiant.RadiantDefs.Order;
@@ -332,8 +333,11 @@ public final class Bond {
         return Component.translatable("spren.stormlight_archive." + o.spren().getPath());
     }
 
-    /** Something the player's spren says to them alone. */
+    /** Something the player's spren says to them alone, in its own name when it is with them. */
     static void say(ServerPlayer player, Component line) {
+        if (SprenBonds.say(player, line)) {
+            return;
+        }
         Order o = RadiantDefs.order(Radiant.data(player).order).orElse(null);
         if (o != null) {
             player.sendSystemMessage(Component.empty().append(people(o).withStyle(s -> s.withColor(o.color())))

@@ -27,6 +27,7 @@ building, all nor's to change:
 - **Lapses**: every 2 strain dims one Ideal; amends count once the player talks with the spren.
 - **Way back after a betrayal**: walk ten minutes in Shadesmar with the dead Blade in hand, protect an enemy, stay with
   someone past saving, then lay the Blade down in Shadesmar for good. Standing then rises from -1000 to -150.
+- **The spren** is there from the courting on, and becomes the deadeye when betrayed: `roshar-spren.md`.
 - **Rebonding** needs four times the interest for each spren killed.
 - Not built: Skybreakers writing their own code (the order isn't designed), siding with Odium as a betrayal (nothing to
   side with yet), squires fighting.

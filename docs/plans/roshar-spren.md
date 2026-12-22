@@ -42,7 +42,16 @@ stars going dim.
 - **Voices** are Minecraft's own sounds for now (a bee's hum for Cryptics, a grindstone for peakspren).
 - Numbers: `data/stormlight_archive/spren/*.json` (reloadable), sizes in `creature/spren.json` (read at startup).
 
-## For the bond
+## With the oaths (`SprenBonds`)
+- **Courting**: the interested spren appears beside the player, and only they see it. Right click it to welcome it.
+- **Bonded**: the same spren stays, by name, and everyone sees it. Right click is the talk of the oath screen; what the
+  bond says, it says.
+- **Betrayed**: that spren becomes the deadeye, with its name and look, and walks only in Shadesmar. Laying its Blade
+  down leaves it there in peace.
+- The companions are matched to the saved bond twice a second, so bonds made earlier or by command get theirs.
+- To try it: `/stormlight radiant court stormlight_archive:windrunner`, then right click the spren.
+
+## For other systems
 - `RadiantSpren`: `setCompanion`, `companionId`, `setPrivateToCompanion`, `setDeadeye`, `speak`, `kind().order()`.
 - `SprenCompanions.give(player, kind, deadeye)`: a companion for a bond made without a spren at hand.
   `SprenCompanions.of(player)`: those in the world now.

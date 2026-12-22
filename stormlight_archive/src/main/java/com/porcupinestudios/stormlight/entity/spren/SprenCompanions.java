@@ -31,14 +31,16 @@ public final class SprenCompanions {
     static void register() {
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post e) -> {
             if (e.getEntity() instanceof ServerPlayer p && p.tickCount % EVERY == 0) {
+                SprenBonds.sync(p);
                 tick(p);
             }
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> LIVE.clear());
+        SprenBonds.register();
     }
 
     /** The player's records; {@code Player.PERSISTED_NBT_TAG} data is kept through death. */
-    private static ListTag records(Player player) {
+    static ListTag records(Player player) {
         return player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getList(KEY, Tag.TAG_COMPOUND);
     }
 
@@ -76,6 +78,37 @@ public final class SprenCompanions {
     static void forget(ServerPlayer player, RadiantSpren spren) {
         put(player, spren.getUUID(), null);
         LIVE.remove(spren.getUUID());
+    }
+
+    /** Changes what a companion is, wherever it is now. */
+    static void change(ServerPlayer player, CompoundTag record, boolean dead, boolean only) {
+        if (record.getBoolean(RadiantSpren.DEADEYE_KEY) == dead && record.getBoolean(RadiantSpren.PRIVATE_KEY) == only) {
+            return;
+        }
+        UUID id = record.getUUID("UUID");
+        RadiantSpren live = LIVE.get(id);
+        if (live != null && !live.isRemoved()) {
+            live.setDeadeye(dead);
+            live.setPrivateToCompanion(only);
+        } else {
+            CompoundTag changed = record.copy();
+            changed.putBoolean(RadiantSpren.DEADEYE_KEY, dead);
+            changed.putBoolean(RadiantSpren.PRIVATE_KEY, only);
+            put(player, id, changed);
+        }
+    }
+
+    /** Ends its following: a living spren is gone, a deadeye stays where it stands. */
+    static void release(ServerPlayer player, CompoundTag record) {
+        UUID id = record.getUUID("UUID");
+        RadiantSpren live = LIVE.remove(id);
+        put(player, id, null);
+        if (live != null && !live.isRemoved()) {
+            live.setCompanion(null);
+            if (!live.isDeadeye()) {
+                live.discard();
+            }
+        }
     }
 
     /** Brings each of a player's spren to the level the player is in, if it should be there and isn't. */
@@ -123,8 +156,14 @@ public final class SprenCompanions {
                 return s;
             }
         }
+        return create(player, kind, deadeye, false, false);
+    }
+
+    static RadiantSpren create(ServerPlayer player, SprenKind kind, boolean deadeye, boolean ofBond, boolean only) {
         RadiantSpren spren = new RadiantSpren(RadiantSprens.type(kind), player.serverLevel());
         spren.setDeadeye(deadeye);
+        spren.setOfBond(ofBond);
+        spren.setPrivateToCompanion(only);
         spren.arrive(player);
         spren.setCompanion(player);
         if (!deadeye || Realms.isShadesmar(player.level())) {
