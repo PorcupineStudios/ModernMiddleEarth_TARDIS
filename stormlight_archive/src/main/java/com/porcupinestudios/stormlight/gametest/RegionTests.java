@@ -2991,6 +2991,28 @@ public final class RegionTests {
         });
     }
 
+    /** Rimeknot: knots on the peaks' bare rock, none on the snow between. */
+    @GameTest(template = "empty", batch = "regions_rimeknot", timeoutTicks = 60)
+    public static void rimeknotHoldsToBareRock(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            boolean snow = p.getX() < ground.getX();
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState()
+                    : snow ? Blocks.SNOW_BLOCK.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "rimeknots", ground.offset(0, 1, -6 + 4 * i), 8200 + i);
+        }
+        Block knot = SAContent.RIMEKNOT.get();
+        int rock = count(level, ground.above(), 9, p -> level.getBlockState(p).is(knot) && level.getBlockState(p.below()).is(Blocks.STONE));
+        int snow = count(level, ground.above(), 9, p -> level.getBlockState(p).is(knot) && level.getBlockState(p.below()).is(Blocks.SNOW_BLOCK));
+        helper.succeedIf(() -> {
+            helper.assertTrue(rock >= 5, "rimeknots on the bare rock (" + rock + ")");
+            helper.assertTrue(snow == 0, "none on the snow (" + snow + ")");
+        });
+    }
+
     /** Iri's strands: sand and shingle only where the golden ground meets water. */
     @GameTest(template = "empty", batch = "regions_iri_strands", timeoutTicks = 60)
     public static void iriStrandsLineTheWater(GameTestHelper helper) {

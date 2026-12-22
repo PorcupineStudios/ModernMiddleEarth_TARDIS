@@ -41,3 +41,9 @@ off the foothills (no canon for them there) and deep snow put on the peaks.
     cobblestone, andesite and tuff, two a chunk) and loose slabs of rock (feature `scree_stones`).
   - They are on all the Urithiru foothills, and thick in the `urithiru_scree` sub-biome (six and five a chunk).
   - Shots kr_urithiru_scree_a.jpg and kr_urithiru_foothills_a.jpg (devscripts/urithiru_scree_shots.txt).
+
+Pass 82 (2026-12-22): rimeknot (ours). It is a fist-sized knot of thick grey-violet leaves, frosted at the tips, that
+grows on the high peaks (Urithiru's, Thaylenah's and the Misted Mountains). It takes only bare rock where the wind keeps
+the snow off, never the snow itself, and pulls its leaves in tight to sit out the storms. The texture is drawn by
+tools/export_mod_data.py. GameTest `rimeknotHoldsToBareRock`. Close-up (the second frame failed to move to the peaks):
+/mnt/project-files/stormlight/regions/kr_rimeknot_close_t.jpg.

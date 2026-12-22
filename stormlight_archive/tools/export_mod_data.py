@@ -2150,6 +2150,13 @@ F["leetails"] = feature("leetails", {"type": "minecraft:random_patch", "config":
     on_surface(2))
 MISTCUP = state(f"{NS}:mistcup")
 F["mistcups"] = feature("mistcups", patch(simple(MISTCUP), 28, 5, MISTCUP), on_surface(2))
+# pass 82: rimeknot (ours) on the high peaks' bare rock between the snow (Urithiru, Thaylen and Misted peaks)
+RIMEKNOT = state(f"{NS}:rimeknot")
+_rk = patch(simple(RIMEKNOT), 32, 6, RIMEKNOT)
+_rk["config"]["feature"]["placement"][0]["predicate"]["predicates"].append(       # bare rock only, never on the snow
+    {"type": "minecraft:not", "predicate": {"type": "minecraft:matching_blocks", "offset": [0, -1, 0],
+                                            "blocks": ["minecraft:snow_block", "minecraft:powder_snow", "minecraft:packed_ice"]}})
+F["rimeknots"] = feature("rimeknots", _rk, on_surface(3))
 NOOKWORT = state(f"{NS}:nookwort")
 _NOOKS = [((1, 0, 0), (0, 0, 1)), ((1, 0, 0), (0, 0, -1)), ((-1, 0, 0), (0, 0, 1)), ((-1, 0, 0), (0, 0, -1))]
 F["nookworts"] = feature("nookworts", {"type": "minecraft:random_patch", "config": {"tries": 96, "xz_spread": 7, "y_spread": 2, "feature": {
@@ -2188,6 +2195,7 @@ F["scree_stones"] = feature("scree_stones", patch(weighted([(_SLAB("cobblestone"
 STORMLICHEN_BIOMES = ("central_highlands", "unclaimed_hills", "northern_highlands", "urithiru_foothills", "hexi_highlands")
 NOOKWORT_BIOMES = ("northern_highlands", "horneater_foothills", "herdaz_crags", "kharbranth_cliffs")
 MISTCUP_BIOMES = ("misted_foothills", "misted_mountains")
+RIMEKNOT_BIOMES = ("urithiru_peaks", "thaylen_peaks", "misted_mountains")
 LEETAIL_BIOMES = ("hexi_highlands", "horneater_foothills", "northern_highlands", "unclaimed_hills", "central_highlands", "urithiru_foothills")
 F.update({
     "goldgrass_swathes": feature("goldgrass_swathes", patch(simple(GOLDGRASS), 64, 7, GOLDGRASS),
@@ -2532,6 +2540,8 @@ for _b in LEETAIL_BIOMES:        # after the graspers
     PLAINS_FEATURES[_b][9].append(F["leetails"])
 for _b in MISTCUP_BIOMES:        # last
     PLAINS_FEATURES[_b][9].append(F["mistcups"])
+for _b in RIMEKNOT_BIOMES:       # last
+    PLAINS_FEATURES[_b][9].append(F["rimeknots"])
 for _b in NOOKWORT_BIOMES:       # last
     PLAINS_FEATURES[_b][9].append(F["nookworts"])
 for _b in STORMLICHEN_BIOMES:    # last
@@ -2969,6 +2979,7 @@ RAMPS = {
     "goldgrass": [(122, 96, 34), (196, 164, 64), (238, 214, 120)],
     "leetail": [(84, 96, 80), (148, 160, 126), (214, 220, 186)],
     "mistcup": [(70, 84, 88), (122, 140, 138), (184, 200, 194)],
+    "rimeknot": [(62, 52, 72), (112, 100, 126), (184, 178, 196)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
     "fulgurite": [(70, 76, 96), (150, 168, 196), (226, 236, 250)],
@@ -3198,6 +3209,7 @@ THIRD_PARTY = {
     "goldgrass": (PPCE, "grass", dict(ramp="goldgrass", contrast=1.1), "cross"),
     "leetail": (PPCE, "grass", dict(ramp="leetail", contrast=1.1), "cross"),
     "mistcup": (PPCE, "grass", dict(ramp="mistcup", contrast=1.1), "cross"),
+    "rimeknot": (PPCE, "grass", dict(ramp="rimeknot", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
     "fulgurite": (PPCE, "grass", dict(ramp="fulgurite", contrast=1.1), "cross"),
@@ -3761,6 +3773,18 @@ def _draw_mistcup(r):
             if 0 <= x < 16:
                 im[top, x] = (150, 200, 230, 255)
     return im
+def _draw_rimeknot(r):
+    """Rimeknot: a low knot of thick overlapping leaves pulled in tight, frosted pale at the tips."""
+    im = _plant_canvas()
+    for cx, cy, rad in ((8, 12, 4.2), (5, 13, 2.6), (11, 13, 2.8)):
+        for y in range(16):
+            for x in range(16):
+                d = ((x - cx) ** 2 + ((y - cy) * 1.5) ** 2) ** 0.5 / rad
+                if d <= 1.0 and y <= 15:
+                    _pp(im, r, x, y, 0.25 + 0.55 * (1 - d))
+    for x, y in ((6, 9), (8, 8), (10, 9), (4, 11), (12, 11), (7, 10), (9, 10)):   # rime on the leaf tips
+        im[y, x] = (226, 230, 240, 255)
+    return im
 def _draw_bellbloom(r):
     im = _plant_canvas()
     _line(im, r, 8, 15, 8, 2, 0.2, 0.3)
@@ -3861,7 +3885,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

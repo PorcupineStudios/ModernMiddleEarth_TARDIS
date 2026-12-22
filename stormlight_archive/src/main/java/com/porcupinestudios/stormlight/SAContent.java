@@ -294,6 +294,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> MISTCUP = BLOCKS.registerBlock("mistcup", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_CYAN).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.DECORATED_POT).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Rimeknot (ours; docs/plans/roshar-regions/urithiru.md): a fist-sized knot of thick grey-violet leaves on the bare
+     *  rock of the high peaks, where the wind keeps the snow off; it pulls its leaves in tight and sits out the storms. */
+    public static final DeferredBlock<RockPlantBlock> RIMEKNOT = BLOCKS.registerBlock("rimeknot", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PURPLE).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<UnderwaterPlantBlock> DRIPGRASS = BLOCKS.registerBlock("dripgrass", UnderwaterPlantBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.PLANT));
     /** Natanatan (docs/plans/roshar-regions/natanatan.md): stormbent trees, combed west by the storms. */
@@ -603,6 +608,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(GOLDGRASS);
         ITEMS.registerSimpleBlockItem(LEETAIL);
         ITEMS.registerSimpleBlockItem(MISTCUP);
+        ITEMS.registerSimpleBlockItem(RIMEKNOT);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
         ITEMS.registerSimpleBlockItem(STORMLICHEN);
         ITEMS.registerSimpleBlockItem(FULGURITE);
