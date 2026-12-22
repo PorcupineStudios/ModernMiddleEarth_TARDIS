@@ -64,3 +64,7 @@ rivers and yu-nerig noted for later.
 Pass 77 (2026-12-22): the boulder fields' granite boulders stood on granite ground and never showed in the true
 portraits. The boulders are now grey andesite carried in by the storms, two to a chunk (`herdaz_field_boulders`;
 our guess). Sheet (crags | boulder fields before | after): /mnt/project-files/stormlight/biomes/_herdaz_boulders.jpg.
+
+Pass 80 (2026-12-22): the lavis terraces' packed-mud ground matched the red granite in the true portrait. Between the
+lavis rows the soil is now dark, wet, worked mud (35%; ours). Sheet (crags | terraces before | after):
+/mnt/project-files/stormlight/biomes/_herdaz_lavis.jpg.

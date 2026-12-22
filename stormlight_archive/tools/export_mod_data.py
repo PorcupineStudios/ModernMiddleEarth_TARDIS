@@ -362,7 +362,9 @@ VARIANT_PATCH = {
     "reshi_coast_frond_groves": (f"{NS}:rock_moss", 0.25), "uncharted_spirebud_thickets": ("pink_terracotta", 0.25),
     "unclaimed_hills_rockbud_slopes": (f"{NS}:rock_moss", 0.15), "babatharnam_vine_tangles": ("mud", 0.3),
     "reshi_shell_ridges": (f"{NS}:dead_carapace", 0.3),
-    "herdaz_boulder_fields": ("cobblestone", 0.25), "herdaz_lavis_terraces": ("packed_mud", 0.3),
+    # pass 80: packed mud matched Herdaz's red granite in the true portrait; the terraces' soil is dark, wet, worked
+    # crem-mud between the lavis rows (ours)
+    "herdaz_boulder_fields": ("cobblestone", 0.25), "herdaz_lavis_terraces": ("mud", 0.35),
     # pass 78: the brushland read as plain Unclaimed Hills in its true portrait: dust and dead stems gather among the
     # brush into a dun floor (coarse dirt; ours)
     "unclaimed_hills_brushland": ("coarse_dirt", 0.35),
