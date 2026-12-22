@@ -453,6 +453,14 @@ public class Axehound extends TamableAnimal implements RigHost {
 
     // ---------------------------------------------------------------- behaviour
 
+    /**
+     * Once every {@code ticks} (even) for a goal. The game asks goals only on every other tick, which one by the entity's
+     * id: with {@code tickCount} alone, half of all creatures would never be asked on the right one.
+     */
+    private boolean goalBeat(int ticks) {
+        return (tickCount + getId()) % ticks == 0;
+    }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
@@ -633,7 +641,7 @@ public class Axehound extends TamableAnimal implements RigHost {
                 if (rig.seated()) {
                     rig.setSeated(false, getYRot());
                 }
-                if (navigation.isDone() || tickCount % 20 == 0) {
+                if (navigation.isDone() || goalBeat(20)) {
                     navigation.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, T.num("shelter_speed", 1.3));
                 }
             } else {
@@ -770,7 +778,7 @@ public class Axehound extends TamableAnimal implements RigHost {
 
         @Override
         public boolean canUse() {
-            if (getTarget() != null || isOrderedToSit() || tickCount % 10 != 0
+            if (getTarget() != null || isOrderedToSit() || !goalBeat(10)
                     || hunger < T.num("hunger_ticks", 12000) * 0.25 && !isTame()) {
                 return false;
             }
@@ -926,7 +934,7 @@ public class Axehound extends TamableAnimal implements RigHost {
 
         @Override
         public boolean canUse() {
-            if (!isTame() || isOrderedToSit() || tickCount % 10 != 0) {
+            if (!isTame() || isOrderedToSit() || !goalBeat(10)) {
                 return false;
             }
             BlockPos centre = guardPost != null ? guardPost : getOwner() != null ? getOwner().blockPosition() : null;
@@ -962,7 +970,7 @@ public class Axehound extends TamableAnimal implements RigHost {
 
         @Override
         public boolean canUse() {
-            if (isTame() || !leads() || routed > 0 || hunger < T.num("hunger_ticks", 12000) || tickCount % 20 != 0) {
+            if (isTame() || !leads() || routed > 0 || hunger < T.num("hunger_ticks", 12000) || !goalBeat(20)) {
                 return false;
             }
             double r = T.num("hunt_radius", 28);
