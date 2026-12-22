@@ -23,6 +23,7 @@ there). Never add a texture without its licence and author.
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
 | `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, push and damage; numbers `data/stormlight_archive/stormlight/highstorms.json`), `shelter/` (the storm shadow map: `LeeField` the sweep, `StormShelter` in play, numbers `stormlight/shelter.json`) |
 | `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's; `RegionTests`; `FaunaTests`; `ShelterTests`: the storm shadow map |
+| `surge/`, `client/surge/` | The Radiant Surges, one shared system each with per-order tiers as data (`data/.../surge/`): read `docs/surges.md` here first |
 | `mixin/` | `LevelChunkShelterMixin`: block changes that move a column's top; `NoiseBasedChunkGeneratorMixin` (`stormlight_archive.mixins.json`) |
 | `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export); `fauna.py` (axehound, chasmfiend, skyeel); `mesh_to_block.py` (free 3D models into block models, run by the export, table `MESH_BLOCKS`) |
 | `src/generated/resources/` | Everything `export_mod_data.py` writes: the map, biomes, noise settings, dimensions, world type, models, textures, lang. Don't edit by hand; change the script's tables and re-run |
@@ -144,4 +145,4 @@ the run, else set the API config `worlds.startWorld`), run the server once, copy
 
 ## Not built yet (see the roadmap)
 Stonegrass tufts and their retraction renderer, crem deposition (highstorms are built; they don't lay crem yet), the Weeping,
-more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, other worlds on the plain between worlds, spren, Surgebinding.
+more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, other worlds on the plain between worlds, spren, the Surges Transportation, Cohesion and Tension.
