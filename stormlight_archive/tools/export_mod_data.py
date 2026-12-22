@@ -255,7 +255,8 @@ VARIANTS = {
     # Urithiru's foothills scree (canon: the tower stands high in the mountains of Ur; the scree is ours): mostly bare
     # rock and rockbuds, snow only in patches
     "urithiru_scree": {"parent": "urithiru_foothills", "weight": 25, "tint": (4, 0, 6),
-                       "swap": {"frost_snow": "frost_snow_patches", "rockbuds_sparse": "rockbuds_scree"}},
+                       "swap": {"frost_snow": "frost_snow_patches", "rockbuds_sparse": "rockbuds_scree",
+                                "scree_gravel": "scree_gravel_thick", "scree_stones": "scree_stones_thick"}},
     # Jah Keved's emberbloom meadows (emberblooms ours, see jahkeved.md): open, emberblooms and valaplumes thick
     "jah_keved_emberbloom_meadows": {"parent": "jah_keved", "weight": 20, "tint": (12, 2, -6),
                                      "swap": {"emberblooms": "emberblooms_thick", "jella_trees": None, "markel_trees_common": None}},
@@ -2147,6 +2148,20 @@ FULGURITE = state(f"{NS}:fulgurite")
 F["fulgurites"] = feature("fulgurites", patch(simple(FULGURITE), 10, 3, FULGURITE),
                           [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"},
                            {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}])
+# Urithiru's scree (canon: the tower stands among high, cold, bare peaks, Oathbringer; the scree is ours): fans of
+# frost-split rubble below every rise, gravel and broken stone, and loose slabs of rock lying about
+_SLAB = lambda n: state(f"minecraft:{n}_slab", {"type": "bottom", "waterlogged": "false"})
+F["scree_gravel"] = feature("scree_gravel", {"type": "minecraft:disk", "config": {
+    "state_provider": {"fallback": {"type": "minecraft:weighted_state_provider", "entries": [
+        {"weight": 6, "data": state("minecraft:gravel")}, {"weight": 4, "data": state("minecraft:cobblestone")},
+        {"weight": 3, "data": state("minecraft:andesite")}, {"weight": 2, "data": state("minecraft:tuff")}]}, "rules": []},
+    "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:stone", "minecraft:andesite", "minecraft:calcite", f"{NS}:stonegrass",
+                                                                "minecraft:snow_block", "minecraft:dirt"]},
+    "radius": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 6}, "half_height": 1}},
+    [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+     {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}])
+F["scree_stones"] = feature("scree_stones", patch(weighted([(_SLAB("cobblestone"), 4), (_SLAB("stone"), 3), (_SLAB("andesite"), 3),
+                                                             (state("minecraft:cobblestone"), 1)]), 24, 5, None, sturdy_below=True), on_surface(2))
 STORMLICHEN_BIOMES = ("central_highlands", "unclaimed_hills", "northern_highlands", "urithiru_foothills", "hexi_highlands")
 NOOKWORT_BIOMES = ("northern_highlands", "horneater_foothills", "herdaz_crags", "kharbranth_cliffs")
 MISTCUP_BIOMES = ("misted_foothills", "misted_mountains")
@@ -2311,6 +2326,8 @@ F.update({
     "gnarlroot_banks": retuned("gnarlroot_banks", "gnarlroot_shore", type="minecraft:count", count=3),
     "kharbranth_boulders_thick": retuned("kharbranth_boulders_thick", "kharbranth_boulders", count=4),
     "shalebark_terraces": retuned("shalebark_terraces", "shalebark_wilds", count=20),
+    "scree_gravel_thick": retuned("scree_gravel_thick", "scree_gravel", count=6),
+    "scree_stones_thick": retuned("scree_stones_thick", "scree_stones", type="minecraft:count", count=5),
     "frondtrees_coast_groves": retuned("frondtrees_coast_groves", "frondtrees_coast", type="minecraft:count", count=3),
     "spirebud_thickets": retuned("spirebud_thickets", "spirebud_colonies", count=4),
     "vinebuds_tangle": retuned("vinebuds_tangle", "vinebuds", type="minecraft:count", count=4),
@@ -2407,7 +2424,7 @@ PLAINS_FEATURES = {
     "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["shell_crystals"], F["shellfood_beds"], F["thaylen_city"], F["kasitor"], F["rossen_dar"], F["jabom"], F["ja_dran"], F["kharbranth"]]),
     "ocean": steps(local=[F["shell_beds_deep"]], veg=[F["shell_crystals_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"], F["urithiru"]]),
-    "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"], F["urithiru"]]),
+    "urithiru_foothills": steps(local=[F["scree_gravel"]], veg=[F["rockbuds_sparse"], F["scree_stones"], F["frost_snow"], F["urithiru"]]),
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"], F["crumbling_cliffs_barrens"]], veg=[F["stonebiters"], F["fulgurites"], F["storm_ports"]]),
     "natanatan": steps(local=[F["natan_boulders"], F["crumbling_coast"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"],

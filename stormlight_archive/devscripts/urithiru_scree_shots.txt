@@ -1,0 +1,20 @@
+# Pass 67: rubble fans and loose slabs below Urithiru: the scree, then the plain foothills.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -38732 220 14144
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -38732 220 14144
+wait 500
+/execute positioned -38732 100 14144 positioned over world_surface run tp @s ~ ~6 ~ -45 30
+wait 100
+shot kr_urithiru_scree
+/tp @s -39116 220 15296
+wait 500
+/execute positioned -39116 100 15296 positioned over world_surface run tp @s ~ ~6 ~ -45 30
+wait 100
+shot kr_urithiru_foothills
+quit

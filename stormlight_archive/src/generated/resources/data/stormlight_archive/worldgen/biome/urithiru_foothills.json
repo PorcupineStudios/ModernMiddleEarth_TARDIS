@@ -32,7 +32,9 @@
     [],
     [],
     [],
-    [],
+    [
+      "stormlight_archive:scree_gravel"
+    ],
     [],
     [],
     [],
@@ -41,6 +43,7 @@
     [
       "stormlight_archive:stonegrass_sparse",
       "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:scree_stones",
       "stormlight_archive:frost_snow",
       "stormlight_archive:urithiru",
       "stormlight_archive:leetails",

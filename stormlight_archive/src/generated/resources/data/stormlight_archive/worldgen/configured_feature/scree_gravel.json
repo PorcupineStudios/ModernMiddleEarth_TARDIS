@@ -1,0 +1,54 @@
+{
+  "type": "minecraft:disk",
+  "config": {
+    "state_provider": {
+      "fallback": {
+        "type": "minecraft:weighted_state_provider",
+        "entries": [
+          {
+            "weight": 6,
+            "data": {
+              "Name": "minecraft:gravel"
+            }
+          },
+          {
+            "weight": 4,
+            "data": {
+              "Name": "minecraft:cobblestone"
+            }
+          },
+          {
+            "weight": 3,
+            "data": {
+              "Name": "minecraft:andesite"
+            }
+          },
+          {
+            "weight": 2,
+            "data": {
+              "Name": "minecraft:tuff"
+            }
+          }
+        ]
+      },
+      "rules": []
+    },
+    "target": {
+      "type": "minecraft:matching_blocks",
+      "blocks": [
+        "minecraft:stone",
+        "minecraft:andesite",
+        "minecraft:calcite",
+        "stormlight_archive:stonegrass",
+        "minecraft:snow_block",
+        "minecraft:dirt"
+      ]
+    },
+    "radius": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 6
+    },
+    "half_height": 1
+  }
+}
