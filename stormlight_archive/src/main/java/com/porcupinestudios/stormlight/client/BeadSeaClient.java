@@ -7,7 +7,9 @@ import com.porcupinestudios.stormlight.StormlightArchive;
 import com.porcupinestudios.stormlight.shadesmar.BeadSea;
 import com.porcupinestudios.stormlight.shadesmar.BeadSettings;
 import com.porcupinestudios.stormlight.world.Realms;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -35,7 +37,7 @@ final class BeadSeaClient {
     /** Cells along a side of the field, each {@link #CELL} blocks: 32 blocks about the camera. */
     private static final int N = 128;
     private static final double CELL = 0.5;
-    private static final float DAMPING = 0.93f;
+    private static final float DAMPING = 0.965f;
     private static final float STILL = 0.012f;
     private static float[] now = new float[N * N];
     private static float[] before = new float[N * N];
@@ -76,6 +78,25 @@ final class BeadSeaClient {
         }
     }
 
+    /** Beads pressed against the eyes: the End's sky takes no fog, so without this you'd see out. */
+    static void overlay(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || !under(mc.gameRenderer.getMainCamera())) {
+            return;
+        }
+        g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0xD8101428);
+        TextureAtlasSprite sprite = mc.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(StormlightArchive.id("block/beads"));
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        int size = 96;
+        int slip = (int) (mc.level.getGameTime() / 2 % size); // they never lie quite still
+        for (int x = -size; x < g.guiWidth(); x += size) {
+            for (int y = -size; y < g.guiHeight(); y += size) {
+                g.blit(x + slip / 2, y + slip, 0, size, size, sprite, 0.6f, 0.6f, 0.75f, 0.4f);
+            }
+        }
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+    }
+
     // ------------------------------------------------------------------ the wave field
 
     private static void tick(ClientTickEvent.Post event) {
@@ -102,7 +123,7 @@ final class BeadSeaClient {
                 double dz = e.getZ() - e.zOld;
                 double speed = Math.sqrt(dx * dx + dy * dy + dz * dz);
                 if (speed > 0.01) {
-                    push(e.getX(), e.getZ(), Math.max(0.5, e.getBbWidth() * 0.75), (float) Math.min(0.35, speed * 1.6));
+                    push(e.getX(), e.getZ(), Math.max(0.5, e.getBbWidth() * 0.75), (float) Math.min(0.5, 0.1 + speed * 2.5));
                     if (e == mc.player && e.tickCount % 7 == 0) {
                         mc.level.playLocalSound(e.getX(), top, e.getZ(), SoundEvents.AMETHYST_BLOCK_STEP,
                                 SoundSource.BLOCKS, 0.5f, 0.6f + mc.level.random.nextFloat() * 0.5f, false);
@@ -226,7 +247,7 @@ final class BeadSeaClient {
                 float h10 = height(i + 1, j);
                 // the tilt lights one side of a ripple and shades the other; a dent is darker
                 float slope = (h00 + h01 - h10 - h11) * 1.6f + (h00 + h10 - h01 - h11) * 0.9f;
-                int shade = Mth.clamp((int) (225 + slope * 160 + Math.min(0, a) * 260), 90, 255);
+                int shade = Mth.clamp((int) (200 + slope * 260 + a * 220), 70, 255);
                 float u = (float) (x - Mth.floor(x));
                 float v = (float) (z - Mth.floor(z));
                 float c = (float) CELL;

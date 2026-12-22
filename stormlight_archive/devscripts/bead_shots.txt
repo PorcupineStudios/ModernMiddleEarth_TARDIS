@@ -1,0 +1,97 @@
+# The bead sea (docs/plans/bead-ocean.md): ripples, sinking, under the beads, rising on a door, crossing, the shore.
+wait 100
+hud off
+/gamerule doDaylightCycle false
+/gamemode creative
+/execute in stormlight_archive:shadesmar run tp @s 0 140 0
+wait 200
+goto_biome stormlight_archive:shadesmar/bead_shallows
+wait 400
+/gamemode spectator
+/execute at @s positioned over world_surface run tp @s ~ ~4 ~ 120 25
+wait 60
+shot bead_still
+/execute at @s run summon cow ^ ^ ^6 {Tags:["beadtest"]}
+/execute at @s run summon cow ^3 ^ ^5 {Tags:["beadtest"]}
+wait 14
+shot bead_ripples
+wait 10
+shot bead_ripples_later
+wait 40
+/kill @e[tag=beadtest]
+/execute at @s run tp @s ~ ~12 ~ 210 40
+wait 20
+shot bead_from_above
+/execute at @s run tp @s ~ ~-12 ~
+/gamemode survival
+/clear @s
+/item replace entity @s hotbar.0 with stormlight_archive:soul_bead[stormlight_archive:bead_soul="minecraft:oak_door"]
+/item replace entity @s hotbar.1 with stormlight_archive:diamond_mark[stormlight_archive:stormlight=99999999L] 4
+hud on
+/execute at @s positioned over world_surface run tp @s ~ ~0.5 ~ 120 25
+wait 24
+shot bead_sinking
+wait 50
+health
+shot bead_under
+jump on
+wait 60
+health
+shot bead_struggle
+jump off
+use
+wait 10
+health
+shot bead_door
+/execute at @s run tp @s ~ ~ ~ 120 60
+wait 5
+walk on
+wait 12
+walk off
+/execute at @s run tp @s ~ ~ ~ 120 35
+wait 40
+use
+wait 10
+shot bead_second_door
+# to the shore: struggle towards the land, 8 blocks off, and climb out; then drown in the open
+wait 60
+shot bead_second_door_later
+/execute in stormlight_archive:shadesmar run tp @s 4581 63 -4583 265 0
+wait 5
+shot bead_towards_shore
+walk on
+jump on
+wait 60
+health
+wait 60
+health
+wait 60
+health
+wait 60
+health
+wait 60
+health
+walk off
+jump off
+wait 20
+health
+shot bead_ashore
+# reach in for a bead, then struggle in the open sea till it kills
+/execute in stormlight_archive:shadesmar positioned 4515 0 -4511 positioned over world_surface run tp @s ~ ~ ~ 120 60
+/item replace entity @s hotbar.0 with air
+wait 10
+use
+wait 5
+shot bead_grabbed
+jump on
+walk on
+wait 100
+health
+wait 100
+health
+wait 60
+health
+wait 100
+health
+shot bead_drowned
+quit

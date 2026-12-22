@@ -11,7 +11,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * Dev only, like the LOTR port's: drives the client from a script to check screens with no mouse or keyboard (a
  * Claude session, the cloud sandbox). Off unless the JVM has {@code -Dstormlight_archive.devscript=<file in the run
  * folder>}; with {@code -PquickPlay=<save>} the client opens the save and runs it once the player is in. One step per
- * line: {@code wait <ticks>}, {@code /<command>}, {@code goto_biome <id>} (singleplayer: the nearest column of a biome), {@code clack} (chulls nearby clack), {@code hud on|off}, {@code map} (the shared map key, as if pressed), {@code mouse <x> <y>}
+ * line: {@code wait <ticks>}, {@code /<command>}, {@code goto_biome <id>} (singleplayer: the nearest column of a biome), {@code clack} (chulls nearby clack), {@code hud on|off}, {@code use} (the use key, once), {@code jump on|off} and {@code walk on|off} (hold the key), {@code map} (the shared map key, as if pressed), {@code mouse <x> <y>}
  * (window pixels), {@code click <x> <y>} (GUI-scaled, in the open screen), {@code key <glfw key>} (in the open screen),
  * {@code scroll <n>} (in the open screen), {@code shot <name>} ({@code screenshots/<name>.png}), {@code quit};
  * {@code #} starts a comment.
@@ -74,10 +74,13 @@ final class DevScript {
                         });
                     }
                 }
-                case "health" -> StormlightArchive.LOG.info("[devscript] health {} at {} {} {}, wall {}", // a sample
-                        mc.player.getHealth(), Math.round(mc.player.getX()), Math.round(mc.player.getY()),
+                case "health" -> StormlightArchive.LOG.info("[devscript] health {}, air {}, at {} {} {}, wall {}", // a sample
+                        mc.player.getHealth(), mc.player.getAirSupply(), Math.round(mc.player.getX()), Math.round(mc.player.getY() * 100) / 100.0,
                         Math.round(mc.player.getZ()), com.porcupinestudios.ringbearer.api.client.ClientWeather.wall());
                 case "bolt" -> HighstormSky.devStrike(); // a flash and bolt in the highstorm's wall now
+                case "use" -> net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+                case "jump" -> mc.options.keyJump.setDown("on".equals(w[1]));
+                case "walk" -> mc.options.keyUp.setDown("on".equals(w[1]));
                 case "map" -> com.porcupinestudios.ringbearer.api.client.MapKey.request();
                 case "mouse" -> mouse(mc, Double.parseDouble(w[1]), Double.parseDouble(w[2]));
                 case "click" -> {

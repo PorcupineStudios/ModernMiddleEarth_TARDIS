@@ -55,6 +55,8 @@ public final class SAClient {
         com.porcupinestudios.ringbearer.api.client.SkyLayers.add(HighstormSky::drawSky);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiLayersEvent e) ->
                 e.registerBelowAll(HighstormSky.OVERLAY, HighstormSky::overlay));
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiLayersEvent e) ->
+                e.registerBelowAll(com.porcupinestudios.stormlight.StormlightArchive.id("beads"), BeadSeaClient::overlay));
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
                 e.registerReloadListener(com.porcupinestudios.stormlight.client.highstorm.HighstormLook.RELOAD));
         com.porcupinestudios.stormlight.compat.dh.DhHighstorm.init();

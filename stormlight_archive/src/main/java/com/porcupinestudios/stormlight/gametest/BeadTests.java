@@ -55,10 +55,11 @@ final class BeadTests {
 
     private static void sinking(GameTestHelper helper) {
         BeadSettings s = BeadSettings.get();
-        helper.assertTrue(BeadSea.rise(s, false, false, false, false, 1) < 0, "beads bear you up");
-        helper.assertTrue(BeadSea.rise(s, true, false, false, false, 1) > 0, "a fresh breath can't keep your head up");
-        helper.assertTrue(BeadSea.rise(s, true, false, false, false, 0) < 0, "you can stay up with no breath left");
-        helper.assertTrue(BeadSea.rise(s, true, false, true, false, 0) > 0, "you can't climb out at the shore");
+        helper.assertTrue(BeadSea.rise(s, false, false, false, false, true, 1) < 0, "beads bear you up");
+        helper.assertTrue(BeadSea.rise(s, true, false, false, false, true, 1) > 0, "a fresh breath can't keep your head up");
+        helper.assertTrue(BeadSea.rise(s, true, false, false, false, true, 0) < 0, "you can stay up with no breath left");
+        helper.assertTrue(BeadSea.rise(s, true, false, true, false, true, 0) > 0, "you can't climb out at the shore");
+        helper.assertTrue(BeadSea.rise(s, true, false, false, true, false, 1) <= 0, "you can bob on top of the beads");
         helper.assertTrue(BeadSea.current(s, 100, 50, 900).horizontalDistance() <= s.current() + 1e-9, "the current is too strong");
         // the open sea kills: out of breath within half a minute, however hard you struggle
         helper.assertTrue(s.airWading() > 0 && 300 / s.airWading() <= 600, "you can wade in open beads for ever");

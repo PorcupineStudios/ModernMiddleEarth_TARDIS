@@ -16,8 +16,8 @@ The sea of glass beads as something you play with, on top of the Shadesmar that 
 ## How it plays
 | What | How | Default chosen |
 |---|---|---|
-| Sinking | You sink. Holding jump keeps your head up while your breath lasts, less and less | open sea is death in about 15 s of struggling, 8 s under |
-| The shore | Against rock, holding jump climbs, so a fall near land is survivable | about 15 blocks' reach |
+| Sinking | You sink. Holding jump keeps your head up while your breath lasts, less and less; never more than head and shoulders out | out of breath in about 11 s of struggling, 8 s if you don't |
+| The shore | Against rock, holding jump climbs, and on up the bank to 4 blocks above the beads, so a fall near land is survivable | about 15 blocks' reach |
 | Currents | A slow drift that turns over space and minutes | half a block a second |
 | Holes | Below the bead line beads run into empty blocks beside and under them, like an endless spring | on |
 | Feeling for a soul | Empty hand on the beads. The object is one that stands at the matching place on Roshar if that chunk is loaded (reaching loads it), else one from the data's lists | certain with Stormlight, 35% without |

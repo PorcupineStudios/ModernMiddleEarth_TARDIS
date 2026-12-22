@@ -80,7 +80,15 @@ public final class BeadSea {
 
     private static void playerTick(PlayerTickEvent.Pre event) {
         Player p = event.getEntity();
-        if (p.isSpectator() || p.getAbilities().flying || p.isPassenger() || !in(p)) {
+        if (p.isSpectator() || p.getAbilities().flying || p.isPassenger()) {
+            return;
+        }
+        if (!in(p)) {
+            // out of the beads but not yet up the bank: the shore's steps are often two blocks and more
+            if (p.level().isClientSide && p.isLocalPlayer() && p.horizontalCollision && jumpHeld.test(p) && atShore(p)) {
+                Vec3 v = p.getDeltaMovement();
+                p.setDeltaMovement(v.x, Math.max(v.y, BeadSettings.get().wallClimb()), v.z);
+            }
             return;
         }
         if (p.level() instanceof ServerLevel level) {
@@ -90,25 +98,41 @@ public final class BeadSea {
         } else if (p.isLocalPlayer()) {
             BeadSettings s = BeadSettings.get();
             boolean top = !isBeads(p.level(), p.blockPosition().above());
+            boolean neck = isBeads(p.level(), BlockPos.containing(p.getX(), p.getY() + 1.2, p.getZ()));
             double breath = Mth.clamp(p.getAirSupply() / (double) p.getMaxAirSupply(), 0, 1);
             Vec3 drift = current(s, p.getX(), p.getZ(), p.level().getGameTime());
             Vec3 v = p.getDeltaMovement();
             double drag = p.onGround() ? s.groundDrag() : s.drag();
             p.setDeltaMovement(v.x * drag + drift.x, rise(s, jumpHeld.test(p), p.isShiftKeyDown(),
-                    p.horizontalCollision, top, breath), v.z * drag + drift.z);
+                    p.horizontalCollision, top, neck, breath), v.z * drag + drift.z);
         }
+    }
+
+    /** Whether there are beads within two blocks to the side, no more than {@code shore_climb} blocks down. */
+    public static boolean atShore(Entity e) {
+        BlockPos feet = e.blockPosition();
+        int down = BeadSettings.get().shoreClimb();
+        for (BlockPos p : BlockPos.betweenClosed(feet.offset(-2, -down, -2), feet.offset(2, 0, 2))) {
+            if (isBeads(e.level(), p)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
      * Blocks a tick upwards. Jump held: against rock you climb, and leap out from the top bead; in the open the lift
-     * fails as breath runs out, from {@code struggle_lift} to nearly the full sinking speed.
+     * fails as breath runs out, from {@code struggle_lift} to nearly the full sinking speed, and never raises you more
+     * than head and shoulders out ({@code neck}: whether the beads are that deep on you).
      */
-    public static double rise(BeadSettings s, boolean jump, boolean dive, boolean atWall, boolean top, double breath) {
+    public static double rise(BeadSettings s, boolean jump, boolean dive, boolean atWall, boolean top, boolean neck,
+            double breath) {
         if (jump) {
             if (atWall) {
                 return top ? Math.max(0.42, s.wallClimb()) : s.wallClimb();
             }
-            return Mth.lerp(breath, -0.8 * s.sinkSpeed(), s.struggleLift());
+            double lift = Mth.lerp(breath, -0.8 * s.sinkSpeed(), s.struggleLift());
+            return neck ? lift : Math.min(0, lift);
         }
         return dive ? -s.diveSpeed() : -s.sinkSpeed();
     }

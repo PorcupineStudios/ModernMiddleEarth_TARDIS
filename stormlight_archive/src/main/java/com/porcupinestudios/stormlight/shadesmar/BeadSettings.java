@@ -31,7 +31,7 @@ public record BeadSettings(double sinkSpeed, double diveSpeed, double struggleLi
         double groundDrag, double current, double currentBlocks, double currentSeconds, int airSubmerged, int airWading,
         float damage, int arrivalGraceTicks, int flowTicks, double fogDistance, double grabChanceDun, int grabCooldown,
         int shapeCooldown, int firmStepTicks, int sphereFirmness, double sphereCostFactor, double depthCost,
-        double renewCostPerBlock, double breathCostPerSecond) {
+        double renewCostPerBlock, double breathCostPerSecond, int shoreClimb) {
     private static volatile JsonObject source = new JsonObject();
     private static volatile BeadSettings settings = of(source);
 
@@ -40,7 +40,7 @@ public record BeadSettings(double sinkSpeed, double diveSpeed, double struggleLi
                 GsonHelper.getAsDouble(o, "dive_speed", 0.12),
                 GsonHelper.getAsDouble(o, "struggle_lift", 0.05),
                 GsonHelper.getAsDouble(o, "wall_climb", 0.14),
-                GsonHelper.getAsDouble(o, "drag", 0.88),
+                GsonHelper.getAsDouble(o, "drag", 0.8),
                 GsonHelper.getAsDouble(o, "ground_drag", 0.1),
                 GsonHelper.getAsDouble(o, "current", 0.004),
                 Math.max(1, GsonHelper.getAsDouble(o, "current_blocks", 96)),
@@ -59,7 +59,8 @@ public record BeadSettings(double sinkSpeed, double diveSpeed, double struggleLi
                 Math.max(0, GsonHelper.getAsDouble(o, "sphere_cost_factor", 1.5)),
                 Math.max(0, GsonHelper.getAsDouble(o, "depth_cost", 0.1)),
                 Math.max(0, GsonHelper.getAsDouble(o, "renew_cost_per_block", 0.008)),
-                Math.max(0, GsonHelper.getAsDouble(o, "breath_cost_per_second", 0.01)));
+                Math.max(0, GsonHelper.getAsDouble(o, "breath_cost_per_second", 0.01)),
+                Math.clamp(GsonHelper.getAsInt(o, "shore_climb", 4), 0, 16));
     }
 
     public static BeadSettings get() {
