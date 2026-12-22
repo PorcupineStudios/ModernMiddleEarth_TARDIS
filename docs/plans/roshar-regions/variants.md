@@ -200,3 +200,6 @@ A fourth Unclaimed Hills sub-biome. Canon: the hills are rocky (TWoK 2). Ours: d
 
 ## Fabrial wastes (pass 148)
 A fourth Aimia sub-biome. Canon: Aimian fabrials kept the land mild until the Scouring broke them (Coppermind: Scouring of Aimia). Ours: a stretch thick with the broken devices, one about every six chunks with its green ring, thinner crem, no shells; cyan terracotta patches.
+
+## Hamlet slopes (pass 149)
+A fourth Horneater foothills sub-biome. Canon: Unkalaki villages cluster round vents and warm pools (TWoK 46). Ours: small warm pools on the lower slopes (one about every ten chunks), an Unkalaki hamlet of slate huts round each, few boulders, slate patches. The hamlet feature only builds beside pool water, so the pools come first in the same step; at pools 1 in 3 and towns every chunk it made one endless town.

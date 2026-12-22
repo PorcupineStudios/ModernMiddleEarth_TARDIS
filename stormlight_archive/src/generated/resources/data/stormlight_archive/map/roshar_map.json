@@ -513,6 +513,10 @@
             "weight": 18
           },
           {
+            "biome": "stormlight_archive:horneater_hamlet_slopes",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:horneater_snowfields",
             "weight": 25
           },

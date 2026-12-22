@@ -233,6 +233,10 @@ VARIANTS = {
     "horneater_vent_fields": {"parent": "horneater_foothills", "weight": 18, "tint": (6, -2, -6), "add": ["foothill_vents"]},
     # the Horneater foothills' snowfields (canon: away from the warm crater lakes the slopes are freezing, with ice
     # fields): drifted snow over the slate, no boulders
+    # pass 149: Horneater hamlet slopes (canon: Unkalaki villages cluster round vents and warm pools, TWoK 46; hamlets
+    # down on the lower slopes are ours): small warm pools every few chunks, an Unkalaki hamlet round each, few boulders, slate underfoot
+    "horneater_hamlet_slopes": {"parent": "horneater_foothills", "weight": 16, "tint": (4, 2, -4),
+                                "swap": {"slate_boulders": None}, "add": ["hamlet_pools", "unkalaki_towns_foothills"]},
     "horneater_snowfields": {"parent": "horneater_foothills", "weight": 25, "tint": (8, 10, 14), "swap": {"slate_boulders": None},
                              "add": ["frost_snow_drifts"]},
     # Reshi tidecup flats (tidecups are ours): low greatshell backs covered in tidecups, few frondtrees
@@ -650,6 +654,7 @@ VARIANT_PATCH = {
     "babatharnam_open_glades": ("rooted_dirt", 0.2),
     "unclaimed_boulder_downs": (f"{NS}:rock_moss", 0.2),
     "aimia_fabrial_wastes": ("cyan_terracotta", 0.15),
+    "horneater_hamlet_slopes": (f"{NS}:horneater_slate", 0.4),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2757,6 +2762,8 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "hamlet_pools": retuned("hamlet_pools", "emerald_pools", chance=10),
+    "unkalaki_towns_foothills": retuned("unkalaki_towns_foothills", "unkalaki_towns", chance=3),
     "broken_fabrials_often": retuned("broken_fabrials_often", "broken_fabrials", chance=6),
     "shalebark_downs": retuned("shalebark_downs", "shalebark_clusters", count=12),
     "unclaimed_boulders": feature("unclaimed_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:andesite")}}, on_surface(3)),

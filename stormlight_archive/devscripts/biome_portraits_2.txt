@@ -38,14 +38,14 @@ wait 520
 /execute positioned -10700 100 6464 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_horneater_peaks
-/tp @s -16350 220 3712
+/tp @s -15100 220 4462
 wait 520
-/execute positioned -16350 100 3712 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -15100 100 4462 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_horneater_slate_ridges
-/tp @s -16396 220 2898
+/tp @s -15896 220 3898
 wait 520
-/execute positioned -16396 100 2898 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -15896 100 3898 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_horneater_snowfields
 /tp @s -57020 220 -9262

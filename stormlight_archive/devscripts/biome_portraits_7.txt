@@ -113,9 +113,9 @@ wait 520
 /execute positioned -67960 100 10530 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_longroot_flats
-/tp @s -12944 220 8720
+/tp @s -15444 220 5720
 wait 520
-/execute positioned -12944 100 8720 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -15444 100 5720 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_horneater_vent_fields
 /tp @s -76176 220 -240
@@ -333,4 +333,9 @@ wait 520
 /execute positioned -78500 100 1500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_aimia_fabrial_wastes
+/tp @s -16000 220 1750
+wait 520
+/execute positioned -16000 100 1750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_horneater_hamlet_slopes
 quit
