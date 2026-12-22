@@ -3032,6 +3032,22 @@ public final class RegionTests {
         });
     }
 
+    /** Floodwrack: mats grow on the chasm floor's rock. */
+    @GameTest(template = "empty", batch = "regions_floodwrack", timeoutTicks = 60)
+    public static void floodwrackMatsTheChasmFloor(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.TUFF.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "floodwrack", ground.offset(0, 1, -6 + 4 * i), 8600 + i);
+        }
+        Block wrack = SAContent.FLOODWRACK.get();
+        int mats = count(level, ground.above(), 9, p -> level.getBlockState(p).is(wrack));
+        helper.succeedIf(() -> helper.assertTrue(mats >= 5, "floodwrack on the chasm floor (" + mats + ")"));
+    }
+
     /** Barnaclebud: clumps grow on the Uncharted isles' bare sea rock. */
     @GameTest(template = "empty", batch = "regions_barnaclebud", timeoutTicks = 60)
     public static void barnaclebudsClingToSeaRock(GameTestHelper helper) {

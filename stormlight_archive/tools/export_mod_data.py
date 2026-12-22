@@ -2304,6 +2304,9 @@ F["rustcups"] = feature("rustcups", patch(simple(RUSTCUP), 40, 6, RUSTCUP), on_s
 STONEFIST = state(f"{NS}:stonefist")
 # pass 109: barnaclebud (ours) on the Uncharted isles' bare sea rock: ribbed cones that clamp shut before a storm
 BARNACLEBUD = state(f"{NS}:barnaclebud")
+# pass 116: floodwrack (ours) on the Plains' chasm floors: strap leaves hooked into the rock that lie flat in the floods
+FLOODWRACK = state(f"{NS}:floodwrack")
+F["floodwrack"] = feature("floodwrack", patch(simple(FLOODWRACK), 48, 6, FLOODWRACK), on_surface(4))
 F["barnaclebuds"] = feature("barnaclebuds", patch(simple(BARNACLEBUD), 36, 5, BARNACLEBUD), on_surface(4))
 F["stonefists"] = feature("stonefists", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 8, "y_spread": 2, "feature": {
     "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(STONEFIST)}},
@@ -2353,6 +2356,7 @@ RIMEKNOT_BIOMES = ("urithiru_peaks", "thaylen_peaks", "misted_mountains")
 RUSTCUP_BIOMES = ("emul_rocklands",)
 STONEFIST_BIOMES = ("storm_barrens",)
 BARNACLEBUD_BIOMES = ("uncharted_isles",)
+FLOODWRACK_BIOMES = ("shattered_plains_chasm",)
 LEETAIL_BIOMES = ("hexi_highlands", "horneater_foothills", "northern_highlands", "unclaimed_hills", "central_highlands", "urithiru_foothills")
 F.update({
     "goldgrass_swathes": feature("goldgrass_swathes", patch(simple(GOLDGRASS), 64, 7, GOLDGRASS),
@@ -2778,6 +2782,8 @@ for _b in STONEFIST_BIOMES:      # last
     PLAINS_FEATURES[_b][9].append(F["stonefists"])
 for _b in BARNACLEBUD_BIOMES:    # last
     PLAINS_FEATURES[_b][9].append(F["barnaclebuds"])
+for _b in FLOODWRACK_BIOMES:     # last
+    PLAINS_FEATURES[_b][9].append(F["floodwrack"])
 for _b in NOOKWORT_BIOMES:       # last
     PLAINS_FEATURES[_b][9].append(F["nookworts"])
 for _b in STORMLICHEN_BIOMES:    # last
@@ -3219,6 +3225,7 @@ RAMPS = {
     "rustcup": [(74, 34, 22), (146, 70, 38), (206, 132, 78)],
     "stonefist": [(46, 44, 50), (98, 94, 96), (172, 156, 120)],
     "barnaclebud": [(40, 52, 56), (150, 146, 132), (226, 220, 200)],
+    "floodwrack": [(30, 40, 26), (92, 112, 60), (170, 178, 112)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
     "fulgurite": [(70, 76, 96), (150, 168, 196), (226, 236, 250)],
@@ -3452,6 +3459,7 @@ THIRD_PARTY = {
     "rustcup": (PPCE, "grass", dict(ramp="rustcup", contrast=1.1), "cross"),
     "stonefist": (PPCE, "grass", dict(ramp="stonefist", contrast=1.1), "cross"),
     "barnaclebud": (PPCE, "grass", dict(ramp="barnaclebud", contrast=1.1), "cross"),
+    "floodwrack": (PPCE, "grass", dict(ramp="floodwrack", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
     "fulgurite": (PPCE, "grass", dict(ramp="fulgurite", contrast=1.1), "cross"),
@@ -4055,6 +4063,21 @@ def _draw_barnaclebud(r):
     for x, y in ((5, 6), (6, 5), (7, 6), (4, 6), (8, 6), (11, 8), (10, 8), (12, 8)):   # the tallest cone's fronds, half out
         _pp(im, r, x, y, 0.95)
     return im
+def _draw_floodwrack(r):
+    """Floodwrack: broad strap leaves combed one way, low over the ground, from a knot of dark hooked roots."""
+    im = _plant_canvas()
+    leaves = ((2, 14, 2), (3, 14, 6), (4, 15, 10), (1, 15, 13), (5, 14, 4), (6, 15, 8))
+    for i, (bx, by, tip_y) in enumerate(leaves):              # each leaf sweeps right, its tip lifted in the flow
+        ln = 13 - bx // 2
+        for t in range(ln + 1):
+            f = t / ln
+            x = bx + t; y = round(by + (tip_y - by) * f ** 1.4)
+            for dy in ((0, 1) if 0.2 < f < 0.8 else (0,)):     # a strap: wide in the middle, narrow at base and tip
+                if 0 <= x < 16 and y + dy < 16:
+                    _pp(im, r, x, y + dy, 0.3 + 0.6 * f - 0.2 * (i % 2) - 0.12 * dy)
+    for x in range(1, 7):                                     # hooked roots
+        _pp(im, r, x, 15, 0.04 + 0.04 * (x % 2))
+    return im
 def _draw_stonefist(r):
     """Stonefist: a low shut bulb of overlapping shell plates, the seams between them a pale ochre line."""
     im = _plant_canvas()
@@ -4165,7 +4188,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

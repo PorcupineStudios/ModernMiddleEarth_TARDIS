@@ -1,0 +1,27 @@
+# Floodwrack (pass 116) close up on a chasm floor of tuff between walls.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 2000 210 2000
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 5000
+/weather clear
+wait 200
+/fill 1992 199 1992 2008 199 2008 minecraft:tuff
+/fill 1992 200 1992 2008 206 2008 minecraft:air
+/fill 1993 200 1990 1994 206 2010 minecraft:terracotta
+/fill 2006 200 1990 2007 206 2010 minecraft:terracotta
+/setblock 1998 200 2000 stormlight_archive:floodwrack
+/setblock 1999 200 2000 stormlight_archive:floodwrack
+/setblock 2000 200 2001 stormlight_archive:floodwrack
+/setblock 2001 200 2000 stormlight_archive:floodwrack
+/setblock 1999 200 2002 stormlight_archive:floodwrack
+/setblock 2002 200 2002 stormlight_archive:floodwrack
+/setblock 2000 200 2003 stormlight_archive:floodwrack
+/setblock 1997 200 2002 stormlight_archive:floodwrack
+/tp @s 2000 202.2 1995 0 35
+wait 80
+shot kr_floodwrack_close
+quit

@@ -170,3 +170,11 @@ portraits. Thaylen peaks had been shot at night, which is fixed: the portrait de
 hinge thickets had been shot in dark rain and are now fixed too. The ochre reefs view had sat at the map's edge; it now
 stands at (-209040, -23024). The Rira lily fens still show rain, because Rira's local weather model is wet there and
 `/weather clear` doesn't stop it.
+
+## Pass 116 (2026-12-22): floodwrack on the chasm floors
+- Canon: the Shattered Plains' chasms flood in every highstorm, and their floors are thick with growth the floods feed
+  (TWoK, the bridge crews' chasm duty). The plant itself is ours.
+- `floodwrack`: a low mat of strap leaves combed one way, hooked into the rock by dark roots, so a flood lays it flat
+  instead of tearing it out. On the chasm floors only (`floodwrack`, 4 patches a chunk, `FLOODWRACK_BIOMES`).
+- Texture drawn by the export (`_draw_floodwrack`), recoloured over Pixel Perfection CE grass (CC BY-SA).
+- GameTest `floodwrackMatsTheChasmFloor`. Close-up: regions/kr_floodwrack_close_b.jpg (devscripts/floodwrack_shots.txt).

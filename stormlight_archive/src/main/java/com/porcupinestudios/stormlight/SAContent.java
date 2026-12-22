@@ -311,6 +311,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> BARNACLEBUD = BLOCKS.registerBlock("barnaclebud", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
+     *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
+    public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_GREEN).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<RockPlantBlock> STONEFIST = BLOCKS.registerBlock("stonefist", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_GRAY).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.DECORATED_POT).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
@@ -626,6 +631,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(RIMEKNOT);
         ITEMS.registerSimpleBlockItem(RUSTCUP);
         ITEMS.registerSimpleBlockItem(BARNACLEBUD);
+        ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
         ITEMS.registerSimpleBlockItem(STORMLICHEN);
