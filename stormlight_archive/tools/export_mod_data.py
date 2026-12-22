@@ -354,6 +354,10 @@ VARIANTS = {
     # the surface, rockbuds and vinebuds only
     "rira_ore_hills": {"parent": "rira_woods", "weight": 18, "tint": (6, -2, -8),
                        "swap": {"sunken_groves": None, "sinkwood_dry": None, "minecraft:patch_waterlily": None}, "add": ["rira_ore_seams", "rira_tuff_tors"]},
+    # pass 140: Rira's mine country (canon: Rira farms, fishes and mines, Fandom/Coppermind: Rira; a belt of mine
+    # heads close together is ours): mine heads in one chunk in six (not tied to the mining district), spoil-grey gravel, the hollows and lilies gone
+    "rira_mine_country": {"parent": "rira_woods", "weight": 16, "tint": (0, -6, -4),
+                          "swap": {"rira_mines": "rira_mines_often", "sunken_groves": None, "minecraft:patch_waterlily": None}},
     "rira_lily_fens": {"parent": "rira_woods", "weight": 25, "tint": (-8, 6, -4),
                        "swap": {"sinkwood_dry": None, "minecraft:patch_waterlily": "lilies_thick"}},
     # the Kharbranth coast's bellbloom ledges (bellblooms are ours, named for the City of Bells): bellblooms and garden
@@ -606,6 +610,7 @@ VARIANT_PATCH = {
     "herdaz_moss_crags": ("granite", 0.35),
     "thaylen_vine_ledges": ("mossy_cobblestone", 0.2),
     "steen_town_country": ("dirt_path", 0.12),
+    "rira_mine_country": ("gravel", 0.3),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2710,6 +2715,9 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    # the base mines only near Rira's mining district; mine country carries its own mines wherever it lies
+    "rira_mines_often": placed("rira_mines_often", "rira_mines", [{"type": "minecraft:rarity_filter", "chance": 6},
+        {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": "minecraft:biome"}]),
     "steen_towns_often": retuned("steen_towns_often", "steen_towns", chance=14),
     "vinebuds_ledges": retuned("vinebuds_ledges", "vinebuds_sparse", type="minecraft:count", count=5),
     "granite_moss_thick": retuned("granite_moss_thick", "granite_moss", type="minecraft:count", count=3),

@@ -43,9 +43,9 @@ wait 520
 /execute positioned -38873 100 15844 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_scree
-/tp @s -51996 220 -12484
+/tp @s -51746 220 -12484
 wait 520
-/execute positioned -51996 100 -12484 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -51746 100 -12484 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_rira_lavis_fields
 /tp @s -60078 220 -5492
@@ -138,9 +138,9 @@ wait 520
 /execute positioned -61328 100 12304 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_makabak_rockbud_farmland
-/tp @s -48272 220 -12528
+/tp @s -50772 220 -13278
 wait 520
-/execute positioned -48272 100 -12528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -50772 100 -13278 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_rira_ore_hills
 /tp @s -55952 220 20752
@@ -293,4 +293,9 @@ wait 520
 /execute positioned -66800 100 15000 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_town_country
+/tp @s -51000 220 -13050
+wait 520
+/execute positioned -51000 100 -13050 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_rira_mine_country
 quit

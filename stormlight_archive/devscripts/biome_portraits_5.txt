@@ -23,14 +23,14 @@ wait 520
 /execute positioned -31542 100 -11282 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_tidecup_flats
-/tp @s -50806 220 -11602
+/tp @s -50306 220 -13352
 wait 520
-/execute positioned -50806 100 -11602 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -50306 100 -13352 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_rira_lily_fens
-/tp @s -49868 220 -12352
+/tp @s -52118 220 -12352
 wait 520
-/execute positioned -49868 100 -12352 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -52118 100 -12352 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_rira_woods
 /tp @s 94131 220 -47296

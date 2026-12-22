@@ -56,3 +56,11 @@ lake, mountains and mines are map work for later; Tidereaders belong to Iri, not
   breaking the ground (`rira_ore_seams`, placed on the solid-ground heightmap so plants don't block them), two tuff
   tors a chunk (`rira_tuff_tors`), tuff over 25% of the ground. Seams alone didn't show from above, so the tors were
   added. Portrait: regions/kr_biome_rira_ore_hills_s.jpg; close-up kr_rira_ore_close_s.jpg.
+
+## Sub-biome: Rira mine country (pass 140, 2026-12-22)
+- Canon: Rira farms, fishes and mines (Fandom/Coppermind: Rira). A belt of mine heads close together is ours.
+- `rira_mine_country` (weight 16): mine heads in about one chunk in six (`rira_mines_often`, which drops the base
+  mines' tie to the mining district near -41800, -10400 so the sub-biome has mines wherever it lies), gravel over
+  30%, no flooded hollows or lilies. Portrait: regions/kr_biome_rira_mine_country_s.jpg (first try at one chunk in
+  three crowded the ground).
+- All four other Rira portraits (the parent's included) had moved out of their biomes; all moved and re-shot.
