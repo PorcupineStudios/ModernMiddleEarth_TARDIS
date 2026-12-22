@@ -435,6 +435,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:azir_walled_farms",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:azir_truthberry_scrub",
             "weight": 20
           }

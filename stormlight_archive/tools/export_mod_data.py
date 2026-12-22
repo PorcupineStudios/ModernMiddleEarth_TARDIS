@@ -407,6 +407,11 @@ VARIANTS = {
     "azir_wind_pavement": {"parent": "azir_scrubland", "weight": 20, "tint": (14, 10, 4),
                            "swap": {"azish_scrub": None, "truthberries": None, "azish_boulders": "azish_boulders_thick"},
                            "add": ["stonefists"]},
+    # pass 134: Azir's walled farms (canon: lavis is Roshar's common grain, and Azir is a land of officials and records,
+    # where the storms are weaker in the west; walled plots of lavis between the cities are ours): lavis farms in most
+    # chunks behind walls of Azish stone, scrub thinned, no truthberries
+    "azir_walled_farms": {"parent": "azir_scrubland", "weight": 16, "tint": (4, 10, -2),
+                          "swap": {"truthberries": None, "azish_scrub": None}, "add": ["lavis_farms_azir"]},
     "azir_truthberry_scrub": {"parent": "azir_scrubland", "weight": 20, "tint": (-6, 6, -4),
                               "swap": {"truthberries": "truthberries_thick", "azish_scrub": "azish_scrub_thick"}},
     # Emul's runoff flats (after Sesemalex Dar's troughs and drainage cracks, canon TWoK 55; the flats are ours): drain
@@ -577,6 +582,7 @@ VARIANT_PATCH = {
     "natanatan_prickletac_scrub": ("tuff", 0.35),
     "jah_keved_quarry_hills": ("calcite", 0.2),
     "marat_crem_pans": ("clay", 0.35),
+    "azir_walled_farms": ("coarse_dirt", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2726,6 +2732,12 @@ F.update({
         "wall": state("minecraft:sandstone"), "min_width": 11, "max_width": 17, "min_length": 16, "max_length": 26,
         "row_spacing": 2, "harvested": 0.25}},
         [{"type": "minecraft:rarity_filter", "chance": 4}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
+    "lavis_farms_azir": feature("lavis_farms_azir", {"type": f"{NS}:lavis_farm", "config": {
+        "polyp": state(f"{NS}:lavis_polyp", {"waterlogged": "false"}), "bed": state(f"{NS}:dried_crem"),
+        "wall": state(f"{NS}:azish_stone"), "min_width": 11, "max_width": 17, "min_length": 16, "max_length": 26,
+        "row_spacing": 2, "harvested": 0.2}},
+        [{"type": "minecraft:rarity_filter", "chance": 3}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
     "babath_snails_thick": retuned("babath_snails_thick", "babath_snails", chance=1),
     "babath_bog_pools": retuned("babath_bog_pools", "iri_ponds", chance=1),

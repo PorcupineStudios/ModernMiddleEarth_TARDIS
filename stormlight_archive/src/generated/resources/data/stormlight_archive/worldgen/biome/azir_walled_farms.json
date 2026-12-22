@@ -1,0 +1,61 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.2,
+  "downfall": 0.2,
+  "effects": {
+    "fog_color": 12898006,
+    "sky_color": 8038614,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 10722382,
+    "foliage_color": 10722382
+  },
+  "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:rat",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:azish_boulders"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stonegrass_sparse",
+      "stormlight_archive:lee_vines",
+      "stormlight_archive:yeddaw",
+      "stormlight_archive:sesemalex_dar",
+      "stormlight_archive:azimir",
+      "stormlight_archive:lavis_farms_azir"
+    ],
+    []
+  ]
+}

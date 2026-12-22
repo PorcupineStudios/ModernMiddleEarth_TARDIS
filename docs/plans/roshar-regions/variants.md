@@ -178,3 +178,10 @@ stands at (-209040, -23024). The Rira lily fens still show rain, because Rira's 
   instead of tearing it out. On the chasm floors only (`floodwrack`, 4 patches a chunk, `FLOODWRACK_BIOMES`).
 - Texture drawn by the export (`_draw_floodwrack`), recoloured over Pixel Perfection CE grass (CC BY-SA).
 - GameTest `floodwrackMatsTheChasmFloor`. Close-up: regions/kr_floodwrack_close_b.jpg (devscripts/floodwrack_shots.txt).
+
+## Sub-biome: Azir walled farms (pass 134, 2026-12-22)
+- Canon: lavis is Roshar's common grain, Azir is a land of officials and records, and the storms weaken westward.
+  Walled lavis plots between the cities are ours.
+- `azir_walled_farms` (weight 16): lavis farms in most chunks (`lavis_farms_azir`, chance 3) walled in Azish stone;
+  no scrub or truthberries; coarse dirt over 20%. Portrait: regions/kr_biome_azir_walled_farms_s.jpg.
+- The scrubland's, brittle flats' and wind pavement's portraits had moved out of their biomes; all moved and re-shot.
