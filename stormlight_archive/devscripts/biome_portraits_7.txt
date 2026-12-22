@@ -93,4 +93,9 @@ wait 520
 /execute positioned -12432 100 -496 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_herdaz_broken_fields
+/tp @s -58000 220 -8176
+wait 520
+/execute positioned -58000 100 -8176 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_iri_frill_gardens
 quit

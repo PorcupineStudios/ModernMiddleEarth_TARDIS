@@ -331,6 +331,10 @@
             "weight": 30
           },
           {
+            "biome": "stormlight_archive:iri_frill_gardens",
+            "weight": 20
+          },
+          {
             "biome": "stormlight_archive:iri_dripgrass_fens",
             "weight": 20
           }

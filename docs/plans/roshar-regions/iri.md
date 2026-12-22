@@ -84,3 +84,10 @@ Where Iri's golden ground meets water, sea or pond, it breaks down into strands 
 random patches within 3 blocks of water, mostly gravel and sand). They read at the water's edge up close, not from
 portrait height. GameTest `iriStrandsLineTheWater`. Close shot:
 /mnt/project-files/stormlight/regions/kr_iri_strand_close_t.jpg.
+
+## Frill gardens (pass 102, 2026-12-22)
+`iri_frill_gardens` is Iri's third sub-biome. Frillbloom and fingermoss are canon Rosharan plants (TWoK 49, 57); growing
+them as gardens in Iri is ours, for a warm land. There is no goldgrass. Orange frillbloom fans and violet fingermoss
+grow thick (`frillbloom_thick`, `fingermoss_thick`, shared with the Thaylen moss downs). Pale smooth sandstone covers
+35% of the ground. Portrait at (-58000, -8176), added to devscripts/biome_portraits_7.txt:
+/mnt/project-files/stormlight/regions/kr_biome_iri_frill_gardens_s.jpg.

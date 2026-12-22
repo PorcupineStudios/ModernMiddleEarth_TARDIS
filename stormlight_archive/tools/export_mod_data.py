@@ -142,6 +142,10 @@ VARIANTS = {
                               "swap": {"goldgrass_swathes": "goldgrass_prairie", "iri_ponds": None}},
     # Iri's dripgrass fens (Stormlight RPG sourcebook: Lake Iri, on the Rira border, is harvested for
     # dripgrass; fens across Iri's plains are our guess): pond after pond
+    # pass 102: Iri's frill gardens (frillbloom and fingermoss are canon Rosharan plants, TWoK 49 and 57; gardens of them
+    # in Iri are ours, for a warm land): no goldgrass, frillbloom fans and fingermoss thick on pale stone
+    "iri_frill_gardens": {"parent": "iri_plains", "weight": 20, "tint": (10, -2, 8),
+                          "swap": {"goldgrass_swathes": None, "fingermoss": "fingermoss_thick", "frillbloom": "frillbloom_thick"}},
     "iri_dripgrass_fens": {"parent": "iri_plains", "weight": 20, "tint": (-16, 0, 8), "swap": {"iri_ponds": "iri_fens"}},
     # Marat's grain sea (the grain and the steppe are both our guesses: canon says little of Marat): grain field after grain field
     "marat_grain_sea": {"parent": "marat_steppe", "weight": 30, "tint": (14, 10, -6), "swap": {"grain_fields": "grain_sea"}},
@@ -407,7 +411,7 @@ VARIANT_PATCH = {
     "frostlands_ice_pans": ("packed_ice", 0.3), "jah_keved_vine_highlands": (f"{NS}:rock_moss", 0.35),
     "natanatan_desolate_plains": (f"{NS}:hardened_crem", 0.35),
     "thaylen_rime_heath": ("calcite", 0.3), "reshi_frond_jungle": (f"{NS}:rock_moss", 0.3),
-    "herdaz_broken_fields": ("coarse_dirt", 0.35),
+    "herdaz_broken_fields": ("coarse_dirt", 0.35), "iri_frill_gardens": ("smooth_sandstone", 0.35),
     "misted_mist_dells": (f"{NS}:rock_moss", 0.4), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
