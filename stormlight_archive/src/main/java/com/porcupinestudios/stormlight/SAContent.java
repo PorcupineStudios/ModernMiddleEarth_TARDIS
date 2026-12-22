@@ -326,6 +326,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> BOLTCRESS = BLOCKS.registerBlock("boltcress", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Cremwort (ours; docs/plans/roshar-regions/highlands.md, Marat): a squat knob of thick leaves on the Marat crem pans
+     *  that lets the crem the storms drop set over it into a shell, leaving only green slits open on top. */
+    public static final DeferredBlock<RockPlantBlock> CREMWORT = BLOCKS.registerBlock("cremwort", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -649,6 +654,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(SHELLCAP);
         ITEMS.registerSimpleBlockItem(CLASPROOT);
         ITEMS.registerSimpleBlockItem(BOLTCRESS);
+        ITEMS.registerSimpleBlockItem(CREMWORT);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

@@ -123,3 +123,6 @@ ground. Portrait at (-40080, 19984), added to devscripts/biome_portraits_7.txt:
   ten drifts a chunk) over clay (35% of the ground); no grain, tors or brushgrass swathes.
   Portrait: regions/kr_biome_marat_crem_pans_s.jpg.
 - The grain sea's, tor fields' and brush flats' portraits had moved out of their biomes; all moved back and re-shot.
+
+## Cremwort (pass 161, ours)
+A storm-proof plant for the Marat crem pans: a squat knob of thick leaves that lets the crem the storms drop set over it into a pale shell, with only green slits open on top to breathe. Patches of 40 tries, five a chunk, on clay. Block stormlight_archive:cremwort (RockPlantBlock), drawn texture, GameTest cremwortsCrustOnCremPans. Close-up: /mnt/project-files/stormlight/regions/kr_cremwort_close_b.jpg

@@ -191,7 +191,7 @@ VARIANTS = {
     # water stands): broad shallow hollows where the storm water dries off and leaves crem over clay; no grain or tors,
     # brushgrass only at the edges
     "marat_crem_pans": {"parent": "marat_steppe", "weight": 16, "tint": (10, 6, 4),
-                        "swap": {"grain_fields": None, "marat_tors": None, "brushgrass_swathes": None}, "add": ["crem_drifts_marat"]},
+                        "swap": {"grain_fields": None, "marat_tors": None, "brushgrass_swathes": None}, "add": ["crem_drifts_marat", "cremworts"]},
     "marat_tor_fields": {"parent": "marat_steppe", "weight": 20, "ground": ("tuff", 0.3, 0.1, None), "tint": (-12, -10, -6),
                          "swap": {"marat_tors": "marat_tor_clusters", "grain_fields": None}},
     # Thaylen mastwood forest (mastwood is ours, for the Thaylen shipwrights; Thaylenah's woods are our guess)
@@ -2533,6 +2533,9 @@ BARNACLEBUD = state(f"{NS}:barnaclebud")
 # pass 116: floodwrack (ours) on the Plains' chasm floors: strap leaves hooked into the rock that lie flat in the floods
 FLOODWRACK = state(f"{NS}:floodwrack")
 F["floodwrack"] = feature("floodwrack", patch(simple(FLOODWRACK), 48, 6, FLOODWRACK), on_surface(4))
+# pass 161: cremwort (ours) on the Marat crem pans: a squat knob that lets the crem set over it into a shell
+CREMWORT = state(f"{NS}:cremwort")
+F["cremworts"] = feature("cremworts", patch(simple(CREMWORT), 40, 6, CREMWORT), on_surface(5))
 # pass 141: boltcress (ours) on the Storm Barrens' fulgurite flats: blue-grey strap leaves pressed flat, combed downwind
 BOLTCRESS = state(f"{NS}:boltcress")
 F["boltcress"] = feature("boltcress", patch(simple(BOLTCRESS), 40, 6, BOLTCRESS), on_surface(5))
@@ -3520,6 +3523,7 @@ RAMPS = {
     "shellcap": [(52, 30, 20), (160, 92, 48), (232, 176, 112)],
     "clasproot": [(28, 38, 30), (88, 112, 80), (176, 196, 140)],
     "boltcress": [(26, 34, 52), (96, 120, 150), (196, 214, 232)],
+    "cremwort": [(70, 84, 48), (176, 160, 128), (226, 214, 188)],
     "floodwrack": [(30, 40, 26), (92, 112, 60), (170, 178, 112)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
@@ -3757,6 +3761,7 @@ THIRD_PARTY = {
     "shellcap": (PPCE, "grass", dict(ramp="shellcap", contrast=1.1), "cross"),
     "clasproot": (PPCE, "grass", dict(ramp="clasproot", contrast=1.1), "cross"),
     "boltcress": (PPCE, "grass", dict(ramp="boltcress", contrast=1.1), "cross"),
+    "cremwort": (PPCE, "grass", dict(ramp="cremwort", contrast=1.1), "cross"),
     "floodwrack": (PPCE, "grass", dict(ramp="floodwrack", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
@@ -4375,6 +4380,20 @@ def _draw_boltcress(r):
     for x in (1, 2, 3):
         _pp(im, r, x, 15, 0.05)
     return im
+def _draw_cremwort(r):
+    """Cremwort: a squat knob crusted over with pale crem, lumpy at the edges where the crust has built up, three dark
+    green slits open on top where the leaves still breathe."""
+    im = _plant_canvas()
+    for y in range(8, 16):                                # the knob: round-shouldered, wider at the foot
+        half = 6 - max(0, 11 - y)
+        for x in range(8 - half, 8 + half):
+            if 0 <= x < 16:
+                _pp(im, r, x, y, 0.62 + 0.25 * (15 - y) / 7 + 0.1 * (((x * 7 + y * 3) % 5) == 0))
+    for x in (2, 13, 4, 11):                              # crust lumps at the foot
+        _pp(im, r, x, 15, 0.55)
+    for x0 in (5, 8, 10):                                 # the green slits on top
+        _pp(im, r, x0, 8, 0.05); _pp(im, r, x0, 9, 0.12)
+    return im
 def _draw_clasproot(r):
     """Clasproot: seen from the side, a low flat dome hugging the ground, darker rim roots splayed at its edge, a ring of
     pale buds on top."""
@@ -4531,7 +4550,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))
