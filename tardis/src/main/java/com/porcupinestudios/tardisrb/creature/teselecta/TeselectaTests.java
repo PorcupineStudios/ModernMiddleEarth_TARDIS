@@ -113,26 +113,28 @@ public final class TeselectaTests {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 60)
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 900)
     public static void beamGivesThemHell(GameTestHelper helper) {
         Teselecta m = machine(helper, 1, 1);
+        keepGoing(helper.getLevel(), m.blockPosition());
         Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 2, 4));
-        float health = zombie.getHealth();
         helper.onEachTick(() -> {
             if (zombie.isAlive()) {
                 m.beam(zombie);
             }
         });
-        helper.runAfterDelay(25, () -> {
-            helper.assertTrue(zombie.getHealth() < health, "it burns");
+        // however long the chunks take to start ticking
+        helper.succeedWhen(() -> {
+            helper.assertTrue(zombie.getLastDamageSource() != null
+                    && zombie.getLastDamageSource().getDirectEntity() == m, "it burns");
             helper.assertTrue(m.power() < TeselectaTuning.get().power().max(), "and drains the machine");
-            helper.succeed();
         });
     }
 
-    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 200)
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 900)
     public static void miniaturisesIntoItsInside(GameTestHelper helper) {
         Teselecta m = machine(helper, 1, 1);
+        keepGoing(helper.getLevel(), m.blockPosition());
         Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
         var id = pig.getUUID();
         m.miniaturise(pig, null);
@@ -145,9 +147,10 @@ public final class TeselectaTests {
         });
     }
 
-    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 120)
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 900)
     public static void pilotSeesThroughItsEyesAndIsSafe(GameTestHelper helper) {
         Teselecta m = machine(helper, 2, 2);
+        keepGoing(helper.getLevel(), m.blockPosition());
         ServerPlayer p = player(helper, 3, 3);
         helper.assertTrue(m.mobInteract(p, InteractionHand.MAIN_HAND)
                 == net.minecraft.world.InteractionResult.PASS && !m.isVehicle(), "a stranger can't get in");
@@ -159,15 +162,14 @@ public final class TeselectaTests {
         Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 2, 4));
         zombie.setTarget(p);
         helper.assertTrue(zombie.getTarget() == null, "nobody can see the pilot");
-        helper.runAfterDelay(70, () -> { // past a new player's three safe seconds
-            float hull = m.getHealth();
+        float hull = m.getHealth();
+        helper.succeedWhen(() -> { // the first blow to land, once a new player's three safe seconds are over
             p.hurt(helper.getLevel().damageSources().mobAttack(zombie), 12);
             helper.assertTrue(p.getHealth() == p.getMaxHealth() && m.getHealth() < hull,
                     "the hull takes the blow: " + p.getHealth() + ", " + hull + " to " + m.getHealth());
             m.shutDown();
             helper.assertFalse(p.isPassenger(), "a dead machine lets its pilot out");
             goHome(p);
-            helper.succeed();
         });
     }
 
@@ -330,7 +332,7 @@ public final class TeselectaTests {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 400)
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 900)
     public static void crewWalkToTheirPosts(GameTestHelper helper) {
         Teselecta m = machine(helper, 2, 2);
         m.setCrew(Teselecta.Crew.JUSTICE);
