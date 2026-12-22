@@ -167,6 +167,17 @@ public final class Illumination {
         }
     }
 
+    /** Lets a Lightweaver's doubles and false walls in this world go. */
+    static void dispel(ServerPlayer player, SurgeState s) {
+        s.decoys.forEach(d -> {
+            if (!d.isRemoved() && d.level() instanceof ServerLevel level) {
+                d.fade(level);
+            }
+        });
+        s.decoys.clear();
+        SurgeFields.end(player.serverLevel(), f -> f.kind() == SurgeField.Kind.WALL && player.getUUID().equals(f.owner()));
+    }
+
     /** What a Truthwatcher's sight finds round them. */
     static SurgeNet.Seen look(ServerPlayer player, SurgeTier t) {
         ServerLevel level = player.serverLevel();

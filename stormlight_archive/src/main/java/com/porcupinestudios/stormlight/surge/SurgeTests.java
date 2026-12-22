@@ -420,7 +420,8 @@ public final class SurgeTests {
         helper.assertBlockPresent(Blocks.AIR, new BlockPos(5, 2, 5));
         z.setTarget(p);
         helper.assertTrue(z.getTarget() == null, "it can't pick out who it can't see");
-        SurgeFields.end(helper.getLevel(), f -> f.owner().equals(p.getUUID()));
+        Illumination.dispel(p, Surges.state(p));
+        helper.assertFalse(Illumination.hidden(helper.getLevel(), z, p), "the wall was let go");
         helper.assertTrue(use(p, Surge.ILLUMINATION, "decoy"), "a double");
         LightDecoy d = Surges.state(p).decoys.get(0);
         d.moveTo(d.getX() + 2, d.getY(), d.getZ());

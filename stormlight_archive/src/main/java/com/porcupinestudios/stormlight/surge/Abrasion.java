@@ -97,7 +97,7 @@ public final class Abrasion {
     /** One tick of slick ground under one creature: it glides on where it was going, and now and then falls. */
     static void slip(ServerLevel level, Entity e, SurgeField f) {
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(f.owner());
-        if (!(e instanceof LivingEntity mob) || !e.onGround() || e.getUUID().equals(f.owner())
+        if (!(e instanceof LivingEntity mob) || e instanceof LightDecoy || !e.onGround() || e.getUUID().equals(f.owner())
                 || owner != null && Surges.ally(owner, e) || Adhesion.grip(e) == Adhesion.Grip.RIPS_FREE
                 || e instanceof ServerPlayer p && (Surges.state(p).sliding || p.isCreative())) {
             return;

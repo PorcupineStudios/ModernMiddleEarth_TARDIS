@@ -17,7 +17,7 @@ Transportation, Cohesion, Tension.
 
 ## Controls (Options > Controls > Stormlight Archive)
 R and C use the order's first and second Surge; B changes the first's mode (sneaking: the second's; or hold B and
-scroll); X lets everything go.
+scroll); X lets everything go, doubles and false walls too.
 
 ## What each does
 | Surge | Modes | Tiers |

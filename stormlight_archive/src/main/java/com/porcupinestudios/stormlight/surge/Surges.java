@@ -164,6 +164,7 @@ public final class Surges {
         SurgeState s = state(player);
         if (index == SurgeNet.Use.STOP) {
             stop(player, s);
+            Illumination.dispel(player, s);
             return;
         }
         SurgeState.Slot slot = s.slot(index);
