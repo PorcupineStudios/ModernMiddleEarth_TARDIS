@@ -90,7 +90,8 @@ the size, e.g. `getSpiderScaleAmount`), `hide` (below).
   banking or a climber on a wall.
 - `RigHost.rigAutoHide()` false + `RigDriver.setHidden(bool)`: hide on cue instead of when idle. `hide.palette`: block
   ids picked by a hand-written cell's 4th number (1-based; 0 or none = `block`).
-- `RigRenderer.draw(..., glow, ...)`: a second, full-bright pass with a glow texture (eyes).
+- `RigRenderer.draw(..., glow, ...)`: a second, full-bright pass with a glow texture (eyes). `glowStrength` (0 to 1)
+  dims it, for a glow that comes and goes (a shalebuck's hem).
 
 ## Hiding as blocks (stone giants)
 `hide`: `block` (default stone), `wake` (6), `settle` (100 ticks), `ticks` (40, the whole change), `drop` (model px

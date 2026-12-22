@@ -3,11 +3,13 @@ package com.porcupinestudios.stormlight.command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.porcupinestudios.stormlight.SAConfig;
+import com.porcupinestudios.stormlight.entity.fauna.ShalebuckHerd;
 import com.porcupinestudios.stormlight.world.Realms;
 import com.porcupinestudios.stormlight.world.RosharMap;
 import com.porcupinestudios.stormlight.world.ShadesmarMap;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +20,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * {@code /stormlight realm}: cross between Roshar and Shadesmar at the matching place (until perpendicularities and
  * Oathgates exist). {@code /stormlight where}: the map position and biome under you. {@code /stormlight lee [show|rebuild]}:
- * the storm shadow map where you stand.
+ * the storm shadow map where you stand. {@code /stormlight herd [tame|go <to>]}: the nearest shalebuck herd.
  */
 public final class StormlightCommand {
     private StormlightCommand() {
@@ -30,6 +32,10 @@ public final class StormlightCommand {
                         .requires(s -> s.hasPermission(SAConfig.REALM_COMMAND_LEVEL.get()))
                         .executes(StormlightCommand::realm))
                 .then(Commands.literal("where").executes(StormlightCommand::where))
+                .then(Commands.literal("herd").requires(s -> s.hasPermission(2)).executes(StormlightCommand::herd)
+                        .then(Commands.literal("tame").executes(StormlightCommand::tameHerd))
+                        .then(Commands.literal("go").then(Commands.argument("to", Vec3Argument.vec3())
+                                .executes(StormlightCommand::driveHerd))))
                 .then(Commands.literal("lee").executes(StormlightCommand::lee)
                         .then(Commands.literal("show").requires(s -> s.hasPermission(2))
                                 .executes(c -> showLee(c, 12))
@@ -56,6 +62,41 @@ public final class StormlightCommand {
             ctx.getSource().sendFailure(Component.translatable("commands.stormlight_archive.realm.failed"));
             return 0;
         }
+        return 1;
+    }
+
+    /** {@code /stormlight herd}: how the nearest shalebuck herd is (entity/fauna/ShalebuckHerd). */
+    private static int herd(CommandContext<CommandSourceStack> ctx) {
+        ShalebuckHerd h = ShalebuckHerd.nearest(ctx.getSource().getLevel(), ctx.getSource().getPosition());
+        if (h == null) {
+            ctx.getSource().sendFailure(Component.translatable("commands.stormlight_archive.herd.none"));
+            return 0;
+        }
+        String text = String.format("%d shalebucks at %s · %s · %s · storms %d · wary %.2f · locked %d · spread %.1f",
+                h.members().size(), net.minecraft.core.BlockPos.containing(h.middle()).toShortString(), h.state(),
+                h.tame() ? "tame" : "wild", h.storms(), h.wariness(), h.lockedTogether(), h.spread());
+        ctx.getSource().sendSuccess(() -> Component.literal(text), false);
+        return h.members().size();
+    }
+
+    private static int tameHerd(CommandContext<CommandSourceStack> ctx) {
+        ShalebuckHerd h = ShalebuckHerd.nearest(ctx.getSource().getLevel(), ctx.getSource().getPosition());
+        if (h == null) {
+            ctx.getSource().sendFailure(Component.translatable("commands.stormlight_archive.herd.none"));
+            return 0;
+        }
+        h.setTame(true);
+        return 1;
+    }
+
+    /** {@code /stormlight herd go <to>}: sends the nearest herd there, after anywhere else it was sent. */
+    private static int driveHerd(CommandContext<CommandSourceStack> ctx) {
+        ShalebuckHerd h = ShalebuckHerd.nearest(ctx.getSource().getLevel(), ctx.getSource().getPosition());
+        if (h == null) {
+            ctx.getSource().sendFailure(Component.translatable("commands.stormlight_archive.herd.none"));
+            return 0;
+        }
+        h.drive(java.util.List.of(Vec3Argument.getVec3(ctx, "to")));
         return 1;
     }
 

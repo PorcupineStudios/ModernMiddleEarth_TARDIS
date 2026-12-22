@@ -1,0 +1,614 @@
+# A shalebuck herd crossing an obstacle course together (docs/plans/roshar-fauna.md, Shalebucks): a gap in a wall, a
+# boulder field, a stepped hill, a chasm with a narrow bridge, a ford, and two staggered walls. Films course_<n>_<frame>.
+# Stage 60 wide over Kholinar at y 199; the herd starts at x 6 and is sent along +x.
+wait 200
+/gamemode creative
+/execute in stormlight_archive:roshar run tp @s 50 215 20
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/gamerule doWeatherCycle false
+/weather clear
+/time set 3500
+wait 60
+/forceload add -32 -32 160 80
+wait 200
+/fill -30 193 -24 -1 199 64 minecraft:stone
+/fill -30 200 -24 -1 211 64 minecraft:air
+/fill 0 193 -24 29 199 64 minecraft:stone
+/fill 0 200 -24 29 211 64 minecraft:air
+/fill 30 193 -24 59 199 64 minecraft:stone
+/fill 30 200 -24 59 211 64 minecraft:air
+/fill 60 193 -24 89 199 64 minecraft:stone
+/fill 60 200 -24 89 211 64 minecraft:air
+/fill 90 193 -24 119 199 64 minecraft:stone
+/fill 90 200 -24 119 211 64 minecraft:air
+/fill 120 193 -24 149 199 64 minecraft:stone
+/fill 120 200 -24 149 211 64 minecraft:air
+/fill 150 193 -24 179 199 64 minecraft:stone
+/fill 150 200 -24 179 211 64 minecraft:air
+wait 20
+/fill 32 199 16 33 199 20 minecraft:moss_block
+/fill 11 199 -11 12 199 -10 minecraft:moss_block
+/fill 112 199 15 113 199 17 minecraft:andesite
+/fill 109 199 24 112 199 26 minecraft:andesite
+/fill 39 199 5 40 199 8 minecraft:moss_block
+/fill 21 199 -1 24 199 2 minecraft:moss_block
+/fill -6 199 55 -3 199 59 minecraft:andesite
+/fill 35 199 0 37 199 4 minecraft:moss_block
+/fill -6 199 48 -3 199 49 minecraft:moss_block
+/fill 118 199 17 123 199 19 minecraft:moss_block
+/fill 80 199 54 83 199 58 minecraft:moss_block
+/fill 13 199 7 16 199 10 minecraft:andesite
+/fill -8 199 -17 -4 199 -14 minecraft:andesite
+/fill 108 199 38 111 199 40 minecraft:tuff
+/fill -11 199 30 -9 199 34 minecraft:moss_block
+/fill 19 199 23 23 199 26 minecraft:andesite
+/fill 22 199 19 23 199 20 minecraft:tuff
+/fill 43 199 52 48 199 54 minecraft:andesite
+/fill 56 199 0 59 199 4 minecraft:andesite
+/fill -18 199 23 -17 199 26 minecraft:moss_block
+/fill -24 199 19 -21 199 22 minecraft:tuff
+/fill 138 199 30 143 199 31 minecraft:moss_block
+/fill 130 199 2 134 199 5 minecraft:tuff
+/fill 36 199 26 41 199 28 minecraft:moss_block
+/fill 118 199 -21 121 199 -20 minecraft:moss_block
+/fill 15 199 24 18 199 27 minecraft:andesite
+/fill -4 199 34 -2 199 38 minecraft:tuff
+/fill 1 199 -15 2 199 -14 minecraft:tuff
+/fill 124 199 -3 129 199 -2 minecraft:andesite
+/fill 97 199 52 99 199 55 minecraft:andesite
+/fill 3 199 45 6 199 49 minecraft:tuff
+/fill 94 199 3 96 199 7 minecraft:moss_block
+/fill 97 199 -18 99 199 -14 minecraft:moss_block
+/fill 35 199 32 37 199 36 minecraft:tuff
+/fill -20 199 -18 -17 199 -15 minecraft:tuff
+/fill 106 199 4 108 199 8 minecraft:moss_block
+/fill 8 199 19 9 199 22 minecraft:andesite
+/fill 1 199 50 5 199 51 minecraft:moss_block
+/fill 71 199 -11 75 199 -9 minecraft:andesite
+/fill 14 199 21 17 199 25 minecraft:moss_block
+/fill 79 199 45 81 199 48 minecraft:moss_block
+/fill 72 199 41 73 199 44 minecraft:tuff
+/fill -17 199 28 -12 199 30 minecraft:moss_block
+/fill 142 199 -15 144 199 -11 minecraft:andesite
+/fill 92 199 29 96 199 31 minecraft:andesite
+/fill 26 199 -2 27 199 1 minecraft:andesite
+/fill 73 199 26 75 199 27 minecraft:tuff
+/fill 13 199 55 16 199 59 minecraft:andesite
+/fill 84 199 -19 85 199 -18 minecraft:andesite
+/fill 0 199 40 5 199 43 minecraft:andesite
+/fill 7 199 -17 10 199 -16 minecraft:andesite
+/fill -26 199 16 -23 199 17 minecraft:andesite
+/fill 111 199 36 115 199 38 minecraft:moss_block
+/fill 71 199 7 75 199 11 minecraft:andesite
+/fill -9 199 -8 -4 199 -5 minecraft:andesite
+/fill 83 199 31 87 199 32 minecraft:tuff
+/fill 135 199 16 139 199 20 minecraft:andesite
+/fill 114 199 -1 117 199 1 minecraft:tuff
+/fill 10 199 19 14 199 22 minecraft:moss_block
+/fill 110 199 -22 112 199 -21 minecraft:moss_block
+/fill 2 199 47 3 199 51 minecraft:andesite
+/fill 95 199 45 96 199 47 minecraft:moss_block
+/fill 47 199 23 49 199 25 minecraft:andesite
+/fill 145 199 -16 150 199 -13 minecraft:andesite
+/fill 91 199 50 94 199 54 minecraft:andesite
+/fill 130 199 34 134 199 36 minecraft:moss_block
+/fill 124 199 24 127 199 26 minecraft:moss_block
+/fill -7 199 55 -5 199 57 minecraft:moss_block
+/fill 67 199 3 72 199 6 minecraft:andesite
+/fill -5 199 -13 -1 199 -11 minecraft:moss_block
+/fill 139 199 25 142 199 27 minecraft:moss_block
+/fill -23 199 55 -22 199 56 minecraft:moss_block
+/fill -3 199 -2 -1 199 2 minecraft:andesite
+/fill -9 199 -8 -7 199 -4 minecraft:tuff
+/fill 130 199 16 134 199 18 minecraft:moss_block
+/fill 28 199 17 31 199 19 minecraft:moss_block
+/fill 109 199 58 114 199 62 minecraft:moss_block
+/fill 101 199 29 104 199 32 minecraft:moss_block
+/fill 77 199 53 78 199 56 minecraft:tuff
+/fill 110 199 36 115 199 39 minecraft:moss_block
+/fill 71 199 57 72 199 59 minecraft:andesite
+/fill -11 199 36 -8 199 39 minecraft:andesite
+/fill 38 199 39 40 199 43 minecraft:andesite
+/fill -12 199 -3 -10 199 -2 minecraft:moss_block
+/fill 5 199 -16 7 199 -12 minecraft:andesite
+/fill 130 199 48 135 199 51 minecraft:andesite
+/fill 106 199 9 108 199 10 minecraft:tuff
+/fill -20 199 18 -19 199 19 minecraft:moss_block
+/fill -13 199 14 -8 199 16 minecraft:tuff
+/fill 139 199 31 141 199 32 minecraft:andesite
+/fill 20 200 -20 21 203 -20 minecraft:tuff
+/fill 20 200 -19 21 203 -19 minecraft:andesite
+/fill 20 200 -18 21 203 -18 minecraft:tuff
+/fill 20 200 -17 21 201 -17 minecraft:cobbled_deepslate
+/fill 20 200 -16 21 202 -16 minecraft:cobbled_deepslate
+/fill 20 200 -15 21 201 -15 minecraft:cobbled_deepslate
+/fill 20 200 -14 21 202 -14 minecraft:cobbled_deepslate
+/fill 20 200 -13 21 201 -13 minecraft:cobbled_deepslate
+/fill 20 200 -12 21 201 -12 minecraft:cobbled_deepslate
+/fill 20 200 -11 21 201 -11 minecraft:cobbled_deepslate
+/fill 20 200 -10 21 202 -10 minecraft:cobbled_deepslate
+/fill 20 200 -9 21 202 -9 minecraft:cobbled_deepslate
+/fill 20 200 -8 21 202 -8 minecraft:tuff
+/fill 20 200 -7 21 201 -7 minecraft:andesite
+/fill 20 200 -6 21 201 -6 minecraft:cobbled_deepslate
+/fill 20 200 -5 21 203 -5 minecraft:tuff
+/fill 20 200 -4 21 201 -4 minecraft:andesite
+/fill 20 200 -3 21 202 -3 minecraft:andesite
+/fill 20 200 -2 21 203 -2 minecraft:tuff
+/fill 20 200 -1 21 202 -1 minecraft:cobbled_deepslate
+/fill 20 200 0 21 202 0 minecraft:andesite
+/fill 20 200 1 21 203 1 minecraft:cobbled_deepslate
+/fill 20 200 2 21 202 2 minecraft:tuff
+/fill 20 200 3 21 201 3 minecraft:andesite
+/fill 20 200 4 21 202 4 minecraft:andesite
+/fill 20 200 5 21 201 5 minecraft:cobbled_deepslate
+/fill 20 200 6 21 201 6 minecraft:andesite
+/fill 20 200 7 21 203 7 minecraft:cobbled_deepslate
+/fill 20 200 8 21 201 8 minecraft:tuff
+/fill 20 200 9 21 202 9 minecraft:andesite
+/fill 20 200 10 21 202 10 minecraft:cobbled_deepslate
+/fill 20 200 11 21 202 11 minecraft:tuff
+/fill 20 200 15 21 202 15 minecraft:andesite
+/fill 20 200 16 21 202 16 minecraft:tuff
+/fill 20 200 17 21 202 17 minecraft:tuff
+/fill 20 200 18 21 201 18 minecraft:cobbled_deepslate
+/fill 20 200 19 21 202 19 minecraft:cobbled_deepslate
+/fill 20 200 20 21 202 20 minecraft:cobbled_deepslate
+/fill 20 200 21 21 201 21 minecraft:andesite
+/fill 20 200 22 21 202 22 minecraft:cobbled_deepslate
+/fill 20 200 23 21 201 23 minecraft:tuff
+/fill 20 200 24 21 202 24 minecraft:tuff
+/fill 20 200 25 21 202 25 minecraft:andesite
+/fill 20 200 26 21 202 26 minecraft:cobbled_deepslate
+/fill 20 200 27 21 202 27 minecraft:cobbled_deepslate
+/fill 20 200 28 21 202 28 minecraft:tuff
+/fill 20 200 29 21 201 29 minecraft:cobbled_deepslate
+/fill 20 200 30 21 201 30 minecraft:andesite
+/fill 20 200 31 21 202 31 minecraft:tuff
+/fill 20 200 32 21 203 32 minecraft:tuff
+/fill 20 200 33 21 202 33 minecraft:tuff
+/fill 20 200 34 21 202 34 minecraft:andesite
+/fill 20 200 35 21 202 35 minecraft:andesite
+/fill 20 200 36 21 203 36 minecraft:tuff
+/fill 20 200 37 21 202 37 minecraft:tuff
+/fill 20 200 38 21 202 38 minecraft:cobbled_deepslate
+/fill 20 200 39 21 202 39 minecraft:cobbled_deepslate
+/fill 20 200 40 21 202 40 minecraft:tuff
+/fill 20 200 41 21 202 41 minecraft:cobbled_deepslate
+/fill 20 200 42 21 202 42 minecraft:cobbled_deepslate
+/fill 20 200 43 21 202 43 minecraft:cobbled_deepslate
+/fill 20 200 44 21 201 44 minecraft:andesite
+/fill 20 200 45 21 201 45 minecraft:tuff
+/fill 20 200 46 21 202 46 minecraft:cobbled_deepslate
+/fill 20 200 47 21 202 47 minecraft:tuff
+/fill 20 200 48 21 201 48 minecraft:tuff
+/fill 20 200 49 21 202 49 minecraft:andesite
+/fill 20 200 50 21 202 50 minecraft:cobbled_deepslate
+/fill 20 200 51 21 202 51 minecraft:cobbled_deepslate
+/fill 20 200 52 21 201 52 minecraft:cobbled_deepslate
+/fill 20 200 53 21 203 53 minecraft:tuff
+/fill 20 200 54 21 202 54 minecraft:cobbled_deepslate
+/fill 20 200 55 21 201 55 minecraft:cobbled_deepslate
+/fill 20 200 56 21 202 56 minecraft:cobbled_deepslate
+/fill 20 200 57 21 201 57 minecraft:andesite
+/fill 20 200 58 21 202 58 minecraft:cobbled_deepslate
+/fill 20 200 59 21 202 59 minecraft:tuff
+/fill 20 200 60 21 203 60 minecraft:andesite
+/fill 29 200 14 31 201 16 minecraft:andesite
+/fill 29 202 15 30 202 15 minecraft:andesite
+/fill 33 200 20 35 201 22 minecraft:stone
+/fill 33 202 21 34 202 21 minecraft:stone
+/fill 33 200 9 35 201 11 minecraft:stone
+/fill 33 202 10 34 202 10 minecraft:stone
+/fill 37 200 15 39 201 17 minecraft:andesite
+/fill 37 202 16 38 202 16 minecraft:andesite
+/fill 38 200 23 40 201 25 minecraft:stone
+/fill 38 202 24 39 202 24 minecraft:stone
+/fill 41 200 10 43 201 12 minecraft:tuff
+/fill 41 202 11 42 202 11 minecraft:tuff
+/fill 42 200 18 44 200 20 minecraft:stone
+/fill 42 201 19 43 201 19 minecraft:stone
+/fill 30 200 24 32 200 26 minecraft:stone
+/fill 30 201 25 31 201 25 minecraft:stone
+/fill 36 200 4 38 200 6 minecraft:tuff
+/fill 36 201 5 37 201 5 minecraft:tuff
+/fill 29 200 6 31 201 8 minecraft:tuff
+/fill 29 202 7 30 202 7 minecraft:tuff
+/fill 44 200 25 46 200 27 minecraft:andesite
+/fill 44 201 26 45 201 26 minecraft:andesite
+/fill 41 200 3 43 200 5 minecraft:stone
+/fill 41 201 4 42 201 4 minecraft:stone
+/fill 50 200 -20 74 200 60 minecraft:tuff
+/fill 53 201 -20 71 201 60 minecraft:stone
+/fill 56 202 -20 68 202 60 minecraft:tuff
+/fill 59 203 -20 65 203 60 minecraft:stone
+/fill 60 203 2 63 203 3 minecraft:moss_block
+/fill 60 203 52 63 203 55 minecraft:moss_block
+/fill 60 203 -1 63 203 2 minecraft:moss_block
+/fill 60 203 -12 63 203 -9 minecraft:moss_block
+/fill 60 203 26 63 203 27 minecraft:moss_block
+/fill 60 203 -12 63 203 -9 minecraft:moss_block
+/fill 60 203 1 63 203 4 minecraft:moss_block
+/fill 60 203 4 63 203 6 minecraft:moss_block
+/fill 60 203 -11 63 203 -9 minecraft:moss_block
+/fill 60 203 42 63 203 44 minecraft:moss_block
+/fill 60 203 8 63 203 11 minecraft:moss_block
+/fill 60 203 42 63 203 44 minecraft:moss_block
+/fill 60 203 49 63 203 52 minecraft:moss_block
+/fill 60 203 -11 63 203 -10 minecraft:moss_block
+/fill 60 203 18 63 203 20 minecraft:moss_block
+/fill 60 203 -13 63 203 -12 minecraft:moss_block
+/fill 82 193 -24 87 199 60 minecraft:air
+/fill 82 193 -24 87 193 60 minecraft:deepslate
+/fill 82 199 17 87 199 19 minecraft:tuff
+/fill 97 199 -24 102 199 60 minecraft:water
+/fill 97 198 -24 102 198 60 minecraft:gravel
+/fill 110 200 -20 111 201 -20 minecraft:andesite
+/fill 110 200 -19 111 201 -19 minecraft:cobbled_deepslate
+/fill 110 200 -18 111 202 -18 minecraft:cobbled_deepslate
+/fill 110 200 -17 111 201 -17 minecraft:tuff
+/fill 110 200 -16 111 202 -16 minecraft:cobbled_deepslate
+/fill 110 200 -15 111 203 -15 minecraft:cobbled_deepslate
+/fill 110 200 -14 111 202 -14 minecraft:cobbled_deepslate
+/fill 110 200 -13 111 201 -13 minecraft:andesite
+/fill 110 200 -12 111 202 -12 minecraft:cobbled_deepslate
+/fill 110 200 -11 111 203 -11 minecraft:cobbled_deepslate
+/fill 110 200 -10 111 202 -10 minecraft:andesite
+/fill 110 200 -9 111 202 -9 minecraft:tuff
+/fill 110 200 -8 111 203 -8 minecraft:cobbled_deepslate
+/fill 110 200 -7 111 203 -7 minecraft:cobbled_deepslate
+/fill 110 200 -6 111 202 -6 minecraft:cobbled_deepslate
+/fill 110 200 -5 111 202 -5 minecraft:tuff
+/fill 110 200 -4 111 202 -4 minecraft:tuff
+/fill 110 200 -3 111 202 -3 minecraft:cobbled_deepslate
+/fill 110 200 -2 111 202 -2 minecraft:cobbled_deepslate
+/fill 110 200 -1 111 202 -1 minecraft:tuff
+/fill 110 200 0 111 201 0 minecraft:cobbled_deepslate
+/fill 110 200 1 111 203 1 minecraft:tuff
+/fill 110 200 2 111 201 2 minecraft:andesite
+/fill 110 200 3 111 202 3 minecraft:andesite
+/fill 110 200 4 111 201 4 minecraft:tuff
+/fill 110 200 5 111 201 5 minecraft:andesite
+/fill 110 200 9 111 203 9 minecraft:cobbled_deepslate
+/fill 110 200 10 111 201 10 minecraft:cobbled_deepslate
+/fill 110 200 11 111 203 11 minecraft:cobbled_deepslate
+/fill 110 200 12 111 202 12 minecraft:tuff
+/fill 110 200 13 111 201 13 minecraft:cobbled_deepslate
+/fill 110 200 14 111 202 14 minecraft:cobbled_deepslate
+/fill 110 200 15 111 202 15 minecraft:cobbled_deepslate
+/fill 110 200 16 111 202 16 minecraft:cobbled_deepslate
+/fill 110 200 17 111 203 17 minecraft:cobbled_deepslate
+/fill 110 200 18 111 202 18 minecraft:andesite
+/fill 110 200 19 111 202 19 minecraft:tuff
+/fill 110 200 20 111 201 20 minecraft:cobbled_deepslate
+/fill 110 200 21 111 202 21 minecraft:cobbled_deepslate
+/fill 110 200 22 111 203 22 minecraft:tuff
+/fill 110 200 23 111 201 23 minecraft:tuff
+/fill 110 200 24 111 203 24 minecraft:cobbled_deepslate
+/fill 110 200 25 111 201 25 minecraft:andesite
+/fill 110 200 26 111 202 26 minecraft:andesite
+/fill 110 200 27 111 202 27 minecraft:cobbled_deepslate
+/fill 110 200 28 111 202 28 minecraft:andesite
+/fill 110 200 29 111 202 29 minecraft:cobbled_deepslate
+/fill 110 200 30 111 202 30 minecraft:andesite
+/fill 110 200 31 111 202 31 minecraft:tuff
+/fill 110 200 32 111 202 32 minecraft:andesite
+/fill 110 200 33 111 202 33 minecraft:tuff
+/fill 110 200 34 111 202 34 minecraft:tuff
+/fill 110 200 35 111 202 35 minecraft:cobbled_deepslate
+/fill 110 200 36 111 202 36 minecraft:cobbled_deepslate
+/fill 110 200 37 111 202 37 minecraft:cobbled_deepslate
+/fill 110 200 38 111 202 38 minecraft:andesite
+/fill 110 200 39 111 201 39 minecraft:tuff
+/fill 110 200 40 111 201 40 minecraft:cobbled_deepslate
+/fill 110 200 41 111 202 41 minecraft:cobbled_deepslate
+/fill 110 200 42 111 202 42 minecraft:andesite
+/fill 110 200 43 111 202 43 minecraft:cobbled_deepslate
+/fill 110 200 44 111 202 44 minecraft:andesite
+/fill 110 200 45 111 202 45 minecraft:tuff
+/fill 110 200 46 111 202 46 minecraft:andesite
+/fill 110 200 47 111 202 47 minecraft:tuff
+/fill 110 200 48 111 203 48 minecraft:andesite
+/fill 110 200 49 111 202 49 minecraft:andesite
+/fill 110 200 50 111 202 50 minecraft:cobbled_deepslate
+/fill 110 200 51 111 202 51 minecraft:tuff
+/fill 110 200 52 111 201 52 minecraft:cobbled_deepslate
+/fill 110 200 53 111 203 53 minecraft:tuff
+/fill 110 200 54 111 202 54 minecraft:tuff
+/fill 110 200 55 111 202 55 minecraft:cobbled_deepslate
+/fill 110 200 56 111 201 56 minecraft:cobbled_deepslate
+/fill 110 200 57 111 202 57 minecraft:andesite
+/fill 110 200 58 111 202 58 minecraft:andesite
+/fill 110 200 59 111 202 59 minecraft:andesite
+/fill 110 200 60 111 203 60 minecraft:cobbled_deepslate
+/fill 119 200 -20 120 201 -20 minecraft:cobbled_deepslate
+/fill 119 200 -19 120 202 -19 minecraft:cobbled_deepslate
+/fill 119 200 -18 120 202 -18 minecraft:cobbled_deepslate
+/fill 119 200 -17 120 202 -17 minecraft:cobbled_deepslate
+/fill 119 200 -16 120 202 -16 minecraft:cobbled_deepslate
+/fill 119 200 -15 120 203 -15 minecraft:tuff
+/fill 119 200 -14 120 201 -14 minecraft:cobbled_deepslate
+/fill 119 200 -13 120 202 -13 minecraft:cobbled_deepslate
+/fill 119 200 -12 120 201 -12 minecraft:andesite
+/fill 119 200 -11 120 202 -11 minecraft:andesite
+/fill 119 200 -10 120 202 -10 minecraft:cobbled_deepslate
+/fill 119 200 -9 120 201 -9 minecraft:tuff
+/fill 119 200 -8 120 202 -8 minecraft:tuff
+/fill 119 200 -7 120 202 -7 minecraft:tuff
+/fill 119 200 -6 120 203 -6 minecraft:cobbled_deepslate
+/fill 119 200 -5 120 203 -5 minecraft:cobbled_deepslate
+/fill 119 200 -4 120 202 -4 minecraft:cobbled_deepslate
+/fill 119 200 -3 120 201 -3 minecraft:tuff
+/fill 119 200 -2 120 201 -2 minecraft:cobbled_deepslate
+/fill 119 200 -1 120 201 -1 minecraft:cobbled_deepslate
+/fill 119 200 0 120 201 0 minecraft:tuff
+/fill 119 200 1 120 202 1 minecraft:andesite
+/fill 119 200 2 120 202 2 minecraft:cobbled_deepslate
+/fill 119 200 3 120 203 3 minecraft:tuff
+/fill 119 200 4 120 202 4 minecraft:tuff
+/fill 119 200 5 120 201 5 minecraft:andesite
+/fill 119 200 6 120 202 6 minecraft:andesite
+/fill 119 200 7 120 202 7 minecraft:cobbled_deepslate
+/fill 119 200 8 120 202 8 minecraft:cobbled_deepslate
+/fill 119 200 9 120 202 9 minecraft:andesite
+/fill 119 200 10 120 201 10 minecraft:andesite
+/fill 119 200 11 120 202 11 minecraft:cobbled_deepslate
+/fill 119 200 12 120 202 12 minecraft:andesite
+/fill 119 200 13 120 202 13 minecraft:andesite
+/fill 119 200 14 120 203 14 minecraft:tuff
+/fill 119 200 15 120 202 15 minecraft:cobbled_deepslate
+/fill 119 200 16 120 201 16 minecraft:cobbled_deepslate
+/fill 119 200 17 120 203 17 minecraft:cobbled_deepslate
+/fill 119 200 18 120 201 18 minecraft:cobbled_deepslate
+/fill 119 200 19 120 201 19 minecraft:cobbled_deepslate
+/fill 119 200 20 120 202 20 minecraft:cobbled_deepslate
+/fill 119 200 21 120 202 21 minecraft:cobbled_deepslate
+/fill 119 200 25 120 202 25 minecraft:cobbled_deepslate
+/fill 119 200 26 120 202 26 minecraft:andesite
+/fill 119 200 27 120 202 27 minecraft:cobbled_deepslate
+/fill 119 200 28 120 203 28 minecraft:cobbled_deepslate
+/fill 119 200 29 120 202 29 minecraft:tuff
+/fill 119 200 30 120 202 30 minecraft:cobbled_deepslate
+/fill 119 200 31 120 202 31 minecraft:cobbled_deepslate
+/fill 119 200 32 120 203 32 minecraft:andesite
+/fill 119 200 33 120 202 33 minecraft:tuff
+/fill 119 200 34 120 201 34 minecraft:cobbled_deepslate
+/fill 119 200 35 120 202 35 minecraft:tuff
+/fill 119 200 36 120 203 36 minecraft:cobbled_deepslate
+/fill 119 200 37 120 202 37 minecraft:cobbled_deepslate
+/fill 119 200 38 120 201 38 minecraft:andesite
+/fill 119 200 39 120 202 39 minecraft:cobbled_deepslate
+/fill 119 200 40 120 202 40 minecraft:cobbled_deepslate
+/fill 119 200 41 120 202 41 minecraft:andesite
+/fill 119 200 42 120 201 42 minecraft:andesite
+/fill 119 200 43 120 201 43 minecraft:cobbled_deepslate
+/fill 119 200 44 120 202 44 minecraft:tuff
+/fill 119 200 45 120 203 45 minecraft:andesite
+/fill 119 200 46 120 202 46 minecraft:cobbled_deepslate
+/fill 119 200 47 120 202 47 minecraft:cobbled_deepslate
+/fill 119 200 48 120 202 48 minecraft:cobbled_deepslate
+/fill 119 200 49 120 202 49 minecraft:andesite
+/fill 119 200 50 120 202 50 minecraft:cobbled_deepslate
+/fill 119 200 51 120 202 51 minecraft:tuff
+/fill 119 200 52 120 201 52 minecraft:cobbled_deepslate
+/fill 119 200 53 120 201 53 minecraft:andesite
+/fill 119 200 54 120 201 54 minecraft:cobbled_deepslate
+/fill 119 200 55 120 202 55 minecraft:andesite
+/fill 119 200 56 120 201 56 minecraft:andesite
+/fill 119 200 57 120 202 57 minecraft:cobbled_deepslate
+/fill 119 200 58 120 202 58 minecraft:cobbled_deepslate
+/fill 119 200 59 120 202 59 minecraft:cobbled_deepslate
+/fill 119 200 60 120 201 60 minecraft:andesite
+/setblock 70 202 -1 stormlight_archive:stonegrass keep
+/setblock 41 200 43 stormlight_archive:stonegrass keep
+/setblock 116 200 2 stormlight_archive:stonegrass keep
+/setblock 55 202 -16 stormlight_archive:stonegrass keep
+/setblock 71 202 32 stormlight_archive:stonegrass keep
+/setblock 10 200 47 stormlight_archive:stonegrass keep
+/setblock 81 200 47 stormlight_archive:stonegrass keep
+/setblock 132 200 41 stormlight_archive:rockbud keep
+/setblock 37 200 -2 stormlight_archive:stonegrass keep
+/setblock 94 200 -2 stormlight_archive:stonegrass keep
+/setblock 32 200 4 stormlight_archive:stonegrass keep
+/setblock 94 200 -2 stormlight_archive:stonegrass keep
+/setblock 69 202 2 stormlight_archive:stonegrass keep
+/setblock 75 200 1 stormlight_archive:stonegrass keep
+/setblock 70 202 36 stormlight_archive:stonegrass keep
+/setblock 0 200 26 stormlight_archive:stonegrass keep
+/setblock 33 200 38 stormlight_archive:stonegrass keep
+/setblock 63 204 8 stormlight_archive:stonegrass keep
+/setblock 7 200 49 stormlight_archive:stonegrass keep
+/setblock 13 200 -15 stormlight_archive:stonegrass keep
+/setblock 25 200 -9 stormlight_archive:stonegrass keep
+/setblock 137 200 15 stormlight_archive:stonegrass keep
+/setblock 2 200 25 stormlight_archive:stonegrass keep
+/setblock 59 204 41 stormlight_archive:rockbud keep
+/setblock 28 200 -4 stormlight_archive:stonegrass keep
+/setblock 64 204 14 stormlight_archive:stonegrass keep
+/setblock 4 200 48 stormlight_archive:stonegrass keep
+/setblock 126 200 38 stormlight_archive:stonegrass keep
+/setblock -10 200 49 stormlight_archive:stonegrass keep
+/setblock 6 200 15 stormlight_archive:stonegrass keep
+/setblock 127 200 53 stormlight_archive:rockbud keep
+/setblock 7 200 43 stormlight_archive:rockbud keep
+/setblock 115 200 23 stormlight_archive:stonegrass keep
+/setblock 122 200 9 stormlight_archive:stonegrass keep
+/setblock 91 200 56 stormlight_archive:stonegrass keep
+/setblock 80 200 44 stormlight_archive:stonegrass keep
+/setblock 59 204 0 stormlight_archive:rockbud keep
+/setblock 45 200 50 stormlight_archive:rockbud keep
+/setblock 44 200 35 stormlight_archive:stonegrass keep
+/setblock 52 201 56 stormlight_archive:rockbud keep
+/setblock 93 200 54 stormlight_archive:stonegrass keep
+/setblock 48 200 11 stormlight_archive:stonegrass keep
+/setblock 33 200 3 stormlight_archive:stonegrass keep
+/setblock 58 203 -2 stormlight_archive:stonegrass keep
+/setblock 10 200 54 stormlight_archive:stonegrass keep
+/setblock 106 200 18 stormlight_archive:rockbud keep
+/setblock 44 200 -9 stormlight_archive:rockbud keep
+/setblock 103 200 40 stormlight_archive:rockbud keep
+/setblock 60 204 20 stormlight_archive:stonegrass keep
+/setblock 38 200 44 stormlight_archive:stonegrass keep
+/setblock 131 200 6 stormlight_archive:rockbud keep
+/setblock 72 201 37 stormlight_archive:stonegrass keep
+/setblock 46 200 15 stormlight_archive:stonegrass keep
+/setblock 130 200 1 stormlight_archive:stonegrass keep
+/setblock 125 200 49 stormlight_archive:stonegrass keep
+/setblock 79 200 41 stormlight_archive:rockbud keep
+/setblock 123 200 56 stormlight_archive:stonegrass keep
+/setblock 69 202 11 stormlight_archive:stonegrass keep
+/setblock 6 200 6 stormlight_archive:rockbud keep
+/setblock 33 200 -4 stormlight_archive:rockbud keep
+/setblock 64 204 -2 stormlight_archive:stonegrass keep
+/setblock 27 200 47 stormlight_archive:stonegrass keep
+/setblock 78 200 55 stormlight_archive:rockbud keep
+/setblock 59 204 -16 stormlight_archive:stonegrass keep
+/setblock 91 200 20 stormlight_archive:stonegrass keep
+/setblock 67 203 -3 stormlight_archive:stonegrass keep
+/setblock 50 201 -6 stormlight_archive:stonegrass keep
+/setblock 91 200 32 stormlight_archive:stonegrass keep
+/setblock 70 202 -10 stormlight_archive:stonegrass keep
+/setblock 135 200 47 stormlight_archive:stonegrass keep
+/setblock 62 204 40 stormlight_archive:rockbud keep
+/setblock 47 200 32 stormlight_archive:stonegrass keep
+/setblock 76 200 -10 stormlight_archive:rockbud keep
+/setblock 92 200 -15 stormlight_archive:stonegrass keep
+/setblock -6 200 45 stormlight_archive:stonegrass keep
+/setblock 73 201 -2 stormlight_archive:rockbud keep
+/setblock 46 200 19 stormlight_archive:stonegrass keep
+/setblock 113 200 51 stormlight_archive:stonegrass keep
+/setblock 49 200 31 stormlight_archive:stonegrass keep
+/setblock 26 200 26 stormlight_archive:stonegrass keep
+/setblock 132 200 13 stormlight_archive:stonegrass keep
+/setblock 14 200 -1 stormlight_archive:stonegrass keep
+/setblock 37 200 -5 stormlight_archive:stonegrass keep
+/setblock 16 200 -4 stormlight_archive:stonegrass keep
+/setblock 66 203 37 stormlight_archive:stonegrass keep
+/setblock 30 200 54 stormlight_archive:rockbud keep
+/setblock -3 200 54 stormlight_archive:rockbud keep
+/setblock 138 200 18 stormlight_archive:rockbud keep
+/setblock 46 200 44 stormlight_archive:stonegrass keep
+/setblock 89 200 42 stormlight_archive:stonegrass keep
+/setblock 47 200 14 stormlight_archive:stonegrass keep
+/setblock 115 200 54 stormlight_archive:stonegrass keep
+/setblock 6 200 25 stormlight_archive:stonegrass keep
+/setblock 125 200 2 stormlight_archive:rockbud keep
+/setblock 126 200 0 stormlight_archive:rockbud keep
+/setblock 103 200 34 stormlight_archive:stonegrass keep
+/setblock 15 200 23 stormlight_archive:stonegrass keep
+/setblock 115 200 38 stormlight_archive:stonegrass keep
+/setblock 37 200 9 stormlight_archive:stonegrass keep
+/setblock 90 200 10 stormlight_archive:rockbud keep
+/setblock 55 202 17 stormlight_archive:stonegrass keep
+/setblock 4 200 29 stormlight_archive:rockbud keep
+/setblock -10 200 -11 stormlight_archive:stonegrass keep
+/setblock 135 200 36 stormlight_archive:stonegrass keep
+/setblock 134 200 3 stormlight_archive:rockbud keep
+/setblock 61 204 19 stormlight_archive:rockbud keep
+/setblock 90 200 35 stormlight_archive:stonegrass keep
+/setblock 33 200 -6 stormlight_archive:stonegrass keep
+/setblock 104 200 1 stormlight_archive:stonegrass keep
+/setblock 138 200 28 stormlight_archive:stonegrass keep
+/setblock -8 200 49 stormlight_archive:stonegrass keep
+/setblock 124 200 36 stormlight_archive:stonegrass keep
+/setblock 67 203 0 stormlight_archive:stonegrass keep
+/setblock 88 200 49 stormlight_archive:stonegrass keep
+/setblock 140 200 24 stormlight_archive:stonegrass keep
+/setblock 3 200 45 stormlight_archive:stonegrass keep
+/setblock 66 203 37 stormlight_archive:rockbud keep
+/setblock 41 200 -3 stormlight_archive:stonegrass keep
+/setblock 71 202 56 stormlight_archive:stonegrass keep
+/setblock 123 200 -10 stormlight_archive:stonegrass keep
+/setblock 55 202 19 stormlight_archive:stonegrass keep
+/setblock 3 200 56 stormlight_archive:stonegrass keep
+/setblock 134 200 53 stormlight_archive:stonegrass keep
+/setblock 0 200 13 stormlight_archive:stonegrass keep
+/setblock 48 200 55 stormlight_archive:stonegrass keep
+/setblock 35 200 25 stormlight_archive:stonegrass keep
+/setblock 139 200 2 stormlight_archive:rockbud keep
+/setblock 75 200 18 stormlight_archive:stonegrass keep
+/setblock 114 200 40 stormlight_archive:stonegrass keep
+/setblock 37 200 45 stormlight_archive:stonegrass keep
+/setblock 77 200 -9 stormlight_archive:stonegrass keep
+/setblock -4 200 -8 stormlight_archive:stonegrass keep
+/setblock 28 200 40 stormlight_archive:stonegrass keep
+/setblock 80 200 5 stormlight_archive:stonegrass keep
+/setblock 115 200 -14 stormlight_archive:rockbud keep
+/setblock 55 202 22 stormlight_archive:stonegrass keep
+/setblock 126 200 3 stormlight_archive:stonegrass keep
+/setblock 6 200 6 stormlight_archive:stonegrass keep
+/setblock 70 202 33 stormlight_archive:stonegrass keep
+/setblock 95 200 45 stormlight_archive:stonegrass keep
+/setblock 64 204 6 stormlight_archive:stonegrass keep
+/setblock 122 200 37 stormlight_archive:rockbud keep
+/setblock 105 200 0 stormlight_archive:rockbud keep
+/setblock 124 200 13 stormlight_archive:stonegrass keep
+/setblock 60 204 -8 stormlight_archive:stonegrass keep
+/setblock 6 200 41 stormlight_archive:stonegrass keep
+/setblock 123 200 48 stormlight_archive:stonegrass keep
+/setblock 15 200 28 stormlight_archive:stonegrass keep
+/setblock 70 202 48 stormlight_archive:stonegrass keep
+/setblock 65 204 15 stormlight_archive:stonegrass keep
+/setblock 54 202 56 stormlight_archive:stonegrass keep
+/setblock -5 200 54 stormlight_archive:stonegrass keep
+/setblock 137 200 11 stormlight_archive:rockbud keep
+/setblock 53 202 0 stormlight_archive:stonegrass keep
+/setblock 26 200 35 stormlight_archive:stonegrass keep
+/setblock 6 200 18 stormlight_archive:stonegrass keep
+/setblock 34 200 1 stormlight_archive:stonegrass keep
+/setblock 90 200 -11 stormlight_archive:stonegrass keep
+/setblock 11 200 9 stormlight_archive:stonegrass keep
+/setblock 125 200 29 stormlight_archive:stonegrass keep
+/setblock 56 203 -12 stormlight_archive:stonegrass keep
+/setblock 70 202 -9 stormlight_archive:rockbud keep
+/setblock 2 200 56 stormlight_archive:stonegrass keep
+/setblock 13 200 43 stormlight_archive:stonegrass keep
+/setblock 136 200 28 stormlight_archive:rockbud keep
+/setblock 88 200 43 stormlight_archive:stonegrass keep
+/setblock 139 200 10 stormlight_archive:rockbud keep
+/setblock 92 200 33 stormlight_archive:stonegrass keep
+/setblock 36 200 36 stormlight_archive:rockbud keep
+/setblock 129 200 43 stormlight_archive:stonegrass keep
+wait 40
+/kill @e[type=!player]
+wait 20
+/kill @e[type=item]
+hud off
+/gamemode spectator
+/summon stormlight_archive:shalebuck 6 200 12 {Coat:0,PersistenceRequired:1b,Rotation:[-90f,0f]}
+/summon stormlight_archive:shalebuck 4 200 15 {Coat:1,PersistenceRequired:1b,Rotation:[-90f,0f]}
+/summon stormlight_archive:shalebuck 8 200 16 {Coat:2,PersistenceRequired:1b,Rotation:[-90f,0f]}
+/summon stormlight_archive:shalebuck 2 200 11 {Coat:0,PersistenceRequired:1b,Rotation:[-90f,0f]}
+/summon stormlight_archive:shalebuck 5 200 19 {Coat:1,PersistenceRequired:1b,Rotation:[-90f,0f]}
+/summon stormlight_archive:shalebuck 8 200 9 {Coat:2,PersistenceRequired:1b,Rotation:[-90f,0f]}
+/summon stormlight_archive:shalebuck 1 200 17 {Coat:0,PersistenceRequired:1b,Rotation:[-90f,0f]}
+/summon stormlight_archive:shalebuck 4 200 13 {Coat:0,Age:-24000,PersistenceRequired:1b,Rotation:[-90f,0f]}
+/summon stormlight_archive:shalebuck 6 200 17 {Coat:0,Age:-24000,PersistenceRequired:1b,Rotation:[-90f,0f]}
+/tp @s 2 206 28 -145 24
+/gamerule sendCommandFeedback true
+wait 100
+/stormlight herd
+/stormlight herd tame
+/tick rate 7
+/stormlight herd go 32 200 13
+/stormlight herd go 62 204 14
+/stormlight herd go 92 200 18
+/stormlight herd go 106 200 12
+/stormlight herd go 115 200 14
+/stormlight herd go 128 200 20
+film course_1 420 follow stormlight_archive:shalebuck 5 4 9 3 4.5 9
+/stormlight herd
+film course_2 420 follow stormlight_archive:shalebuck 3 4.5 9 6 5 8
+/stormlight herd
+film course_3 420 follow stormlight_archive:shalebuck 6 5 8 9 5 6
+/stormlight herd
+film course_4 420 follow stormlight_archive:shalebuck 9 5 6 4 5 10
+/stormlight herd
+film course_5 480 follow stormlight_archive:shalebuck 4 5 10 9 5 7
+/stormlight herd
+/tick rate 20
+wait 20
+shot course_end
+quit

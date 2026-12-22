@@ -8,8 +8,10 @@ import com.porcupinestudios.stormlight.entity.fauna.Axehound;
 import com.porcupinestudios.stormlight.entity.fauna.Chasmfiend;
 import com.porcupinestudios.stormlight.entity.fauna.Fauna;
 import com.porcupinestudios.stormlight.entity.fauna.RigBits;
+import com.porcupinestudios.stormlight.entity.fauna.Shalebuck;
 import com.porcupinestudios.stormlight.entity.fauna.Skyeel;
 import com.porcupinestudios.stormlight.entity.fauna.Whitespine;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
@@ -49,6 +51,12 @@ public final class FaunaClient {
                     s -> tex("skyeel"), null));
             e.registerEntityRenderer(Fauna.WHITESPINE.get(), c -> new RigEntityRenderer<Whitespine>(c, 0.9f,
                     w -> tex("whitespine"), null));
+            ResourceLocation[] shells = {tex("shalebuck_slate"), tex("shalebuck_rust"), tex("shalebuck_sand")};
+            ResourceLocation young = tex("shalebuck_calf");
+            // the young have no scallops, so no glow layer: theirs is a skin of another layout
+            e.registerEntityRenderer(Fauna.SHALEBUCK.get(), c -> new RigEntityRenderer<Shalebuck>(c, 0.7f,
+                    s -> s.isBaby() ? young : shells[s.coat()], tex("shalebuck_glow"),
+                    (s, partial) -> s.isBaby() ? 0f : s.hemGlow(partial)));
         });
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(Fauna.LUCKSPREN.get(), sprites -> {
@@ -109,18 +117,26 @@ public final class FaunaClient {
         private final Function<T, ResourceLocation> texture;
         @Nullable
         private final ResourceLocation glow;
+        /** How strongly its glow layer shines (creature, partial tick), 0 to 1. */
+        private final BiFunction<T, Float, Float> strength;
 
         RigEntityRenderer(EntityRendererProvider.Context context, float shadow, Function<T, ResourceLocation> texture,
                 @Nullable ResourceLocation glow) {
+            this(context, shadow, texture, glow, (mob, partial) -> 1f);
+        }
+
+        RigEntityRenderer(EntityRendererProvider.Context context, float shadow, Function<T, ResourceLocation> texture,
+                @Nullable ResourceLocation glow, BiFunction<T, Float, Float> strength) {
             super(context);
             this.shadowRadius = shadow;
             this.texture = texture;
             this.glow = glow;
+            this.strength = strength;
         }
 
         @Override
         public void render(T mob, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-            RigRenderer.draw(mob, texture.apply(mob), glow, partial, pose, buffers, light);
+            RigRenderer.draw(mob, texture.apply(mob), glow, strength.apply(mob, partial), partial, pose, buffers, light);
             super.render(mob, yaw, partial, pose, buffers, light);
         }
 

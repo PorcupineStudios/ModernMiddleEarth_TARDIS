@@ -1,4 +1,4 @@
-# Roshar fauna, detail pass: axehounds, chasmfiends, skyeels, whitespines
+# Roshar fauna, detail pass: axehounds, chasmfiends, skyeels, whitespines, shalebucks
 
 Aaron, 2026-12-16: "a detail oriented fauna pass. Focus on detailed models with high quality animations and rigs. And
 a complex AI behavior." Branch `claude/roshar-fauna` (off `claude/roshar-pass2-windblades`).
@@ -193,6 +193,44 @@ Ours (`tools/fauna.py` `whitespine()`, `entity/fauna/Whitespine`, every number i
   (`Providers.road`), bones strewn at the den, lying in ambush by a carcass for the scavengers it draws, a sinuous
   back, a tusk shard item cut out by a surgeon.
 
+## Shalebuck (2026-12-22)
+Ours, not canon: a herd animal of the open hills, about two blocks tall, five overlapping bands of shell from a low
+head to a high rump. Each band ends in a stepped scallop on both sides; a neighbour standing half a band further back
+fills the gaps exactly, so a row of them locks. One herd has one mind (`entity/fauna/ShalebuckHerd`); `Shalebuck`
+walks and locks as told; `ShalebuckMound` is the pure geometry; every number is in `fauna/shalebuck.json`.
+- **Going about**: the herd grazes a while (two lookouts on its edges, the young in its middle), then walks on together
+  24 to 56 blocks, keeping roughly one heading (wild ones never settle; whoever wants to tame one has to follow it).
+  Everyone follows the leader's own footsteps, three abreast where there is room and in file where there isn't, and
+  the leader waits for stragglers. In a narrow place (`edge_room`) they go one after another, whoever is ahead has the
+  place ahead (`reorder`; otherwise one held up behind the rest and the rest wait for each other), and none is
+  shouldered off a drop: those behind give way to those ahead. One caught on a corner sidesteps to where the way is
+  open. One that can't follow (down a chasm) is left behind after `wait_ticks`. The herd closes up on its leader before
+  it grazes again. Grazing ones crop rockbuds and shed a shell plate now and then: trail signs.
+- **Fright**: in clear weather a wild herd runs from any player it notices (18 blocks), crouching or not, and every herd
+  from `#shalebuck_fears`: a click of shells, every head up, then all together in a zigzag.
+- **Shellmound**: `storm_lead_ticks` before a highstorm the grown ones find level ground, face east in one to three rows
+  (the front kneeling lowest) and lock; the hems glow while the mound holds. Three or more make a calm behind the back
+  row, 1 + 2n/3 wide and 1 + n/3 deep (3 locked: 3 x 2; 12: 9 x 5). Young run in there by themselves and huddle.
+  Nothing of the storm reaches the calm (`Highstorms.exposure`), for players too. Out in the open the young, and grown
+  ones with fewer than two others to lock with, are battered to death in seconds unless the land shelters them.
+- **Players in a wild herd's calm**: only while it readies for a storm or is locked. Come from behind, crouched, on
+  foot, no weapon in hand, and don't touch the young. Mistakes add wariness (it clicks once as a warning, then breaks
+  and bolts); rockbud in hand halves it. Locked ones bear more.
+- **Taming**: in the calm when the wall hits and still there when the storm ends counts one storm for the whole herd,
+  not necessarily in a row; three tame it, to everyone, and its later young are born tame. A blow or a broken mound
+  loses the count. Each storm lets players 3.5 blocks nearer in clear weather. A tame herd stays near where it was last
+  led and follows only while someone holds `#shalebuck_food` (rockbud); it breeds on the same.
+- **The glow** is a second layer drawn as eyes are, so shader packs light and bloom it themselves; its strength eases in
+  as the shells lock (`RigRenderer.draw` with `glowStrength`).
+- Drops its own meat (`raw_shalebuck`) and shell plates (no use yet). Spawns: Alethkar and the Unclaimed Hills weight 3,
+  Jah Keved, Natanatan, Iri and Marat 2; one spawns and brings its herd (5 to 9 grown, 1 to 3 young).
+- `/stormlight herd [tame | go <x y z>]`: how the nearest herd is, tame it, send it somewhere (points queue up).
+- Tests: `gametest/ShalebuckTests`. Films and shots: `devscripts/shalebuck_course.txt` (an obstacle course),
+  `devscripts/shalebuck_shots.txt`.
+- **For colonies later (not built)**: herds as a colony's food, herders and guards against whitespines, dens that
+  repopulate, nutrition. Hooks that exist: a herd's id and home (`home`, `setHome`), sending it (`drive`),
+  `ShalebuckAlarmEvent`, meat as its own item, `#whitespine_prey`.
+
 ## Canon review (separate agents, 2026-12-16)
 Applied: axehound plates and bulk cut back, waist tucked, muzzle shortened, loot (meat, rare tiny gemhearts); skyeels
 no longer axehound prey; chasmfiend chrysalis lowered to canon's height, eye glow dimmed and marked as ours, ichor on
@@ -206,4 +244,5 @@ it through; strikes on the chrysalis killing the pupa; plateau-run events; spawn
   guard; sitting on the haunches; fetch; fighting pits.
 - Chasmfiend hunts with bridge crews and bait on plateaus as events; the Parshendi side; ecology of over-hunting.
 - Skyeel nests and young; docks with crabs and rats (no such mobs yet).
+- Shalebuck colony herding (above); a use for shell plates.
 - Whitespine dens by roads, bones at dens, carcass ambushes, hunting parties of NPCs, young.

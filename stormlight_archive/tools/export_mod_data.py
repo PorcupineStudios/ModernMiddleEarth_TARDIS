@@ -1708,6 +1708,11 @@ for _b in ("alethkar", "unclaimed_hills", "jah_keved", "central_highlands", "nor
 # fewer); a group spawn shares one den and one leader (entity/fauna/Whitespine)
 for _b, _w in (("alethkar", 3), ("unclaimed_hills", 2), ("natanatan", 1)):
     CREATURES[_b] = list(CREATURES.get(_b, [])) + [(f"{NS}:whitespine", _w, 1, 4)]
+# shalebuck herds (ours, not canon) on the open hills and grasslands: one spawns and brings its whole herd with it
+# (entity/fauna/Shalebuck: five to nine grown ones and their young), so the weight counts herds
+for _b, _w in (("alethkar", 3), ("unclaimed_hills", 3), ("jah_keved", 2), ("natanatan", 2), ("iri_plains", 2),
+               ("marat_steppe", 2)):
+    CREATURES[_b] = list(CREATURES.get(_b, [])) + [(f"{NS}:shalebuck", _w, 1, 1)]
 SKYEEL = (f"{NS}:skyeel", 10, 2, 4)
 AMBIENT = {b: [SKYEEL] for b in ("kharbranth_cliffs", "reshi_coast", "reshi_isles", "steen_coast", "shallow_sea",
                                  "uncharted_isles", "thaylen_highlands")}
