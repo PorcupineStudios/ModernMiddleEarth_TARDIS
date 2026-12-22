@@ -2010,6 +2010,16 @@ AIMIA_LOOK = {"grass": (118, 128, 110), "fog": (170, 178, 190), "sky": (132, 150
 # Warm, lush north-western plains (canon: Iri's warm climate and its plains). Goldgrass (a guess, golden like the
 # Iriali's hair) grows in tall waving swathes over pale sandstone, with frillbloom fans and fingermoss on the rock.
 GOLDGRASS = state(f"{NS}:goldgrass")
+# leetail: only where rock stands 1-3 blocks to the east, so it trails west of every boulder and step (the lee side of
+# storms out of the east)
+LEETAIL = state(f"{NS}:leetail")
+F["leetails"] = feature("leetails", {"type": "minecraft:random_patch", "config": {"tries": 64, "xz_spread": 7, "y_spread": 2, "feature": {
+    "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(LEETAIL)}},
+    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+        {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}, {"type": "minecraft:would_survive", "state": LEETAIL},
+        {"type": "minecraft:any_of", "predicates": [{"type": "minecraft:solid", "offset": [d, dy, 0]} for d in (1, 2, 3) for dy in (0, 1)]}]}}]}}},
+    on_surface(5))
+LEETAIL_BIOMES = ("hexi_highlands", "horneater_foothills", "northern_highlands", "unclaimed_hills", "central_highlands", "urithiru_foothills")
 F.update({
     "goldgrass_swathes": feature("goldgrass_swathes", patch(simple(GOLDGRASS), 64, 7, GOLDGRASS),
                                  [{"type": "minecraft:noise_threshold_count", "noise_level": 0.0, "below_noise": 1, "above_noise": 5},
@@ -2323,6 +2333,8 @@ for _b in SONGLING_BIOMES:       # after the haspers wherever both are
     PLAINS_FEATURES[_b][9].append(F["songlings"])
 for _b in GRASPER_BIOMES:        # last of all
     PLAINS_FEATURES[_b][9].append(F["graspers"])
+for _b in LEETAIL_BIOMES:        # after the graspers
+    PLAINS_FEATURES[_b][9].append(F["leetails"])
 def variant_features(d):
     """A variant's features: its parent's, with features swapped in place (so the order across biomes holds) or dropped,
     and any additions put before the parent's settlements."""
@@ -2754,6 +2766,7 @@ RAMPS = {
     "lake_pebble": [(132, 128, 116), (184, 180, 166), (226, 222, 208)],
     "dripgrass": [(30, 80, 60), (60, 140, 96), (130, 196, 140)],
     "goldgrass": [(122, 96, 34), (196, 164, 64), (238, 214, 120)],
+    "leetail": [(84, 96, 80), (148, 160, 126), (214, 220, 186)],
     "hingetree": [(66, 54, 40), (118, 98, 70), (170, 148, 108)],
     "hinge_frond": [(28, 72, 34), (54, 118, 50), (110, 168, 76)],
     "snail": [(70, 52, 40), (150, 110, 70), (214, 180, 120)],
@@ -2976,6 +2989,7 @@ THIRD_PARTY = {
     "stormbent_leaves": (PPCE, "acacia_leaves1", dict(ramp="stormbent_leaf", contrast=1.2), "leaves"),
     "dead_carapace": (PPCE, "basalt_top", dict(ramp="dead_carapace", contrast=1.1), "cube"),
     "goldgrass": (PPCE, "grass", dict(ramp="goldgrass", contrast=1.1), "cross"),
+    "leetail": (PPCE, "grass", dict(ramp="leetail", contrast=1.1), "cross"),
     "hingetree_log": (PPCE, "stripped_jungle_log", dict(ramp="hingetree", contrast=1.2), "log"),
     "hingetree_log_top": (PPCE, "stripped_jungle_log_top", dict(ramp="hingetree"), "texture"),
     "hingetree_fronds": (PPCE, "jungle_leaves", dict(ramp="hinge_frond", contrast=1.2), "leaves"),
@@ -3467,6 +3481,19 @@ def _draw_goldgrass(r):
         _line(im, r, bx, 14, mx, (14 + ty) / 2, 0.35, 0.6)
         _line(im, r, mx, (14 + ty) / 2, tx, ty, 0.6, 0.95)
     return im
+def _draw_leetail(r):
+    """Leetail: plumed blades from a tight base, every one bowed the same way and streaming out to one side (the lee)."""
+    im = _plant_canvas()
+    for x in range(6, 10):
+        _pp(im, r, x, 15, 0.0)
+    for bx, h, lean in ((7, 9, 6), (8, 12, 7), (9, 7, 5), (7, 13, 6), (8, 10, 7)):
+        tx, ty = max(0, bx - lean), 15 - h
+        mx, my = bx - lean * 0.3, 15 - h * 0.7
+        _line(im, r, bx, 14, mx, my, 0.3, 0.55)
+        _line(im, r, mx, my, tx, ty, 0.55, 0.85)
+        for k in range(3):                                   # the plume at the tip
+            _pp(im, r, tx + k, ty + (k % 2), 0.95 - 0.1 * k)
+    return im
 def _draw_bellbloom(r):
     im = _plant_canvas()
     _line(im, r, 8, 15, 8, 2, 0.2, 0.3)
@@ -3567,7 +3594,8 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, **PLANT_DRAW_MORE}
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail,
+              **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))
 credits[:] = [c for c in credits if not any(c.startswith(f"| `{NS}:{n}` |") for n in PLANT_DRAW)]

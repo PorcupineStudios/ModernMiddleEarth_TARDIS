@@ -2809,4 +2809,27 @@ public final class RegionTests {
         }
         helper.succeedIf(() -> helper.assertTrue(ok, "basalt stacks stand in the northern water"));
     }
+
+    /** Leetail grows only in the lee of rock: in a strip west of a wall, never east of it or out in the open. */
+    @GameTest(template = "empty", batch = "regions_leetail", timeoutTicks = 60)
+    public static void leetailTrailsWestOfRock(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        int wx = ground.getX() + 1;
+        for (int dz = -8; dz <= 8; dz++) {
+            for (int dy = 1; dy <= 2; dy++) {
+                level.setBlock(new BlockPos(wx, ground.getY() + dy, ground.getZ() + dz), Blocks.STONE.defaultBlockState(), 2);
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "leetails", ground.above(), 5300 + i);
+        }
+        Block leetail = SAContent.LEETAIL.get();
+        int lee = count(level, ground, 9, p -> level.getBlockState(p).is(leetail) && p.getX() < wx && p.getX() >= wx - 3);
+        int wrong = count(level, ground, 9, p -> level.getBlockState(p).is(leetail) && (p.getX() > wx || p.getX() < wx - 3));
+        helper.succeedIf(() -> {
+            helper.assertTrue(lee > 3, "leetail in the wall's lee (" + lee + ")");
+            helper.assertTrue(wrong == 0, "none on the windward side or out in the open (" + wrong + ")");
+        });
+    }
 }

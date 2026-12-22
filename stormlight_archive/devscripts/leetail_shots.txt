@@ -1,0 +1,22 @@
+# Pass 52: leetail streaming west of every step and boulder (Hexi highlands), and a close row. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -25292 220 14912
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -25292 220 14912
+wait 500
+/execute positioned -25320 100 14912 positioned over world_surface run tp @s ~ ~7 ~ -90 30
+wait 100
+shot kr_leetail
+/execute positioned -25300 100 14940 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:leetail
+/execute positioned -25301 100 14940 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:leetail
+/execute positioned -25302 100 14940 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:leetail
+/execute positioned -25301 100 14941 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:leetail
+/execute positioned -25301 100 14944 positioned over world_surface run tp @s ~ ~1 ~ 180 25
+wait 60
+shot kr_leetail_close
+quit

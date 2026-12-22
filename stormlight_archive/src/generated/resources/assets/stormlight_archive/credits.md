@@ -139,6 +139,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:glassfern_rose` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:goldgrass` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:knobweed` | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:leetail` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:longroot` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:marat_grain` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:truthberry_bush` | drawn by tools/export_mod_data.py | this project |

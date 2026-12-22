@@ -42,7 +42,8 @@
     [],
     [
       "stormlight_archive:hexi_trees",
-      "stormlight_archive:nomad_camps"
+      "stormlight_archive:nomad_camps",
+      "stormlight_archive:leetails"
     ],
     []
   ]

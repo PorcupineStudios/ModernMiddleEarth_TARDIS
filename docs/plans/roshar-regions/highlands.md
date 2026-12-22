@@ -53,3 +53,10 @@ labelled as a guess.
 - Second pass (claude/roshar-pass2-scalespray): scalespray shrinks for a storm (canon, per the canon check: the crown pulls into the trunk and the tree drops to about half its height, the fruit left out and easy to pick). The lowest log does it on a random tick with the same lead as folding leaves: the top half of the trunk goes, and the crown, folded, and its fruit come down onto the rest. After the storm the logs grow back and the crown rises. The lowest log keeps the count (`drawn`).
 
 - Second pass (claude/roshar-pass2-herbs): uses for two plants. Knobweed sap (canon: a surgeon's antiseptic): breaking knobweed sometimes gives sap, and drinking it clears poison and gives a few seconds of regeneration. Blackbane leaf (canon: a deadly poison): blackbane drops a leaf or two, and eating one poisons and withers you. The plants themselves still need shears or silk touch. The numbers are in `stormlight/plants.json`. Firemoss: canon, rubbed between the fingers it smoulders into a vapour that washes pain away and steadies resolve, and it is addictive. A pinch (firemoss drops one or two) gives resistance and strength with a puff of smoke, and a second pinch while still under it adds nausea, our stand-in for its hold. Ridgebark: a strip (sometimes dropped) chewed to stay awake gives speed and haste.
+- Pass 52 (claude/roshar-pass52-leetails): leetail (block `leetail`, feature `leetails`). It's our plant: pale plumed
+  grass that grows only where rock stands 1 to 3 blocks to its east. So it trails west, in the lee of storms from the
+  east, behind every boulder and terrain step. Its drawn blades all bow one way.
+  - Found in Hexi, the Horneater and northern foothills, the Unclaimed Hills, the central highlands and the Urithiru
+    foothills, last in their vegetation lists.
+  - GameTest leetailTrailsWestOfRock (a wall: leetail only in its 3-block lee). Shots kr_leetail_a.jpg and
+    kr_leetail_close_a.jpg (devscripts/leetail_shots.txt).

@@ -264,6 +264,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> GOLDGRASS = BLOCKS.registerBlock("goldgrass", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Leetail (ours; docs/plans/roshar-regions/highlands.md): pale plumed grass that only grows in the lee of rock,
+     *  streaming west from every boulder and step like a tail, where the highstorm wind can't reach it. */
+    public static final DeferredBlock<RockPlantBlock> LEETAIL = BLOCKS.registerBlock("leetail", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GREEN).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<UnderwaterPlantBlock> DRIPGRASS = BLOCKS.registerBlock("dripgrass", UnderwaterPlantBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.PLANT));
     /** Natanatan (docs/plans/roshar-regions/natanatan.md): stormbent trees, combed west by the storms. */
@@ -571,6 +576,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(HINGETREE_FRONDS);
         ITEMS.registerSimpleBlockItem(BABATH_SNAIL);
         ITEMS.registerSimpleBlockItem(GOLDGRASS);
+        ITEMS.registerSimpleBlockItem(LEETAIL);
         ITEMS.registerSimpleBlockItem(DRIPGRASS);
         ITEMS.registerSimpleBlockItem(STORMBENT_LOG);
         ITEMS.registerSimpleBlockItem(STORMBENT_LEAVES);
