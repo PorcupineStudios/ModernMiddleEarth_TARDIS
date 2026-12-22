@@ -356,6 +356,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> CRESTWORT = BLOCKS.registerBlock("crestwort", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Knucklewort (ours; docs/plans/roshar-regions/stormbarrens.md): stubby grey-violet fingers on a dark knuckle among the
+     *  Storm Barrens pillars, where the storms hit hardest; before a storm the fingers curl in into a tight stone-hard fist. */
+    public static final DeferredBlock<RockPlantBlock> KNUCKLEWORT = BLOCKS.registerBlock("knucklewort", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -685,6 +690,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(FOLDBELL);
         ITEMS.registerSimpleBlockItem(FANCOMB);
         ITEMS.registerSimpleBlockItem(CRESTWORT);
+        ITEMS.registerSimpleBlockItem(KNUCKLEWORT);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

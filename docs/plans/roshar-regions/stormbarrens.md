@@ -76,3 +76,6 @@ on the open flats. It is in all three Barrens biomes (feature `stonefists`, appe
   the fulgurite flats' portrait.
 - Adding a test shifted the GameTest layout, and `shinPastureFencesItsHerd` then read a neighbouring test's leftovers
   above its plot as the ground; it now clears 32 blocks up instead of 6.
+
+## Knucklewort (pass 167, ours)
+A storm-proof plant for the Storm Barrens pillar fields, where the storms hit hardest: a squat dark knuckle with five stubby grey-violet fingers; before a storm the fingers curl in into a tight, stone-hard fist. Patches of 40 tries, two a chunk. Block stormlight_archive:knucklewort (RockPlantBlock), drawn texture, GameTest knucklewortsGripTheBarrens. Shots: /mnt/project-files/stormlight/regions/kr_knucklewort_close_b.jpg, kr_knucklewort_field_b.jpg

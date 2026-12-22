@@ -382,7 +382,7 @@ VARIANTS = {
                                 "swap": {"dropdeads": "dropdeads_thick", "brushgrass_swathes": None}},
     # the Storm Barrens' pillar fields (our guess: the land nearest the Origin, scoured to bare pillars)
     "storm_barrens_pillar_fields": {"parent": "storm_barrens", "weight": 25, "tint": (-6, -6, -2),
-                                    "swap": {"storm_pillars": "storm_pillars_thick", "stonebiters": None}},
+                                    "swap": {"storm_pillars": "storm_pillars_thick", "stonebiters": None}, "add": ["knuckleworts"]},
     # Purelake shores' stagm beds (stagm is canon, a brownish tuber that grows in puddles (TWOK 54); the Purelake placement
     # and the beds are ours; the lake is shallow, so it fits)
     # pass 115: Purelake wading flats (canon: the Purelake is a vast, warm sheet of water rarely deeper than a man's waist,
@@ -2535,6 +2535,9 @@ BARNACLEBUD = state(f"{NS}:barnaclebud")
 # pass 116: floodwrack (ours) on the Plains' chasm floors: strap leaves hooked into the rock that lie flat in the floods
 FLOODWRACK = state(f"{NS}:floodwrack")
 F["floodwrack"] = feature("floodwrack", patch(simple(FLOODWRACK), 48, 6, FLOODWRACK), on_surface(4))
+# pass 167: knucklewort (ours) in the Storm Barrens pillar fields: stubby fingers that curl into a fist before a storm
+KNUCKLEWORT = state(f"{NS}:knucklewort")
+F["knuckleworts"] = feature("knuckleworts", patch(simple(KNUCKLEWORT), 40, 6, KNUCKLEWORT), on_surface(2))
 # pass 166: crestwort (ours) on Herdaz's boulder fields: a rust-red comb of scales that folds flat before a storm
 CRESTWORT = state(f"{NS}:crestwort")
 F["crestworts"] = feature("crestworts", patch(simple(CRESTWORT), 40, 6, CRESTWORT), on_surface(2))
@@ -3546,6 +3549,7 @@ RAMPS = {
     "foldbell": [(46, 60, 34), (176, 104, 124), (240, 206, 214)],
     "fancomb": [(40, 52, 40), (108, 130, 100), (176, 192, 158)],
     "crestwort": [(58, 26, 18), (150, 66, 38), (222, 138, 88)],
+    "knucklewort": [(36, 28, 44), (118, 98, 136), (196, 182, 210)],
     "floodwrack": [(30, 40, 26), (92, 112, 60), (170, 178, 112)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
@@ -3789,6 +3793,7 @@ THIRD_PARTY = {
     "foldbell": (PPCE, "grass", dict(ramp="foldbell", contrast=1.1), "cross"),
     "fancomb": (PPCE, "grass", dict(ramp="fancomb", contrast=1.1), "cross"),
     "crestwort": (PPCE, "grass", dict(ramp="crestwort", contrast=1.1), "cross"),
+    "knucklewort": (PPCE, "grass", dict(ramp="knucklewort", contrast=1.1), "cross"),
     "floodwrack": (PPCE, "grass", dict(ramp="floodwrack", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
@@ -4489,6 +4494,19 @@ def _draw_crestwort(r):
             for y in range(15 - h, 15):
                 _pp(im, r, x, y, 0.3 + 0.4 * (15 - y) / h if y > 15 - h else 0.9)
     return im
+def _draw_knucklewort(r):
+    """Knucklewort: a squat dark knuckle low on the ground with five thick stubby fingers splayed up from it, their
+    tips pale."""
+    im = _plant_canvas()
+    for x in range(5, 11):                                # the knuckle
+        for y in range(12, 16):
+            _pp(im, r, x, y, 0.08 + 0.04 * (y == 12))
+    for fx, lean, h in ((4, -1, 4), (6, 0, 6), (8, 0, 7), (10, 0, 6), (12, 1, 4)):
+        for s in range(h):                                # each finger two wide, leaning out at the top
+            x = fx + (lean if s > h // 2 else 0)
+            for dx in (0, 1):
+                _pp(im, r, x + dx - 1, 11 - s, 0.35 + 0.5 * s / h if s < h - 1 else 0.92)
+    return im
 def _draw_clasproot(r):
     """Clasproot: seen from the side, a low flat dome hugging the ground, darker rim roots splayed at its edge, a ring of
     pale buds on top."""
@@ -4645,7 +4663,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "fancomb": _draw_fancomb, "crestwort": _draw_crestwort, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "fancomb": _draw_fancomb, "crestwort": _draw_crestwort, "knucklewort": _draw_knucklewort, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))
