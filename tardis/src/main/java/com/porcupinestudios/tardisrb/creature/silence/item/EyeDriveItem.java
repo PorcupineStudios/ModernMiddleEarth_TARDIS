@@ -1,0 +1,75 @@
+package com.porcupinestudios.tardisrb.creature.silence.item;
+
+import com.porcupinestudios.tardisrb.creature.silence.Perception;
+import com.porcupinestudios.tardisrb.creature.silence.Silence;
+import com.porcupinestudios.tardisrb.creature.silence.SilenceTuning;
+import com.porcupinestudios.tardisrb.creature.silence.SilentEntity;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+
+/**
+ * An eye drive: a patch that does your remembering for you. While it works nothing about the Silence is forgotten and
+ * no suggestion takes. The price: a Silent that sees you see it knows you will remember, and comes for you; and their
+ * lightning goes through the drive into you.
+ */
+public class EyeDriveItem extends ArmorItem {
+    public EyeDriveItem(Holder<ArmorMaterial> material, Properties properties) {
+        super(material, Type.HELMET, properties);
+    }
+
+    /** The working drive a player wears, or an empty stack. One point of durability short of breaking it is dead. */
+    public static ItemStack worn(ServerPlayer p) {
+        ItemStack s = p.getItemBySlot(EquipmentSlot.HEAD);
+        return s.getItem() instanceof EyeDriveItem && s.getDamageValue() < s.getMaxDamage() - 1 ? s : ItemStack.EMPTY;
+    }
+
+    public static boolean working(ServerPlayer p) {
+        return !worn(p).isEmpty();
+    }
+
+    /** Remembering wears it, only while there is something to remember. */
+    public static void wear(ServerPlayer p) {
+        if (p.tickCount % (20 * SilenceTuning.get().gear().driveSeconds()) == 0 && Perception.witnessing(p)) {
+            drain(p, 1);
+        }
+    }
+
+    /** A Silent's lightning finds the drive. */
+    public static void overload(ServerPlayer p, SilentEntity by) {
+        SilenceTuning.Gear g = SilenceTuning.get().gear();
+        if (!working(p)) {
+            return;
+        }
+        drain(p, g.overloadWear());
+        p.invulnerableTime = 0;
+        p.hurt(p.damageSources().source(Silence.DAMAGE, by), g.overloadDamage());
+    }
+
+    private static void drain(ServerPlayer p, int by) {
+        ItemStack s = worn(p);
+        if (s.isEmpty() || p.isCreative()) {
+            return;
+        }
+        // it dies, it doesn't break: copper mends it
+        s.setDamageValue(Math.min(s.getMaxDamage() - 1, s.getDamageValue() + by));
+        if (!working(p)) {
+            p.displayClientMessage(Component.translatable("item.tardis_rb.eye_drive.dead"), true);
+        }
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        lines.add(Component.translatable("item.tardis_rb.eye_drive.tip").withStyle(ChatFormatting.GRAY));
+        if (stack.getDamageValue() >= stack.getMaxDamage() - 1) {
+            lines.add(Component.translatable("item.tardis_rb.eye_drive.dead").withStyle(ChatFormatting.RED));
+        }
+    }
+}

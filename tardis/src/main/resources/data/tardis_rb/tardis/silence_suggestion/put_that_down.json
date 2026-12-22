@@ -1,0 +1,10 @@
+{
+  "said": "silence.tardis_rb.put_that_down.said",
+  "thought": "silence.tardis_rb.put_that_down.thought",
+  "weight": 12,
+  "delay_min": 60,
+  "delay_max": 400,
+  "action": {
+    "type": "tardis_rb:drop_held"
+  }
+}

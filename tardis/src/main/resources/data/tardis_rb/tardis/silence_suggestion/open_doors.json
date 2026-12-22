@@ -1,0 +1,11 @@
+{
+  "said": "silence.tardis_rb.open_doors.said",
+  "thought": "silence.tardis_rb.open_doors.thought",
+  "weight": 10,
+  "delay_min": 400,
+  "delay_max": 2400,
+  "action": {
+    "type": "tardis_rb:open_doors",
+    "ticks": 1200
+  }
+}

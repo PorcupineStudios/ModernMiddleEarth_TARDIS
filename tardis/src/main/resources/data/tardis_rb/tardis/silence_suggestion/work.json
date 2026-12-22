@@ -1,0 +1,22 @@
+{
+  "said": "silence.tardis_rb.work.said",
+  "thought": "silence.tardis_rb.work.thought",
+  "weight": 6,
+  "delay_min": 100,
+  "delay_max": 800,
+  "action": {
+    "type": "tardis_rb:effects",
+    "effects": [
+      {
+        "effect": "minecraft:haste",
+        "ticks": 1200,
+        "amplifier": 1
+      },
+      {
+        "effect": "minecraft:hunger",
+        "ticks": 1200,
+        "amplifier": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+"""
+In-game screenshots of the Silence from the headless dev client (docs/headless-client.md; same method as
+tools/room_shots.py, whose save() it uses). Needs Xvfb, ImageMagick `import`, nbtlib and the GameTest server's world in
+tardis/run/world (run `:tardis:runGameTestServer` once).
+
+Run from the repo root: python3 tardis/tools/silence_shots.py [out dir] [scene ...]   (default: every scene)
+"""
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import room_shots as rs  # noqa: E402
+
+S = "tardis_rb:silent"
+STILL = "NoAI:1b,PersistenceRequired:1b"
+CLEAN = [f"kill @e[type={S}]", "kill @e[type=item]", "fill -12 100 -12 12 112 12 air", "fill -12 99 -12 12 99 12 smooth_stone",
+         "effect clear @a", "silence tally @p 0", "clear @a",
+         "silence free @p"]
+FIGHT = (["time set 18000", "fill -8 100 -8 8 106 9 deepslate_bricks hollow", "setblock 4 101 6 campfire",
+          "setblock -4 101 5 campfire", "effect give @a resistance 60 4 true"], "0.5 101 0.5 0 0", "survival",
+         ["silence free @p", f"summon {S} 0.5 101 5.5",
+          f"execute as @a run damage @e[type={S},limit=1] 1 minecraft:player_attack by @s"])
+# name: (commands to set up, camera "x y z yaw pitch", game mode, commands once the camera is there, seconds to wait)
+SCENES = {
+    "front": (["time set 6000", f"summon {S} 0.5 100 4.5 {{{STILL},Rotation:[180f,0f]}}",
+               f"summon {S} 3.5 100 5.5 {{{STILL},Rotation:[125f,0f]}}",
+               f"summon {S} -2.5 100 5.5 {{{STILL},Rotation:[0f,0f]}}"], "0.5 100 0.5 0 3", "spectator", [], 6),
+    "head": (["time set 6000", f"summon {S} 0.5 100 2.3 {{{STILL},Rotation:[165f,0f]}}"], "0.5 100.45 0.8 0 -4",
+             "spectator", [], 6),
+    "nest": (["time set 18000", "place template tardis_rb:silence/nest -12 100 -12"], "0.5 101 -8.5 0 -14", "spectator",
+             [], 9),
+    "nest_up": (["time set 18000", "place template tardis_rb:silence/nest -12 100 -12"], "5.5 101 -4.5 35 -48",
+                "spectator", [], 9),
+    "whisper": (["time set 18000", "fill -8 100 -8 8 106 9 deepslate_bricks hollow",
+                 "setblock 4 101 6 soul_campfire", "setblock -4 101 5 campfire"], "0.5 101 0.5 0 0", "adventure",
+                [f"summon {S} 0.5 101 4.5"], 2.3),
+    "charge": (*FIGHT, 1.2),
+    "strike": (*FIGHT, 2.0),
+    "tally": (["time set 6000", "silence tally @p 26"], "0.5 100 0.5 0 5", "adventure", [], 5),
+    "blocks": (["time set 6000", "setblock 0 100 4 tardis_rb:perception_filter_core",
+                "setblock 2 100 4 tardis_rb:transmitter[facing=north,lit=true,loaded=true]",
+                "setblock -2 100 4 tardis_rb:scratched_deepslate", "setblock -2 101 4 tardis_rb:scratched_deepslate",
+                "setblock 2 99 4 redstone_block", "give @a tardis_rb:nano_recorder", "give @a tardis_rb:tally_marker",
+                "give @a tardis_rb:eye_drive", "give @a tardis_rb:filter_shard", "give @a tardis_rb:transmitter",
+                "give @a tardis_rb:perception_filter_core", "give @a tardis_rb:silent_spawn_egg"],
+               "0.5 100 1.3 0 14", "adventure", [], 5),
+}
+
+
+def datapack(names):
+    root = os.path.join(rs.SAVE, "datapacks", "shots")
+    fn = os.path.join(root, "data", "shots", "function")
+    tag = os.path.join(root, "data", "minecraft", "tags", "function")
+    os.makedirs(fn, exist_ok=True)
+    os.makedirs(tag, exist_ok=True)
+    json.dump({"pack": {"pack_format": 48, "description": "shots"}}, open(os.path.join(root, "pack.mcmeta"), "w"))
+    json.dump({"values": ["shots:load"]}, open(os.path.join(tag, "load.json"), "w"))
+    fns = {"load": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false",
+                    "gamerule sendCommandFeedback false", "difficulty normal", "forceload add -32 -32 32 32",
+                    "schedule function shots:s0 100t"]}
+    for i, n in enumerate(names):
+        setup, camera, mode, then, wait = SCENES[n]
+        fns[f"s{i}"] = CLEAN + setup + [f"gamemode {mode} @a", f"tp @a {camera}", f"schedule function shots:t{i} 60t"]
+        fns[f"t{i}"] = [f"tp @a {camera}"] + then + [f"say SHOT {n}", f"schedule function shots:s{i + 1} "
+                                                    f"{int(wait * 20) + 100}t"]
+    fns[f"s{len(names)}"] = ["say SHOTS done"]
+    for k, v in fns.items():
+        with open(os.path.join(fn, k + ".mcfunction"), "w") as f:
+            f.write("\n".join(v) + "\n")
+
+
+def main():
+    out = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "/tmp/silence")
+    names = sys.argv[2:] or list(SCENES)
+    os.makedirs(out, exist_ok=True)
+    rs.save()
+    opts = os.path.join(rs.RUN, "options.txt")
+    text = open(opts).read().replace("hideGui:true\n", "").replace("fov:0.25", "fov:0.0") + "gamma:0.5\n"
+    open(opts, "w").write(text)
+    datapack(names)
+    log = os.path.join(out, "client.log")
+    xvfb = subprocess.Popen(["Xvfb", ":97", "-screen", "0", "1280x720x24"], stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL)
+    env = dict(os.environ, DISPLAY=":97", LIBGL_ALWAYS_SOFTWARE="1")
+    client = subprocess.Popen(["./gradlew", ":tardis:runClient", "-PquickPlay=room_shots", "-PwindowSize=1280x720"],
+                              cwd=rs.ROOT, env=env, stdout=open(log, "w"), stderr=subprocess.STDOUT,
+                              start_new_session=True)
+    taken = set()
+    try:
+        end = time.time() + 900
+        while time.time() < end and client.poll() is None:
+            time.sleep(0.2)
+            text = open(log, errors="replace").read()
+            for n in re.findall(r"SHOT (\w+)", text):
+                if n not in taken:
+                    taken.add(n)
+                    time.sleep(SCENES[n][4])
+                    subprocess.run(["import", "-window", "root", os.path.join(out, n + ".png")], env=env)
+                    print("shot", n, flush=True)
+            if "SHOTS done" in text:
+                break
+    finally:
+        os.killpg(client.pid, signal.SIGTERM)
+        xvfb.terminate()
+
+
+if __name__ == "__main__":
+    main()

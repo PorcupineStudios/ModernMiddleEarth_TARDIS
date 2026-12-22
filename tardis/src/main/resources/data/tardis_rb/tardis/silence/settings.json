@@ -1,0 +1,96 @@
+{
+  "sight": {
+    "range": 48,
+    "view_angle": 55,
+    "forget_ticks": 8,
+    "forget_wounds": true
+  },
+  "whisper": {
+    "range": 12,
+    "ticks": 60,
+    "cooldown": 2400,
+    "max_pending": 3,
+    "resist_per_mark": 0.04,
+    "resist_max": 0.6,
+    "openings": [
+      "silence.tardis_rb.opening.1",
+      "silence.tardis_rb.opening.2",
+      "silence.tardis_rb.opening.3",
+      "silence.tardis_rb.opening.4",
+      "silence.tardis_rb.opening.5",
+      "silence.tardis_rb.opening.6"
+    ]
+  },
+  "discharge": {
+    "range": 10,
+    "charge_ticks": 40,
+    "cooldown": 70,
+    "damage": 9,
+    "chain": 2,
+    "chain_range": 5,
+    "chain_share": 0.6,
+    "flinch": 5,
+    "light_radius": 9,
+    "light_ticks": 80,
+    "give_up_ticks": 160
+  },
+  "stalk": {
+    "range": 32,
+    "distance": 3.5,
+    "speed": 1.25,
+    "stare_ticks": 200,
+    "patience": 3600,
+    "prank_ticks": 240
+  },
+  "haunt": {
+    "grace_ticks": 48000,
+    "check_ticks": 600,
+    "per_check": 0.5,
+    "past_factor": 3,
+    "nest_per_check": 2,
+    "encounter_cost": 12,
+    "chance": 0.35,
+    "tiers": [
+      {
+        "attention": 15,
+        "count": 1
+      },
+      {
+        "attention": 50,
+        "count": 2
+      },
+      {
+        "attention": 85,
+        "count": 3
+      }
+    ],
+    "min_distance": 12,
+    "max_distance": 26,
+    "max_light": 7,
+    "not_in": [
+      "tardis_rb:time_vortex",
+      "tardis_rb:space",
+      "tardis_rb:solar_system"
+    ]
+  },
+  "nest": {
+    "size": 5,
+    "radius": 12,
+    "reach": 128,
+    "refill_ticks": 6000,
+    "wake_distance": 6
+  },
+  "gear": {
+    "wash_ticks": 100,
+    "max_marks": 40,
+    "recordings": 24,
+    "order_health": 0.35,
+    "drive_seconds": 4,
+    "overload_wear": 60,
+    "overload_damage": 4,
+    "broadcast_radius": 64,
+    "broadcast_damage": 1.5,
+    "confess_levels": 3,
+    "confess_share": 0.5
+  }
+}

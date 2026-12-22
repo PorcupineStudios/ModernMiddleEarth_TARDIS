@@ -2,6 +2,9 @@
   "values": [
     "tardis_rb:winder",
     "tardis_rb:artron_alternator",
-    "tardis_rb:duct_grating"
+    "tardis_rb:duct_grating",
+    "tardis_rb:perception_filter_core",
+    "tardis_rb:scratched_deepslate",
+    "tardis_rb:transmitter"
   ]
 }

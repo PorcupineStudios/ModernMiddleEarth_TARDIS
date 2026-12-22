@@ -1,0 +1,11 @@
+{
+  "said": "silence.tardis_rb.no_hand_raised.said",
+  "thought": "silence.tardis_rb.no_hand_raised.thought",
+  "weight": 12,
+  "delay_min": 0,
+  "delay_max": 60,
+  "action": {
+    "type": "tardis_rb:ignore",
+    "ticks": 2400
+  }
+}

@@ -1,0 +1,476 @@
+package com.porcupinestudios.tardisrb.creature.silence;
+
+import com.mojang.authlib.GameProfile;
+import com.porcupinestudios.ringbearer.api.gametest.TestArea;
+import com.porcupinestudios.ringbearer.api.paradox.Paradox;
+import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.creature.silence.block.TransmitterBlock;
+import com.porcupinestudios.tardisrb.creature.silence.item.EyeDriveItem;
+import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * The Silence, slice 1 done-when (docs/plans/silence.md): seen, forgotten, and what is left behind; suggestions
+ * obeyed, resisted and exposed; the discharge and how to break it; other mobs forgetting; the broadcast; confession;
+ * the nest. Every test is its own batch in a closed dark room, so no Silent is seen by another test's player.
+ */
+@GameTestHolder(TardisRB.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class SilenceTests {
+    private static final String EMPTY = "empty";
+
+    private SilenceTests() {}
+
+    // ------------------------------------------------------------------ props
+
+    /** A closed stone room round the plot: floor at y 1, 12 x 12, {@code h} high inside. */
+    private static void room(GameTestHelper h, int height) {
+        for (int x = -6; x <= 6; x++) {
+            for (int z = -6; z <= 6; z++) {
+                for (int y = 1; y <= height + 2; y++) {
+                    boolean wall = Math.abs(x) == 6 || Math.abs(z) == 6 || y == 1 || y == height + 2;
+                    h.setBlock(new BlockPos(x, y, z), wall ? Blocks.STONE : Blocks.AIR);
+                }
+            }
+        }
+    }
+
+    private static void run(GameTestHelper h, int height, Runnable body) {
+        TestArea.whenLoaded(h, new BlockPos(-6, 0, -6), new BlockPos(6, 12, 6), 1, () -> {
+            for (SilentEntity s : java.util.Set.copyOf(SilentEntity.in(h.getLevel()))) {
+                s.discard();
+            }
+            room(h, height);
+            body.run();
+        });
+    }
+
+    /** A survival player in the level, looking south (+z) from the room's middle. */
+    private static ServerPlayer player(GameTestHelper h, String name) {
+        ServerLevel level = h.getLevel();
+        var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
+        ServerPlayer p = new ServerPlayer(level.getServer(), level, cookie.gameProfile(),
+                ClientInformation.createDefault());
+        Connection c = new Connection(PacketFlow.SERVERBOUND) {
+            @Override
+            public void send(Packet<?> packet, net.minecraft.network.PacketSendListener listener, boolean flush) {}
+        };
+        new EmbeddedChannel(c);
+        net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(c);
+        level.getServer().getPlayerList().placeNewPlayer(c, p, cookie);
+        p.setGameMode(GameType.SURVIVAL);
+        Vec3 at = h.absoluteVec(new Vec3(0.5, 2, 0.5));
+        p.moveTo(at.x, at.y, at.z, 0, 0);
+        p.setYHeadRot(0);
+        return p;
+    }
+
+    private static void look(ServerPlayer p, float yaw) {
+        p.setYRot(yaw);
+        p.setYHeadRot(yaw);
+        p.setXRot(0);
+    }
+
+    /** A Silent that stands where it is put. */
+    private static SilentEntity silent(GameTestHelper h, int x, int z) {
+        SilentEntity s = h.spawn(Silence.SILENT.get(), new BlockPos(x, 2, z));
+        s.setNoAi(true);
+        return s;
+    }
+
+    private static void done(GameTestHelper h, ServerPlayer p) {
+        h.getLevel().getServer().getPlayerList().remove(p);
+        h.succeed();
+    }
+
+    private static Suggestion suggestion(String id) {
+        return Suggestion.get(TardisRB.id(id)).orElseThrow(() -> new IllegalStateException("no suggestion " + id));
+    }
+
+    // ------------------------------------------------------------------ data
+
+    @GameTest(template = EMPTY, batch = "silence_data")
+    public static void silenceLoads(GameTestHelper h) {
+        h.assertTrue(SilenceTuning.get().whisper().openings().size() == 6, "settings read: "
+                + SilenceTuning.get().whisper());
+        h.assertTrue(Suggestion.all().size() >= 8, "suggestions read: " + Suggestion.all().keySet());
+        h.assertTrue(SilenceTuning.get().haunt().count(10) == 0 && SilenceTuning.get().haunt().count(60) == 2
+                && SilenceTuning.get().haunt().count(100) == 3, "attention tiers");
+        SilenceMemory m = new SilenceMemory();
+        m.encounters = 4;
+        m.pending.add(new SilenceMemory.Pending(TardisRB.id("leave"), GlobalPos.of(h.getLevel().dimension(),
+                BlockPos.ZERO), 7, 0));
+        var tag = SilenceMemory.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, m).getOrThrow();
+        SilenceMemory back = SilenceMemory.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).getOrThrow();
+        h.assertTrue(back.encounters == 4 && back.pending.size() == 1 && back.pending.get(0).delay == 7,
+                "memory survives saving");
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------ seeing and forgetting
+
+    @GameTest(template = EMPTY, batch = "silence_forget", timeoutTicks = 200)
+    public static void seenThenForgotten(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Amy");
+            p.getInventory().add(new ItemStack(Silence.TALLY_MARKER.get()));
+            p.getInventory().add(new ItemStack(Silence.NANO_RECORDER.get()));
+            SilentEntity s = silent(h, 0, 4);
+            h.startSequence().thenWaitUntil(() -> h.assertTrue(Perception.witnessing(p), "sees it"))
+                    .thenExecute(() -> {
+                        h.assertTrue(s.observed() || s.tickCount < 5, "it knows");
+                        h.assertTrue(Silence.tally(p) == 1, "marked at first sight: " + Silence.tally(p));
+                        h.assertTrue(Silence.memory(p).encounters == 0, "not over yet");
+                        look(p, 180);
+                    })
+                    .thenWaitUntil(() -> h.assertFalse(Perception.witnessing(p), "forgets it"))
+                    .thenExecute(() -> {
+                        h.assertTrue(Silence.memory(p).encounters == 1, "one encounter");
+                        Recordings r = NanoRecorderItem.of(Evidence.find(p, NanoRecorderItem.class));
+                        h.assertTrue(r.unheard() == 1 && r.entries().size() == 1, "recorded: " + r);
+                        h.assertTrue(r.entries().get(0).distance() <= 5, "how near: " + r);
+                        done(h, p);
+                    });
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_walls", timeoutTicks = 200)
+    public static void wallsHideGlassDoesNot(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Rory");
+            SilentEntity s = silent(h, 0, 4);
+            for (int y = 2; y <= 5; y++) {
+                for (int x = -5; x <= 5; x++) {
+                    h.setBlock(new BlockPos(x, y, 2), Blocks.STONE);
+                }
+            }
+            h.assertFalse(Perception.sees(p, s), "stone hides it");
+            for (int y = 2; y <= 5; y++) {
+                for (int x = -5; x <= 5; x++) {
+                    h.setBlock(new BlockPos(x, y, 2), Blocks.GLASS);
+                }
+            }
+            h.assertTrue(Perception.sees(p, s), "glass doesn't");
+            look(p, 90);
+            h.assertFalse(Perception.sees(p, s), "not in view");
+            done(h, p);
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_drive", timeoutTicks = 200)
+    public static void eyeDriveRemembers(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Kovarian");
+            ItemStack drive = new ItemStack(Silence.EYE_DRIVE.get());
+            p.setItemSlot(EquipmentSlot.HEAD, drive);
+            h.assertTrue(Perception.remembers(p), "a working drive remembers");
+            SilentEntity s = silent(h, 0, 4);
+            p.hurt(Silence.damage(h.getLevel(), s), 1);
+            EyeDriveItem.overload(p, s);
+            h.assertTrue(p.getItemBySlot(EquipmentSlot.HEAD).getDamageValue() >= 60, "the discharge wears it: "
+                    + p.getItemBySlot(EquipmentSlot.HEAD).getDamageValue());
+            drive.setDamageValue(drive.getMaxDamage() - 1);
+            h.assertFalse(Perception.remembers(p), "a dead one doesn't");
+            done(h, p);
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_mobs", timeoutTicks = 200)
+    public static void mobsForgetToo(GameTestHelper h) {
+        run(h, 4, () -> {
+            SilentEntity s = silent(h, 0, 4);
+            IronGolem g = h.spawn(EntityType.IRON_GOLEM, new BlockPos(0, 2, -3));
+            g.setNoAi(true);
+            g.setTarget(s);
+            h.assertTrue(g.getTarget() == s, "the golem sees it and goes for it");
+            for (int y = 2; y <= 5; y++) {
+                for (int x = -5; x <= 5; x++) {
+                    h.setBlock(new BlockPos(x, y, 1), Blocks.STONE);
+                }
+            }
+            h.startSequence().thenWaitUntil(() -> h.assertTrue(g.getTarget() == null, "out of sight, out of mind"))
+                    .thenExecute(() -> {
+                        g.setTarget(s);
+                        h.assertTrue(g.getTarget() == null, "can't set out after what it can't see");
+                    }).thenSucceed();
+        });
+    }
+
+    // ------------------------------------------------------------------ suggestions
+
+    @GameTest(template = EMPTY, batch = "silence_whisper", timeoutTicks = 400)
+    public static void whisperedSuggestionIsObeyed(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Canton");
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+            SilentEntity s = h.spawn(Silence.SILENT.get(), new BlockPos(0, 2, 4));
+            h.startSequence()
+                    .thenWaitUntil(() -> {
+                        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, s.getEyePosition());
+                        var w = Perception.witness(p);
+                        h.assertTrue(w != null && w.suggestion != null, "it plants a suggestion; mode " + s.mode());
+                    })
+                    .thenExecute(() -> {
+                        // which one is chance: this test wants "put that down"
+                        Perception.witness(p).suggestion = TardisRB.id("put_that_down");
+                        s.discard();
+                    })
+                    .thenWaitUntil(() -> h.assertTrue(Silence.memory(p).pending.size() == 1, "carried after forgetting"))
+                    .thenExecute(() -> {
+                        h.assertFalse(Suggestions.open(p), "none again so soon");
+                        Silence.memory(p).pending.get(0).delay = 0;
+                    })
+                    .thenWaitUntil(() -> h.assertTrue(p.getMainHandItem().isEmpty(), "the sword is put down"))
+                    .thenExecute(() -> {
+                        h.assertTrue(Silence.memory(p).pending.isEmpty(), "obeyed once");
+                        done(h, p);
+                    });
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_playback")
+    public static void playbackFreesYou(GameTestHelper h) {
+        ServerPlayer p = player(h, "River");
+        ResourceLocation id = TardisRB.id("no_hand_raised");
+        GlobalPos here = GlobalPos.of(h.getLevel().dimension(), p.blockPosition());
+        Silence.memory(p).pending.add(new SilenceMemory.Pending(id, here, 0, 1));
+        h.assertTrue(Suggestions.pacified(p), "can't raise a hand");
+        SilentEntity s = silent(h, 0, 4);
+        float before = s.getHealth();
+        s.hurt(p.damageSources().playerAttack(p), 5);
+        h.assertTrue(s.getHealth() == before, "the blow stops short");
+        ItemStack rec = new ItemStack(Silence.NANO_RECORDER.get());
+        rec.set(Silence.RECORDINGS.get(), Recordings.EMPTY.with(new Recordings.Entry(0, 1, 4, 3, 0, Optional.of(id),
+                false), 8));
+        p.setItemInHand(InteractionHand.MAIN_HAND, rec);
+        rec.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(NanoRecorderItem.of(rec).unheard() == 0, "heard");
+        h.assertFalse(Suggestions.pacified(p), "free of it");
+        s.hurt(p.damageSources().playerAttack(p), 5);
+        h.assertTrue(s.getHealth() < before, "and it bleeds");
+        s.discard();
+        done(h, p);
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_actions")
+    public static void suggestionsDoWhatTheySay(GameTestHelper h) {
+        room(h, 4);
+        ServerPlayer p = player(h, "Vincent");
+        ServerLevel level = h.getLevel();
+        GlobalPos here = GlobalPos.of(level.dimension(), p.blockPosition());
+        BlockState door = Blocks.OAK_DOOR.defaultBlockState();
+        h.setBlock(new BlockPos(1, 2, 0), door);
+        h.setBlock(new BlockPos(1, 3, 0), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+        suggestion("open_doors").action().tick(p, here, 0);
+        h.assertTrue(h.getBlockState(new BlockPos(1, 2, 0)).getValue(net.minecraft.world.level.block.DoorBlock.OPEN),
+                "the door is opened");
+        h.setBlock(new BlockPos(-2, 2, 0), Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true));
+        suggestion("put_out_lights").action().tick(p, here, 0);
+        h.assertFalse(h.getBlockState(new BlockPos(-2, 2, 0)).getValue(CandleBlock.LIT), "the candle is put out");
+        suggestion("sleep").action().tick(p, here, 0);
+        h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "tired");
+        Silence.setTally(p, 40);
+        h.assertTrue(Math.abs(Suggestions.resistance(p) - 0.6) < 1.0E-6, "marks help, up to a point");
+        done(h, p);
+    }
+
+    // ------------------------------------------------------------------ the fight
+
+    @GameTest(template = EMPTY, batch = "silence_strike", timeoutTicks = 400)
+    public static void dischargeDrawsTheLight(GameTestHelper h) {
+        run(h, 4, () -> {
+            BlockPos candle = new BlockPos(3, 2, 3);
+            h.setBlock(candle, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true));
+            ServerPlayer p = player(h, "Joy");
+            SilentEntity s = h.spawn(Silence.SILENT.get(), new BlockPos(0, 2, 4));
+            s.setTarget(p);
+            boolean[] dark = {false};
+            h.startSequence()
+                    .thenWaitUntil(() -> {
+                        dark[0] |= !h.getBlockState(candle).getValue(CandleBlock.LIT);
+                        h.assertTrue(p.getHealth() < p.getMaxHealth(), "struck; mode " + s.mode());
+                    })
+                    .thenExecute(() -> {
+                        h.assertTrue(dark[0], "the light went out while it charged");
+                        s.discard();
+                    })
+                    .thenWaitUntil(() -> h.assertTrue(h.getBlockState(candle).getValue(CandleBlock.LIT), "and came back"))
+                    .thenExecute(() -> done(h, p));
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_flinch", timeoutTicks = 300)
+    public static void aHardBlowBreaksTheCharge(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Danny");
+            SilentEntity s = h.spawn(Silence.SILENT.get(), new BlockPos(0, 2, 4));
+            s.setTarget(p);
+            h.startSequence()
+                    .thenWaitUntil(() -> h.assertTrue(s.mode() == SilentEntity.Mode.CHARGE, "charging"))
+                    .thenExecute(() -> s.hurt(p.damageSources().playerAttack(p), 8))
+                    .thenIdle(3)
+                    .thenExecute(() -> {
+                        h.assertTrue(s.mode() != SilentEntity.Mode.CHARGE || s.modeTicks() < 4, "broken off");
+                        h.assertTrue(p.getHealth() == p.getMaxHealth(), "unhurt");
+                        s.discard();
+                        done(h, p);
+                    });
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_order", timeoutTicks = 400)
+    public static void theOrderIsRecordedAndBroadcast(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Neil");
+            ItemStack rec = new ItemStack(Silence.NANO_RECORDER.get());
+            p.setItemInHand(InteractionHand.MAIN_HAND, rec);
+            SilentEntity s = silent(h, 0, 4);
+            BlockPos set = new BlockPos(-3, 2, 0);
+            IronGolem[] golem = {null};
+            h.startSequence()
+                    .thenWaitUntil(() -> h.assertTrue(s.observed(), "seen"))
+                    .thenExecute(() -> {
+                        s.hurt(p.damageSources().playerAttack(p), s.getMaxHealth() * 0.8F);
+                        h.assertTrue(s.isAlive(), "wounded, not dead");
+                        look(p, 180);
+                    })
+                    .thenWaitUntil(() -> h.assertTrue(NanoRecorderItem.of(p.getMainHandItem()).hasOrder(),
+                            "the words are on the recorder"))
+                    .thenExecute(() -> {
+                        h.setBlock(set, Silence.TRANSMITTER.get());
+                        BlockPos abs = h.absolutePos(set);
+                        h.getBlockState(set).useItemOn(p.getMainHandItem(), h.getLevel(), p, InteractionHand.MAIN_HAND,
+                                new BlockHitResult(Vec3.atCenterOf(abs), net.minecraft.core.Direction.UP, abs, false));
+                        h.assertTrue(h.getBlockState(set).getValue(TransmitterBlock.LOADED), "it takes the words");
+                        h.assertFalse(h.getBlockState(set).getValue(TransmitterBlock.LIT), "but has no power");
+                        h.setBlock(set.west(), Blocks.REDSTONE_BLOCK);
+                        h.assertTrue(h.getBlockState(set).getValue(TransmitterBlock.LIT), "on the air");
+                    })
+                    .thenWaitUntil(() -> h.assertTrue(Broadcasts.reaches(h.getLevel(), s.position()), "heard here"))
+                    .thenExecute(() -> {
+                        golem[0] = h.spawn(EntityType.IRON_GOLEM, new BlockPos(0, 2, -2));
+                        golem[0].setNoAi(true);
+                    })
+                    .thenWaitUntil(() -> h.assertTrue(golem[0].getTarget() == s, "the golem obeys"))
+                    .thenExecute(() -> {
+                        h.setBlock(set, Blocks.AIR);
+                        h.assertFalse(Broadcasts.reaches(h.getLevel(), s.position()), "off the air");
+                        done(h, p);
+                    });
+        });
+    }
+
+    // ------------------------------------------------------------------ confession, nest, haunting
+
+    @GameTest(template = EMPTY, batch = "silence_confess")
+    public static void confessionTakesParadoxAndMemory(GameTestHelper h) {
+        ServerPlayer p = player(h, "Tasha");
+        p.setExperienceLevels(10);
+        Silence.setTally(p, 6);
+        Paradox paradox = Paradox.get(p.server);
+        paradox.setInstability(p.server, p.getUUID(), 40);
+        SilentEntity s = silent(h, 0, 3);
+        h.assertTrue(Confession.hear(s, p), "heard");
+        h.assertTrue(Math.abs(paradox.instability(p.server, p.getUUID()) - 20) < 0.5, "half the instability is gone: "
+                + paradox.instability(p.server, p.getUUID()));
+        h.assertTrue(p.experienceLevel == 7 && Silence.tally(p) == 0, "it costs memories and marks: "
+                + p.experienceLevel);
+        h.assertFalse(Confession.hear(s, p), "once each");
+        s.discard();
+        done(h, p);
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_nest", timeoutTicks = 400)
+    public static void coreFillsItsNest(GameTestHelper h) {
+        run(h, 6, () -> {
+            BlockPos core = new BlockPos(0, 2, 0);
+            h.setBlock(core, Silence.FILTER_CORE.get());
+            BlockPos abs = h.absolutePos(core);
+            h.startSequence()
+                    .thenWaitUntil(() -> h.assertTrue(Nests.count(h.getLevel(), abs) >= 3, "sleepers: "
+                            + Nests.count(h.getLevel(), abs)))
+                    .thenExecute(() -> {
+                        for (SilentEntity s : SilentEntity.in(h.getLevel())) {
+                            h.assertTrue(s.mode() == SilentEntity.Mode.ROOST, "asleep: " + s.mode());
+                            h.assertTrue(s.getY() > abs.getY() + 2, "up by the ceiling");
+                        }
+                        h.assertTrue(Nests.near(h.getLevel(), Vec3.atCenterOf(abs)), "a nest is here");
+                        h.setBlock(core, Blocks.AIR);
+                        h.assertFalse(Nests.near(h.getLevel(), Vec3.atCenterOf(abs)), "and gone");
+                        for (SilentEntity s : java.util.Set.copyOf(SilentEntity.in(h.getLevel()))) {
+                            h.assertTrue(s.mode() != SilentEntity.Mode.ROOST && s.nest() == null, "awake, homeless");
+                            s.discard();
+                        }
+                    }).thenSucceed();
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_haunt", timeoutTicks = 200)
+    public static void theyComeUnseen(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        TestArea.whenLoaded(h, new BlockPos(-32, 0, -32), new BlockPos(32, 4, 32), 1, () -> {
+            for (int x = -28; x <= 28; x++) {
+                for (int z = -28; z <= 28; z++) {
+                    h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+                    for (int y = 2; y <= 5; y++) {
+                        h.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                    }
+                    h.setBlock(new BlockPos(x, 6, z), Blocks.STONE);
+                }
+            }
+            ServerPlayer p = player(h, "Clara");
+            BlockPos at = null;
+            for (int i = 0; i < 20 && at == null; i++) {
+                at = Haunting.spot(p);
+            }
+            if (at != null) {
+                Vec3 spot = Vec3.atBottomCenterOf(at);
+                h.assertFalse(Perception.spotSeen(level, spot, 48), "nobody is looking there");
+                double d = Math.sqrt(at.distToCenterSqr(p.position()));
+                h.assertTrue(d > 8 && d < 30, "near, not on top of them: " + d);
+            }
+            h.assertTrue(at != null, "a place to stand");
+            done(h, p);
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_template")
+    public static void nestTemplateHasItsCore(GameTestHelper h) {
+        var t = h.getLevel().getStructureManager().get(TardisRB.id("silence/nest"));
+        h.assertTrue(t.isPresent(), "template there");
+        h.assertTrue(t.get().filterBlocks(BlockPos.ZERO, new net.minecraft.world.level.levelgen.structure.templatesystem
+                .StructurePlaceSettings(), Silence.FILTER_CORE.get()).size() == 1, "one core");
+        h.assertTrue(h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                .containsKey(TardisRB.id("silence_nest")), "structure registered");
+        h.succeed();
+    }
+}

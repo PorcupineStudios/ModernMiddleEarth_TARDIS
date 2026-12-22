@@ -1,0 +1,274 @@
+package com.porcupinestudios.tardisrb.creature.silence;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.porcupinestudios.ringbearer.api.data.CodecJsonLoader;
+import com.porcupinestudios.tardisrb.TardisRB;
+import java.util.List;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+
+/**
+ * Every number of the Silence, from {@code data/<ns>/tardis/silence/*.json} (the file {@code tardis_rb:settings}, or
+ * the last one a pack adds). Reloads with {@code /reload}; anything left out keeps its default.
+ */
+public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, Stalk stalk, Haunt haunt, Nest nest,
+        Gear gear) {
+    /**
+     * Seeing and forgetting.
+     *
+     * @param range blocks a Silent can be noticed from
+     * @param viewAngle degrees to either side of where the player looks that count as seeing
+     * @param forgetTicks ticks out of sight until it is forgotten
+     * @param forgetWounds whether damage a Silent did is forgotten too (the health bar shows what you remember)
+     */
+    public record Sight(double range, double viewAngle, int forgetTicks, boolean forgetWounds) {
+        static final Sight DEFAULT = new Sight(48, 55, 8, true);
+        static final Codec<Sight> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(4, 128).optionalFieldOf("range", DEFAULT.range).forGetter(Sight::range),
+                Codec.doubleRange(5, 180).optionalFieldOf("view_angle", DEFAULT.viewAngle).forGetter(Sight::viewAngle),
+                Codec.intRange(1, 1200).optionalFieldOf("forget_ticks", DEFAULT.forgetTicks)
+                        .forGetter(Sight::forgetTicks),
+                Codec.BOOL.optionalFieldOf("forget_wounds", DEFAULT.forgetWounds).forGetter(Sight::forgetWounds))
+                .apply(i, Sight::new));
+    }
+
+    /**
+     * The post-hypnotic suggestion: spoken while the player looks, obeyed after they have forgotten.
+     *
+     * @param range blocks it speaks from
+     * @param ticks how long the player has to look for the words to take
+     * @param cooldown ticks until the same player can be given another
+     * @param maxPending how many a player can carry at once
+     * @param resistPerMark chance to shrug one off for every tally mark on the arm (you know something is wrong)
+     * @param resistMax the most the marks can give
+     * @param openings lang keys of what it says before the suggestion itself
+     */
+    public record Whisper(double range, int ticks, int cooldown, int maxPending, double resistPerMark,
+            double resistMax, List<String> openings) {
+        static final Whisper DEFAULT = new Whisper(12, 60, 2400, 3, 0.04, 0.6, List.of("silence.tardis_rb.opening.1"));
+        static final Codec<Whisper> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(1, 64).optionalFieldOf("range", DEFAULT.range).forGetter(Whisper::range),
+                Codec.intRange(1, 1200).optionalFieldOf("ticks", DEFAULT.ticks).forGetter(Whisper::ticks),
+                Codec.intRange(0, 1_728_000).optionalFieldOf("cooldown", DEFAULT.cooldown).forGetter(Whisper::cooldown),
+                Codec.intRange(0, 64).optionalFieldOf("max_pending", DEFAULT.maxPending)
+                        .forGetter(Whisper::maxPending),
+                Codec.doubleRange(0, 1).optionalFieldOf("resist_per_mark", DEFAULT.resistPerMark)
+                        .forGetter(Whisper::resistPerMark),
+                Codec.doubleRange(0, 1).optionalFieldOf("resist_max", DEFAULT.resistMax).forGetter(Whisper::resistMax),
+                Codec.STRING.listOf(1, 256).optionalFieldOf("openings", DEFAULT.openings).forGetter(Whisper::openings))
+                .apply(i, Whisper::new));
+    }
+
+    /**
+     * The electric attack: it draws the light out of the room, then lets it go.
+     *
+     * @param range blocks it reaches
+     * @param chargeTicks the warning it gives
+     * @param cooldown ticks between two
+     * @param damage to the target
+     * @param chain how many more it can jump to
+     * @param chainRange blocks between jumps
+     * @param chainShare damage kept at each jump
+     * @param flinch damage in one hit that breaks the charge
+     * @param lightRadius blocks round it whose lights go out while it charges
+     * @param lightTicks how long they stay out
+     * @param giveUpTicks ticks a victim has to keep their back turned before it lets them go
+     */
+    public record Discharge(double range, int chargeTicks, int cooldown, float damage, int chain, double chainRange,
+            float chainShare, float flinch, int lightRadius, int lightTicks, int giveUpTicks) {
+        static final Discharge DEFAULT = new Discharge(10, 40, 70, 9, 2, 5, 0.6F, 5, 9, 80, 160);
+        static final Codec<Discharge> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(1, 64).optionalFieldOf("range", DEFAULT.range).forGetter(Discharge::range),
+                Codec.intRange(1, 1200).optionalFieldOf("charge_ticks", DEFAULT.chargeTicks)
+                        .forGetter(Discharge::chargeTicks),
+                Codec.intRange(0, 12_000).optionalFieldOf("cooldown", DEFAULT.cooldown).forGetter(Discharge::cooldown),
+                Codec.floatRange(0, 1000).optionalFieldOf("damage", DEFAULT.damage).forGetter(Discharge::damage),
+                Codec.intRange(0, 32).optionalFieldOf("chain", DEFAULT.chain).forGetter(Discharge::chain),
+                Codec.doubleRange(0, 32).optionalFieldOf("chain_range", DEFAULT.chainRange)
+                        .forGetter(Discharge::chainRange),
+                Codec.floatRange(0, 1).optionalFieldOf("chain_share", DEFAULT.chainShare)
+                        .forGetter(Discharge::chainShare),
+                Codec.floatRange(0, 1000).optionalFieldOf("flinch", DEFAULT.flinch).forGetter(Discharge::flinch),
+                Codec.intRange(0, 24).optionalFieldOf("light_radius", DEFAULT.lightRadius)
+                        .forGetter(Discharge::lightRadius),
+                Codec.intRange(1, 12_000).optionalFieldOf("light_ticks", DEFAULT.lightTicks)
+                        .forGetter(Discharge::lightTicks),
+                Codec.intRange(1, 12_000).optionalFieldOf("give_up_ticks", DEFAULT.giveUpTicks)
+                        .forGetter(Discharge::giveUpTicks))
+                .apply(i, Discharge::new));
+    }
+
+    /**
+     * What it does when nobody is looking.
+     *
+     * @param range blocks it picks someone to watch from
+     * @param distance how close behind them it stands
+     * @param speed its walk when unseen, against its normal speed
+     * @param stareTicks how long it lets itself be looked at before it goes
+     * @param patience ticks it haunts one player before it loses interest
+     * @param prankTicks average ticks between two small things done unseen (a candle out, a door open)
+     */
+    public record Stalk(double range, double distance, double speed, int stareTicks, int patience, int prankTicks) {
+        static final Stalk DEFAULT = new Stalk(32, 3.5, 1.25, 200, 3600, 240);
+        static final Codec<Stalk> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(1, 64).optionalFieldOf("range", DEFAULT.range).forGetter(Stalk::range),
+                Codec.doubleRange(1, 32).optionalFieldOf("distance", DEFAULT.distance).forGetter(Stalk::distance),
+                Codec.doubleRange(0.1, 4).optionalFieldOf("speed", DEFAULT.speed).forGetter(Stalk::speed),
+                Codec.intRange(1, 72_000).optionalFieldOf("stare_ticks", DEFAULT.stareTicks)
+                        .forGetter(Stalk::stareTicks),
+                Codec.intRange(1, 1_728_000).optionalFieldOf("patience", DEFAULT.patience).forGetter(Stalk::patience),
+                Codec.intRange(1, 72_000).optionalFieldOf("prank_ticks", DEFAULT.prankTicks)
+                        .forGetter(Stalk::prankTicks))
+                .apply(i, Stalk::new));
+    }
+
+    /** From this much attention on, up to {@code count} Silents come at once. */
+    public record Tier(float attention, int count) {
+        static final Codec<Tier> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.floatRange(0, 100).fieldOf("attention").forGetter(Tier::attention),
+                Codec.intRange(1, 32).fieldOf("count").forGetter(Tier::count)).apply(i, Tier::new));
+    }
+
+    /**
+     * Their attention: each player's 0 to 100, which brings them.
+     *
+     * @param graceTicks played ticks a new player is left alone
+     * @param checkTicks ticks between two rolls
+     * @param perCheck attention gained each check
+     * @param pastFactor times that while the player travels in the past (they have been in all of history)
+     * @param nestPerCheck attention gained each check within a nest's reach
+     * @param encounterCost attention an encounter uses up
+     * @param chance chance per check that some come, at full attention (less attention, less chance)
+     * @param tiers how many come
+     * @param minDistance nearest they appear
+     * @param maxDistance furthest they appear
+     * @param maxLight the brightest place they appear in
+     * @param notIn dimensions they never come to
+     */
+    public record Haunt(int graceTicks, int checkTicks, float perCheck, float pastFactor, float nestPerCheck,
+            float encounterCost, double chance, List<Tier> tiers, double minDistance, double maxDistance, int maxLight,
+            List<ResourceLocation> notIn) {
+        static final Haunt DEFAULT = new Haunt(48_000, 600, 0.5F, 3, 2, 12, 0.35, List.of(new Tier(15, 1),
+                new Tier(50, 2), new Tier(85, 3)), 12, 26, 7, List.of());
+        static final Codec<Haunt> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("grace_ticks", DEFAULT.graceTicks)
+                        .forGetter(Haunt::graceTicks),
+                Codec.intRange(1, 1_728_000).optionalFieldOf("check_ticks", DEFAULT.checkTicks)
+                        .forGetter(Haunt::checkTicks),
+                Codec.floatRange(0, 100).optionalFieldOf("per_check", DEFAULT.perCheck).forGetter(Haunt::perCheck),
+                Codec.floatRange(0, 100).optionalFieldOf("past_factor", DEFAULT.pastFactor)
+                        .forGetter(Haunt::pastFactor),
+                Codec.floatRange(0, 100).optionalFieldOf("nest_per_check", DEFAULT.nestPerCheck)
+                        .forGetter(Haunt::nestPerCheck),
+                Codec.floatRange(0, 100).optionalFieldOf("encounter_cost", DEFAULT.encounterCost)
+                        .forGetter(Haunt::encounterCost),
+                Codec.doubleRange(0, 1).optionalFieldOf("chance", DEFAULT.chance).forGetter(Haunt::chance),
+                Tier.CODEC.listOf().optionalFieldOf("tiers", DEFAULT.tiers).forGetter(Haunt::tiers),
+                Codec.doubleRange(1, 128).optionalFieldOf("min_distance", DEFAULT.minDistance)
+                        .forGetter(Haunt::minDistance),
+                Codec.doubleRange(1, 128).optionalFieldOf("max_distance", DEFAULT.maxDistance)
+                        .forGetter(Haunt::maxDistance),
+                Codec.intRange(0, 15).optionalFieldOf("max_light", DEFAULT.maxLight).forGetter(Haunt::maxLight),
+                ResourceLocation.CODEC.listOf().optionalFieldOf("not_in", DEFAULT.notIn).forGetter(Haunt::notIn))
+                .apply(i, Haunt::new));
+
+        /** How many come at this much attention (0: none yet). */
+        public int count(float attention) {
+            int n = 0;
+            for (Tier t : tiers) {
+                if (attention >= t.attention) {
+                    n = Math.max(n, t.count);
+                }
+            }
+            return n;
+        }
+    }
+
+    /**
+     * A nest, kept by its filter core.
+     *
+     * @param size how many Silents roost in it
+     * @param radius blocks round the core they roost in
+     * @param reach blocks round the core whose players they notice
+     * @param refillTicks ticks until a lost one is replaced
+     * @param wakeDistance blocks a walking (not sneaking) player wakes a sleeper from
+     */
+    public record Nest(int size, int radius, double reach, int refillTicks, double wakeDistance) {
+        static final Nest DEFAULT = new Nest(5, 12, 128, 6000, 6);
+        static final Codec<Nest> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(0, 64).optionalFieldOf("size", DEFAULT.size).forGetter(Nest::size),
+                Codec.intRange(2, 32).optionalFieldOf("radius", DEFAULT.radius).forGetter(Nest::radius),
+                Codec.doubleRange(0, 1024).optionalFieldOf("reach", DEFAULT.reach).forGetter(Nest::reach),
+                Codec.intRange(20, 1_728_000).optionalFieldOf("refill_ticks", DEFAULT.refillTicks)
+                        .forGetter(Nest::refillTicks),
+                Codec.doubleRange(0, 32).optionalFieldOf("wake_distance", DEFAULT.wakeDistance)
+                        .forGetter(Nest::wakeDistance)).apply(i, Nest::new));
+    }
+
+    /**
+     * What players have against them.
+     *
+     * @param washTicks ticks in water or rain that wash off one tally mark
+     * @param maxMarks the most marks one arm holds
+     * @param recordings the most encounters one recorder keeps
+     * @param orderHealth share of its health below which a wounded Silent says the words that end them
+     * @param driveSeconds seconds of remembering per point of an eye drive's durability
+     * @param overloadWear durability an eye drive loses to a discharge
+     * @param overloadDamage what that does to the wearer on top
+     * @param broadcastRadius blocks a transmitter reaches
+     * @param broadcastDamage times damage to Silents inside it
+     * @param confessLevels experience levels (memories) a confession takes
+     * @param confessShare share of the confessor's paradox instability it takes away
+     */
+    public record Gear(int washTicks, int maxMarks, int recordings, float orderHealth, int driveSeconds,
+            int overloadWear, float overloadDamage, double broadcastRadius, float broadcastDamage, int confessLevels,
+            double confessShare) {
+        static final Gear DEFAULT = new Gear(100, 40, 24, 0.35F, 4, 60, 4, 64, 1.5F, 3, 0.5);
+        static final Codec<Gear> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(1, 72_000).optionalFieldOf("wash_ticks", DEFAULT.washTicks).forGetter(Gear::washTicks),
+                Codec.intRange(0, 1000).optionalFieldOf("max_marks", DEFAULT.maxMarks).forGetter(Gear::maxMarks),
+                Codec.intRange(1, 256).optionalFieldOf("recordings", DEFAULT.recordings).forGetter(Gear::recordings),
+                Codec.floatRange(0, 1).optionalFieldOf("order_health", DEFAULT.orderHealth)
+                        .forGetter(Gear::orderHealth),
+                Codec.intRange(1, 72_000).optionalFieldOf("drive_seconds", DEFAULT.driveSeconds)
+                        .forGetter(Gear::driveSeconds),
+                Codec.intRange(0, 10_000).optionalFieldOf("overload_wear", DEFAULT.overloadWear)
+                        .forGetter(Gear::overloadWear),
+                Codec.floatRange(0, 1000).optionalFieldOf("overload_damage", DEFAULT.overloadDamage)
+                        .forGetter(Gear::overloadDamage),
+                Codec.doubleRange(1, 256).optionalFieldOf("broadcast_radius", DEFAULT.broadcastRadius)
+                        .forGetter(Gear::broadcastRadius),
+                Codec.floatRange(0, 100).optionalFieldOf("broadcast_damage", DEFAULT.broadcastDamage)
+                        .forGetter(Gear::broadcastDamage),
+                Codec.intRange(0, 1000).optionalFieldOf("confess_levels", DEFAULT.confessLevels)
+                        .forGetter(Gear::confessLevels),
+                Codec.doubleRange(0, 1).optionalFieldOf("confess_share", DEFAULT.confessShare)
+                        .forGetter(Gear::confessShare)).apply(i, Gear::new));
+    }
+
+    public static final SilenceTuning DEFAULT = new SilenceTuning(Sight.DEFAULT, Whisper.DEFAULT, Discharge.DEFAULT,
+            Stalk.DEFAULT, Haunt.DEFAULT, Nest.DEFAULT, Gear.DEFAULT);
+
+    public static final Codec<SilenceTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Sight.CODEC.optionalFieldOf("sight", Sight.DEFAULT).forGetter(SilenceTuning::sight),
+            Whisper.CODEC.optionalFieldOf("whisper", Whisper.DEFAULT).forGetter(SilenceTuning::whisper),
+            Discharge.CODEC.optionalFieldOf("discharge", Discharge.DEFAULT).forGetter(SilenceTuning::discharge),
+            Stalk.CODEC.optionalFieldOf("stalk", Stalk.DEFAULT).forGetter(SilenceTuning::stalk),
+            Haunt.CODEC.optionalFieldOf("haunt", Haunt.DEFAULT).forGetter(SilenceTuning::haunt),
+            Nest.CODEC.optionalFieldOf("nest", Nest.DEFAULT).forGetter(SilenceTuning::nest),
+            Gear.CODEC.optionalFieldOf("gear", Gear.DEFAULT).forGetter(SilenceTuning::gear))
+            .apply(i, SilenceTuning::new));
+
+    private static final CodecJsonLoader<SilenceTuning> LOADER = new CodecJsonLoader<>("tardis/silence", CODEC);
+
+    static void register() {
+        NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(LOADER));
+    }
+
+    public static SilenceTuning get() {
+        SilenceTuning t = LOADER.entries().get(TardisRB.id("settings"));
+        return t != null ? t : LOADER.entries().values().stream().reduce((a, b) -> b).orElse(DEFAULT);
+    }
+}
