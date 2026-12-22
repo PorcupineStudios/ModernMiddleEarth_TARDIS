@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 /** The spren entities follow the oaths: courting, bonded, betrayed, laid down (docs/plans/roshar-spren.md). */
 @GameTestHolder(StormlightArchive.MOD_ID)
@@ -33,6 +34,7 @@ public final class BondSprenTests {
     private static ServerPlayer player(GameTestHelper h) {
         h.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
         ServerPlayer p = h.makeMockServerPlayerInLevel();
+        NetworkRegistry.configureMockConnection(p.connection.getConnection()); // or the synced bond can't be sent
         var at = h.absolutePos(new BlockPos(1, 2, 1)).getBottomCenter();
         p.moveTo(at.x, at.y, at.z);
         return p;
