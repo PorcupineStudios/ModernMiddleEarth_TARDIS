@@ -92,3 +92,8 @@ Pass 75 (2026-12-22): Hexi's ripple rows now differ by sub-biome. The open rippl
 gaps 35%). The ripple feature only lays rows in the one biome it names, so the open ripples had none of their own
 before. Their old portrait stood in plain Hexi; it now sits at (-35716, 18662), and the real sub-biome is treeless,
 close-rippled, with dark troughs. Sheet: /mnt/project-files/stormlight/regions/kr_hexi_find_a_r.jpg.
+
+Pass 88 (2026-12-22): Hexi's grove hollows are shaded and sheltered. The orange stormlichen there is now the sparse
+kind, so the thick carpet stays on Hexi's open rock. A few vinebuds grow under the trees (`vinebuds_hollows`, its own id
+so it can follow the leetails). The ripple rows that never formed there are dropped from the list on purpose. Shot:
+/mnt/project-files/stormlight/regions/kr_biome_hexi_grove_hollows_t.jpg.

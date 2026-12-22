@@ -283,7 +283,10 @@ VARIANTS = {
     "natanatan_hunting_grounds": {"parent": "natanatan", "weight": 20, "tint": (6, 2, -4),
                                   "swap": {"hunted_greatshells": "hunted_greatshells_thick", "stormbent_forest": None, "stormbent_lone": None}},
     # Hexi's grove hollows (ours): the squat Hexi trees close together between the ripples
-    "hexi_grove_hollows": {"parent": "hexi_highlands", "weight": 20, "tint": (-8, 4, -6), "swap": {"hexi_trees": "hexi_groves"}},
+    # pass 88: under the groves the shade and shelter favour vinebuds over the open rock's lichen (ours)
+    "hexi_grove_hollows": {"parent": "hexi_highlands", "weight": 20, "tint": (-8, 4, -6),
+                           "swap": {"hexi_trees": "hexi_groves", "hexi_ripples": None, "stormlichen": "stormlichen_sparse"},
+                           "add": ["vinebuds_hollows"]},
     # the Horneater foothills' slate ridges (ours): broken slate boulders thick
     "horneater_slate_ridges": {"parent": "horneater_foothills", "weight": 20, "tint": (-4, -4, 0), "swap": {"slate_boulders": "slate_ridges"}},
     # the Storm Barrens' ridge fields (our guess for the land nearest the Origin): storm ridge after storm ridge, no pillars
@@ -2431,6 +2434,7 @@ F.update({
     "brushgrass_sea": retuned("brushgrass_sea", "brushgrass_swathes", count=7),
     "hunted_greatshells_thick": retuned("hunted_greatshells_thick", "hunted_greatshells", chance=8),
     "hexi_groves": retuned("hexi_groves", "hexi_trees", type="minecraft:count", count=2),
+    "vinebuds_hollows": retuned("vinebuds_hollows", "vinebuds_sparse"),     # its own id: added after the leetails
     "slate_ridges": retuned("slate_ridges", "slate_boulders", type="minecraft:count", count=2),
     "storm_ridges_thick": retuned("storm_ridges_thick", "storm_ridges", type="minecraft:count", count=1),
     "fingermoss_thick": retuned("fingermoss_thick", "fingermoss", type="minecraft:count", count=2),
