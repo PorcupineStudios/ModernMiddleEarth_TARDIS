@@ -1,0 +1,38 @@
+# Sontarans (built 2026-12-22)
+
+Code `creature/sontaran/` (one `Sontarans.register` line in `TardisRB`), tuning `data/tardis_rb/tardis/sontaran/`, art
+and sounds `tools/sontaran.py`, pictures `tools/sontaran_shots.py` (needs `tardis/run/world` from a GameTest run). Plan:
+`docs/plans/sontarans.md`. Lang and sounds have their own namespace, `tardis_rb_sontaran`.
+
+## Data (all live on `/reload`)
+| File | What |
+|---|---|
+| `settings.json` | vent, squad thresholds, honour, duel, weapons, sphere, vat limits, how many barks per occasion |
+| `rank/<id>.json` | a rank: look, body, weapon, duty, authority, weight (0 = never picked at random) |
+| `campaign.json` | invasion stages: spheres, crews, beamed waves, emitter, `vat` (soldiers the first sphere's vat is good for) |
+| `clone/<id>.json` | what a vat grows: rank, pattern item (shown to the vat, not used up), paste, cells, ticks |
+| `ringrealms/race/sontaran.json` | the colonist race for Ring Realms, with a subrace and relations; weight 0 |
+
+A new rank needs `rank/`, a skin `textures/entity/sontaran/<look>.png` and the lang key `<ns>.sontaran.rank_name.<id>`.
+
+## How it works
+- **Vent** (`ProbicVent`): a pure test of where the blow came from and how high it landed.
+- **Squads** (`Squads`, `Squad`): never saved. Members save a squad id; the squad is rebuilt from who is loaded.
+  `Tactics` picks the order and `Formation` the places, both pure (unit tests in `SontaranRulesTest`).
+- **Loyal** soldiers have an owner, and their squad id is the owner's UUID. The swagger stick commands them.
+- **Campaign** (`war/Campaign`): one saved record per level. `/sontaran campaign start [stage]` to try it.
+- **Emitter**: found through `EmitterField`, filled in the block entity's `onLoad`, which runs a tick after placing.
+- **Clone vat** (`vat/`): saves when the clone began and how long it takes, so it grows while unloaded. "Idle" is
+  `growing == null`, never a negative time. No owner = the Empire's: it feeds itself until its batch is spent. A swagger
+  stick takes it over when no Sontaran who can still fight is within 16 blocks. A finished clone waits in the tank while
+  the way out is blocked or the owner has `most_loyal` soldiers loaded (only loaded ones are counted).
+
+## Pitfalls
+- GameTests that care who is near use their own batch (`sontarans_vats`): neighbouring tests stand 12 blocks apart.
+  Run them all with `-Dringbearer.gametest.only=sontarans.*` (the pattern must match the whole batch name).
+- `tools/sontaran.py` rewrites every `.ogg` with new bytes even when nothing changed; pass `--no-sounds` for art only.
+- The client can't be told to stop drawing a jammed bow, so the emitter also puts it on a short cooldown.
+
+## Not built
+Rutan Host, osmic projector, helmets and armour for players. Sontaran colonists have the race file, but nothing brings one
+to a colony yet, and they would wear ordinary skins.

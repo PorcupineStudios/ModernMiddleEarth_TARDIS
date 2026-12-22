@@ -3,6 +3,8 @@ package com.porcupinestudios.tardisrb.creature.sontaran;
 import com.porcupinestudios.ringbearer.api.gametest.TestArea;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.BlasterItem;
+import com.porcupinestudios.tardisrb.creature.sontaran.vat.CloneVatBlock;
+import com.porcupinestudios.tardisrb.creature.sontaran.vat.CloneVatBlockEntity;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.Campaign;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.EmitterBlockEntity;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.EmitterField;
@@ -10,6 +12,7 @@ import com.porcupinestudios.tardisrb.creature.sontaran.war.ScoutSphere;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -18,8 +21,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -30,6 +35,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class SontaranTests {
     private static final String EMPTY = "empty";
     private static final String BATCH = "sontarans";
+    /** Apart from the rest, whose soldiers would count as guards. */
+    private static final String VATS = "sontarans_vats";
 
     private SontaranTests() {}
 
@@ -353,5 +360,66 @@ public final class SontaranTests {
             helper.assertFalse(EmitterField.jammed(helper.getLevel(), p), "gone");
             helper.succeed();
         });
+    }
+
+    /** Fed and shown what to grow, a vat hatches a soldier loyal to whoever set it up. */
+    @GameTest(template = EMPTY, batch = VATS, timeoutTicks = 300)
+    public static void aVatGrowsALoyalSoldier(GameTestHelper helper) {
+        TestArea.whenLoaded(helper, new BlockPos(-2, 0, -2), new BlockPos(4, 0, 4), 1, () -> {
+            floor(helper, 4);
+            BlockPos at = new BlockPos(1, 2, 1);
+            CloneVatBlock.place(helper.getLevel(), helper.absolutePos(at), Direction.SOUTH);
+            CloneVatBlockEntity vat = helper.getBlockEntity(at);
+            Player p = player(helper, 3, 3);
+            vat.setOwner(p.getUUID());
+            var medic = SontaranData.clones().get(TardisRB.id("medic"));
+            use(helper, p, at, new ItemStack(Items.HONEY_BOTTLE));
+            use(helper, p, at, new ItemStack(Sontarans.PASTE.get(), medic.paste()));
+            helper.assertTrue(vat.growth(0) < 0, "not fed yet");
+            use(helper, p, at.above(), new ItemStack(Sontarans.CELL.get(), medic.cells()));
+            helper.assertTrue(vat.growth(0) >= 0, "growing: " + vat.status().getString());
+            // as if it had been left alone for as long as it takes
+            CompoundTag tag = vat.saveCustomOnly(helper.getLevel().registryAccess());
+            tag.putLong("began", helper.getLevel().getGameTime() - medic.ticks());
+            vat.loadCustomOnly(tag, helper.getLevel().registryAccess());
+            helper.succeedWhen(() -> {
+                var out = helper.getLevel().getEntitiesOfClass(Sontaran.class, new net.minecraft.world.phys.AABB(
+                        helper.absolutePos(at)).inflate(6), s -> p.getUUID().equals(s.ownerId()));
+                helper.assertValueEqual(out.size(), 1, "loyal soldiers");
+                helper.assertValueEqual(out.getFirst().rankId(), TardisRB.id("medic"), "rank");
+                helper.assertFalse(out.getFirst().canAttack(p), "loyal");
+                out.getFirst().discard();
+            });
+        });
+    }
+
+    /** The Empire's vat sends out hostile soldiers by itself, and a swagger stick takes it over when it is unguarded. */
+    @GameTest(template = EMPTY, batch = VATS, timeoutTicks = 300)
+    public static void anImperialVatCanBeTaken(GameTestHelper helper) {
+        TestArea.whenLoaded(helper, new BlockPos(-2, 0, -2), new BlockPos(4, 0, 4), 1, () -> {
+            floor(helper, 4);
+            BlockPos at = new BlockPos(1, 2, 1);
+            CloneVatBlock.place(helper.getLevel(), helper.absolutePos(at), Direction.SOUTH);
+            CloneVatBlockEntity vat = helper.getBlockEntity(at);
+            vat.enlist(2);
+            Player p = player(helper, 3, 3);
+            helper.succeedWhen(() -> {
+                helper.assertTrue(vat.growth(0) >= 0, "it starts by itself");
+                Sontaran guard = soldier(helper, "trooper", 3, -1, UUID.randomUUID());
+                use(helper, p, at, new ItemStack(Sontarans.BATON.get()));
+                String guarded = vat.saveCustomOnly(helper.getLevel().registryAccess()).toString();
+                guard.discard();
+                helper.assertFalse(guarded.contains("owner"), "guarded");
+                use(helper, p, at, new ItemStack(Sontarans.BATON.get()));
+                helper.assertTrue(vat.saveCustomOnly(helper.getLevel().registryAccess()).hasUUID("owner"), "taken over");
+            });
+        });
+    }
+
+    private static void use(GameTestHelper helper, Player p, BlockPos at, ItemStack with) {
+        p.setItemInHand(InteractionHand.MAIN_HAND, with);
+        BlockPos abs = helper.absolutePos(at);
+        helper.getLevel().getBlockState(abs).useItemOn(with, helper.getLevel(), p, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(abs), Direction.SOUTH, abs, false));
     }
 }

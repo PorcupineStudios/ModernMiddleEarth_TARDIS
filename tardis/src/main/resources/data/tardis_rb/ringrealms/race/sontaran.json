@@ -1,0 +1,62 @@
+{
+  "name": "Sontaran",
+  "weight": 0,
+  "scale": 0.86,
+  "adult_age": 0,
+  "lifespan": 60,
+  "food_per_day": 2,
+  "need_rates": {
+    "beauty": 0.1,
+    "comfort": 0.3,
+    "social": 0.5,
+    "safety": 0.4
+  },
+  "stats": {
+    "strength": {
+      "min": 12,
+      "max": 18
+    },
+    "intelligence": {
+      "min": 7,
+      "max": 13
+    },
+    "charisma": {
+      "min": 2,
+      "max": 9
+    },
+    "wisdom": {
+      "min": 3,
+      "max": 10
+    },
+    "dexterity": {
+      "min": 5,
+      "max": 12
+    }
+  },
+  "passions": {
+    "building": 0.2,
+    "hauling": 0.4
+  },
+  "job_factors": {
+    "ringrealms:farmer": 0.6,
+    "ringrealms:builder": 1.1
+  },
+  "morality": -0.2,
+  "corruption_resistance": 0.8,
+  "comfort_min": -20,
+  "comfort_max": 45,
+  "names": [
+    "Stral",
+    "Skorg",
+    "Vaask",
+    "Strinx",
+    "Kolv",
+    "Slyke",
+    "Shterr",
+    "Skrund",
+    "Stoark",
+    "Vygg",
+    "Kaarl",
+    "Svent"
+  ]
+}

@@ -5,6 +5,7 @@ import com.mojang.serialization.JsonOps;
 import com.porcupinestudios.ringbearer.api.data.CodecJsonLoader;
 import com.porcupinestudios.ringbearer.api.data.MergedJsonLoader;
 import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.creature.sontaran.vat.CloneTemplate;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.CampaignPlan;
 import java.util.Comparator;
 import java.util.List;
@@ -21,6 +22,8 @@ public final class SontaranData {
     private static final String FOLDER = "tardis/sontaran";
 
     private static final CodecJsonLoader<Rank> RANKS = new CodecJsonLoader<>(FOLDER + "/rank", Rank.CODEC);
+    private static final CodecJsonLoader<CloneTemplate> CLONES = new CodecJsonLoader<>(FOLDER + "/clone",
+            CloneTemplate.CODEC);
     private static volatile SontaranSettings settings;
     private static volatile CampaignPlan campaign;
 
@@ -29,6 +32,7 @@ public final class SontaranData {
     static void register() {
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> {
             e.addListener(RANKS);
+            e.addListener(CLONES);
             e.addListener(new MergedJsonLoader(FOLDER, "settings", SontaranData::readSettings));
             e.addListener(new MergedJsonLoader(FOLDER, "campaign", SontaranData::readCampaign));
         });
@@ -63,6 +67,11 @@ public final class SontaranData {
 
     public static Map<ResourceLocation, Rank> ranks() {
         return RANKS.entries();
+    }
+
+    /** What vats can grow. */
+    public static Map<ResourceLocation, CloneTemplate> clones() {
+        return CLONES.entries();
     }
 
     public static Optional<Rank> rank(ResourceLocation id) {

@@ -9,7 +9,7 @@ import java.util.Map;
  * namespaces, so a pack changes one number by shipping only that key.
  */
 public record SontaranSettings(Vent vent, Squad squad, Honour honour, Duel duel, Blaster blaster, Grenade grenade,
-        Baton baton, Sphere sphere, double emitterRadius, Map<String, Integer> barks) {
+        Baton baton, Sphere sphere, Vat vat, double emitterRadius, Map<String, Integer> barks) {
 
     /**
      * The probic vent. A blow counts when it comes from within {@code arc} degrees of straight behind and lands between
@@ -109,6 +109,15 @@ public record SontaranSettings(Vent vent, Squad squad, Honour honour, Duel duel,
                 Codec.DOUBLE.fieldOf("bar_range").forGetter(Sphere::barRange)).apply(i, Sphere::new));
     }
 
+    /** Clone vats. {@code empireTicks} is how long the Empire's own take over a soldier. */
+    public record Vat(int mostPaste, int mostCells, int mostLoyal, int empireTicks) {
+        static final Codec<Vat> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("most_paste").forGetter(Vat::mostPaste),
+                Codec.INT.fieldOf("most_cells").forGetter(Vat::mostCells),
+                Codec.INT.fieldOf("most_loyal").forGetter(Vat::mostLoyal),
+                Codec.INT.fieldOf("empire_ticks").forGetter(Vat::empireTicks)).apply(i, Vat::new));
+    }
+
     public static final Codec<SontaranSettings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Vent.CODEC.fieldOf("vent").forGetter(SontaranSettings::vent),
             Squad.CODEC.fieldOf("squad").forGetter(SontaranSettings::squad),
@@ -118,6 +127,7 @@ public record SontaranSettings(Vent vent, Squad squad, Honour honour, Duel duel,
             Grenade.CODEC.fieldOf("grenade").forGetter(SontaranSettings::grenade),
             Baton.CODEC.fieldOf("baton").forGetter(SontaranSettings::baton),
             Sphere.CODEC.fieldOf("sphere").forGetter(SontaranSettings::sphere),
+            Vat.CODEC.fieldOf("vat").forGetter(SontaranSettings::vat),
             Codec.DOUBLE.fieldOf("emitter_radius").forGetter(SontaranSettings::emitterRadius),
             Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("barks").forGetter(SontaranSettings::barks)
     ).apply(i, SontaranSettings::new));

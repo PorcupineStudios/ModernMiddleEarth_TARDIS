@@ -7,6 +7,8 @@ import com.porcupinestudios.tardisrb.creature.sontaran.gear.BlasterItem;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.Charge;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.Grenade;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.GrenadeItem;
+import com.porcupinestudios.tardisrb.creature.sontaran.vat.CloneVatBlock;
+import com.porcupinestudios.tardisrb.creature.sontaran.vat.CloneVatBlockEntity;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.Campaign;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.EmitterBlock;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.EmitterBlockEntity;
@@ -23,6 +25,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
@@ -31,6 +34,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -78,6 +82,13 @@ public final class Sontarans {
     public static final Supplier<BlockEntityType<EmitterBlockEntity>> EMITTER_BE = BLOCK_ENTITIES.register(
             "cordolaine_emitter", () -> BlockEntityType.Builder.of(EmitterBlockEntity::new, EMITTER.get()).build(null));
 
+    public static final DeferredBlock<CloneVatBlock> VAT = BLOCKS.registerBlock("sontaran_clone_vat",
+            CloneVatBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f)
+                    .sound(SoundType.COPPER).noOcclusion().lightLevel(s -> 7)
+                    .pushReaction(PushReaction.BLOCK));
+    public static final Supplier<BlockEntityType<CloneVatBlockEntity>> VAT_BE = BLOCK_ENTITIES.register(
+            "sontaran_clone_vat", () -> BlockEntityType.Builder.of(CloneVatBlockEntity::new, VAT.get()).build(null));
+
     public static final Supplier<DataComponentType<Charge>> CHARGE = COMPONENTS.registerComponentType(
             "sontaran_charge", b -> b.persistent(Charge.CODEC).networkSynchronized(Charge.STREAM_CODEC));
 
@@ -89,8 +100,11 @@ public final class Sontarans {
     public static final DeferredItem<GrenadeItem> GRENADE = ITEMS.registerItem("sontaran_grenade", GrenadeItem::new,
             new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CELL = ITEMS.registerSimpleItem("sontaran_cell");
+    public static final DeferredItem<Item> PASTE = ITEMS.registerSimpleItem("sontaran_clone_paste");
+
     static {
         ITEMS.registerSimpleBlockItem(EMITTER);
+        ITEMS.register("sontaran_clone_vat", () -> new DoubleHighBlockItem(VAT.get(), new Item.Properties()));
     }
 
     public static final DeferredItem<DeferredSpawnEggItem> EGG = ITEMS.registerItem("sontaran_spawn_egg",

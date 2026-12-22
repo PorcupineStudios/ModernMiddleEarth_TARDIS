@@ -23,6 +23,7 @@ public final class SontaranClient {
         event.registerEntityRenderer(Sontarans.SONTARAN.get(), SontaranRenderer::new);
         event.registerEntityRenderer(Sontarans.BOLT.get(), BoltRenderer::new);
         event.registerEntityRenderer(Sontarans.GRENADE_ENTITY.get(), ThrownItemRenderer::new);
+        event.registerBlockEntityRenderer(Sontarans.VAT_BE.get(), CloneVatRenderer::new);
         event.registerEntityRenderer(Sontarans.SPHERE.get(), SphereRenderer::new);
     }
 }

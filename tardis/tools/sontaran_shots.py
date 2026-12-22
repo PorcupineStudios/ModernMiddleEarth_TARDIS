@@ -25,6 +25,12 @@ def one(rank, x, z, yaw, extra=""):
 
 
 LINE = [one(r, 0.5 + 1.7 * (i - 2), 0.5, 0) for i, r in enumerate(RANKS)]
+# clones at a tenth, half and nearly all of their growth: began is set back from the game's clock in the function
+VATS = [c for i, (rank, look) in enumerate((("trooper", "trooper"), ("medic", "medic"), ("commander", "commander")))
+        for c in (f"setblock {2 * i - 2} 101 0 tardis_rb:sontaran_clone_vat[half=lower,facing=south]",
+                  f"setblock {2 * i - 2} 102 0 tardis_rb:sontaran_clone_vat[half=upper,facing=south]",
+                  f'data merge block {2 * i - 2} 101 0 {{growing:"tardis_rb:{rank}",look:"{look}",'
+                  f'began:{(0, -45000, -90000)[i]}L,takes:100000}}')]
 CLEAR = ["kill @e[type=!player]", "fill -16 101 -16 16 112 16 air"]
 # name: (commands, ticks to wait, camera x y z yaw pitch); the stage is a 33x33 lawn with its top at y 101
 SCENES = {
@@ -45,6 +51,8 @@ SCENES = {
                         "setblock 5 101 3 tardis_rb:cordolaine_emitter"], 190, (1.5, 102.5, 9.5, 170, 12)),
     "emitter": ([], 10, (5.5, 100.8, 5.6, 180, 20)),
     "falling": (CLEAR + ["execute positioned 0 101 0 run sontaran sphere"], 50, (0.5, 101.0, 14.0, 180, -40)),
+    "vats": (CLEAR + ["kill @e[type=tardis_rb:sontaran_scout_sphere]"] + VATS, 40, (0.5, 101.3, 4.6, 180, 6)),
+    "vat_near": ([], 10, (1.9, 101.1, 2.7, 160, 4)),
 }
 
 

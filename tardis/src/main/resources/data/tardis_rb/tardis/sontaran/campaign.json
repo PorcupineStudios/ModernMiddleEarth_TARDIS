@@ -41,7 +41,8 @@
           "tardis_rb:trooper"
         ]
       ],
-      "emitter": true
+      "emitter": true,
+      "vat": 4
     },
     {
       "name": "assault",
@@ -73,7 +74,8 @@
           "tardis_rb:grenadier"
         ]
       ],
-      "emitter": true
+      "emitter": true,
+      "vat": 8
     },
     {
       "name": "general",
@@ -113,7 +115,8 @@
           "tardis_rb:grenadier"
         ]
       ],
-      "emitter": true
+      "emitter": true,
+      "vat": 6
     }
   ]
 }

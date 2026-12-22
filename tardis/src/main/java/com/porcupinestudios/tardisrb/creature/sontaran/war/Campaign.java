@@ -137,6 +137,7 @@ public final class Campaign extends SavedData {
             }
             ScoutSphere sphere = ScoutSphere.drop(level, spot.get(), now.spheres().get(i));
             sphere.enlist(now.report(), down == 0 ? now.beamed() : List.of(), down == 0 && now.emitter(),
+                    down == 0 ? now.vat() : 0,
                     now.report() == 0 && down == 0);
             down++;
         }

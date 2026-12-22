@@ -7,9 +7,12 @@ import com.porcupinestudios.tardisrb.creature.sontaran.Sontaran;
 import com.porcupinestudios.tardisrb.creature.sontaran.SontaranData;
 import com.porcupinestudios.tardisrb.creature.sontaran.SontaranSettings;
 import com.porcupinestudios.tardisrb.creature.sontaran.Sontarans;
+import com.porcupinestudios.tardisrb.creature.sontaran.vat.CloneVatBlock;
+import com.porcupinestudios.tardisrb.creature.sontaran.vat.CloneVatBlockEntity;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -71,6 +74,7 @@ public class ScoutSphere extends Entity {
     private int called;
     private boolean enlisted;
     private boolean emitter;
+    private int vat;
     private boolean general;
     private UUID squad = UUID.randomUUID();
     private List<ResourceLocation> crew = List.of();
@@ -93,11 +97,12 @@ public class ScoutSphere extends Entity {
     }
 
     /** Makes it part of the campaign. */
-    void enlist(int report, List<List<ResourceLocation>> beamed, boolean emitter, boolean general) {
+    void enlist(int report, List<List<ResourceLocation>> beamed, boolean emitter, int vat, boolean general) {
         enlisted = true;
         reportTicks = report;
         this.beamed = List.copyOf(beamed);
         this.emitter = emitter;
+        this.vat = vat;
         this.general = general;
     }
 
@@ -231,6 +236,17 @@ public class ScoutSphere extends Entity {
                 level.setBlockAndUpdate(at, Sontarans.EMITTER.get().defaultBlockState());
             }
         }
+        if (vat > 0) {
+            Vec3 side = new Vec3(-ahead().z, 0, ahead().x);
+            BlockPos at = BlockPos.containing(onGround(level, position().add(side.scale(3.4))));
+            if (level.getBlockState(at).canBeReplaced() && level.getBlockState(at.above()).canBeReplaced()) {
+                CloneVatBlock.place(level, at, Direction.fromYRot(getYRot()));
+                if (level.getBlockEntity(at) instanceof CloneVatBlockEntity be) {
+                    be.enlist(vat);
+                }
+            }
+        }
+        vat = 0;
         crew = List.of();
         beamed = List.of();
         emitter = false;
@@ -365,6 +381,7 @@ public class ScoutSphere extends Entity {
         called = tag.getInt("called");
         enlisted = tag.getBoolean("enlisted");
         emitter = tag.getBoolean("emitter");
+        vat = tag.getInt("vat");
         general = tag.getBoolean("general");
         if (tag.hasUUID("squad")) {
             squad = tag.getUUID("squad");
@@ -382,6 +399,7 @@ public class ScoutSphere extends Entity {
         tag.putInt("called", called);
         tag.putBoolean("enlisted", enlisted);
         tag.putBoolean("emitter", emitter);
+        tag.putInt("vat", vat);
         tag.putBoolean("general", general);
         tag.putUUID("squad", squad);
         ResourceLocation.CODEC.listOf().encodeStart(NbtOps.INSTANCE, crew).ifSuccess(t -> tag.put("crew", t));

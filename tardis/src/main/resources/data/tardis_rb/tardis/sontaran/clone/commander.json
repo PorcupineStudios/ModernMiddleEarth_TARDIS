@@ -1,0 +1,9 @@
+{
+  "rank": "tardis_rb:commander",
+  "pattern": {
+    "item": "tardis_rb:sontaran_baton"
+  },
+  "paste": 20,
+  "cells": 8,
+  "ticks": 14400
+}

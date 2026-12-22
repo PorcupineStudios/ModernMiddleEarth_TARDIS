@@ -76,6 +76,12 @@
     "bar_range": 64
   },
   "emitter_radius": 24,
+  "vat": {
+    "most_paste": 32,
+    "most_cells": 16,
+    "most_loyal": 8,
+    "empire_ticks": 900
+  },
   "barks": {
     "war_cry": 2,
     "leader_down": 2,
@@ -97,6 +103,8 @@
     "order.last_stand": 2,
     "command.hold": 1,
     "command.follow": 1,
-    "command.attack": 2
+    "command.attack": 2,
+    "hatched": 2,
+    "hatched_loyal": 2
   }
 }

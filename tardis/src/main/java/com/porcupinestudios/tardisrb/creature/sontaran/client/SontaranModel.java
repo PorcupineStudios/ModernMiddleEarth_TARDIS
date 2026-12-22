@@ -144,6 +144,22 @@ public final class SontaranModel extends HierarchicalModel<Sontaran> implements 
         }
     }
 
+    /** A clone in its tank: curled up small at first, standing asleep at the end. No gear yet. */
+    public void poseClone(float growth, float time) {
+        root.getAllParts().forEach(ModelPart::resetPose);
+        helmet.visible = false;
+        face.visible = true;
+        insignia.visible = satchel.visible = bandolier.visible = false;
+        float curl = 1 - growth;
+        head.xRot = 0.25f + 0.55f * curl;
+        for (ModelPart arm : new ModelPart[] {rightArm, leftArm}) {
+            arm.xRot = -0.25f - 0.9f * curl + Mth.sin(time * 0.05f) * 0.04f;
+        }
+        rightForearm.xRot = leftForearm.xRot = -0.3f - 1.4f * curl;
+        rightLeg.xRot = -1.3f * curl;
+        leftLeg.xRot = -1.45f * curl;
+    }
+
     /** A heavy, rolling march: the weight goes over each foot in turn. */
     private void walk(float swing, float amount, float age) {
         float step = swing * 0.85f;

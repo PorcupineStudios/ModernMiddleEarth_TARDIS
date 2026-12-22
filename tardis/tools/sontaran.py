@@ -11,6 +11,7 @@ Writes, under tardis/src/main/resources/assets:
 Run from the repo root: python3 tardis/tools/sontaran.py [--no-sounds]
 """
 import json
+import math
 import os
 import subprocess
 import sys
@@ -519,6 +520,79 @@ def emitter_model(on):
     ]
 
 
+def vat_models():
+    """Lower and upper half: a coiled base, four posts round the glass, a cap with feed pipes and a gauge."""
+    e = element
+    posts = lambda y0, y1: [e((x, y0, z), (x + 1.5, y1, z + 1.5), "steel") for x in (1.25, 13.25) for z in (1.25, 13.25)]
+    glass = lambda y0, y1: [{"from": list(a), "to": list(b), "faces": {f: {"uv": [0, 0, 11, y1 - y0], "texture": "#glass"}}}
+                            for a, b, f in (((2.5, y0, 2.25), (13.5, y1, 2.25), "north"), ((2.5, y0, 13.75), (13.5, y1, 13.75), "south"),
+                                            ((2.25, y0, 2.5), (2.25, y1, 13.5), "west"), ((13.75, y0, 2.5), (13.75, y1, 13.5), "east"))]
+    lower = [e((1, 0, 1), (15, 2, 15), "dark"), e((1.75, 2, 1.75), (14.25, 4, 14.25), "ribs"), e((1, 4, 1), (15, 5, 15), "steel"),
+             e((5, 1, 14.5), (11, 4.5, 15.5), "steel"), e((6, 2, 15.5), (7, 3.5, 15.75), "glow"),
+             e((7.5, 2, 15.5), (8.5, 3.5, 15.75), "gold"), e((9, 2, 15.5), (10, 3.5, 15.75), "glow"),
+             e((0.25, 0, 6), (1.75, 16, 8), "ribs"), e((14.25, 0, 6), (15.75, 16, 8), "ribs"),
+             *posts(5, 16), *glass(5, 16)]
+    upper = [e((1, 11, 1), (15, 12.5, 15), "steel"), e((1.75, 12.5, 1.75), (14.25, 14, 14.25), "ribs"),
+             e((3, 14, 3), (13, 15.5, 13), "dark"), e((5.5, 15.5, 5.5), (10.5, 16, 10.5), "gold"),
+             e((0.25, 0, 6), (1.75, 13.5, 8), "ribs"), e((14.25, 0, 6), (15.75, 13.5, 8), "ribs"),
+             e((6, 11.25, 14.75), (10, 13.5, 15.5), "dark"), e((6.5, 11.75, 15.5), (9.5, 13, 15.6), "glow"),
+             *posts(0, 11), *glass(0, 11)]
+    return {"lower": lower, "upper": upper}
+
+
+def vat_glass():
+    img = np.zeros((16, 16, 4), np.uint8)
+    img[:] = (196, 226, 214, 26)
+    for k in range(16):
+        for d, a in ((0, 90), (1, 60), (5, 34)):                        # two glints across the pane
+            if 0 <= k - d + 3 < 11:
+                img[15 - k, k - d + 3] = (236, 250, 244, a)
+    img[:, 0] = img[:, 10] = (150, 190, 176, 80)
+    return Image.fromarray(img)
+
+
+def vat_fluid():
+    """Four 32x128 strips side by side, tiling up and down: murky green with strings of bubbles."""
+    rng = np.random.default_rng(7)
+    img = np.zeros((128, 128, 4), np.uint8)
+    y = np.arange(128)[:, None] / 128 * 2 * np.pi
+    x = np.arange(128)[None, :] / 128 * 2 * np.pi
+    swirl = np.sin(y + 2 * np.sin(x * 2)) + np.sin(2 * y - x * 3 + 1) * 0.6 + np.sin(3 * y + x * 5) * 0.35
+    img[..., 0], img[..., 1], img[..., 2] = 52 + 14 * swirl, 150 + 26 * swirl, 78 + 14 * swirl
+    img[..., 3] = 92 + 16 * swirl
+    for _ in range(46):
+        cy, cx, r = rng.integers(0, 128), rng.integers(2, 126), rng.integers(1, 3)
+        for dy in range(-r, r + 1):
+            for dx in range(-r, r + 1):
+                d = math.hypot(dy, dx)
+                if r - 0.8 <= d <= r + 0.4:
+                    img[(cy + dy) % 128, (cx + dx) % 128] = (178, 240, 186, 170)
+        img[(cy - r // 2) % 128, cx - r // 2] = (240, 255, 240, 230)
+    return Image.fromarray(img)
+
+
+def paste_icon():
+    """A squat jar of green paste, 16x16."""
+    rng = np.random.default_rng(3)
+    img = np.zeros((16, 16, 4), np.uint8)
+    for y in range(5, 15):
+        for x in range(3, 13):
+            if (y in (14,) and x in (3, 12)):
+                continue
+            edge = x in (3, 12) or y == 14
+            shade = 1.15 - 0.05 * (x - 3) + rng.uniform(-0.09, 0.09)
+            c = np.array((66, 74, 74) if edge else (96, 170, 88)) * shade
+            img[y, x] = (*np.clip(c, 0, 255), 255)
+    img[6:9, 5] = (206, 240, 196, 255)
+    for y, x0, x1, c in ((2, 5, 11, (150, 156, 164)), (3, 4, 12, (120, 126, 136)), (4, 4, 12, (74, 78, 88))):
+        img[y, x0:x1] = (*c, 255)
+    for y, x in ((9, 8), (11, 10), (12, 6), (10, 7)):
+        img[y, x] = (62, 122, 64, 255)
+    img[10:12, 8:12] = (206, 180, 130, 255)
+    img[10, 9:11] = (190, 84, 44, 255)
+    return Image.fromarray(img)
+
+
 def element(a, b, material, rot=None):
     i = list(MATERIALS).index(material)
     u, v = i % 4 * 4, i // 4 * 4                                        # model UVs run 0..16 over the sheet
@@ -779,6 +853,23 @@ def main():
         save_json({"parent": "minecraft:block/block", "textures": {"0": NS + ":item/sontaran_gear",
                    "particle": NS + ":item/sontaran_gear"}, "elements": emitter_model(on)}, NS, "models", "block",
                   name + ".json")
+    vat_tex = {"0": NS + ":item/sontaran_gear", "glass": NS + ":block/sontaran_vat_glass",
+               "particle": NS + ":item/sontaran_gear"}
+    halves = vat_models()
+    for half, elements in halves.items():
+        save_json({"parent": "minecraft:block/block", "render_type": "minecraft:translucent", "textures": vat_tex,
+                   "elements": elements}, NS, "models", "block", f"sontaran_clone_vat_{half}.json")
+    raised = [{**el, "from": [el["from"][0], el["from"][1] + 16, el["from"][2]],
+               "to": [el["to"][0], el["to"][1] + 16, el["to"][2]]} for el in halves["upper"]]
+    save_json({"parent": "minecraft:block/block", "render_type": "minecraft:translucent", "textures": vat_tex,
+               "elements": halves["lower"] + raised,
+               "display": {"gui": {"rotation": [25, 45, 0], "translation": [0, -3.2, 0], "scale": [0.42, 0.42, 0.42]}}},
+              NS, "models", "item", "sontaran_clone_vat.json")
+    save_png(vat_glass(), NS, "textures", "block", "sontaran_vat_glass.png")
+    save_png(vat_fluid(), NS, "textures", "entity", "sontaran", "vat_fluid.png")
+    save_png(paste_icon(), NS, "textures", "item", "sontaran_clone_paste.png")
+    save_json({"parent": "minecraft:item/generated", "textures": {"layer0": NS + ":item/sontaran_clone_paste"}},
+              NS, "models", "item", "sontaran_clone_paste.json")
     save_json({"parent": NS + ":block/cordolaine_emitter"}, NS, "models", "item", "cordolaine_emitter.json")
     save_json({"parent": "minecraft:item/template_spawn_egg"}, NS, "models", "item", "sontaran_spawn_egg.json")
     if "--no-sounds" in sys.argv:

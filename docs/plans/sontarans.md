@@ -21,7 +21,7 @@ duels, orders, clone vats) makes that one fact more interesting.
 | **Cordolaine emitter** | A field device that jams bows, crossbows and other people's guns round it. Get close and break it, or carry it home and use it yourself |
 | **Scout sphere** | A ball of a ship that falls from the sky with a scout squad and starts calling home. Stop it before the report is sent and nobody comes. Let it finish and the campaign moves on |
 | **Campaign** (data) | Scout, vanguard, assault, general. Stages, waves, delays and chances are one data file; one small saved record a world |
-| **Clone vat** | Grows Sontarans. In their hands: reinforcements until you smash it. In yours: feed it clone paste and power, and it grows soldiers loyal to you, who follow the swagger stick's orders. A medic grown so nurses you, grudgingly |
+| **Clone vat** | Grows Sontarans. In their hands: reinforcements until you smash it. In yours: feed it clone paste and blaster cells, and it grows soldiers loyal to you, who follow the swagger stick's orders. A medic grown so nurses you, grudgingly |
 
 ## Rules it keeps
 - Numbers and lists are data; a rank, a wave or an order's thresholds never need code.
@@ -31,8 +31,10 @@ duels, orders, clone vats) makes that one fact more interesting.
 - Nothing here needs LOTR or The Cyberman Mod. With the latter, Sontarans are a faction of theirs (data).
 
 ## Phases
-1. Soldiers, ranks, vent, squads, weapons, honour and duels.
-2. Scout sphere, campaign, cordolaine emitter.
-3. Clone vats and loyal Sontarans.
-4. Later: the Rutan Host (their enemy, shapeshifting), osmic projector (soldiers stealing people from other times,
+1. **Built**: soldiers, ranks, vent, squads, weapons, honour and duels.
+2. **Built**: scout sphere, campaign, cordolaine emitter.
+3. **Built**: clone vats and loyal Sontarans.
+4. **Started**: a colonist race for Ring Realms. The race, subrace and relation files are in; how they come to live
+   in a colony, their willingness by honour, and their heads wait for the shared colonist hook.
+5. Later: the Rutan Host (their enemy, shapeshifting), osmic projector (soldiers stealing people from other times,
    on our time travel), Sontaran helmets and armour for players.
