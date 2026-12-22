@@ -413,6 +413,10 @@
             "weight": 25
           },
           {
+            "biome": "stormlight_archive:herdaz_broken_fields",
+            "weight": 20
+          },
+          {
             "biome": "stormlight_archive:herdaz_lavis_terraces",
             "weight": 20
           }

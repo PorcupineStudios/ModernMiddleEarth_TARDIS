@@ -164,6 +164,10 @@ VARIANTS = {
     "herdaz_boulder_fields": {"parent": "herdaz_crags", "weight": 25, "ground": ("granite", 0.15, 0.1, None), "tint": (-6, -8, -6),
                               "swap": {"granite_boulders": "herdaz_field_boulders", "lavis_farms": None, "lavis_clusters": None}},
     # Herdaz's lavis terraces (lavis is a common, hard-worked grain crop, canon; Herdazian farms are our guess): farm after farm
+    # pass 101: Herdaz's broken fields (canon: Herdaz is farm country, overrun by the Alethi and later the Fused, RoW 1;
+    # the look is ours): farms gone, steadings in ruins close together, feral lavis thick where the fields were
+    "herdaz_broken_fields": {"parent": "herdaz_crags", "weight": 20, "tint": (8, -2, -6),
+                             "swap": {"lavis_farms": None, "herdaz_ruins": "herdaz_ruins_thick", "lavis_clusters": "lavis_clusters_wild"}},
     "herdaz_lavis_terraces": {"parent": "herdaz_crags", "weight": 20, "tint": (10, 8, -6), "swap": {"lavis_farms": "lavis_farms_dense"}},
     # Steen's breachtree woods (breachtree is canon, a cotton plant; in Steen it is our choice): the squat breachtrees close together
     "steen_breachtree_woods": {"parent": "steen_coast", "weight": 25, "tint": (-12, -2, -8), "swap": {"breachtree_scattered": "breachtree_woods"}},
@@ -403,6 +407,7 @@ VARIANT_PATCH = {
     "frostlands_ice_pans": ("packed_ice", 0.3), "jah_keved_vine_highlands": (f"{NS}:rock_moss", 0.35),
     "natanatan_desolate_plains": (f"{NS}:hardened_crem", 0.35),
     "thaylen_rime_heath": ("calcite", 0.3), "reshi_frond_jungle": (f"{NS}:rock_moss", 0.3),
+    "herdaz_broken_fields": ("coarse_dirt", 0.35),
     "misted_mist_dells": (f"{NS}:rock_moss", 0.4), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
@@ -2504,6 +2509,8 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "herdaz_ruins_thick": retuned("herdaz_ruins_thick", "herdaz_ruins", chance=8),
+    "lavis_clusters_wild": retuned("lavis_clusters_wild", "lavis_clusters", chance=1),
     "frondtrees_jungle": retuned("frondtrees_jungle", "frondtrees", count=6),
     "marble_boulders_thick": retuned("marble_boulders_thick", "marble_boulders", chance=1),
     "rimefrost_heath": feature("rimefrost_heath", {"type": "minecraft:multiface_growth", "config": {   # rime on marble and andesite

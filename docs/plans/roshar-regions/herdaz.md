@@ -68,3 +68,10 @@ our guess). Sheet (crags | boulder fields before | after): /mnt/project-files/st
 Pass 80 (2026-12-22): the lavis terraces' packed-mud ground matched the red granite in the true portrait. Between the
 lavis rows the soil is now dark, wet, worked mud (35%; ours). Sheet (crags | terraces before | after):
 /mnt/project-files/stormlight/biomes/_herdaz_lavis.jpg.
+
+## Broken fields (pass 101, 2026-12-22)
+`herdaz_broken_fields` is Herdaz's third sub-biome. Canon: Herdaz is farm country, overrun by the Alethi and later by
+the Fused (RoW 1). The look is ours. The farms are gone. Ruined steadings stand close together (`herdaz_ruins_thick`,
+one chunk in 8), and feral lavis grows thick where the fields were (`lavis_clusters_wild`). Coarse soil covers 35% of
+the ground. Portrait at (-12432, -496), added to devscripts/biome_portraits_7.txt:
+/mnt/project-files/stormlight/regions/kr_biome_herdaz_broken_fields_s.jpg.
