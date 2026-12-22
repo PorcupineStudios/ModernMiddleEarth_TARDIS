@@ -1,0 +1,13 @@
+{
+  "deed": "defended_helpless",
+  "person": "minecraft:villager",
+  "max_health": 80,
+  "foes": [
+    "minecraft:pillager",
+    "minecraft:pillager"
+  ],
+  "call": {
+    "translate": "radiant.stormlight_archive.trial.ambushed_traveller",
+    "fallback": "You hear shouting, and crossbows"
+  }
+}
