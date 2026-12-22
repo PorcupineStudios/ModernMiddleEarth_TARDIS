@@ -824,4 +824,60 @@ public final class SilenceTests {
             done(h, p);
         });
     }
+
+    // ------------------------------------------------------------------ their ship
+
+    @GameTest(template = EMPTY, batch = "silence_ship", timeoutTicks = 500)
+    public static void theShipWantsSomeoneWhoWouldLeave(GameTestHelper h) {
+        run(h, 4, () -> {
+            BlockPos at = new BlockPos(0, 2, 3);
+            h.setBlock(at, Silence.SHIP_CONSOLE.get());
+            var ship = (com.porcupinestudios.tardisrb.creature.silence.block.ShipConsoleBlockEntity) h.getLevel()
+                    .getBlockEntity(h.absolutePos(at));
+            ServerPlayer p = player(h, "Craig");
+            var lit = com.porcupinestudios.tardisrb.creature.silence.block.ShipConsoleBlock.LIT;
+            p.setRespawnPosition(null, null, 0, false, false);
+            h.assertFalse(ship.stays(p), "no home, free to go");
+            h.assertTrue(h.getBlockState(at).getDestroyProgress(p, h.getLevel(), h.absolutePos(at)) == 0,
+                    "live, it can't be broken");
+            ship.touch(p);
+            h.startSequence()
+                    .thenWaitUntil(() -> h.assertTrue(p.getHealth() < p.getMaxHealth(), "it burns"))
+                    .thenIdle(70)
+                    .thenExecute(() -> {
+                        h.assertTrue(p.isAlive() && h.getBlockState(at).getValue(lit), "thrown off, still running");
+                        for (SilentEntity s : java.util.Set.copyOf(SilentEntity.in(h.getLevel()))) {
+                            s.discard();
+                        }
+                        p.setHealth(p.getMaxHealth());
+                        p.setRespawnPosition(h.getLevel().dimension(), h.absolutePos(new BlockPos(2, 2, 2)), 0, true,
+                                false);
+                        h.assertTrue(ship.stays(p), "lives here now");
+                        Vec3 back = h.absoluteVec(new Vec3(0.5, 2, 0.5));
+                        p.teleportTo(back.x, back.y, back.z);
+                        ship.touch(p);
+                    })
+                    .thenWaitUntil(() -> h.assertFalse(h.getBlockState(at).getValue(lit), "it stops"))
+                    .thenExecute(() -> {
+                        ItemStack rotor = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity
+                                .class, p.getBoundingBox().inflate(8)).stream().map(e -> e.getItem())
+                                .filter(i -> i.is(Silence.SHIP_ROTOR.get())).findFirst().orElse(ItemStack.EMPTY);
+                        var charge = rotor.get(com.porcupinestudios.ringbearer.api.ApiComponents.TIME_CHARGE.get());
+                        h.assertTrue(charge != null && charge.energy() == SilenceTuning.get().ship().rotorEnergy(),
+                                "the rotor comes out charged: " + charge);
+                        done(h, p);
+                    });
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_house")
+    public static void theHouseHasAFloorTooMany(GameTestHelper h) {
+        var t = h.getLevel().getStructureManager().get(TardisRB.id("silence/house"));
+        h.assertTrue(t.isPresent(), "template there");
+        h.assertTrue(t.get().filterBlocks(BlockPos.ZERO, new net.minecraft.world.level.levelgen.structure.templatesystem
+                .StructurePlaceSettings(), Silence.SHIP_CONSOLE.get()).size() == 1, "one set of controls");
+        h.assertTrue(h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                .containsKey(TardisRB.id("silence_house")), "structure registered");
+        h.succeed();
+    }
 }

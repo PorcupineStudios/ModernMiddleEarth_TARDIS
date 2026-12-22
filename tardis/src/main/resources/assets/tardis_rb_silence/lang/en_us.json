@@ -106,5 +106,16 @@
   "ringrealms.bark.tardis_rb.counting.1": "Nineteen marks. It was eleven this morning.",
   "ringrealms.bark.tardis_rb.counting.2": "Don't rub that off the wall. I think I put it there.",
   "ringrealms.bark.tardis_rb.counting.3": "I keep count now. I don't know of what.",
-  "commands.tardis_rb.silence.no_recordings": "%s carries no recordings"
+  "commands.tardis_rb.silence.no_recordings": "%s carries no recordings",
+  "block.tardis_rb.silence_ship_console": "Stranded Ship's Controls",
+  "item.tardis_rb.silence_ship_rotor": "Stolen Rotor",
+  "silence.tardis_rb.ship.call.1": "\"Hello? Could you come up? There's been an accident.\"",
+  "silence.tardis_rb.ship.call.2": "\"Please, can you help me? I'm upstairs.\"",
+  "silence.tardis_rb.ship.call.3": "\"Are you travelling? Would you like to?\"",
+  "silence.tardis_rb.ship.call.4": "\"Do you live near here? No? Then come up, please.\"",
+  "silence.tardis_rb.ship.forgotten": "A small house. Only the one floor.",
+  "silence.tardis_rb.ship.held": "Your hand won't come away. It wants to know where you want to go.",
+  "silence.tardis_rb.ship.rejected": "It throws you off. It wanted somebody else.",
+  "silence.tardis_rb.ship.stopped": "You thought of home, and everything stopped.",
+  "commands.tardis_rb.silence.no_ship": "No live ship's controls near %s"
 }

@@ -682,6 +682,27 @@ def do_items():
         metal[m, 3] = 255
     save_item(metal, "order_sidearm")
 
+    # the rotor out of their ship: a caged column of light between two copper heads
+    rotor = np.zeros((n, n, 4))
+    d, t = seg(x, y, 7, 25, 25, 7)
+    side = ((x - 7) + (y - 25)) / math.sqrt(2)
+    col = (d < 2.6) & (t > 0.16) & (t < 0.84)
+    lay(rotor, col, (0, 0, 0))
+    glow_ = np.clip(1.25 - np.abs(side) / 3.2, 0.2, 1.2) * (0.8 + 0.4 * noise(pts, 0.5, 90))
+    rotor[col, :3] = (np.array([120, 170, 255]) * glow_[..., None] + 30)[col]
+    for off in (-4.1, 4.1):
+        q = off / math.sqrt(2)
+        d2, t2 = seg(x, y, 7 + q, 25 + q, 25 + q, 7 + q)
+        m = (d2 < 0.9) & (t2 > 0.1) & (t2 < 0.9)
+        lay(rotor, m, (0, 0, 0))
+        rotor[m, :3] = (np.array([66, 66, 78]) * grain[..., None])[m]
+    for lo, hi, w in ((0, 0.17, 5.4), (0.83, 1, 5.4), (0.46, 0.54, 5.0)):
+        m = (d < w) & (t >= lo) & (t <= hi)
+        lay(rotor, m, (0, 0, 0))
+        rotor[m, :3] = (np.array([164, 100, 70]) * (np.clip(1.05 - side * 0.09, 0.5, 1.5) * grain)[..., None])[m]
+    outline(rotor)
+    save_item(rotor, "silence_ship_rotor")
+
     shard = np.zeros((n, n, 4))
     poly = [(16, 3), (22, 11), (20, 24), (14, 29), (9, 20), (10, 9)]
     inside = np.ones(x.shape, bool)
@@ -700,7 +721,7 @@ def do_items():
 
     models = os.path.join(ASSETS, "models", "item")
     flat = lambda t: {"parent": "minecraft:item/generated", "textures": {"layer0": f"tardis_rb:item/{t}"}}
-    for i in ("tally_marker", "eye_drive", "confessor_drive", "filter_shard", "nano_recorder_unheard"):
+    for i in ("tally_marker", "eye_drive", "confessor_drive", "silence_ship_rotor", "filter_shard", "nano_recorder_unheard"):
         write_json(os.path.join(models, i + ".json"), flat(i))
     write_json(os.path.join(models, "nano_recorder.json"), dict(flat("nano_recorder"), overrides=[
         {"predicate": {"tardis_rb:unheard": 1}, "model": "tardis_rb:item/nano_recorder_unheard"}]))
@@ -935,7 +956,34 @@ def write_models():
         f"facing={f},lit={str(l).lower()}": dict({"model": "tardis_rb:block/transmitter" + ("_on" if l else "")},
                                                  **({"y": r} if r else {}))
         for f, r in turn.items() for l in (False, True)}})
-    for b in ("scratched_deepslate", "perception_filter_core", "transmitter"):
+
+    # their ship's controls: a stepped pedestal, a sloped ring of levers, and a globe that is dark once it is stopped
+    def controls(on):
+        heart = "heart" if on else "casing"
+        els = [box([2, 0, 2], [14, 2, 14], "casing"), box([4.5, 2, 4.5], [11.5, 8, 11.5], "casing"),
+               box([4.5, 2, 4.5], [11.5, 8, 11.5], "casing", rotation={"origin": [8, 8, 8], "axis": "y", "angle": 45}),
+               box([1, 8, 1], [15, 10, 15], {"*": "copper"}), box([3, 10, 3], [13, 11, 13], "casing"),
+               box([5.5, 11, 5.5], [10.5, 15, 10.5], heart),
+               box([5.2, 11.4, 5.2], [10.8, 14.6, 10.8], heart, rotation={"origin": [8, 8, 8], "axis": "y", "angle": 45}),
+               box([6.5, 15, 6.5], [9.5, 15.6, 9.5], "copper")]
+        lean = 22.5 if on else -22.5
+        for a, b, axis in (([3, 10, 1.4], [4, 13.5, 2.4], "x"), ([12, 10, 1.4], [13, 13.5, 2.4], "x"),
+                           ([3, 10, 13.6], [4, 13.5, 14.6], "x"), ([12, 10, 13.6], [13, 13.5, 14.6], "x")):
+            o = [(a[k] + b[k]) / 2 for k in range(3)]
+            rot = {"origin": [o[0], 10, o[2]], "axis": axis, "angle": lean if a[2] < 8 else -lean}
+            els.append(box(a, b, "dish", rotation=rot))
+        for p in ([5.5, 10, 1.6], [7.5, 10, 1.6], [9.5, 10, 1.6], [5.5, 10, 13.4], [7.5, 10, 13.4], [9.5, 10, 13.4],
+                  [1.6, 10, 5.5], [1.6, 10, 9.5], [13.4, 10, 5.5], [13.4, 10, 9.5]):
+            els.append(box(p, [p[0] + 1, 10.6, p[2] + 1], heart))
+        return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": {
+            "particle": t + "core_casing", "casing": t + "core_casing", "heart": t + "core_heart",
+            "copper": t + "transmitter_casing", "dish": t + "transmitter_dish"}, "elements": els}
+    write_json(os.path.join(m, "block", "silence_ship_console.json"), controls(True))
+    write_json(os.path.join(m, "block", "silence_ship_console_dead.json"), controls(False))
+    write_json(os.path.join(s, "silence_ship_console.json"), {"variants": {
+        "lit=true": {"model": "tardis_rb:block/silence_ship_console"},
+        "lit=false": {"model": "tardis_rb:block/silence_ship_console_dead"}}})
+    for b in ("scratched_deepslate", "perception_filter_core", "transmitter", "silence_ship_console"):
         write_json(os.path.join(m, "item", b + ".json"), {"parent": "tardis_rb:block/" + b})
 
 

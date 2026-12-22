@@ -135,5 +135,16 @@
     "command_range": 24,
     "command_ticks": 40,
     "command_cooldown": 240
+  },
+  "ship": {
+    "call_range": 28,
+    "call_ticks": 400,
+    "room": 5,
+    "hold_ticks": 60,
+    "damage": 4,
+    "answer": 2,
+    "home_range": 256,
+    "rotor_tier": 3,
+    "rotor_energy": 20000
   }
 }

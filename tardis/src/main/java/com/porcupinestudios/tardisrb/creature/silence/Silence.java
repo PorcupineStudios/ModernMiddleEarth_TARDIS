@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.creature.silence.block.FilterCoreBlock;
 import com.porcupinestudios.tardisrb.creature.silence.block.FilterCoreBlockEntity;
+import com.porcupinestudios.tardisrb.creature.silence.block.ShipConsoleBlock;
+import com.porcupinestudios.tardisrb.creature.silence.block.ShipConsoleBlockEntity;
 import com.porcupinestudios.tardisrb.creature.silence.block.TallyWallBlock;
 import com.porcupinestudios.tardisrb.creature.silence.block.TransmitterBlock;
 import com.porcupinestudios.tardisrb.creature.silence.block.TransmitterBlockEntity;
@@ -11,6 +13,7 @@ import com.porcupinestudios.tardisrb.creature.silence.item.EyeDriveItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.SidearmItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.TallyMarkerItem;
+import com.porcupinestudios.tardisrb.creature.silence.world.HouseStructure;
 import com.porcupinestudios.tardisrb.creature.silence.world.NestStructure;
 import java.util.List;
 import java.util.Map;
@@ -116,6 +119,13 @@ public final class Silence {
     public static final DeferredBlock<TallyWallBlock> TALLY_WALL = BLOCKS.register("tally_wall",
             () -> new TallyWallBlock(BlockBehaviour.Properties.of().noCollission().instabreak().noOcclusion()
                     .sound(SoundType.CALCITE).pushReaction(PushReaction.DESTROY).noLootTable()));
+    public static final DeferredBlock<ShipConsoleBlock> SHIP_CONSOLE = BLOCKS.register("silence_ship_console",
+            () -> new ShipConsoleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(6, 1200)
+                    .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).noOcclusion()
+                    .lightLevel(s -> s.getValue(ShipConsoleBlock.LIT) ? 9 : 0)));
+    public static final Supplier<BlockEntityType<ShipConsoleBlockEntity>> SHIP_CONSOLE_BE = BLOCK_ENTITIES.register(
+            "silence_ship_console", () -> BlockEntityType.Builder.of(ShipConsoleBlockEntity::new, SHIP_CONSOLE.get())
+                    .build(null));
     public static final Supplier<BlockEntityType<FilterCoreBlockEntity>> FILTER_CORE_BE = BLOCK_ENTITIES.register(
             "perception_filter_core", () -> BlockEntityType.Builder.of(FilterCoreBlockEntity::new, FILTER_CORE.get())
                     .build(null));
@@ -143,6 +153,10 @@ public final class Silence {
     public static final DeferredItem<Item> FILTER_SHARD = ITEMS.registerSimpleItem("filter_shard");
     public static final DeferredItem<BlockItem> TRANSMITTER_ITEM = ITEMS.registerSimpleBlockItem(TRANSMITTER);
     public static final DeferredItem<BlockItem> FILTER_CORE_ITEM = ITEMS.registerSimpleBlockItem(FILTER_CORE);
+    public static final DeferredItem<BlockItem> SHIP_CONSOLE_ITEM = ITEMS.registerSimpleBlockItem(SHIP_CONSOLE);
+    /** Out of their ship: full of time energy, which the TARDIS and time gear spend. */
+    public static final DeferredItem<Item> SHIP_ROTOR = ITEMS.registerSimpleItem("silence_ship_rotor",
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<BlockItem> SCRATCHED_ITEM = ITEMS.registerSimpleBlockItem(SCRATCHED);
     public static final DeferredItem<Item> EGG = ITEMS.register("silent_spawn_egg", () -> new DeferredSpawnEggItem(
             SILENT, 0x17171C, 0xCDB9AC, new Item.Properties()));
@@ -177,6 +191,10 @@ public final class Silence {
 
     public static final Supplier<StructureType<NestStructure>> NEST = STRUCTURES.register("silence_nest",
             () -> () -> NestStructure.CODEC);
+    public static final Supplier<StructureType<HouseStructure>> HOUSE = STRUCTURES.register("silence_house",
+            () -> () -> HouseStructure.CODEC);
+    public static final Supplier<StructurePieceType> HOUSE_PIECE = PIECES.register("silence_house",
+            () -> (StructurePieceType.StructureTemplateType) HouseStructure.House::new);
     public static final Supplier<StructurePieceType> NEST_ROOM = PIECES.register("silence_nest_room",
             () -> (StructurePieceType.StructureTemplateType) NestStructure.Room::new);
     public static final Supplier<StructurePieceType> NEST_SHAFT = PIECES.register("silence_nest_shaft",

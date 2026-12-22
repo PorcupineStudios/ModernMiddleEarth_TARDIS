@@ -23,7 +23,7 @@ A, C = "tardis_rb:order_agent", "tardis_rb:confessor"
 GUN = "HandItems:[{id:\"tardis_rb:order_sidearm\",count:1},{}]"
 # the last digits of an agent's id choose its face
 WHO = lambda n: f"UUID:[I;0,0,0,{n}]"
-CLEAN = [*(f"kill @e[type={t}]" for t in (S, A, C)), "kill @e[type=item]", "fill -12 100 -12 12 112 12 air", "fill -12 99 -12 12 99 12 smooth_stone",
+CLEAN = [*(f"kill @e[type={t}]" for t in (S, A, C)), "kill @e[type=item]", "fill -12 100 -12 12 118 16 air", "fill -12 99 -12 12 99 16 smooth_stone",
          "effect clear @a", "silence tally @p 0", "clear @a",
          "silence free @p"]
 FIGHT = (["time set 18000", "fill -8 100 -8 8 106 9 deepslate_bricks hollow", "setblock 4 101 6 campfire",
@@ -82,6 +82,11 @@ SCENES = {
                   "tardis_rb:silence_recordings={unheard:1,entries:["
                   "{day:53100L,count:3,distance:4,seconds:17,wounds:6,suggestion:'tardis_rb:open_doors',order:true}]}]",
                   "silence suggest @p tardis_rb:open_doors"], "0.5 100 0.5 0 0", "adventure", ["silence play @p"], 8),
+    "house": (["time set 6000", "place template tardis_rb:silence/house -7 99 0"], "12.5 105 -9.5 38 12", "spectator", [], 9),
+    "house_door": (["time set 13500", "place template tardis_rb:silence/house -7 99 0"], "8.2 100 -3.2 25 2", "spectator", [], 9),
+    "house_room": (["time set 13500", "place template tardis_rb:silence/house -7 99 0"], "-3.2 100.2 10 -125 0", "spectator", [], 9),
+    "ship": (["time set 13500", "place template tardis_rb:silence/house -7 99 0"], "2.6 105.3 3.6 34 18", "spectator", [], 9),
+    "ship_held": (["time set 13500", "place template tardis_rb:silence/house -7 99 0"], "2.5 105 4.4 35 28", "survival", ["silence ship @p"], 1.6),
     "blocks": (["time set 6000", "setblock 0 100 4 tardis_rb:perception_filter_core",
                 "setblock 2 100 4 tardis_rb:transmitter[facing=north,lit=true,loaded=true]",
                 "setblock -2 100 4 tardis_rb:scratched_deepslate", "setblock -2 101 4 tardis_rb:scratched_deepslate",

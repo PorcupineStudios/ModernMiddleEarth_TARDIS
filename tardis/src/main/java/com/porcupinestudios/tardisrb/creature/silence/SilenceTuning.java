@@ -14,7 +14,8 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * the last one a pack adds). Reloads with {@code /reload}; anything left out keeps its default.
  */
 public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, Stalk stalk, Haunt haunt, Nest nest,
-        Gear gear, Aboard aboard, Order order, Leader confessor) {
+        Gear gear, Aboard aboard, Order order, Leader confessor,
+        Ship ship) {
     /**
      * Seeing and forgetting.
      *
@@ -373,9 +374,39 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
                         .forGetter(Leader::commandCooldown)).apply(i, Leader::new));
     }
 
+    /**
+     * Their time ship, adrift, passing for the upper floor of a house.
+     *
+     * @param callRange blocks it calls people from
+     * @param callTicks ticks between two calls (a multiple of 10)
+     * @param room blocks from the console to the wall of its room
+     * @param holdTicks how long it holds whoever touches the controls
+     * @param damage each second of that
+     * @param answer how many Silents come after it threw somebody off
+     * @param homeRange blocks from it within which a bed makes a player one who wants to stay
+     * @param rotorTier tier of the time energy in its rotor
+     * @param rotorEnergy how much of it
+     */
+    public record Ship(double callRange, int callTicks, double room, int holdTicks, float damage, int answer,
+            double homeRange, int rotorTier, long rotorEnergy) {
+        static final Ship DEFAULT = new Ship(28, 400, 5, 60, 4, 2, 256, 3, 20_000);
+        static final Codec<Ship> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(1, 128).optionalFieldOf("call_range", DEFAULT.callRange).forGetter(Ship::callRange),
+                Codec.intRange(10, 72_000).optionalFieldOf("call_ticks", DEFAULT.callTicks).forGetter(Ship::callTicks),
+                Codec.doubleRange(1, 32).optionalFieldOf("room", DEFAULT.room).forGetter(Ship::room),
+                Codec.intRange(1, 1200).optionalFieldOf("hold_ticks", DEFAULT.holdTicks).forGetter(Ship::holdTicks),
+                Codec.floatRange(0, 1000).optionalFieldOf("damage", DEFAULT.damage).forGetter(Ship::damage),
+                Codec.intRange(0, 16).optionalFieldOf("answer", DEFAULT.answer).forGetter(Ship::answer),
+                Codec.doubleRange(0, 1_000_000).optionalFieldOf("home_range", DEFAULT.homeRange)
+                        .forGetter(Ship::homeRange),
+                Codec.intRange(0, 64).optionalFieldOf("rotor_tier", DEFAULT.rotorTier).forGetter(Ship::rotorTier),
+                Codec.LONG.optionalFieldOf("rotor_energy", DEFAULT.rotorEnergy).forGetter(Ship::rotorEnergy))
+                .apply(i, Ship::new));
+    }
+
     public static final SilenceTuning DEFAULT = new SilenceTuning(Sight.DEFAULT, Whisper.DEFAULT, Discharge.DEFAULT,
             Stalk.DEFAULT, Haunt.DEFAULT, Nest.DEFAULT, Gear.DEFAULT, Aboard.DEFAULT, Order.DEFAULT,
-            Leader.DEFAULT);
+            Leader.DEFAULT, Ship.DEFAULT);
 
     public static final Codec<SilenceTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sight.CODEC.optionalFieldOf("sight", Sight.DEFAULT).forGetter(SilenceTuning::sight),
@@ -387,7 +418,8 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
             Gear.CODEC.optionalFieldOf("gear", Gear.DEFAULT).forGetter(SilenceTuning::gear),
             Aboard.CODEC.optionalFieldOf("aboard", Aboard.DEFAULT).forGetter(SilenceTuning::aboard),
             Order.CODEC.optionalFieldOf("order", Order.DEFAULT).forGetter(SilenceTuning::order),
-            Leader.CODEC.optionalFieldOf("confessor", Leader.DEFAULT).forGetter(SilenceTuning::confessor))
+            Leader.CODEC.optionalFieldOf("confessor", Leader.DEFAULT).forGetter(SilenceTuning::confessor),
+            Ship.CODEC.optionalFieldOf("ship", Ship.DEFAULT).forGetter(SilenceTuning::ship))
             .apply(i, SilenceTuning::new));
 
     private static final CodecJsonLoader<SilenceTuning> LOADER = new CodecJsonLoader<>("tardis/silence", CODEC);

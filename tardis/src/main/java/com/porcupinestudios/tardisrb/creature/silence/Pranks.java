@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /** Small things done to a place: lights put out (for good, or drawn dark for a moment) and doors left open. */
-final class Pranks {
+public final class Pranks {
     /** Lit blocks Silents can put out: anything here with a {@code lit} state. */
     static final TagKey<Block> LIGHTS = TagKey.create(Registries.BLOCK, TardisRB.id("silence/lights"));
 
@@ -69,7 +69,7 @@ final class Pranks {
     }
 
     /** Draws every light within {@code r} dark for {@code ticks}. */
-    static int drain(ServerLevel level, BlockPos at, int r, int ticks) {
+    public static int drain(ServerLevel level, BlockPos at, int r, int ticks) {
         int n = 0;
         for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, -r, -r), at.offset(r, r, r))) {
             if (level.isLoaded(p)) {

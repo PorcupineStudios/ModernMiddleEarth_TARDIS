@@ -1,0 +1,9 @@
+{
+  "type": "tardis_rb:silence_house",
+  "biomes": "#tardis_rb:has_silence_house",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "template": "tardis_rb:silence/house",
+  "max_slope": 3
+}

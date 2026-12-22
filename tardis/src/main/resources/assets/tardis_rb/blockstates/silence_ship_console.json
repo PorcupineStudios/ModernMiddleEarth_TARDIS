@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "tardis_rb:block/silence_ship_console"
+    },
+    "lit=false": {
+      "model": "tardis_rb:block/silence_ship_console_dead"
+    }
+  }
+}

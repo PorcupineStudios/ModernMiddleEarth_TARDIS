@@ -6,6 +6,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.porcupinestudios.tardisrb.core.TardisManager;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
+import com.porcupinestudios.tardisrb.creature.silence.block.ShipConsoleBlock;
+import com.porcupinestudios.tardisrb.creature.silence.block.ShipConsoleBlockEntity;
 import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
 import com.porcupinestudios.tardisrb.interior.Interiors;
 import net.minecraft.commands.CommandSourceStack;
@@ -13,6 +15,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +24,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * {@code /silence}: status, attention, free, haunt, agents, confessor, aboard, suggest, play and tally, for operators. Commands skip
+ * {@code /silence}: status, attention, free, haunt, agents, confessor, aboard, suggest, play, ship and tally, for operators. Commands skip
  * every requirement (grace time, cooldowns, how many suggestions a player can carry).
  */
 final class SilenceCommand {
@@ -123,6 +126,22 @@ final class SilenceCommand {
                             }
                             Playback.play(p, r, true);
                             return r.entries().size();
+                        })))
+                .then(Commands.literal("ship").then(Commands.argument("player", EntityArgument.player())
+                        .executes(c -> {
+                            // the nearest ship's controls take hold of them, as if they had touched them
+                            ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                            for (BlockPos at : BlockPos.withinManhattan(p.blockPosition(), 8, 6, 8)) {
+                                if (p.level().getBlockState(at).is(Silence.SHIP_CONSOLE.get())
+                                        && p.level().getBlockEntity(at) instanceof ShipConsoleBlockEntity be
+                                        && p.level().getBlockState(at).getValue(ShipConsoleBlock.LIT)) {
+                                    be.touch(p);
+                                    return 1;
+                                }
+                            }
+                            c.getSource().sendFailure(Component.translatable("commands.tardis_rb.silence.no_ship",
+                                    p.getDisplayName()));
+                            return 0;
                         })))
                 .then(Commands.literal("tally").then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("marks", IntegerArgumentType.integer(0, 1000)).executes(c -> {

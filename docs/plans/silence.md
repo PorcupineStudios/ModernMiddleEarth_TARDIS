@@ -17,6 +17,8 @@ you leaves the screen when it leaves your sight, and only evidence you prepared 
 5. **The broadcast.** Record a wounded one's own words, play them on a transmitter, and everyone in reach kills them on
    sight.
 6. **Their leader.** Put that transmitter on the air *inside* a nest, and the Confessor comes to stop it.
+7. **Their ship.** A lonely house calls to you. It has a floor more than you remember, and what is up there wants a
+   pilot who longs to be elsewhere. Someone who has made a home near by is what stops it.
 
 ## What is built
 | System | Rules | Code |
@@ -42,8 +44,10 @@ you leaves the screen when it leaves your sight, and only evidence you prepared 
 | The Order | People who serve them, remembering by their own eye drives. Two guard each nest. With enough attention, a squad of three comes for whoever carries a recording or ten tally marks. They take aim, then fire a weak bolt that slows; at 35% health you are searched instead of killed: recordings wiped, arms washed, and they leave. An agent badly hurt near a Silent has its drive burnt out from afar, so good drives come from agents fought alone. A broadcast turns them on their masters | `OrderAgent`, `Order`, `item/SidearmItem` |
 | The Confessor | 180 health, once per nest, called by a broadcast within 24 blocks of the core. Its boss bar is only there while you look at it. Unseen for 1.5 s, it steps up behind you. Watched, it speaks for 2 s, and whoever still looks at the end drops what they hold and can hardly move (an eye drive protects). At two thirds and one third health it calls others | `Confessor` |
 | The Confessor's eye drive | Its drop: never wears, no lightning finds it, and Silents don't mind you wearing it | `EyeDriveItem.unnoticed` |
+| Their time ship | A small house standing alone in the Overworld, its upper floor a stranded ship. It calls passers-by within `ship.call_range`; leave the upper floor and you are told it was a house with one floor. Touch the controls and they hold and burn you for `ship.hold_ticks`, then throw you off and call Silents. If your bed or respawn point is within `ship.home_range` (or you are in creative mode) it shuts down instead. While one player is held, another who has a home near can touch the controls and free them. Live, the controls can't be broken | `block/ShipConsole*`, `world/HouseStructure` |
+| Ship's rotor | What a stopped ship gives up: time energy (`ship.rotor_tier`, `ship.rotor_energy`) that time travel can spend | `Silence.SHIP_ROTOR` |
 | Ring Realms | Data only, read if it is installed: the policy *The Quiet Hand* (little crime, few quarrels, nobody has a new idea, everyone feels something is missing), colonists born with the trait *Keeps count*, and what both say | `data/tardis_rb/ringrealms/` |
-| `/silence` | `status`, `attention`, `haunt`, `agents`, `confessor`, `aboard`, `tally`, `suggest`, `play`, `free`; skips every requirement | `SilenceCommand` |
+| `/silence` | `status`, `attention`, `haunt`, `agents`, `confessor`, `aboard`, `tally`, `suggest`, `play`, `ship`, `free`; skips every requirement | `SilenceCommand` |
 
 Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reload` applies them).
 
@@ -54,9 +58,10 @@ Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reloa
 - Another way to remember them: `Perception.rememberIf(predicate)`.
 - Lights they can draw dark: block tag `tardis_rb:silence/lights`. Who obeys a broadcast: entity tags
   `tardis_rb:silence/obeys` and `silence/deaf`.
-- Where nests are: biome tag `tardis_rb:has_silence_nest`, `worldgen/structure_set/silence_nest.json`.
+- Where nests are: biome tag `tardis_rb:has_silence_nest`, `worldgen/structure_set/silence_nest.json`. Houses: the same with
+  `silence_house`.
 - Art and sound: edit and run `tardis/tools/silence_art.py` (it writes the model's Java too) and
-  `tools/silence_nest.py`. Lang and sounds are in their own asset namespace, `tardis_rb_silence`.
+  `tools/silence_nest.py`, `tools/silence_house.py`. Lang and sounds are in their own asset namespace, `tardis_rb_silence`.
 
 ## Decisions
 - **What a player remembers is a small state**, not a log: two counts, the pending suggestions and the marks.
@@ -74,7 +79,7 @@ Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reloa
 ## Next
 - Aboard: a hiding place to find in service ducts.
 - Ring Realms: the Quiet Hand turning up by itself in a colony with a nest near, tally marks on its walls.
-- Their own time ship: the nest's rotor as salvage for the repair tree.
+- The ship's rotor as a part in the TARDIS repair tree (today it is only time energy).
 - The Order inside towns: agents who pass for townsfolk until you carry evidence past them.
 - Eye drive in a Curios slot.
 - History: ask the recorder who opened that door.

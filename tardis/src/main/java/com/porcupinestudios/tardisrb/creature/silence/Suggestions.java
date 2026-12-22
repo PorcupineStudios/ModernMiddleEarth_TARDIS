@@ -91,7 +91,7 @@ public final class Suggestions {
     }
 
     /** A thought of the player's own, as far as they know. */
-    static void think(ServerPlayer p, String key) {
+    public static void think(ServerPlayer p, String key) {
         p.displayClientMessage(Component.translatable(key).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY),
                 true);
     }
