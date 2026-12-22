@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Funnelwort: rosettes grow on the runoff clay. */
+    @GameTest(template = "empty", batch = "regions_funnelwort", timeoutTicks = 60)
+    public static void funnelwortsDrinkTheRunoff(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.CLAY.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "funnelworts", ground.offset(0, 1, -3 + 2 * i), 9980 + i);
+        }
+        Block funnel = SAContent.FUNNELWORT.get();
+        int funnels = count(level, ground.above(), 9, p -> level.getBlockState(p).is(funnel));
+        // clear every rosette the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(funnel)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(funnels >= 5, "funnelwort on runoff clay (" + funnels + ")"));
+    }
+
     /** Tufthorn: knobs grow on the Marat tor granite. */
     @GameTest(template = "empty", batch = "regions_tufthorn", timeoutTicks = 60)
     public static void tufthornsBristleAmongTheTors(GameTestHelper helper) {

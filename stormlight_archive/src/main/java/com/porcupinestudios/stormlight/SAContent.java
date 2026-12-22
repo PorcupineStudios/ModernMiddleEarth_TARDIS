@@ -396,6 +396,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> TUFTHORN = BLOCKS.registerBlock("tufthorn", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Funnelwort (ours; docs/plans/roshar-regions/makabak.md): a flat rosette of grooved leaves on Emul's runoff flats that
+     *  runs the storm water to its heart; before a storm the leaves fold up round the heart into a hard cone. */
+    public static final DeferredBlock<RockPlantBlock> FUNNELWORT = BLOCKS.registerBlock("funnelwort", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -733,6 +738,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(SPOOLWORT);
         ITEMS.registerSimpleBlockItem(CLAMPLEAF);
         ITEMS.registerSimpleBlockItem(TUFTHORN);
+        ITEMS.registerSimpleBlockItem(FUNNELWORT);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

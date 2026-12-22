@@ -107,3 +107,6 @@ GameTest rustcupsGrowOnRedRock.
 
 ## Fancomb (pass 165, ours)
 A storm-proof plant for the Makabak ridge lanes: a squat knob with a stiff open fan of grey-green blades; before a storm the fan snaps shut and lies flat along the rock, pointing downwind. Patches of 40 tries, four a chunk. Block stormlight_archive:fancomb (RockPlantBlock), drawn texture, GameTest fancombsFanOnRidgeSandstone. Shots: /mnt/project-files/stormlight/regions/kr_fancomb_close_b.jpg, kr_fancomb_field_b.jpg
+
+## Funnelwort (pass 175, ours)
+A storm-proof plant for Emul's runoff flats: a low open funnel of broad grooved mustard-green leaves round a dark heart, running the storm water down to it; before a storm the leaves fold up round the heart into a hard cone. Patches of 40 tries, two a chunk. Block stormlight_archive:funnelwort (RockPlantBlock), drawn texture, GameTest funnelwortsDrinkTheRunoff. Shots: /mnt/project-files/stormlight/regions/kr_funnelwort_close_b.jpg, kr_funnelwort_field_b.jpg
