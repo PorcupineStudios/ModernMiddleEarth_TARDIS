@@ -51,7 +51,7 @@ public final class SurgeNet {
     /** Slot key pressed or let go; {@link #STOP} lets every running Surge go. */
     public record Use(int slot, boolean down) implements CustomPacketPayload {
         public static final int STOP = -1;
-        public static final Type<Use> TYPE = type("surge_use");
+        public static final Type<Use> TYPE = named("surge_use");
         public static final StreamCodec<FriendlyByteBuf, Use> CODEC = StreamCodec.ofMember(
                 (p, b) -> b.writeByte(p.slot).writeBoolean(p.down), b -> new Use(b.readByte(), b.readBoolean()));
 
@@ -63,7 +63,7 @@ public final class SurgeNet {
 
     /** Steps a slot's Surge to another mode. */
     public record Cycle(int slot, int by) implements CustomPacketPayload {
-        public static final Type<Cycle> TYPE = type("surge_cycle");
+        public static final Type<Cycle> TYPE = named("surge_cycle");
         public static final StreamCodec<FriendlyByteBuf, Cycle> CODEC = StreamCodec.ofMember(
                 (p, b) -> b.writeByte(p.slot).writeByte(p.by), b -> new Cycle(b.readByte(), b.readByte()));
 
@@ -75,7 +75,7 @@ public final class SurgeNet {
 
     /** Asks for a push while sliding. */
     public record Boost() implements CustomPacketPayload {
-        public static final Type<Boost> TYPE = type("surge_boost");
+        public static final Type<Boost> TYPE = named("surge_boost");
         public static final StreamCodec<FriendlyByteBuf, Boost> CODEC = StreamCodec.unit(new Boost());
 
         @Override
@@ -87,7 +87,7 @@ public final class SurgeNet {
     /** The rhythm played: when each tap came, in tenths of a tick since it began. */
     public record Taps(int session, List<Integer> taps) implements CustomPacketPayload {
         private static final int MOST = 128;
-        public static final Type<Taps> TYPE = type("surge_taps");
+        public static final Type<Taps> TYPE = named("surge_taps");
         public static final StreamCodec<FriendlyByteBuf, Taps> CODEC = StreamCodec.ofMember((p, b) -> {
             b.writeVarInt(p.session);
             b.writeVarInt(p.taps.size());
@@ -112,7 +112,7 @@ public final class SurgeNet {
     public record Entry(Surge surge, String mode, String tier) {}
 
     public record Loadout(List<Entry> entries) implements CustomPacketPayload {
-        public static final Type<Loadout> TYPE = type("surge_loadout");
+        public static final Type<Loadout> TYPE = named("surge_loadout");
         public static final StreamCodec<FriendlyByteBuf, Loadout> CODEC = StreamCodec.ofMember((p, b) ->
                 b.writeCollection(p.entries, (o, e) -> {
                     o.writeEnum(e.surge());
@@ -128,7 +128,7 @@ public final class SurgeNet {
 
     /** How a player moves by their Surges now: sent to them and to everyone who sees them. */
     public record Active(int entity, Vec3 lash, int lashings, boolean sliding, boolean sight) implements CustomPacketPayload {
-        public static final Type<Active> TYPE = type("surge_active");
+        public static final Type<Active> TYPE = named("surge_active");
         public static final StreamCodec<FriendlyByteBuf, Active> CODEC = StreamCodec.ofMember((p, b) -> {
             b.writeVarInt(p.entity);
             b.writeVec3(p.lash);
@@ -146,7 +146,7 @@ public final class SurgeNet {
     /** Fields begun and ended in a level ({@code reset}: these are all of them). */
     public record Fields(ResourceKey<Level> level, boolean reset, List<SurgeField> begun, List<Integer> ended)
             implements CustomPacketPayload {
-        public static final Type<Fields> TYPE = type("surge_fields");
+        public static final Type<Fields> TYPE = named("surge_fields");
         public static final StreamCodec<FriendlyByteBuf, Fields> CODEC = StreamCodec.ofMember((p, b) -> {
             b.writeResourceKey(p.level);
             b.writeBoolean(p.reset);
@@ -185,7 +185,7 @@ public final class SurgeNet {
         /** {@code part}: the rig part's slot, or -1 for the whole body. */
         public record Mark(Kind kind, int entity, int part) {}
 
-        public static final Type<Seen> TYPE = type("surge_seen");
+        public static final Type<Seen> TYPE = named("surge_seen");
         public static final StreamCodec<FriendlyByteBuf, Seen> CODEC = StreamCodec.ofMember((p, b) -> {
             b.writeCollection(p.marks, (o, m) -> {
                 o.writeEnum(m.kind());
@@ -205,7 +205,7 @@ public final class SurgeNet {
 
     /** A creature lost its footing: it is drawn on its side this long. */
     public record Tumble(int entity, int ticks) implements CustomPacketPayload {
-        public static final Type<Tumble> TYPE = type("surge_tumble");
+        public static final Type<Tumble> TYPE = named("surge_tumble");
         public static final StreamCodec<FriendlyByteBuf, Tumble> CODEC = StreamCodec.ofMember(
                 (p, b) -> b.writeVarInt(p.entity).writeVarInt(p.ticks), b -> new Tumble(b.readVarInt(), b.readVarInt()));
 
@@ -217,7 +217,7 @@ public final class SurgeNet {
 
     /** The push asked for was paid. */
     public record Boosted(float push) implements CustomPacketPayload {
-        public static final Type<Boosted> TYPE = type("surge_boosted");
+        public static final Type<Boosted> TYPE = named("surge_boosted");
         public static final StreamCodec<FriendlyByteBuf, Boosted> CODEC = StreamCodec.ofMember(
                 (p, b) -> b.writeFloat(p.push), b -> new Boosted(b.readFloat()));
 
@@ -229,7 +229,7 @@ public final class SurgeNet {
 
     /** A Soulcasting's rhythm to play: when its beats fall (ticks from now) and how close a tap must be. */
     public record Rhythm(int session, int slot, List<Integer> beats, float window) implements CustomPacketPayload {
-        public static final Type<Rhythm> TYPE = type("surge_rhythm");
+        public static final Type<Rhythm> TYPE = named("surge_rhythm");
         public static final StreamCodec<FriendlyByteBuf, Rhythm> CODEC = StreamCodec.ofMember((p, b) -> {
             b.writeVarInt(p.session);
             b.writeVarInt(p.slot);
@@ -245,7 +245,7 @@ public final class SurgeNet {
 
     /** The next highstorm here: ticks until its wall ({@code now}: it is on), and its strength, 0 to 1. */
     public record Foresight(double ticks, float strength) implements CustomPacketPayload {
-        public static final Type<Foresight> TYPE = type("surge_foresight");
+        public static final Type<Foresight> TYPE = named("surge_foresight");
         public static final StreamCodec<FriendlyByteBuf, Foresight> CODEC = StreamCodec.ofMember((p, b) -> {
             b.writeDouble(p.ticks);
             b.writeFloat(p.strength);
@@ -257,7 +257,7 @@ public final class SurgeNet {
         }
     }
 
-    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String path) {
+    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> named(String path) {
         return new CustomPacketPayload.Type<>(StormlightArchive.id(path));
     }
 
