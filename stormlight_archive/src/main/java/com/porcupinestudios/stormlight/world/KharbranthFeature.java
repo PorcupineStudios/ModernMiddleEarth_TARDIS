@@ -143,13 +143,48 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                 Codec.intRange(0, 20).fieldOf("snow_slope").forGetter(Rock::snowSlope)).apply(i, Rock::new));
     }
 
-    public record Config(Layout layout, Palette palette, Detail detail, Terrace terrace, Rock rock) implements FeatureConfiguration {
+    /** Rockslides on the mountain's east (world +x) slopes, where the storms' lee lets loose rock pile up: in bands
+     *  {@code band} blocks wide across north-south, a {@code share} of bands carry a fan; inside one, slopes that fall
+     *  east between {@code min_height} and {@code max_height} over the base are rubble ({@code rubble}, picked at
+     *  random), and a {@code boulder} share of them have a loose block lying on top. */
+    public record Slide(List<BlockState> rubble, int band, float share, float boulder, int minHeight, int maxHeight) {
+        public static final Slide NONE = new Slide(List.of(), 16, 0f, 0f, 0, 0);
+        public static final Codec<Slide> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BlockState.CODEC.listOf().fieldOf("rubble").forGetter(Slide::rubble),
+                Codec.intRange(4, 64).fieldOf("band").forGetter(Slide::band),
+                Codec.floatRange(0, 1).fieldOf("share").forGetter(Slide::share),
+                Codec.floatRange(0, 1).fieldOf("boulder").forGetter(Slide::boulder),
+                Codec.intRange(0, 300).fieldOf("min_height").forGetter(Slide::minHeight),
+                Codec.intRange(0, 300).fieldOf("max_height").forGetter(Slide::maxHeight)).apply(i, Slide::new));
+    }
+
+    public record Config(Layout layout, Palette palette, Detail detail, Terrace terrace, Rock rock, Slide slide) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Layout.CODEC.fieldOf("layout").forGetter(Config::layout),
                 Palette.CODEC.fieldOf("palette").forGetter(Config::palette),
                 Detail.CODEC.fieldOf("detail").forGetter(Config::detail),
                 Terrace.CODEC.fieldOf("terrace").forGetter(Config::terrace),
-                Rock.CODEC.fieldOf("rock").forGetter(Config::rock)).apply(i, Config::new));
+                Rock.CODEC.fieldOf("rock").forGetter(Config::rock),
+                Slide.CODEC.optionalFieldOf("slide", Slide.NONE).forGetter(Config::slide)).apply(i, Config::new));
+
+        public Config(Layout layout, Palette palette, Detail detail, Terrace terrace, Rock rock) {
+            this(layout, palette, detail, terrace, rock, Slide.NONE);
+        }
+    }
+
+    /** The mountain's height over the base at a world column. */
+    static int mountainAt(Layout l, Frame f, int x, int z) {
+        int u = f.u(x, z);
+        return mountain(l, u, f.v(x, z) - centre(l, u));
+    }
+
+    /** Whether a mountain column is part of an east-side rockslide (see {@link Slide}). */
+    static boolean slide(Slide s, Layout l, Frame f, int x, int z, int mh) {
+        if (s.rubble().isEmpty() || x <= f.mx() || mh < s.minHeight() || mh > s.maxHeight()       // the east flank only
+                || hash(Math.floorDiv(z, s.band()), 0, 91) >= s.share()) {
+            return false;
+        }
+        return mountainAt(l, f, x - 1, z) - mountainAt(l, f, x + 1, z) >= 2;     // the slope falls east
     }
 
     public KharbranthFeature() {
@@ -209,6 +244,16 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
                         }
                         if (mh <= 5 && hash(Math.floorDiv(u, 5), Math.floorDiv(v, 5), 46) < 0.35 && hash(x, z, 47) < 0.8) {
                             level.setBlock(m.set(x, h - 1, z), rk.scree(), 2);        // scree round the foot
+                        }
+                        Slide sl = ctx.config().slide();
+                        if (into > 2 && slide(sl, l, f, x, z, mh) && !level.getBlockState(m.set(x, h - 1, z)).isAir()) {   // outer slopes only, never the crack's walls
+                            List<BlockState> rb = sl.rubble();
+                            for (int y = h - 1; y >= Math.max(floor, h - 1 - steep); y--) {     // down the face, so a fan shows on steep slopes too
+                                level.setBlock(m.set(x, y, z), rb.get((int) (hash(x, y * 31 + z, 92) * rb.size()) % rb.size()), 2);
+                            }
+                            if (steep <= 2 && hash(x, z, 93) < sl.boulder() && level.getBlockState(m.set(x, h, z)).isAir()) {
+                                level.setBlock(m, rb.get((int) (hash(z, x, 94) * rb.size()) % rb.size()), 2);   // a loose block on top
+                            }
                         }
                         any = true;
                     }

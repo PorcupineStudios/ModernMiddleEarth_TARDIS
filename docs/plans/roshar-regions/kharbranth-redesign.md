@@ -175,7 +175,7 @@ Still open from the canon check:
   map draws that on an isle.
 - The steel door's carved pattern is not built.
 - The long sloping pillared hall behind the entrance is not built.
-- Rockslide scree on the east side is not built.
+- Rockslide scree on the east side: built in pass 74 (2026-12-22), see below.
 
 ## Sources
 - Switchblade Gaming, Minecraft building tips: https://www.switchbladegaming.com/minecraft/building-tips/
@@ -194,3 +194,11 @@ Still open from the canon check:
 - Kharbranth canon: Stormlight Fandom wiki (Kharbranth, Ralinsa, Palanaeum, Conclave); Coppermind via search.
 
 Several community pages (Planet Minecraft) refused automated reads (403). Their points come from search summaries.
+
+## Pass 74: east rockslides (2026-12-22)
+On the mountain's east flank, the lee side where broken rock settles, slopes that fall east carry fans of rubble:
+gravel, cobblestone and fresh diorite, laid down the face so they also show on steep slopes, with a loose block here and
+there on gentler ground. The fans run in north-south bands 12 wide, and 45% of the bands carry one. They never touch
+the crack's walls or the city. The numbers are in the feature's `slide` config. The GameTest checks that the slides are
+there and lie on the east flank. Shot (before | after, at left and middle):
+/mnt/project-files/stormlight/regions/kr_kharbranth_rockslides.jpg.

@@ -1575,7 +1575,9 @@ public final class RegionTests {
                 java.util.List.of(Blocks.TUFF.defaultBlockState(), Blocks.DEEPSLATE.defaultBlockState()), 25, 0.15f,
                 java.util.List.of(Blocks.CALCITE.defaultBlockState(), Blocks.DIORITE.defaultBlockState()), 60, 0.1f,
                 Blocks.GRAVEL.defaultBlockState(), 60, 2);
-        var config = new com.porcupinestudios.stormlight.world.KharbranthFeature.Config(layout, palette, detail, terrace, rock);
+        var slide = new com.porcupinestudios.stormlight.world.KharbranthFeature.Slide(java.util.List.of(Blocks.COBBLESTONE.defaultBlockState()),
+                12, 1f, 0.2f, 2, 80);
+        var config = new com.porcupinestudios.stormlight.world.KharbranthFeature.Config(layout, palette, detail, terrace, rock, slide);
         var feature = new com.porcupinestudios.stormlight.world.KharbranthFeature();
         for (int cx = lo.getX() >> 4; cx <= hi.getX() >> 4; cx++) {
             for (int cz = lo.getZ() >> 4; cz <= hi.getZ() >> 4; cz++) {
@@ -1584,7 +1586,7 @@ public final class RegionTests {
                         new BlockPos(cx * 16, mouth.getY(), cz * 16), config));
             }
         }
-        int daub = 0, bells = 0, shelves = 0, lamps = 0, piers = 0, stairs = 0, high = 0, hosp = 0;
+        int daub = 0, bells = 0, shelves = 0, lamps = 0, piers = 0, stairs = 0, high = 0, hosp = 0, slid = 0, slidEast = 0;
         for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
             var s = level.getBlockState(p);
             if (s.is(Blocks.RED_TERRACOTTA) || s.is(Blocks.ORANGE_TERRACOTTA)) daub++;
@@ -1595,11 +1597,12 @@ public final class RegionTests {
             if (s.is(Blocks.STONE_BRICK_STAIRS)) stairs++;
             if (s.is(Blocks.WHITE_TERRACOTTA)) hosp++;
             if (s.is(Blocks.ANDESITE) && p.getY() > mouth.getY() + 20) high++;
+            if (s.is(Blocks.COBBLESTONE)) { slid++; if (p.getX() > mouth.getX()) slidEast++; }
         }
         for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
             level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
-        final int d = daub, b = bells, sh = shelves, la = lamps, pi = piers, st = stairs, hi2 = high, ho = hosp;
+        final int d = daub, b = bells, sh = shelves, la = lamps, pi = piers, st = stairs, hi2 = high, ho = hosp, sl = slid, se = slidEast;
         helper.succeedIf(() -> {
             helper.assertTrue(d >= 250, "daub houses (" + d + ") bells " + b + " shelves " + sh + " lamps " + la + " piers " + pi + " stairs " + st + " mountain " + hi2);
             helper.assertTrue(b >= 3, "bells (" + b + ") daub " + d);
@@ -1609,6 +1612,7 @@ public final class RegionTests {
             helper.assertTrue(st >= 6, "the stair street (" + st + ")");
             helper.assertTrue(hi2 >= 500, "the mountain round the crack (" + hi2 + ")");
             helper.assertTrue(ho >= 150, "the hospital (" + ho + ")");
+            helper.assertTrue(sl >= 20 && se * 4 >= sl * 3, "rockslides on the east slopes (" + se + " of " + sl + ")");
         });
     }
 

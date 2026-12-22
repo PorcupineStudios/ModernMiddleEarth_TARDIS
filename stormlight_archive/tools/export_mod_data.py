@@ -1888,6 +1888,10 @@ F.update({
                  "low": [state("minecraft:tuff"), state("minecraft:deepslate", {"axis": "y"})], "low_top": 30, "low_share": 0.15,
                  "high": [state("minecraft:calcite"), state("minecraft:diorite")], "high_from": 55, "high_share": 0.12,
                  "scree": state("minecraft:gravel"), "snow_line": 60, "snow_slope": 2},
+        # pass 74: rockslides down the mountain's east (lee) slopes, where loose rock the storms break off settles:
+        # fans of gravel and broken stone in some 12-block bands, a loose block lying here and there (ours)
+        "slide": {"rubble": [state("minecraft:gravel"), state("minecraft:gravel"), state("minecraft:cobblestone"), state("minecraft:diorite")],
+                  "band": 12, "share": 0.45, "boulder": 0.12, "min_height": 1, "max_height": 70},
         "palette": {"rock": state("minecraft:andesite"), "band": state("minecraft:tuff"), "snow": state("minecraft:snow_block"),
                     "trim": state("minecraft:stone_bricks"), "floor": state("minecraft:polished_andesite"),
                     "street": state("minecraft:smooth_stone"),

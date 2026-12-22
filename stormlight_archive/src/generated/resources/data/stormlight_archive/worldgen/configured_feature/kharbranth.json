@@ -124,6 +124,27 @@
       "snow_line": 60,
       "snow_slope": 2
     },
+    "slide": {
+      "rubble": [
+        {
+          "Name": "minecraft:gravel"
+        },
+        {
+          "Name": "minecraft:gravel"
+        },
+        {
+          "Name": "minecraft:cobblestone"
+        },
+        {
+          "Name": "minecraft:diorite"
+        }
+      ],
+      "band": 12,
+      "share": 0.45,
+      "boulder": 0.12,
+      "min_height": 1,
+      "max_height": 70
+    },
     "palette": {
       "rock": {
         "Name": "minecraft:andesite"
