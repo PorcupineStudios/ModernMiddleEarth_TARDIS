@@ -227,3 +227,6 @@ A fourth Hexi sub-biome. Canon: nomads live in Hexi's backwaters (Oathbringer 10
 
 ## Rock shore (pass 157)
 A fourth Purelake shores sub-biome. Canon: rock breaks the surface more often near the shores (TWoK Interlude 1). Ours: a shore strewn with lakebed boulders (two a chunk) with haspers thick on them, no stagm; diorite patches.
+
+## Border watch (pass 158)
+A fourth Misted foothills sub-biome. Canon: Shin archers shoot at anyone who comes near the border (Wind and Truth 19-20). Ours: timber watch posts along the whole Shin-facing side (about one in sixteen chunks; one in four made a forest of towers), not only the northern end, the slopes clear of trees; coarse dirt patches. Only shows within 1600 blocks east of Shinovar, so its portrait sits at -60000 6000.

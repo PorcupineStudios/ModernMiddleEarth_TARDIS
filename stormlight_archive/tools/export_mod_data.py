@@ -443,6 +443,11 @@ VARIANTS = {
     # rills three to a chunk, mossy boulders kept, no trees
     "misted_runoff_rills": {"parent": "misted_foothills", "weight": 18, "tint": (-2, -4, 6),
                             "swap": {"misted_trees": None, "minecraft:patch_grass_plain": None}, "add": ["misted_rills"]},
+    # pass 158: the Misted foothills' border watch (canon: Shin archers shoot at anyone who comes near the border, Wind
+    # and Truth 19-20; watch posts along the whole border, not only its northern end, are ours): a timber watch post about
+    # every sixteen chunks on the side facing Shinovar, the slopes kept clear of trees
+    "misted_border_watch": {"parent": "misted_foothills", "weight": 16, "tint": (4, 2, -4),
+                            "swap": {"shin_watch_posts": "shin_watch_posts_border", "misted_trees": None}},
     "misted_open_slopes": {"parent": "misted_foothills", "weight": 25, "tint": (6, 10, 0),
                            "swap": {"misted_trees": None, "soil_pockets": "soil_pockets_thick", "mossy_boulders": "mossy_boulders_thick"}},
     # the Uncharted isles' ochre reefs (canon: no one has sailed into the Origin and come back, TWoK 12; legends tell of
@@ -700,6 +705,7 @@ VARIANT_PATCH = {
     "storm_barrens_lee_gardens": ("coarse_dirt", 0.15),
     "hexi_nomad_backwaters": ("coarse_dirt", 0.25),
     "purelake_rock_shore": ("diorite", 0.2),
+    "misted_border_watch": ("coarse_dirt", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2807,6 +2813,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "shin_watch_posts_border": placed("shin_watch_posts_border", "shin_watch_posts", rare_surface(16)[:-1] + [{"type": "minecraft:biome"}, SHIN_SIDE]),
     "lake_boulders_thick": retuned("lake_boulders_thick", "lake_boulders", type="minecraft:count", count=2),
     "nomad_camps_hexi": retuned("nomad_camps_hexi", "nomad_camps", chance=12),
     "stonefists_thick": retuned("stonefists_thick", "stonefists", count=10),

@@ -843,6 +843,10 @@
             "weight": 18
           },
           {
+            "biome": "stormlight_archive:misted_border_watch",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:misted_open_slopes",
             "weight": 25
           }

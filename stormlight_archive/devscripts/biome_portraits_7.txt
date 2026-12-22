@@ -48,9 +48,9 @@ wait 520
 /execute positioned -51746 100 -12484 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_rira_lavis_fields
-/tp @s -60078 220 -5492
+/tp @s -62078 220 9758
 wait 520
-/execute positioned -60078 100 -5492 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -62078 100 9758 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_misted_mist_dells
 /tp @s -39408 220 3972
@@ -183,9 +183,9 @@ wait 520
 /execute positioned -22000 100 22500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_hexi_scoured_slopes
-/tp @s -60500 220 6750
+/tp @s -60000 220 6500
 wait 520
-/execute positioned -60500 100 6750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -60000 100 6500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_misted_runoff_rills
 /tp @s 9250 220 -8250
@@ -378,4 +378,9 @@ wait 520
 /execute positioned -44500 100 6300 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_rock_shore
+/tp @s -60000 220 6000
+wait 520
+/execute positioned -60000 100 6000 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_misted_border_watch
 quit
