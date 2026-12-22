@@ -123,3 +123,7 @@ A storm-proof plant for the Alethi farmland margins: two thick blue-grey leaves 
 
 ## Stormward wilds (pass 184, fifth sub-biome)
 Canon: the highstorms blow from the east and hit hardest on eastward faces, and rockbuds and shalebark grow wild across eastern Roshar (TWoK 1-2). Ours: a strip of Alethkar left unfarmed. No lavis farms, towns, vivim hedges or markel; rockbuds and shalebark thick on bare grey stone, cobble patches. Weight 12. Portrait: /mnt/project-files/stormlight/biomes/alethkar_stormward_wilds.jpg (spot checked in-game). Adding it moved the variant cells, so the Alethkar sibling portraits were re-centred.
+
+## Unclaimed Hills windswept tops (pass 185, fifth Unclaimed Hills sub-biome)
+Canon: the Unclaimed Hills are rocky and wind-scoured and lie open to the storms (TWoK 2). Ours: bare tops where only the hardiest plants hold on. No snarlbrush, prickletac or shalebark; knuckleworts and stonebiters thick on bare tuff with smooth basalt patches. Weight 14. Portrait: /mnt/project-files/stormlight/biomes/unclaimed_hills_windswept_tops.jpg (spot checked in-game); the Unclaimed Hills sibling portraits were re-centred.
+Note: the first order of its added features made a three-biome feature-order cycle that the export's pairwise check missed and the game refused at world load; the check now looks for cycles of any length.

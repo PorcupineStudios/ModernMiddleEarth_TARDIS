@@ -253,6 +253,10 @@
             "weight": 50
           },
           {
+            "biome": "stormlight_archive:unclaimed_hills_windswept_tops",
+            "weight": 14
+          },
+          {
             "biome": "stormlight_archive:unclaimed_hills_brushland",
             "weight": 30
           },

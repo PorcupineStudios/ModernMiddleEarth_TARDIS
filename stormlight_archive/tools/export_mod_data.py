@@ -103,6 +103,12 @@ VARIANTS = {
     "alethkar_stormward_wilds": {"parent": "alethkar", "weight": 12, "ground": ("stone", 0.7, 0.1, None), "tint": (-4, -6, 2),
                                  "swap": {"lavis_farms": None, "alethi_towns": None, "vivim_thickets": None, "markel_trees": None,
                                           "shalebark_sparse": "shalebark_downs", "rockbuds_sparse": "rockbuds_glade"}},
+    # pass 185: the Unclaimed Hills' windswept tops (canon: the Unclaimed Hills are rocky and wind-scoured, TWoK 2, and lie
+    # open to the storms with no kingdom's walls; bare tops with only the hardiest plants are ours): no scrub, prickletac or
+    # shalebark, knuckleworts and stonebiters gripping bare tuff
+    "unclaimed_hills_windswept_tops": {"parent": "unclaimed_hills", "weight": 14, "ground": ("tuff", 0.7, 0.1, None), "tint": (-2, -8, 0),
+                                       "swap": {"snarlbrush_scrub": None, "prickletac_tuff": None, "shalebark_sparse": None},
+                                       "add": ["stonebiters_thick", "knuckleworts"]},
     # the Unclaimed Hills' brushlands (canon: rocky hills of retracting grass, spiny plants and scrub, TWoK 2; thick
     # brush is our guess, and prickletac is canon on the Plains next door, TWoK 17): snarlbrush scrub and prickletac in thickets
     "unclaimed_hills_brushland": {"parent": "unclaimed_hills", "weight": 30, "ground": ("tuff", 0.3, 0.2, None), "tint": (-8, 6, -6),
@@ -730,6 +736,7 @@ VARIANT_PATCH = {
     "purelake_rock_shore": ("diorite", 0.2),
     "misted_border_watch": ("coarse_dirt", 0.2),
     "alethkar_stormward_wilds": ("cobblestone", 0.2),
+    "unclaimed_hills_windswept_tops": ("smooth_basalt", 0.15),
     "urithiru_rimeknot_fells": ("tuff", 0.25),
     "uncharted_vine_isles": (f"{NS}:rock_moss", 0.3),
 }
@@ -3197,6 +3204,23 @@ def check_feature_order():
                 if before.get((y, x)):
                     raise SystemExit(f"feature order cycle in step {st}: {x} before {y} in {b}, the other way in {before[(y, x)]}")
                 before.setdefault((x, y), b)
+        # longer cycles (a before b in one biome, b before c in another, c before a in a third) only show as a graph cycle
+        edges = {}
+        for (x, y), b in before.items():
+            edges.setdefault(x, []).append((y, b))
+        state = {}
+        def visit(n, path):
+            state[n] = 1
+            for m, b in edges.get(n, ()):
+                if state.get(m) == 1:
+                    loop = path[path.index(m):] + [m] if m in path else [n, m]
+                    raise SystemExit(f"feature order cycle in step {st}: {' -> '.join(loop)} (last edge from {b})")
+                if not state.get(m):
+                    visit(m, path + [m])
+            state[n] = 2
+        for n in list(edges):
+            if not state.get(n):
+                visit(n, [n])
 check_feature_order()
 for b, c in PLAINS_COLOURS.items():
     t, dwn = (0.7, 0.8) if b.endswith("chasm") else (0.6, 0.3)
