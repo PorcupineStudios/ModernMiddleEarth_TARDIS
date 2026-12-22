@@ -13,7 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /** Every number of the Teselecta: {@code data/<ns>/tardis/teselecta/tuning.json}, merged across mods. */
-public record TeselectaTuning(Hull hull, Power power, Shape shape, Weapons weapons, Inside inside, Law law) {
+public record TeselectaTuning(Hull hull, Power power, Shape shape, Weapons weapons, Inside inside, Law law,
+        Crewing crew) {
 
     /** @param rebootAt the share of its health a shut-down machine needs before it starts again */
     public record Hull(double health, double armor, double speed, double sprint, double damage, double offlineHealth,
@@ -80,7 +81,7 @@ public record TeselectaTuning(Hull hull, Power power, Shape shape, Weapons weapo
 
     /** The interior: where things are in its structure (from the structure's corner) and who guards it. */
     public record Inside(ResourceLocation structure, int spacing, int floorY, BlockPos receiver, BlockPos helm,
-            List<BlockPos> crew, List<BlockPos> docks, int antibodies, int antibodyEvery, int warningTicks,
+            List<BlockPos> docks, int antibodies, int antibodyEvery, int warningTicks,
             double antibodyDamage, Eyes eyes) {
         static final Codec<Inside> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ResourceLocation.CODEC.optionalFieldOf("structure", TardisRB.id("teselecta/interior"))
@@ -89,7 +90,6 @@ public record TeselectaTuning(Hull hull, Power power, Shape shape, Weapons weapo
                 Codec.INT.optionalFieldOf("floor_y", 64).forGetter(Inside::floorY),
                 BlockPos.CODEC.optionalFieldOf("receiver", new BlockPos(10, 1, 31)).forGetter(Inside::receiver),
                 BlockPos.CODEC.optionalFieldOf("helm", new BlockPos(10, 2, 10)).forGetter(Inside::helm),
-                BlockPos.CODEC.listOf().optionalFieldOf("crew", List.of()).forGetter(Inside::crew),
                 BlockPos.CODEC.listOf().optionalFieldOf("docks", List.of()).forGetter(Inside::docks),
                 Codec.INT.optionalFieldOf("antibodies", 3).forGetter(Inside::antibodies),
                 Codec.INT.optionalFieldOf("antibody_every", 300).forGetter(Inside::antibodyEvery),
@@ -114,6 +114,65 @@ public record TeselectaTuning(Hull hull, Power power, Shape shape, Weapons weapo
                 Codec.DOUBLE.optionalFieldOf("scale", 0.0625).forGetter(Eyes::scale),
                 Codec.DOUBLE.optionalFieldOf("apart", 0.12).forGetter(Eyes::apart))
                 .apply(i, Eyes::new));
+    }
+
+    /**
+     * The officers and what they are there for.
+     *
+     * @param breakEvery how long an officer's round of work and rest is; the last {@code breakTicks} of it are rest
+     * @param noticeRange how far off an officer facing the right way sees a theft or sabotage
+     * @param sabotage the share of full power one go at the reactor lets out
+     */
+    public record Crewing(List<Post> posts, int breakEvery, int breakTicks, double noticeRange, double sabotage) {
+        static final Codec<Crewing> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Post.CODEC.listOf().optionalFieldOf("posts", List.of()).forGetter(Crewing::posts),
+                Codec.INT.optionalFieldOf("break_every", 1800).forGetter(Crewing::breakEvery),
+                Codec.INT.optionalFieldOf("break_ticks", 500).forGetter(Crewing::breakTicks),
+                Codec.DOUBLE.optionalFieldOf("notice_range", 9.0).forGetter(Crewing::noticeRange),
+                Codec.DOUBLE.optionalFieldOf("sabotage", 0.25).forGetter(Crewing::sabotage))
+                .apply(i, Crewing::new));
+
+        /** The post called {@code id}, or null. */
+        @javax.annotation.Nullable
+        public Post post(String id) {
+            for (Post p : posts) {
+                if (p.id.equals(id)) {
+                    return p;
+                }
+            }
+            return null;
+        }
+    }
+
+    /**
+     * A place in the crew.
+     *
+     * @param at where its officer stands, from the structure's corner; {@code desk} is what they work at
+     * @param hired whether a player's own ship can have one
+     * @param gives what having one does ({@link Post#POWER} and the rest), adding up over the crew
+     */
+    public record Post(String id, BlockPos at, BlockPos desk, boolean hired, Map<String, Double> gives) {
+        /** Power a tick. */
+        public static final String POWER = "power";
+        /** Health mended a second. */
+        public static final String MEND = "mend";
+        /** Shares taken off what these cost, or take. */
+        public static final String SHIFT = "shift_saving";
+        public static final String BEAM = "beam_saving";
+        public static final String SCAN = "scan_saving";
+        /** Antibodies more than the ship's own. */
+        public static final String ANTIBODIES = "antibodies";
+        static final Codec<Post> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("id").forGetter(Post::id),
+                BlockPos.CODEC.fieldOf("at").forGetter(Post::at),
+                BlockPos.CODEC.fieldOf("desk").forGetter(Post::desk),
+                Codec.BOOL.optionalFieldOf("hired", true).forGetter(Post::hired),
+                Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("gives", Map.of())
+                        .forGetter(Post::gives)).apply(i, Post::new));
+
+        public net.minecraft.network.chat.Component title() {
+            return net.minecraft.network.chat.Component.translatable("teselecta.post." + id);
+        }
     }
 
     /** Standing at which things happen, and how a mission goes. */
@@ -144,7 +203,8 @@ public record TeselectaTuning(Hull hull, Power power, Shape shape, Weapons weapo
             Shape.CODEC.fieldOf("shape").forGetter(TeselectaTuning::shape),
             Weapons.CODEC.fieldOf("weapons").forGetter(TeselectaTuning::weapons),
             Inside.CODEC.fieldOf("inside").forGetter(TeselectaTuning::inside),
-            Law.CODEC.fieldOf("law").forGetter(TeselectaTuning::law))
+            Law.CODEC.fieldOf("law").forGetter(TeselectaTuning::law),
+            Crewing.CODEC.fieldOf("crew").forGetter(TeselectaTuning::crew))
             .apply(i, TeselectaTuning::new));
 
     public static TeselectaTuning get() {
@@ -167,7 +227,7 @@ public record TeselectaTuning(Hull hull, Power power, Shape shape, Weapons weapo
 
     private static TeselectaTuning parse(JsonObject json) {
         JsonObject whole = json.deepCopy();
-        for (String part : List.of("hull", "power", "shape", "weapons", "inside", "law")) {
+        for (String part : List.of("hull", "power", "shape", "weapons", "inside", "law", "crew")) {
             if (!whole.has(part)) {
                 whole.add(part, new JsonObject());
             }

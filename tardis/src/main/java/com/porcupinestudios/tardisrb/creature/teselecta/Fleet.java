@@ -64,6 +64,9 @@ public final class Fleet extends SavedData {
     private static final TicketType<ChunkPos> TICKET =
             TicketType.create("tardis_rb_teselecta", Comparator.comparingLong(ChunkPos::toLong), 100);
 
+    /** Someone in the crew. {@code was}: who they were before the player hired them, whole; null for an officer. */
+    record Member(UUID officer, @Nullable CompoundTag was) {}
+
     /** One machine's record. */
     public static final class Vessel {
         private final UUID id;
@@ -77,6 +80,8 @@ public final class Fleet extends SavedData {
         private final Set<UUID> allowed = new HashSet<>();
         private boolean antibodies = true;
         private int nextAntibody;
+        /** Post id to who holds it. Their work counts whether or not the inside is loaded. */
+        private final Map<String, Member> crew = new LinkedHashMap<>();
 
         private Vessel(UUID id) {
             this.id = id;
@@ -120,6 +125,32 @@ public final class Fleet extends SavedData {
             machine = t.getUUID();
             dimension = t.level().dimension();
             at = t.position();
+        }
+
+        Map<String, Member> crew() {
+            return crew;
+        }
+
+        /** The post {@code officer} holds, or null. */
+        @Nullable
+        String postOf(UUID officer) {
+            for (Map.Entry<String, Member> e : crew.entrySet()) {
+                if (e.getValue().officer.equals(officer)) {
+                    return e.getKey();
+                }
+            }
+            return null;
+        }
+
+        /** What the whole crew adds up to in {@code what} (the names in {@link TeselectaTuning.Post}). */
+        public double gives(String what) {
+            double sum = 0;
+            for (TeselectaTuning.Post p : TeselectaTuning.get().crew().posts()) {
+                if (crew.containsKey(p.id())) {
+                    sum += p.gives().getOrDefault(what, 0.0);
+                }
+            }
+            return sum;
         }
 
         /** The machine itself, when it is loaded. */
@@ -223,17 +254,121 @@ public final class Fleet extends SavedData {
         room.get().placeInWorld(level, v.corner(), v.corner(), new StructurePlaceSettings(), level.getRandom(),
                 Block.UPDATE_CLIENTS);
         if (v.machine(server).map(m -> m.crew() == Teselecta.Crew.JUSTICE).orElse(false)) {
-            for (int i = 0; i < t.crew().size(); i++) {
-                JusticeOfficer o = TeselectaContent.OFFICER.get().create(level);
-                if (o != null) {
-                    Vec3 p = inside(v, t.crew().get(i));
-                    o.setRank(i);
-                    o.moveTo(p.x, p.y, p.z, 0, 0);
-                    level.addFreshEntity(o);
+            if (v.crew.isEmpty()) {
+                muster(v);
+            }
+            for (TeselectaTuning.Post post : TeselectaTuning.get().crew().posts()) {
+                Member m = v.crew.get(post.id());
+                if (m != null) {
+                    station(level, v, post, m);
                 }
             }
         }
         return Optional.of(level);
+    }
+
+    // ---- the crew
+
+    /** Fills every post with a Justice Department officer; they take shape when the inside is first needed. */
+    void muster(Vessel v) {
+        for (TeselectaTuning.Post post : TeselectaTuning.get().crew().posts()) {
+            v.crew.put(post.id(), new Member(UUID.randomUUID(), null));
+        }
+        setDirty();
+    }
+
+    @Nullable
+    private static JusticeOfficer station(ServerLevel level, Vessel v, TeselectaTuning.Post post, Member m) {
+        JusticeOfficer o = TeselectaContent.OFFICER.get().create(level);
+        if (o != null) {
+            Vec3 p = inside(v, post.at());
+            o.setUUID(m.officer);
+            o.setPost(post.id());
+            o.moveTo(p.x, p.y, p.z, 0, 0);
+            level.addFreshEntity(o);
+        }
+        return o;
+    }
+
+    /** Takes {@code mob}, aboard, into the first free post; null when there is none. It keeps its own looks. */
+    @Nullable
+    JusticeOfficer hire(Vessel v, net.minecraft.world.entity.Mob mob) {
+        TeselectaTuning.Post free = TeselectaTuning.get().crew().posts().stream()
+                .filter(p -> p.hired() && !v.crew.containsKey(p.id())).findFirst().orElse(null);
+        CompoundTag was = new CompoundTag();
+        if (free == null || !mob.save(was)) {
+            return null;
+        }
+        Member m = new Member(UUID.randomUUID(), was);
+        JusticeOfficer o = station((ServerLevel) mob.level(), v, free, m);
+        if (o == null) {
+            return null;
+        }
+        o.moveTo(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), 0);
+        com.porcupinestudios.ringbearer.api.disguise.Disguises.of(mob)
+                .ifPresent(d -> com.porcupinestudios.ringbearer.api.disguise.Disguises.apply(o, d));
+        o.setCustomName(mob.getCustomName());
+        mob.discard();
+        v.crew.put(free.id(), m);
+        setDirty();
+        return o;
+    }
+
+    /** Lets a hired hand go: they are who they were, where they stand. */
+    void dismiss(Vessel v, JusticeOfficer officer) {
+        String post = v.postOf(officer.getUUID());
+        Member m = post == null ? null : v.crew.remove(post);
+        setDirty();
+        officer.discard();
+        if (m != null) {
+            restore(m, (ServerLevel) officer.level(), officer.position());
+        }
+    }
+
+    private static void restore(Member m, ServerLevel level, Vec3 at) {
+        if (m.was != null) {
+            net.minecraft.world.entity.EntityType.create(m.was, level).ifPresent(e -> {
+                e.moveTo(at.x, at.y, at.z, e.getYRot(), 0);
+                e.setDeltaMovement(Vec3.ZERO);
+                level.addFreshEntity(e);
+            });
+        }
+    }
+
+    /** Moves an officer to the next post a crew of this kind has, changing places with whoever is there. */
+    void reassign(Vessel v, JusticeOfficer officer) {
+        List<TeselectaTuning.Post> posts = TeselectaTuning.get().crew().posts().stream()
+                .filter(TeselectaTuning.Post::hired).toList();
+        String from = v.postOf(officer.getUUID());
+        if (from == null || posts.isEmpty()) {
+            return;
+        }
+        int i = 0;
+        while (i < posts.size() && !posts.get(i).id().equals(from)) {
+            i++;
+        }
+        String to = posts.get((i + 1) % posts.size()).id();
+        Member mine = v.crew.remove(from);
+        Member theirs = v.crew.put(to, mine);
+        officer.setPost(to);
+        if (theirs != null) {
+            v.crew.put(from, theirs);
+            if (((ServerLevel) officer.level()).getEntity(theirs.officer) instanceof JusticeOfficer other) {
+                other.setPost(from);
+            }
+        }
+        setDirty();
+    }
+
+    /** An officer died: nobody does their work. */
+    void lost(JusticeOfficer officer) {
+        at(officer.level(), officer.blockPosition()).ifPresent(v -> {
+            String post = v.postOf(officer.getUUID());
+            if (post != null) {
+                v.crew.remove(post);
+                setDirty();
+            }
+        });
     }
 
     /** Brings someone aboard, to the receiving bay. */
@@ -254,7 +389,7 @@ public final class Fleet extends SavedData {
             }
         }
         LivingEntity there = move(who, level.get(), p, 180);
-        level.get().playSound(null, p.x, p.y, p.z, SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.BLOCKS, 1, 0.7F);
+        level.get().playSound(null, p.x, p.y, p.z, TeselectaSounds.RECEIVE.get(), SoundSource.BLOCKS, 1, 1);
         if (there instanceof ServerPlayer player) {
             player.displayClientMessage(Component.translatable(cleared(player, v) ? "teselecta.aboard"
                     : "teselecta.aboard_captive"), false);
@@ -318,7 +453,13 @@ public final class Fleet extends SavedData {
             return p.isCreative() || p.isSpectator() || v != null && v.allows(p.getUUID())
                     || p.getInventory().hasAnyMatching(s -> s.is(TeselectaContent.WRISTBAND.get()));
         }
-        return who.isHolding(TeselectaContent.WRISTBAND.get());
+        return who.isHolding(TeselectaContent.WRISTBAND.get()) || v != null && v.captain != null && guest(who, v);
+    }
+
+    /** Someone who could be hired, in the company of whoever's ship it is: there is time to talk it over. */
+    private static boolean guest(LivingEntity who, Vessel v) {
+        return who.getType().is(TeselectaContent.RECRUITS) && who.level().players().stream()
+                .anyMatch(p -> v.allows(p.getUUID()) && p.distanceToSqr(who) < 64);
     }
 
     /** Everyone aboard. */
@@ -344,6 +485,15 @@ public final class Fleet extends SavedData {
                 leave(e, v);
             }
         }
+        // hired hands come from the record: the inside may not be loaded
+        ServerLevel outside = server.getLevel(v.dimension);
+        for (Member m : v.crew.values()) {
+            if (outside != null && m.was != null) {
+                restore(m, outside, v.at);
+            }
+        }
+        v.crew.clear();
+        setDirty();
         if (level != null && v.plot >= 0) {
             EyeWindows.close(level, v.id);
         }
@@ -492,7 +642,7 @@ public final class Fleet extends SavedData {
         List<LivingEntity> aboard = aboard(level.getServer(), v);
         boolean intruder = aboard.stream().anyMatch(e -> !cleared(e, v));
         long guards = aboard.stream().filter(e -> e instanceof Antibody).count();
-        if (intruder && guards < t.antibodies()) {
+        if (intruder && guards < t.antibodies() + v.gives(TeselectaTuning.Post.ANTIBODIES)) {
             Antibody a = TeselectaContent.ANTIBODY.get().create(level);
             if (a != null) {
                 Vec3 p = inside(v, t.docks().get(level.random.nextInt(t.docks().size())));
@@ -542,6 +692,11 @@ public final class Fleet extends SavedData {
             v.captain = c.hasUUID("captain") ? c.getUUID("captain") : null;
             v.antibodies = c.getBoolean("antibodies");
             c.getList("allowed", Tag.TAG_INT_ARRAY).forEach(a -> v.allowed.add(NbtUtils.loadUUID(a)));
+            for (Tag o : c.getList("crew", Tag.TAG_COMPOUND)) {
+                CompoundTag m = (CompoundTag) o;
+                v.crew.put(m.getString("post"), new Member(m.getUUID("officer"),
+                        m.contains("was") ? m.getCompound("was") : null));
+            }
             f.vessels.put(v.id, v);
         }
         return f;
@@ -574,6 +729,17 @@ public final class Fleet extends SavedData {
             ListTag allowed = new ListTag();
             v.allowed.forEach(a -> allowed.add(NbtUtils.createUUID(a)));
             c.put("allowed", allowed);
+            ListTag crew = new ListTag();
+            v.crew.forEach((post, m) -> {
+                CompoundTag o = new CompoundTag();
+                o.putString("post", post);
+                o.putUUID("officer", m.officer);
+                if (m.was != null) {
+                    o.put("was", m.was);
+                }
+                crew.add(o);
+            });
+            c.put("crew", crew);
             list.add(c);
         }
         tag.putInt("dataVersion", VERSION);

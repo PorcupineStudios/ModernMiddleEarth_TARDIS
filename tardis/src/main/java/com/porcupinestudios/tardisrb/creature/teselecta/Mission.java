@@ -230,7 +230,7 @@ public final class Mission {
     private static void closeIn(Teselecta machine, LivingEntity t) {
         Vec3 at = Justice.spot((ServerLevel) machine.level(), t, 9);
         if (at != null) {
-            machine.playSound(SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.6F, 0.7F);
+            machine.playSound(TeselectaSounds.RECEIVE.get(), 0.6F, 0.8F);
             machine.getNavigation().stop();
             machine.teleportTo(at.x, at.y, at.z);
         }
@@ -258,7 +258,7 @@ public final class Mission {
             machine.stopBeam();
             machine.getNavigation().stop();
             machine.shift(Disguise.NONE, machine);
-            machine.playSound(SoundEvents.BEACON_POWER_SELECT, 1, 1.4F);
+            machine.playSound(TeselectaSounds.START.get(), 1, 1.2F);
         }
         ServerLevel level = (ServerLevel) machine.level();
         level.sendParticles(ParticleTypes.END_ROD, machine.getX(), machine.getY() + inPhase * 0.03, machine.getZ(), 3,
@@ -267,7 +267,7 @@ public final class Mission {
             Fleet fleet = Fleet.get(machine.getServer());
             fleet.evacuate(machine.vessel(), Component.translatable("teselecta.departing"));
             fleet.retire(machine.vessel());
-            machine.playSound(SoundEvents.ENDERMAN_TELEPORT, 1, 0.6F);
+            machine.playSound(TeselectaSounds.RECEIVE.get(), 1.2F, 0.7F);
             machine.discard();
         }
     }

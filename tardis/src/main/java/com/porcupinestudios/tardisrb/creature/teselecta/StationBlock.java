@@ -86,7 +86,7 @@ public class StationBlock extends HorizontalDirectionalBlock {
                 p.displayClientMessage(Component.translatable("teselecta.station_dead"), true);
                 return;
             }
-            level.playSound(null, pos, SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 0.8F, 1.4F);
+            level.playSound(null, pos, TeselectaSounds.STATION.get(), SoundSource.BLOCKS, 0.8F, 1);
             station.use(p, v.get(), held);
         }
     }
@@ -163,17 +163,65 @@ public class StationBlock extends HorizontalDirectionalBlock {
                 v.antibodies() ? "teselecta.antibodies_on" : "teselecta.antibodies_off"), true);
     }
 
-    /** The reactor: burns fuel for the machine; empty-handed, says how it stands. */
+    /** A desk: how the ship stands, and who works her. */
+    static void desk(ServerPlayer p, Fleet.Vessel v, ItemStack held) {
+        status(p, v);
+        boolean officers = v.machine(p.server).map(m -> m.crew() == Teselecta.Crew.JUSTICE).orElse(false);
+        for (TeselectaTuning.Post post : TeselectaTuning.get().crew().posts()) {
+            if (post.hired() || officers) {
+                boolean manned = v.crew().containsKey(post.id());
+                p.displayClientMessage(Component.translatable(manned ? "teselecta.post_manned"
+                        : "teselecta.post_empty", post.title(),
+                        Component.translatable("teselecta.post." + post.id() + ".gives")), false);
+            }
+        }
+    }
+
+    private static void status(ServerPlayer p, Fleet.Vessel v) {
+        v.machine(p.server).ifPresent(m -> p.displayClientMessage(Component.translatable("teselecta.status",
+                Math.round(100 * m.getHealth() / m.getMaxHealth()),
+                Math.round(100F * m.power() / TeselectaTuning.get().power().max())), true));
+    }
+
+    /**
+     * Lets a crewed ship's power out, for whoever sneaks up to its reactor while the engineer is away. At nothing she
+     * shuts down and everyone is put out beside her.
+     */
+    private static void sabotage(ServerPlayer p, Fleet.Vessel v, Teselecta m) {
+        TeselectaTuning.Crewing t = TeselectaTuning.get().crew();
+        boolean watched = Fleet.get(p.server).aboard(p.server, v).stream().anyMatch(e -> e instanceof JusticeOfficer o
+                && o.post().equals("engineer") && o.distanceTo(p) < 4);
+        if (watched) {
+            p.displayClientMessage(Component.translatable("teselecta.engineer_there"), true);
+            return;
+        }
+        m.setPower(m.power() - (int) (TeselectaTuning.get().power().max() * t.sabotage()));
+        p.level().playSound(null, p.blockPosition(), TeselectaSounds.SABOTAGE.get(), SoundSource.BLOCKS, 1, 1);
+        p.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY(1),
+                p.getZ(), 30, 0.6, 0.5, 0.6, 0.2);
+        if (m.power() <= 0) {
+            m.shutDown();
+            return;
+        }
+        p.displayClientMessage(Component.translatable("teselecta.sabotaged",
+                Math.round(100F * m.power() / TeselectaTuning.get().power().max())), true);
+        JusticeOfficer.caught(p, v, null);
+    }
+
+    /** The reactor: burns fuel for the machine; empty-handed, says how it stands, or sneaking, breaks theirs. */
     static void reactor(ServerPlayer p, Fleet.Vessel v, ItemStack held) {
+        Teselecta theirs = v.machine(p.server).filter(m -> m.crew() == Teselecta.Crew.JUSTICE).orElse(null);
+        if (theirs != null && p.isSecondaryUseActive() && held.isEmpty()) {
+            sabotage(p, v, theirs);
+            return;
+        }
         v.machine(p.server).ifPresent(m -> {
             int fuel = TeselectaTuning.get().fuels(held);
             if (fuel > 0 && m.power() < TeselectaTuning.get().power().max()) {
                 m.setPower(m.power() + fuel);
                 held.consume(1, p);
             }
-            p.displayClientMessage(Component.translatable("teselecta.status",
-                    Math.round(100 * m.getHealth() / m.getMaxHealth()),
-                    Math.round(100F * m.power() / TeselectaTuning.get().power().max())), true);
+            status(p, v);
         });
     }
 

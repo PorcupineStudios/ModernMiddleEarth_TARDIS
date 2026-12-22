@@ -67,6 +67,10 @@ public final class TeselectaContent {
     public static final TagKey<EntityType<?>> NOT_MINIATURISED =
             TagKey.create(Registries.ENTITY_TYPE, TardisRB.id("not_miniaturised"));
 
+    /** Who can be hired for a player's own crew: a wristband, used on them aboard. */
+    public static final TagKey<EntityType<?>> RECRUITS =
+            TagKey.create(Registries.ENTITY_TYPE, TardisRB.id("teselecta_recruits"));
+
     public static final ResourceKey<DamageType> HELL =
             ResourceKey.create(Registries.DAMAGE_TYPE, TardisRB.id("teselecta_hell"));
     public static final ResourceKey<DamageType> ANTIBODY_BEAM =
@@ -97,9 +101,9 @@ public final class TeselectaContent {
     public static final DeferredBlock<StationBlock> RECEIVER = station("teselecta_receiver",
             Block.box(0, 0, 0, 16, 2, 16), 10, StationBlock::receiver);
 
-    /** A desk with nothing of its own to do: it reads out how the ship stands. */
+    /** A desk with nothing of its own to do: it reads out how the ship and her crew stand. */
     public static final DeferredBlock<StationBlock> DESK = station("teselecta_desk", Block.box(0, 0, 0, 16, 15, 16), 5,
-            (p, v, held) -> StationBlock.reactor(p, v, ItemStack.EMPTY));
+            StationBlock::desk);
 
     private static DeferredBlock<StationBlock> station(String name, VoxelShape shape, int light,
             StationBlock.Station use) {
@@ -137,6 +141,7 @@ public final class TeselectaContent {
         ITEMS.register(modBus);
         TABS.register(modBus);
         TeselectaNet.register(modBus);
+        TeselectaSounds.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent e) -> {
             e.put(TESELECTA.get(), Teselecta.attributes().build());
             e.put(ANTIBODY.get(), Antibody.attributes().build());
@@ -161,6 +166,7 @@ public final class TeselectaContent {
         game.addListener(TeselectaContent::onTarget);
         game.addListener(TeselectaContent::onDrops);
         game.addListener(TeselectaContent::onJoin);
+        game.addListener(TeselectaContent::onHire);
     }
 
     /** The beam's harm: from the machine, by whoever flies it. */
@@ -200,12 +206,42 @@ public final class TeselectaContent {
         }
     }
 
+    private static void onHire(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract e) {
+        if (!e.getItemStack().is(WRISTBAND.get()) || !(e.getTarget() instanceof net.minecraft.world.entity.Mob mob)
+                || !mob.getType().is(RECRUITS) || !e.getLevel().dimension().equals(Fleet.DIMENSION)) {
+            return;
+        }
+        e.setCanceled(true);
+        e.setCancellationResult(net.minecraft.world.InteractionResult.sidedSuccess(e.getLevel().isClientSide));
+        if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
+            Fleet.at(e.getLevel(), mob.blockPosition()).filter(v -> v.allows(p.getUUID()) && v.captain() != null)
+                    .ifPresentOrElse(v -> hire(p, v, mob, e.getItemStack()),
+                            () -> p.displayClientMessage(Component.translatable("teselecta.not_yours"), true));
+        }
+    }
+
+    static void hire(net.minecraft.server.level.ServerPlayer p, Fleet.Vessel v, net.minecraft.world.entity.Mob mob,
+            ItemStack band) {
+        JusticeOfficer o = mob.isBaby() ? null : Fleet.get(p.server).hire(v, mob);
+        if (o == null) {
+            p.displayClientMessage(Component.translatable("teselecta.no_post"), true);
+            return;
+        }
+        band.consume(1, p);
+        p.displayClientMessage(Component.translatable("teselecta.hired", Component.translatable("teselecta.post."
+                + o.post())), true);
+    }
+
     private static void onJoin(EntityJoinLevelEvent e) {
         if (e.getLevel().isClientSide()) {
             return;
         }
         if (e.getEntity() instanceof Teselecta m) {
             m.tune();
+        } else if (e.loadedFromDisk() && e.getEntity() instanceof JusticeOfficer o
+                && e.getLevel().dimension().equals(Fleet.DIMENSION)
+                && Fleet.at(e.getLevel(), o.blockPosition()).map(v -> v.postOf(o.getUUID()) == null).orElse(true)) {
+            e.setCanceled(true); // sent home, or left from the plot's last machine, while the inside wasn't loaded
         } else if (e.loadedFromDisk() && e.getEntity() instanceof Portal p && EyeWindows.TAG.equals(p.portalTag)
                 && !EyeWindows.ours(p)) {
             e.setCanceled(true); // from before a restart
