@@ -266,6 +266,10 @@ VARIANTS = {
                        "swap": {"sinkwood_dry": None, "minecraft:patch_waterlily": "lilies_thick"}},
     # the Kharbranth coast's bellbloom ledges (bellblooms are ours, named for the City of Bells): bellblooms and garden
     # shalebark thick in the boulders' lee
+    # pass 105: Kharbranth's laits (canon: laits are places sheltered from the storms by rock, thick with life, and
+    # Kharbranth itself sits in one, TWoK 3; these smaller ones on its coast are ours): sheltered hollows in the
+    # andesite, full of shalebark fans, bellblooms and stonegrass, a stone hut in some
+    "kharbranth_laits": {"parent": "kharbranth_cliffs", "weight": 20, "tint": (-8, 8, -2), "add": ["kharbranth_lait_hollows"]},
     "kharbranth_bellbloom_ledges": {"parent": "kharbranth_cliffs", "weight": 25, "tint": (4, 4, 10),
                                     "swap": {"bellblooms": "bellblooms_thick", "vinebuds_sparse": None}},
     # the Reshi coast's tidecup strand (tidecups ours): tidecups thick, no frondtrees
@@ -2523,6 +2527,13 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "kharbranth_lait_hollows": feature("kharbranth_lait_hollows", {"type": f"{NS}:lait_hollow", "config": {
+        "rock": state("minecraft:andesite"), "rime": state("minecraft:air"),
+        "plants": [state(f"{NS}:shalebark_fan_{c}") for c in ("rose", "gold", "blue", "ember")] + [BELLBLOOM, BELLBLOOM, ROCKBUD, STONEGRASS, STONEGRASS],
+        "hut": state("minecraft:stone_bricks"), "roof": state("minecraft:spruce_slab", {"type": "bottom", "waterlogged": "false"}),
+        "hamlet_one_in": 2}},
+        [{"type": "minecraft:rarity_filter", "chance": 5}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "grain_fields_sparse": retuned("grain_fields_sparse", "grain_fields", chance=9),
     "herdaz_ruins_thick": retuned("herdaz_ruins_thick", "herdaz_ruins", chance=8),
     "lavis_clusters_wild": retuned("lavis_clusters_wild", "lavis_clusters", chance=1),

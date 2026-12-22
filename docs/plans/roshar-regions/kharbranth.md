@@ -54,3 +54,10 @@ shalebark only in small pockets on boulders; bellblooms made rare. Skyeels, sant
   - Houses are packed off a grid, four to six blocks a side, with a lane before every door. Five styles: plain block; stepped with roof terraces; balconies; arcaded porch; narrow tower with a loggia. Windows are glazed, open or shuttered; some houses have lintels or a stone plinth, and roofs carry odds and ends.
   - The harbour has a stone wharf with a ragged edge, bollards and cargo, and piers of mixed widths, lengths and kinds (on posts, T-head, L-head, stone mole). No boats.
   - The mountain has a lobed outline with foothills that swell into uneven ridges, so it rounds off from every side.
+
+## Sub-biome: Kharbranth laits (pass 105, 2026-12-22)
+- Canon: a lait is a place the rock shelters from the highstorms, where life grows thick; Kharbranth itself stands in
+  one (TWoK 3). Smaller laits along the city's coast are our guess.
+- `kharbranth_laits` (weight 20 in Kharbranth's cliffs): sheltered hollows cut into the andesite (the Frostlands'
+  `lait_hollow` feature with Kharbranth rock), floors full of shalebark fans, bellblooms, rockbuds and stonegrass, a
+  pool in some and a stone-brick hut in about half. Portrait: regions/kr_biome_kharbranth_laits_s.jpg.

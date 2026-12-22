@@ -513,6 +513,10 @@
             "weight": 22
           },
           {
+            "biome": "stormlight_archive:kharbranth_laits",
+            "weight": 20
+          },
+          {
             "biome": "stormlight_archive:kharbranth_bellbloom_ledges",
             "weight": 25
           }

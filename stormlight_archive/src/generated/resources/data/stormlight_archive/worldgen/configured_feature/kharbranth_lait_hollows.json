@@ -1,0 +1,51 @@
+{
+  "type": "stormlight_archive:lait_hollow",
+  "config": {
+    "rock": {
+      "Name": "minecraft:andesite"
+    },
+    "rime": {
+      "Name": "minecraft:air"
+    },
+    "plants": [
+      {
+        "Name": "stormlight_archive:shalebark_fan_rose"
+      },
+      {
+        "Name": "stormlight_archive:shalebark_fan_gold"
+      },
+      {
+        "Name": "stormlight_archive:shalebark_fan_blue"
+      },
+      {
+        "Name": "stormlight_archive:shalebark_fan_ember"
+      },
+      {
+        "Name": "stormlight_archive:bellbloom"
+      },
+      {
+        "Name": "stormlight_archive:bellbloom"
+      },
+      {
+        "Name": "stormlight_archive:rockbud"
+      },
+      {
+        "Name": "stormlight_archive:stonegrass"
+      },
+      {
+        "Name": "stormlight_archive:stonegrass"
+      }
+    ],
+    "hut": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "roof": {
+      "Name": "minecraft:spruce_slab",
+      "Properties": {
+        "type": "bottom",
+        "waterlogged": "false"
+      }
+    },
+    "hamlet_one_in": 2
+  }
+}
