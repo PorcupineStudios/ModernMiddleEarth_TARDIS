@@ -135,3 +135,6 @@ A storm-proof plant for the Hexi open ripples: a spray of thin dark stalks each 
 
 ## Vinebud downs (pass 189, fifth central highlands sub-biome)
 Vinebuds are a canon Rosharan plant; open downs carpeted with them are ours. Vinebud patches three a chunk (vinebuds_downs, against one in three chunks in the parent), no stumpweights or scalespray, moss patches. Weight 14. Portrait: /mnt/project-files/stormlight/biomes/central_vinebud_downs.jpg (spot checked in-game); central highlands sibling portraits re-centred.
+
+## Boulder fells (pass 190, fifth northern highlands sub-biome)
+Ours: canon barely describes the border uplands between Jah Keved and Herdaz. Tuff boulders six a chunk (north_boulders_fells, against two in the parent) on bare fell, knobweed and blackbane kept in their lee, no ridgebark scrub or firemoss, tuff patches. Weight 14. Portrait: /mnt/project-files/stormlight/biomes/northern_boulder_fells.jpg (spot checked in-game); northern highlands sibling portraits re-centred.

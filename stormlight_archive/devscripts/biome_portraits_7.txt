@@ -168,9 +168,9 @@ wait 520
 /execute positioned 4048 100 -6030 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_granite_ruins
-/tp @s -25458 220 -2234
+/tp @s -24458 220 -2484
 wait 520
-/execute positioned -25458 100 -2234 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -24458 100 -2484 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_herb_hollows
 /tp @s -190000 220 -38620
@@ -348,9 +348,9 @@ wait 520
 /execute positioned -36500 100 15500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_scalespray_stands
-/tp @s -25250 220 -900
+/tp @s -19500 220 100
 wait 520
-/execute positioned -25250 100 -900 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -19500 100 100 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_lichen_moors
 /tp @s -20250 220 22500
@@ -423,4 +423,9 @@ wait 520
 /execute positioned -40750 100 12500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_vinebud_downs
+/tp @s -26000 220 -1750
+wait 520
+/execute positioned -26000 100 -1750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_northern_boulder_fells
 quit

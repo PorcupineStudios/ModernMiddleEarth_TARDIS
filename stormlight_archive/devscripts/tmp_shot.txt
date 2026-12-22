@@ -4,34 +4,34 @@ hud off
 /execute in stormlight_archive:roshar run tp @s -77516 220 2240
 /gamemode spectator
 /gamerule doDaylightCycle false
-/tp @s -41676 220 12410
+/tp @s -25944 220 -2368
 wait 520
-/execute positioned -41676 100 12410 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -25944 100 -2368 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_central_highlands
-/tp @s -40554 220 14492
+shot kr_biome_northern_highlands
+/tp @s -25320 220 -3071
 wait 520
-/execute positioned -40554 100 14492 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -25320 100 -3071 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_central_dendrolith_fields
-/tp @s -41260 220 12228
+shot kr_biome_northern_firemoss_flats
+/tp @s -25039 220 -2428
 wait 520
-/execute positioned -41260 100 12228 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -25039 100 -2428 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_central_stumpweight_groves
-/tp @s -41104 220 15084
+shot kr_biome_northern_ridgebark_scrub
+/tp @s -24458 220 -2484
 wait 520
-/execute positioned -41104 100 15084 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -24458 100 -2484 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_central_nomad_steppe
-/tp @s -36500 220 15500
+shot kr_biome_northern_herb_hollows
+/tp @s -19500 220 100
 wait 520
-/execute positioned -36500 100 15500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -19500 100 100 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_central_scalespray_stands
-/tp @s -40750 220 12500
+shot kr_biome_northern_lichen_moors
+/tp @s -26000 220 -1750
 wait 520
-/execute positioned -40750 100 12500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -26000 100 -1750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_central_vinebud_downs
+shot kr_biome_northern_boulder_fells
 quit

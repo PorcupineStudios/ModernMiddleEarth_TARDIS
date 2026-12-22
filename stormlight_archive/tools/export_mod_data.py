@@ -103,6 +103,10 @@ VARIANTS = {
     "alethkar_stormward_wilds": {"parent": "alethkar", "weight": 12, "ground": ("stone", 0.7, 0.1, None), "tint": (-4, -6, 2),
                                  "swap": {"lavis_farms": None, "alethi_towns": None, "vivim_thickets": None, "markel_trees": None,
                                           "shalebark_sparse": "shalebark_downs", "rockbuds_sparse": "rockbuds_glade"}},
+    # pass 190: the northern highlands' boulder fells (ours: the border uplands between Jah Keved and Herdaz are barely
+    # described): tuff boulders strewn thick over bare fell, knobweed and blackbane in their lee, no scrub or firemoss
+    "northern_boulder_fells": {"parent": "northern_highlands", "weight": 14, "tint": (2, -6, -4),
+                               "swap": {"north_boulders": "north_boulders_fells", "ridgebark_scrub": None, "firemoss": None}},
     # pass 189: the central highlands' vinebud downs (vinebuds are a canon Rosharan plant; open downs carpeted with them
     # are ours): vinebuds in every chunk, no
     # stumpweights or scalespray
@@ -762,6 +766,7 @@ VARIANT_PATCH = {
     "frostlands_lait_country": (f"{NS}:rock_moss", 0.2),
     "natanatan_ruin_country": ("mossy_cobblestone", 0.15),
     "central_vinebud_downs": ("moss_block", 0.15),
+    "northern_boulder_fells": ("tuff", 0.15),
     "urithiru_rimeknot_fells": ("tuff", 0.25),
     "uncharted_vine_isles": (f"{NS}:rock_moss", 0.3),
 }
@@ -2940,6 +2945,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "north_boulders_fells": retuned("north_boulders_fells", "north_boulders", count=6),
     "vinebuds_downs": retuned("vinebuds_downs", "vinebuds_sparse", type="minecraft:count", count=3),
     "natan_ruins_often": retuned("natan_ruins_often", "natan_ruins", chance=9),
     "lait_hollows_often": retuned("lait_hollows_often", "lait_hollows", chance=4),

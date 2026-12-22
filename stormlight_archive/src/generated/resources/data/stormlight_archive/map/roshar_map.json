@@ -247,6 +247,32 @@
             "weight": 12
           }
         ],
+        "stormlight_archive:northern_highlands": [
+          {
+            "biome": "stormlight_archive:northern_highlands",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:northern_boulder_fells",
+            "weight": 14
+          },
+          {
+            "biome": "stormlight_archive:northern_ridgebark_scrub",
+            "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:northern_herb_hollows",
+            "weight": 18
+          },
+          {
+            "biome": "stormlight_archive:northern_lichen_moors",
+            "weight": 16
+          },
+          {
+            "biome": "stormlight_archive:northern_firemoss_flats",
+            "weight": 20
+          }
+        ],
         "stormlight_archive:central_highlands": [
           {
             "biome": "stormlight_archive:central_highlands",
@@ -748,28 +774,6 @@
           },
           {
             "biome": "stormlight_archive:aimia_shell_graveyard",
-            "weight": 20
-          }
-        ],
-        "stormlight_archive:northern_highlands": [
-          {
-            "biome": "stormlight_archive:northern_highlands",
-            "weight": 50
-          },
-          {
-            "biome": "stormlight_archive:northern_ridgebark_scrub",
-            "weight": 25
-          },
-          {
-            "biome": "stormlight_archive:northern_herb_hollows",
-            "weight": 18
-          },
-          {
-            "biome": "stormlight_archive:northern_lichen_moors",
-            "weight": 16
-          },
-          {
-            "biome": "stormlight_archive:northern_firemoss_flats",
             "weight": 20
           }
         ],

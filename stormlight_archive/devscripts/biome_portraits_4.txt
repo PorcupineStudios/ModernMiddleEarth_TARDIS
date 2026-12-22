@@ -28,19 +28,19 @@ wait 520
 /execute positioned 17861 100 8402 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_natanatan_stormbent_thickets
-/tp @s -25070 220 -2571
+/tp @s -25320 220 -3071
 wait 520
-/execute positioned -25070 100 -2571 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -25320 100 -3071 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_firemoss_flats
-/tp @s -25694 220 -2118
+/tp @s -25944 220 -2368
 wait 520
-/execute positioned -25694 100 -2118 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -25944 100 -2368 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_highlands
-/tp @s -26039 220 -2428
+/tp @s -25039 220 -2428
 wait 520
-/execute positioned -26039 100 -2428 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -25039 100 -2428 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_ridgebark_scrub
 /tp @s -40214 220 5392
