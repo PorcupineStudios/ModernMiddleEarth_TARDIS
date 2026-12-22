@@ -9,7 +9,7 @@ import org.joml.Quaternionf;
 
 /**
  * A humanoid drawn at other proportions and posture (2026-11-26): goblins, orcs and Uruks. The boxes and their 64x64
- * skin layout stay the humanoid's, so a player's own skin fits ({@link RaceSkinRemap}); the {@link Shape} scales the
+ * skin layout stay the humanoid's, so a player's own skin fits (the API's {@code RaceSkinRemap}); the {@link Shape} scales the
  * parts and adds a stoop on top of vanilla's animation, so walking, swinging, crouching and riding stay vanilla's,
  * and armour (whose parts copy ours) follows. Ears and the goblin nose are head children ({@link NpcModels#tall}).
  */

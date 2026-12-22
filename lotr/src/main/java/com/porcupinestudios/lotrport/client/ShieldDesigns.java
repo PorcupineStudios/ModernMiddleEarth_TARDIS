@@ -48,7 +48,7 @@ public final class ShieldDesigns {
 
     /**
      * The LOTR cape texture a player wears, if any: LOTR's capes are 64x32 in the same layout as vanilla's, so they
-     * are drawn as the player's vanilla cape (through {@code mixin/PlayerSkinMixin}).
+     * are drawn as the player's vanilla cape (through {@code mixin/PlayerCapeMixin}).
      */
     public static ResourceLocation capeTexture(int entityId) {
         String cape = CAPES.get(entityId);

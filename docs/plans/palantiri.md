@@ -5,10 +5,12 @@ both. It needs to vaguely visually spy on other areas of the world and other pla
 player wields one too; then you can fully spy on them or have to compete with their will in a battle." A stone shows
 places and people; it never carries you there.
 
-Code: `lotr/src/main/java/com/porcupinestudios/lotrport/palantir/` (server) and `client/PalantirScreen.java`.
+Code: the seeing itself (gazes, visions, battles of wills, the screen) is the shared API's since 2026-12-22, `scry/` and
+`client/scry/ScryScreen` (`api/docs/scrying.md`). LOTR's part, `lotr/src/main/java/com/porcupinestudios/lotrport/palantir/`:
+the stones, `PalantirArt` (who is linked, waypoints, the Eye, the words) and `PalantirSettings`.
 Data: `data/lotr_port/palantir_stone/*.json` (the seven), `data/lotr_port/palantir/settings.json` (all tuning),
 `data/lotr_port/recipe/own/palantir.json` (the recipe). All reload with `/reload`.
-Tests: `gametest/PalantirTests.java`, unit test `src/test/.../palantir/WillBattleTest.java`.
+Tests: `gametest/PalantirTests.java`, the API's unit test `scry/WillBattleTest.java`.
 
 ## Decisions
 
@@ -66,4 +68,4 @@ Amon Sûl 1.0, Elostirion 1.0 (Eye never).
 - Time travel: a gaze at another tick through `TimeProvider` (seeing the past).
 - Marking what you saw on the map; armies and colonies as targets.
 - Sessions and the Eye's blessing live in memory and end when the server stops.
-- Not tried in a running client yet: the orb drawing (`PalantirScreen`) is unverified by eye.
+- Not tried in a running client yet: the orb drawing (`ScryScreen`) is unverified by eye.

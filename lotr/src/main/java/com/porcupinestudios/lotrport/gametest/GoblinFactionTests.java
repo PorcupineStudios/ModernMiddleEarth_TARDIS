@@ -7,7 +7,9 @@ import com.porcupinestudios.lotrport.faction.Factions;
 import com.porcupinestudios.lotrport.npc.LotrNpc;
 import com.porcupinestudios.lotrport.npc.NpcData;
 import com.porcupinestudios.lotrport.npc.NpcType;
-import com.porcupinestudios.lotrport.player.Races;
+import com.porcupinestudios.lotrport.player.LotrRaces;
+import com.porcupinestudios.ringbearer.api.race.Race;
+import com.porcupinestudios.ringbearer.api.race.Races;
 import java.util.List;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -71,11 +73,11 @@ public final class GoblinFactionTests {
     @GameTest(template = EMPTY)
     public static void playersCanBeGoblins(GameTestHelper helper) {
         ResourceLocation id = LotrPort.id("goblin");
-        Races.Def def = Races.all().get(id);
+        Race def = Races.all().get(id);
         helper.assertTrue(def != null, "no player race lotr_port:goblin");
-        helper.assertTrue(def.model().filter("goblin"::equals).isPresent(), "the goblin race isn't on the goblin body");
+        helper.assertTrue(def.model().filter(LotrPort.id("goblin")::equals).isPresent(), "the goblin race isn't on the goblin body");
         helper.assertTrue(def.ownSkin(), "goblin players don't keep their own skin");
-        helper.assertTrue(def.factions().contains(GOBLINS), "the goblin race doesn't belong to the goblins");
+        helper.assertTrue(LotrRaces.extra(id).factions().contains(GOBLINS), "the goblin race doesn't belong to the goblins");
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Races.set(player, id);
         helper.assertTrue(Races.of(player).filter(id::equals).isPresent(), "the race didn't stick");

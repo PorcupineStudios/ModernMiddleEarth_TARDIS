@@ -265,7 +265,7 @@ Every one of LOTR's 2514 top-level classes (inner classes counted with their out
 
 | Feature | Status | LOTR classes | Port counterpart, or what is missing |
 |---|---|---|---|
-| NPC, creature and player renderers `client.render_npc` | Ported | 92 | `client/NpcRenderer`, `CreatureRenderer`, `RigRenderer`, `RacePlayers`, `HuornRenderer` |
+| NPC, creature and player renderers `client.render_npc` | Ported | 92 | `client/NpcRenderer`, `CreatureRenderer`, `RigRenderer`, the API's `RaceRenderer`, `HuornRenderer` |
 | Creature and block models `client.models` | Ported | 40 | `converter/entity_models.py` replays LOTR's model constructors (`npc_model/`), `client/CreatureModel`, `CreatureAnim` |
 | Item renderers `client.render_items` | Partial | 5 | Large icons, bows, crossbows done; the skull staff, horns blown and elven-blade glow missing |
 | Block rendering and block entity renderers `client.render_blocks` | Ported | 5 | `client/ConnectedModel`, `MachineRenderers`, `VesselRenderer`, `LegacyAssets` |

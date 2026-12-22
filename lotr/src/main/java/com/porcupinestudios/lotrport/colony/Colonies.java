@@ -320,9 +320,9 @@ public final class Colonies extends SavedData {
         if (table.isEmpty() || table.get().entries().isEmpty()) {
             return Optional.empty();
         }
-        // the founder's own race comes a little more often (player_race settler_bias)
+        // the founder's own race comes a little more often (ringbearer/races settler_bias)
         java.util.function.ToDoubleFunction<ColonyData.Migration.Entry> weight = e -> Math.max(0, e.weight())
-                * com.porcupinestudios.lotrport.player.Races.settlerFactor(colony.founder,
+                * com.porcupinestudios.lotrport.player.LotrRaces.settlerFactor(colony.founder,
                         com.porcupinestudios.lotrport.colony.work.Races.of(e.npc()));
         double total = table.get().entries().stream().mapToDouble(weight).sum();
         if (total <= 0) {

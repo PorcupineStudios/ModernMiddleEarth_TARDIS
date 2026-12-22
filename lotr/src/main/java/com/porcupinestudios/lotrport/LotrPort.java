@@ -160,7 +160,7 @@ public final class LotrPort {
         com.porcupinestudios.lotrport.colony.ui.ColonyViews.register();
         com.porcupinestudios.lotrport.npc.Hiring.registerView();
         AlignmentHud.register();
-        com.porcupinestudios.lotrport.player.Races.register(modBus);
+        com.porcupinestudios.lotrport.player.LotrRaces.register();
         AttackTiming.register();
         ColonyItems.register(modBus);
         com.porcupinestudios.lotrport.colony.ColonyBlocks.register(modBus);
@@ -225,7 +225,7 @@ public final class LotrPort {
             com.porcupinestudios.lotrport.world.delve.ThroneCommand.register(event.getDispatcher());
             com.porcupinestudios.lotrport.npc.boss.BossCommand.register(event.getDispatcher());
             com.porcupinestudios.lotrport.npc.chase.ChaseCommand.register(event.getDispatcher());
-            com.porcupinestudios.lotrport.player.Races.registerCommands(event.getDispatcher());
+            com.porcupinestudios.lotrport.player.LotrRaces.registerCommands(event.getDispatcher());
             com.porcupinestudios.lotrport.border.Kingdoms.registerCommands(event.getDispatcher());
         });
     }

@@ -1,7 +1,7 @@
 """Fallback skins for orc and Uruk players (2026-11-26).
 
 Orc and Uruk players are drawn on the 64x64 orc and uruk bodies (lotr client/ShapedModel) in their own skin made
-orcish (client/RaceSkinRemap, rules in assets/lotr_port/race_skin/orc.json and uruk.json). When a skin can't be
+orcish (the API's RaceSkinRemap, rules in assets/lotr_port/ringbearer/race_skin/orc.json and uruk.json). When a skin can't be
 converted (not loaded yet, not 64x64, or the client turned conversion off) the race's own skin is drawn instead; LOTR's
 orc skins are 64x32, so this pads one of each to 64x64 (the humanoid's top half is the same in both layouts).
 Writes lotr/src/main/resources/assets/lotr_port/textures/entity/orc/player/orc.png and uruk.png. Run: python orc_player_skins.py

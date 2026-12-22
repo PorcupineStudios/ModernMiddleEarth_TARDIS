@@ -57,16 +57,19 @@ public final class LotrRegistries {
     public static final Supplier<AttachmentType<String>> ENTITY_FACTION = ATTACHMENTS.register("faction",
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).build());
 
-    /** The player's race id (player_race/<id>.json; "" = not chosen yet); kept on death. Read through player.Races. */
-    public static final Supplier<AttachmentType<String>> RACE = ATTACHMENTS.register("race",
+    /**
+     * The race of a player saved before races moved to the API (2026-12-22): read once, moved to its {@code race/Races}
+     * by {@code player/LotrRaces} and emptied, as are the two below. Nothing else may use them.
+     */
+    public static final Supplier<AttachmentType<String>> OLD_RACE = ATTACHMENTS.register("race",
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath().build());
 
-    /** Whether the player chose a woman's body with their race (LOTR's women: chest, female skin); kept on death. */
-    public static final Supplier<AttachmentType<Boolean>> RACE_FEMALE = ATTACHMENTS.register("race_female",
+    /** See {@link #OLD_RACE}: whether the player chose a woman's body. */
+    public static final Supplier<AttachmentType<Boolean>> OLD_RACE_FEMALE = ATTACHMENTS.register("race_female",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
-    /** An operator's size for the player (race_admin screen), 0 = the race's own; kept on death. */
-    public static final Supplier<AttachmentType<Float>> RACE_SCALE = ATTACHMENTS.register("race_scale",
+    /** See {@link #OLD_RACE}: an operator's size for the player. */
+    public static final Supplier<AttachmentType<Float>> OLD_RACE_SCALE = ATTACHMENTS.register("race_scale",
             () -> AttachmentType.builder(() -> 0f).serialize(Codec.FLOAT).copyOnDeath().build());
 
     /** A player's alcohol tolerance (builds with every drink, fades with time; drink/Drunkenness); kept on death. */

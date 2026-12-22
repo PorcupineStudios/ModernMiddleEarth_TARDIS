@@ -2,6 +2,8 @@ package com.porcupinestudios.lotrport.player;
 
 import com.porcupinestudios.lotrport.LotrConfig;
 import com.porcupinestudios.lotrport.LotrPort;
+import com.porcupinestudios.ringbearer.api.race.Climate;
+import com.porcupinestudios.ringbearer.api.race.Races;
 import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import com.porcupinestudios.lotrport.world.LotrDimensions;
 import java.util.Map;
@@ -27,7 +29,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * Races feel the temperature in Middle-earth (2026-12-01). Once a second each player with a race gets a felt
  * temperature ({@link #felt}): the weather's air temperature where they stand (the biome's when the weather isn't
  * simulated), moved towards 15 C under a roof, warmer by a fire ({@link #WARMS}), colder when wet. Past their race's
- * comfortable range ({@link Races.Climate}; its insulation, plus warm clothing, widens the cold side) they:
+ * comfortable range ({@link Climate}; its insulation, plus warm clothing, widens the cold side) they:
  * <ul>
  * <li>get hungry faster ({@code exhaustion} a second per degree; the race's hunger multiplies it);</li>
  * <li>in the cold, past {@code frost_from}: frost creeps in (vanilla's frozen look and slowness, kept under the
@@ -96,7 +98,7 @@ public final class RaceClimate {
             FEEL.remove(player.getUUID());
             return;
         }
-        Races.Climate c = climate.get();
+        Climate c = climate.get();
         float felt = felt(player);
         float cold = Math.max(0, c.coldEdge(clothing(player)) - felt);
         float hot = Math.max(0, felt - c.hotEdge());
