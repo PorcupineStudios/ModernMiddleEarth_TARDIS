@@ -114,6 +114,9 @@ public final class SAContent {
         stone("thaylen_marble", MapColor.QUARTZ, 1.6f);
         stone("veden_marble", MapColor.TERRACOTTA_WHITE, 1.6f);
         stone("dead_carapace", MapColor.TERRACOTTA_WHITE, 1.4f);
+        // storm-hardened moss crusting the rock (pass 73: Roshar's ground patches in place of the Overworld's bright moss)
+        STONES.add(BLOCKS.registerSimpleBlock("rock_moss", BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)
+                .mapColor(MapColor.COLOR_GREEN).strength(1.0f, 4f).sound(SoundType.MOSS)));
         // Urithiru's strata (docs/plans/roshar-regions/urithiru.md): smooth, hard, too hard to scratch with a knife
         stone("strata_brown", MapColor.TERRACOTTA_BROWN, 2.2f);
         stone("strata_yellow", MapColor.TERRACOTTA_YELLOW, 2.2f);

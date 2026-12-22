@@ -311,8 +311,8 @@ PLAINS_PATCH = {"shattered_plains": (f"{NS}:crem", 0.12), "shattered_plains_rock
 GROUND_PATCH = {
     "alethkar": ("packed_mud", 0.22),              # brown lavis-field earth between the stone
     "rira_woods": ("brown_terracotta", 0.3),
-    "babatharnam_jungle": ("moss_block", 0.4),     # the damp jungle floor
-    "misted_foothills": ("moss_block", 0.28),      # the mist keeps the slopes green
+    "babatharnam_jungle": (f"{NS}:rock_moss", 0.4),     # the damp jungle floor
+    "misted_foothills": (f"{NS}:rock_moss", 0.28),      # the mist keeps the slopes green
     "central_highlands": ("dripstone_block", 0.3), # tan
     "hexi_highlands": ("white_terracotta", 0.35),
     "jah_keved": ("terracotta", 0.3),              # rust under the red plants
@@ -342,24 +342,24 @@ PLAINS_COLOURS = {"shattered_plains_chasm": (84, 108, 70), "shattered_plains_roc
 # each variant's own second ground (pass 43: in the biome portraits most variants looked like their parent from above),
 # picked to fit what grows there and to stand apart from the parent's colour
 VARIANT_PATCH = {
-    "shattered_plains_rockbud_fields": ("moss_block", 0.15), "shattered_plains_crem_crust": (f"{NS}:crem", 0.35),
+    "shattered_plains_rockbud_fields": (f"{NS}:rock_moss", 0.15), "shattered_plains_crem_crust": (f"{NS}:crem", 0.35),
     "shattered_plains_shalebark": ("gray_terracotta", 0.35),
     "storm_barrens_pillar_fields": ("blackstone", 0.3), "storm_barrens_ridge_fields": ("tuff", 0.3),
     # pass 72: grey andesite on grey tuff and tan dripstone beside Hexi's pale peach never showed in the portraits:
     # the tors' weathered granite and the ripples' dark wind-scoured troughs stand apart (both ours)
-    "marat_grain_sea": ("moss_block", 0.3), "marat_tor_fields": ("granite", 0.3),
-    "hexi_grove_hollows": ("moss_block", 0.3), "hexi_open_ripples": ("brown_terracotta", 0.3),
+    "marat_grain_sea": (f"{NS}:rock_moss", 0.3), "marat_tor_fields": ("granite", 0.3),
+    "hexi_grove_hollows": (f"{NS}:rock_moss", 0.3), "hexi_open_ripples": ("brown_terracotta", 0.3),
     "iri_dripgrass_fens": ("mud", 0.3), "iri_goldgrass_prairie": ("yellow_terracotta", 0.3),
     "makabak_brushgrass_sea": ("packed_mud", 0.3), "makabak_dropdead_stands": ("white_terracotta", 0.2),
     "northern_firemoss_flats": ("red_terracotta", 0.25), "northern_ridgebark_scrub": ("mud", 0.25),
-    "natanatan_hunting_grounds": ("dripstone_block", 0.25), "natanatan_stormbent_thickets": ("moss_block", 0.3),
-    "alethkar_farmland": ("packed_mud", 0.4), "alethkar_vivim_vale": ("moss_block", 0.25),
+    "natanatan_hunting_grounds": ("dripstone_block", 0.25), "natanatan_stormbent_thickets": (f"{NS}:rock_moss", 0.3),
+    "alethkar_farmland": ("packed_mud", 0.4), "alethkar_vivim_vale": (f"{NS}:rock_moss", 0.25),
     "emul_redrock_badlands": ("red_terracotta", 0.35), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
-    "purelake_gnarl_banks": ("mud", 0.3), "kharbranth_shalebark_terraces": ("moss_block", 0.2),
-    "reshi_coast_frond_groves": ("moss_block", 0.25), "uncharted_spirebud_thickets": ("pink_terracotta", 0.25),
-    "unclaimed_hills_rockbud_slopes": ("moss_block", 0.15), "babatharnam_vine_tangles": ("mud", 0.3),
+    "purelake_gnarl_banks": ("mud", 0.3), "kharbranth_shalebark_terraces": (f"{NS}:rock_moss", 0.2),
+    "reshi_coast_frond_groves": (f"{NS}:rock_moss", 0.25), "uncharted_spirebud_thickets": ("pink_terracotta", 0.25),
+    "unclaimed_hills_rockbud_slopes": (f"{NS}:rock_moss", 0.15), "babatharnam_vine_tangles": ("mud", 0.3),
     "reshi_shell_ridges": (f"{NS}:dead_carapace", 0.3),
     "herdaz_boulder_fields": ("cobblestone", 0.25), "herdaz_lavis_terraces": ("packed_mud", 0.3),
     # pass 70: Aimia's two variants still read as their parent (dark crem tiles and spires) in the re-shot portraits:
@@ -1087,7 +1087,7 @@ F.update({
             {"weight": 8, "data": state("minecraft:stone")}, {"weight": 5, "data": state("minecraft:gravel")},
             {"weight": 4, "data": state("minecraft:andesite")}, {"weight": 2, "data": state("minecraft:cobblestone")},
             {"weight": 2, "data": state("minecraft:tuff")}]}, "rules": []},
-        "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:grass_block", "minecraft:moss_block", "minecraft:dirt",
+        "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:grass_block", "minecraft:moss_block", f"{NS}:rock_moss", "minecraft:dirt",
                                                                     "minecraft:podzol", f"{NS}:stonegrass", "minecraft:andesite"]},
         "radius": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 7}, "half_height": 1}},
         [{"type": "minecraft:count", "count": 5}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
@@ -3002,6 +3002,7 @@ RAMPS = {
     "brushgrass": [(96, 72, 44), (150, 118, 72), (200, 170, 116)],
     "stormbent_leaf": [(56, 58, 30), (100, 104, 52), (150, 150, 84)],
     "dead_carapace": [(126, 120, 108), (186, 180, 164), (228, 224, 210)],
+    "rock_moss": [(52, 62, 50), (90, 102, 76), (138, 140, 104)],      # pass 73: storm-hardened moss, olive and grey
     "frondtree": [(84, 60, 44), (130, 96, 68), (176, 138, 98)],
     "frond_green": [(30, 76, 52), (54, 116, 70), (104, 160, 88)],
     "tidecup": [(130, 52, 36), (206, 102, 58), (246, 178, 112)],
@@ -3089,6 +3090,7 @@ THIRD_PARTY = {
     "stormbent_log": (PPCE, "dark_oak_log1", dict(ramp="stormbent", contrast=1.2), "log"),
     "stormbent_log_top": (PPCE, "dark_oak_log_top", dict(ramp="stormbent"), "texture"),
     "hexi_lichen": (ACG, "moss002", dict(ramp="hexi_lichen", contrast=1.0), "texture"),
+    "rock_moss": (ACG, "moss002", dict(ramp="rock_moss", contrast=1.1), "cube"),
     "hexi_flatgrass": (PPCE, "grass", dict(ramp="hexi_flatgrass", contrast=1.1, fill=True), "texture"),
     "hunchwood_log": (PPCE, "acacia_log", dict(ramp="hunchwood", contrast=1.2), "log"),
     "hunchwood_log_top": (PPCE, "acacia_log_top", dict(ramp="hunchwood", contrast=1.1), "texture"),
@@ -4525,7 +4527,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
       {"replace": False, "values": [f"{NS}:beads", f"{NS}:chasmvine"]})
 # Roshar's own rock counts as natural stone (forest_rock boulders settle on it; carvers and ores treat it as stone)
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
-      {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone",
+      {"replace": False, "values": [f"{NS}:rock_moss", f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone",
                                     f"{NS}:horneater_slate", f"{NS}:greatshell_carapace", f"{NS}:thaylen_marble", f"{NS}:veden_marble", f"{NS}:dead_carapace"] + [f"{NS}:strata_{c}" for c in STRATA]})
 # the original blocks drop themselves too
 for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines", "hexi_ripple", "stormlichen"):

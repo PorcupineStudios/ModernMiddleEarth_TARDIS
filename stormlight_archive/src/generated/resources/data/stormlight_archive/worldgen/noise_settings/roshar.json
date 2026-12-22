@@ -272,7 +272,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -566,7 +566,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -3091,7 +3091,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -3643,7 +3643,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -3952,7 +3952,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -4384,7 +4384,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -5245,7 +5245,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -5569,7 +5569,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -5670,7 +5670,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -5913,7 +5913,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -6956,7 +6956,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -7685,7 +7685,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },

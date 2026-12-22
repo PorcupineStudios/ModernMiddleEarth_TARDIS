@@ -48,3 +48,10 @@ Pass 30 redrew the rest:
 
 Shot: devscripts/small_plant_shots.txt. Only the coral-shaped plants (shalebark fans, fingermoss, spirebud, emberbloom,
 marat polyp) still keep vanilla silhouettes. Coral reads as reef life, which suits Roshar.
+
+Pass 73 (2026-12-22): rock moss. In the re-shot portraits, the bright Overworld moss patches (Marat's grain sea, Hexi's
+hollows, the Misted foothills, the vivim vale, Babatharnam and others) read as English lawn. Ten ground patches now
+use `rock_moss`: a crust of storm-hardened moss on the rock, olive and grey, mined with a pickaxe but soft underfoot
+(CC0 ambientCG Moss002, recoloured; our own idea, consistent with canon's hardy, stone-hugging plant life). Kept bright on
+purpose: the living patch round a broken Aimian fabrial, and the chasm floors. GameTest `rockMossIsStoneUnderfoot`.
+Sheet: /mnt/project-files/stormlight/biomes/_rock_moss.jpg.

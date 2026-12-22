@@ -2986,6 +2986,20 @@ public final class RegionTests {
         });
     }
 
+    /** Rock moss, the storm-hardened ground patch: natural stone to worldgen, mined with a pickaxe, soft underfoot. */
+    @GameTest(template = "empty", batch = "regions_rock_moss", timeoutTicks = 20)
+    public static void rockMossIsStoneUnderfoot(GameTestHelper helper) {
+        Block moss = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("rock_moss"));
+        net.minecraft.world.level.block.state.BlockState state = moss.defaultBlockState();
+        helper.setBlock(BlockPos.ZERO.above(), state);
+        helper.succeedIf(() -> {
+            helper.assertTrue(moss != net.minecraft.world.level.block.Blocks.AIR, "rock_moss is registered");
+            helper.assertTrue(state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD), "worldgen treats it as natural stone");
+            helper.assertTrue(state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE), "a pickaxe mines it");
+            helper.assertTrue(state.getSoundType() == net.minecraft.world.level.block.SoundType.MOSS, "it sounds like moss");
+        });
+    }
+
     /** A broken Aimian fabrial: a plinth, its toppled copper cage, a ring of posts and a patch of living moss round it. */
     @GameTest(template = "empty", batch = "regions_fabrial", timeoutTicks = 60)
     public static void brokenFabrialKeepsAPatchGreen(GameTestHelper helper) {
