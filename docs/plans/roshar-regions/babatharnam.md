@@ -53,3 +53,9 @@ labelled guesses.
     a jungle-plank floor and walls, a dark hipped roof stepping up to a ridge, and a ladder to the west door.
     Orange, yellow and green canopies stand at the bazaar.
   - Shot kr_panatham_a.jpg (devscripts/panatham_shots.txt).
+
+## Sub-biome: Babatharnam snail bogs (pass 111, 2026-12-22)
+- Canon: Babatharnam's snails are very tasty (TWoK 46). Bogs where they breed are our guess.
+- `babatharnam_snail_bogs` (weight 18): a standing pool in nearly every chunk (`babath_bog_pools`, the Iri pond
+  feature), snails in every chunk (`babath_snails_thick`), fewer hinge trees, and dark mud over 35% of the floor.
+  Portrait: regions/kr_biome_babatharnam_snail_bogs_s.jpg.

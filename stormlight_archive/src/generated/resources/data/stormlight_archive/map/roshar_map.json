@@ -497,6 +497,10 @@
             "weight": 22
           },
           {
+            "biome": "stormlight_archive:babatharnam_snail_bogs",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:babatharnam_hinge_thickets",
             "weight": 30
           }
