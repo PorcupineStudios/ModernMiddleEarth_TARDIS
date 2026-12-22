@@ -1,0 +1,65 @@
+{
+  "type": "minecraft:disk",
+  "config": {
+    "state_provider": {
+      "fallback": {
+        "type": "minecraft:weighted_state_provider",
+        "entries": [
+          {
+            "weight": 10,
+            "data": {
+              "Name": "minecraft:coarse_dirt"
+            }
+          },
+          {
+            "weight": 6,
+            "data": {
+              "Name": "minecraft:gravel"
+            }
+          },
+          {
+            "weight": 4,
+            "data": {
+              "Name": "minecraft:tuff"
+            }
+          },
+          {
+            "weight": 3,
+            "data": {
+              "Name": "minecraft:packed_mud"
+            }
+          },
+          {
+            "weight": 1,
+            "data": {
+              "Name": "minecraft:iron_ore"
+            }
+          },
+          {
+            "weight": 1,
+            "data": {
+              "Name": "minecraft:copper_ore"
+            }
+          }
+        ]
+      },
+      "rules": []
+    },
+    "target": {
+      "type": "minecraft:matching_blocks",
+      "blocks": [
+        "minecraft:andesite",
+        "minecraft:stone",
+        "minecraft:terracotta",
+        "stormlight_archive:stonegrass",
+        "stormlight_archive:crem"
+      ]
+    },
+    "radius": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 3,
+      "max_inclusive": 7
+    },
+    "half_height": 1
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "feature": "stormlight_archive:bavland_dust",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 3
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": 0,
+      "y_spread": -1
+    },
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -15300,
+      "z": 9400,
+      "radius": 2200,
+      "fade": 1500
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

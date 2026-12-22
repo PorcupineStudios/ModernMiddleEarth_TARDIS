@@ -41,7 +41,7 @@ Veden marble patches; rockbud fields, shalebark, vinebuds, jella trees, markels 
 emberblooms.
 
 ## Not built yet
-The rain-shadow belt west of the Peaks (needs its own biome); Bavland's mines and ore-rich dusty ground; Eyes of Ishi (built in a second pass below)
+The rain-shadow belt west of the Peaks (needs its own biome); Bavland's mines and ore-rich dusty ground (built: passes 25 and 49); Eyes of Ishi (built in a second pass below)
 and valaplumes (built below); jella leaves drawing in (built below); axehounds, cremlings, (prickleshells: built in pass 37 below); Vedenar on the Tarat coast; the Davar
 estate and its walled gardens.
 
@@ -75,3 +75,7 @@ the marble boulders are gone. Rain shadow, Bavland and axehounds noted for later
   - Whoever strikes it from close by is pricked for 1.5 damage. Arrows don't trigger the spines.
   - It spawns in Jah Keved in ones to threes (weight 4). Its numbers are in `creature/prickleshell.json`.
   - GameTest prickleshellsPrickTheirAttackers. Shot: devscripts/prickleshell_shots.txt.
+- Pass 49 (claude/roshar-pass49-bavland-dust): Bavland's dusty ground (feature `bavland_dust`, a disk in the local
+  step). Round the mines, 3 patches a chunk of coarse dirt, gravel, tuff and packed mud, with iron and copper ore
+  showing at the surface in some. They thin out with the same `near_point` fade as the mines. The dust and surface ore
+  are our guess; canon only says Bavland is a land of many small mines. Shot kr_bavland_mines_d.jpg.

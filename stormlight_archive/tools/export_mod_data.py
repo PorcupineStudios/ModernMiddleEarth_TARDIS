@@ -1026,6 +1026,18 @@ F.update({
     # Bavland's mines (canon, TWoK Interlude 3: a small land bordering Jah Keved south-west of the Horneater Peaks, with
     # many small mines and villages; the shaft heads are ours: world/MineHeadFeature). Round its middle (found with
     # RosharMap: Jah Keved ground 4-6 km south-west of the Peaks' centre)
+    # Bavland's dusty, ore-rich ground (jahkeved.md; canon: a small land of many mines, TWoK Interlude 3; the dust and the
+    # ore at the surface are ours): patches of coarse dirt, gravel and tuff round the mines, some with iron and copper showing
+    "bavland_dust": feature("bavland_dust", {"type": "minecraft:disk", "config": {
+        "state_provider": {"fallback": {"type": "minecraft:weighted_state_provider", "entries": [
+            {"weight": 10, "data": state("minecraft:coarse_dirt")}, {"weight": 6, "data": state("minecraft:gravel")},
+            {"weight": 4, "data": state("minecraft:tuff")}, {"weight": 3, "data": state("minecraft:packed_mud")},
+            {"weight": 1, "data": state("minecraft:iron_ore")}, {"weight": 1, "data": state("minecraft:copper_ore")}]}, "rules": []},
+        "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:andesite", "minecraft:stone", "minecraft:terracotta", f"{NS}:stonegrass", f"{NS}:crem"]},
+        "radius": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 7}, "half_height": 1}},
+        [{"type": "minecraft:count", "count": 3}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1},
+         {"type": f"{NS}:near_point", "x": -15300, "z": 9400, "radius": 2200, "fade": 1500}, {"type": "minecraft:biome"}]),
     "bavland_mines": feature("bavland_mines", {"type": f"{NS}:mine_head", "config": {
         "post": state("minecraft:spruce_log", {"axis": "y"}), "lining": state("minecraft:spruce_planks"),
         "fence": state("minecraft:spruce_fence", {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"}),
@@ -2236,7 +2248,7 @@ PLAINS_FEATURES = {
     "reshi_isles": steps(local=[F["carapace_spines"]], veg=[F["rockbuds_field"], F["frondtrees"], F["tidecups"], F["vinebuds_sparse"],
                                                          F["reshi_villages"]]),
     "reshi_coast": steps(local=[F["skybreaker_compound"]], veg=[F["frondtrees_coast"], F["tidecups"], F["rockbuds_sparse"]]),
-    "jah_keved": steps(local=[F["veden_quarry_stone"]],
+    "jah_keved": steps(local=[F["veden_quarry_stone"], F["bavland_dust"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"],
                             F["veden_estates"], F["vedenar"], F["bavland_mines"]]),
