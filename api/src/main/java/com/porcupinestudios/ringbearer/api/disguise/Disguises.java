@@ -18,12 +18,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
@@ -127,6 +129,11 @@ public final class Disguises {
     public static Disguise of(EntityType<?> type) {
         return new Disguise(BuiltInRegistries.ENTITY_TYPE.getKey(type), new CompoundTag(), Optional.empty(),
                 Optional.empty(), Disguise.PLAIN);
+    }
+
+    /** How big a disguise makes its wearer. */
+    public static EntityDimensions size(Level level, Disguise d) {
+        return Puppets.size(level, d);
     }
 
     private static CompoundTag trim(CompoundTag saved) {

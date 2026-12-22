@@ -67,8 +67,13 @@ public final class DisguiseTests {
         IronGolem golem = helper.spawn(EntityType.IRON_GOLEM, new BlockPos(1, 2, 1));
         Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(3, 2, 3));
         Disguises.apply(pig, Disguises.of(EntityType.ZOMBIE));
+        helper.onEachTick(() -> {
+            if (golem.getTarget() != null && golem.getTarget() != pig) {
+                golem.setTarget(null); // a real zombie in a test next door
+            }
+        });
         helper.succeedWhen(() -> helper.assertTrue(golem.getTarget() == pig || pig.isDeadOrDying(),
-                "the golem goes for the pig that looks like a zombie"));
+                "the golem goes for the pig that looks like a zombie, not " + golem.getTarget()));
     }
 
     @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 100)
@@ -81,6 +86,7 @@ public final class DisguiseTests {
         Disguises.clear(villager);
         zombie.setTarget(villager);
         helper.assertTrue(zombie.getTarget() == villager, "but it does pick a villager");
+        zombie.discard();
         helper.succeed();
     }
 }

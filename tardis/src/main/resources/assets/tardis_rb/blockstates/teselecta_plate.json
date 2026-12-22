@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "tardis_rb:block/teselecta/cube_plate_0",
+        "weight": 6
+      },
+      {
+        "model": "tardis_rb:block/teselecta/cube_plate_1",
+        "weight": 6
+      },
+      {
+        "model": "tardis_rb:block/teselecta/cube_plate_2",
+        "weight": 1
+      }
+    ]
+  }
+}

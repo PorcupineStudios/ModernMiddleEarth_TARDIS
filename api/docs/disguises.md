@@ -34,3 +34,5 @@ never in the world, one per wearer and side.
 - Looks kept only in synced data, never in saved data, aren't copied.
 - No player puppet exists on the server, so a player's look is handled apart there (`DisguisePerception.hunts`).
 - Tests: `tardis` `DisguiseTests` (the API has no GameTests of its own).
+
+A body the camera is inside (a creature you pilot): `DisguiseRendering.hide(test)` leaves it out in whatever shape it is.
