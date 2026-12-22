@@ -7,19 +7,19 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -42188 220 1472
+/tp @s -41911 220 1631
 wait 520
-/execute positioned -42188 100 1472 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41911 100 1631 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_coast_tidecup_strand
-/tp @s -35276 220 -16192
+/tp @s -35212 220 -16192
 wait 520
-/execute positioned -35276 100 -16192 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -35212 100 -16192 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_isles
-/tp @s -34508 220 -13888
+/tp @s -33292 220 -11782
 wait 520
-/execute positioned -34508 100 -13888 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -33292 100 -11782 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_tidecup_flats
 /tp @s -52556 220 -12352
@@ -42,24 +42,24 @@ wait 520
 /execute positioned 7347 100 12224 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shattered_plains
-/tp @s 7731 220 10304
+/tp @s 10502 220 11903
 wait 520
-/execute positioned 7731 100 10304 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 10502 100 11903 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shattered_plains_chasm
-/tp @s 7347 220 11072
+/tp @s 10672 220 12991
 wait 520
-/execute positioned 7347 100 11072 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 10672 100 12991 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shattered_plains_crem_crust
-/tp @s 7731 220 11840
+/tp @s 9504 220 10816
 wait 520
-/execute positioned 7731 100 11840 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 9504 100 10816 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shattered_plains_rockbud_fields
-/tp @s 7731 220 10688
+/tp @s 8627 220 12239
 wait 520
-/execute positioned 7731 100 10688 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 8627 100 12239 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shattered_plains_shalebark
 /tp @s -63308 220 8384

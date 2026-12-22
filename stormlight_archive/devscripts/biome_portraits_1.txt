@@ -7,9 +7,9 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -53324 220 2624
+/tp @s -53419 220 2790
 wait 520
-/execute positioned -53324 100 2624 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -53419 100 2790 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_babatharnam_jungle
 /tp @s -41804 220 12992
@@ -22,19 +22,19 @@ wait 520
 /execute positioned -25676 100 4160 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_highlands
-/tp @s -41804 220 12224
+/tp @s -41510 220 11978
 wait 520
-/execute positioned -41804 100 12224 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41510 100 11978 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_stumpweight_groves
-/tp @s -57548 220 22208
+/tp @s -57428 220 22165
 wait 520
-/execute positioned -57548 100 22208 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -57428 100 22165 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_emul_redrock_badlands
-/tp @s -51788 220 23360
+/tp @s -51832 220 23108
 wait 520
-/execute positioned -51788 100 23360 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -51832 100 23108 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_emul_rocklands
 /tp @s -56780 220 21824
@@ -42,19 +42,19 @@ wait 520
 /execute positioned -56780 100 21824 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_emul_runoff_flats
-/tp @s 15411 220 12608
+/tp @s 15603 220 12608
 wait 520
-/execute positioned 15411 100 12608 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 15603 100 12608 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_frostlands
-/tp @s -3020 220 20288
+/tp @s -2976 220 20540
 wait 520
-/execute positioned -3020 100 20288 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -2976 100 20540 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_frostlands_crustspine_brakes
-/tp @s -3404 220 20288
+/tp @s -2739 220 19904
 wait 520
-/execute positioned -3404 100 20288 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -2739 100 19904 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_frostlands_rime_flats
 /tp @s -14540 220 -10816
@@ -62,9 +62,9 @@ wait 520
 /execute positioned -14540 100 -10816 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_herdaz_boulder_fields
-/tp @s -10316 220 -8512
+/tp @s -10060 220 -8512
 wait 520
-/execute positioned -10316 100 -8512 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -10060 100 -8512 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_herdaz_crags
 quit

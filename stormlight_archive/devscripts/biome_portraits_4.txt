@@ -17,19 +17,19 @@ wait 520
 /execute positioned 16947 100 7232 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_natanatan
-/tp @s 16947 220 6464
+/tp @s 17367 220 6311
 wait 520
-/execute positioned 16947 100 6464 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 17367 100 6311 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_natanatan_hunting_grounds
-/tp @s 16947 220 6848
+/tp @s 17111 220 6652
 wait 520
-/execute positioned 16947 100 6848 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 17111 100 6652 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_natanatan_stormbent_thickets
-/tp @s -26060 220 -1984
+/tp @s -25820 220 -2071
 wait 520
-/execute positioned -26060 100 -1984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -25820 100 -2071 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_firemoss_flats
 /tp @s -26444 220 -2368
@@ -37,9 +37,9 @@ wait 520
 /execute positioned -26444 100 -2368 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_highlands
-/tp @s -26060 220 -2368
+/tp @s -26039 220 -2428
 wait 520
-/execute positioned -26060 100 -2368 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -26039 100 -2428 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_ridgebark_scrub
 /tp @s -37964 220 3392
@@ -47,19 +47,19 @@ wait 520
 /execute positioned -37964 100 3392 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake
-/tp @s -40268 220 5312
+/tp @s -40145 220 5165
 wait 520
-/execute positioned -40268 100 5312 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -40145 100 5165 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_gnarled_shallows
-/tp @s -43340 220 10304
+/tp @s -43532 220 10304
 wait 520
-/execute positioned -43340 100 10304 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -43532 100 10304 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_shores
-/tp @s -45644 220 6848
+/tp @s -44909 220 7465
 wait 520
-/execute positioned -45644 100 6848 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -44909 100 7465 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_stagm_beds
 /tp @s -38348 220 1472

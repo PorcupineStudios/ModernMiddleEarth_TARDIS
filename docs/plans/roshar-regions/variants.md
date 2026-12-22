@@ -140,3 +140,10 @@ intended (the camera spot may be at the variant's edge).
     the Plains' shalebark_clusters, plus shalebark_terraces at 20.
   - Shots kr_*_b/_c.jpg (devscripts/thicker_variants_shots.txt); the before-and-after sheet is
     _thicker_variants_before_after.jpg.
+
+Pass 76 (2026-12-22): the biome portraits (devscripts/biome_portraits_0..7) were checked against RosharMap. 53 of 91
+looked partly or wholly into a neighbouring biome or sub-biome, so earlier "variant looks like its parent" findings
+partly came from the camera. Each moved to a spot where 97-100% of its view (yaw 35, about 160 x 190 blocks to the SW)
+is its own biome; the Shattered Plains chasm's best spot is 68%. All 91 were re-shot:
+/mnt/project-files/stormlight/biomes/_all_biomes.jpg. Of the features, only the Hexi ripple field named a single biome
+(fixed in pass 75).

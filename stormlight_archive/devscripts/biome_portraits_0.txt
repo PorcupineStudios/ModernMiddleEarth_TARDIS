@@ -12,29 +12,29 @@ wait 520
 /execute positioned -77516 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_aimia
-/tp @s -78668 220 1472
+/tp @s -78502 220 1376
 wait 520
-/execute positioned -78668 100 1472 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -78502 100 1376 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_aimia_shell_graveyard
-/tp @s -78668 220 2240
+/tp @s -78604 220 2240
 wait 520
-/execute positioned -78668 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -78604 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_aimia_spire_fields
-/tp @s -9164 220 2240
+/tp @s -8780 220 2240
 wait 520
-/execute positioned -9164 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -8780 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_alethkar
-/tp @s -7244 220 704
+/tp @s -7118 220 726
 wait 520
-/execute positioned -7244 100 704 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -7118 100 726 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_alethkar_farmland
-/tp @s -8012 220 3392
+/tp @s -8012 220 3264
 wait 520
-/execute positioned -8012 100 3392 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -8012 100 3264 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_alethkar_markel_groves
 /tp @s -8396 220 3008
@@ -42,14 +42,14 @@ wait 520
 /execute positioned -8396 100 3008 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_alethkar_stonegrass_downs
-/tp @s -8396 220 2240
+/tp @s -8429 220 2051
 wait 520
-/execute positioned -8396 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -8429 100 2051 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_alethkar_vivim_vale
-/tp @s -54476 220 14528
+/tp @s -54287 220 14495
 wait 520
-/execute positioned -54476 100 14528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -54287 100 14495 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_azir_brittle_flats
 /tp @s -45260 220 13760
@@ -57,14 +57,14 @@ wait 520
 /execute positioned -45260 100 13760 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_azir_scrubland
-/tp @s -54092 220 14528
+/tp @s -53964 220 14528
 wait 520
-/execute positioned -54092 100 14528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -53964 100 14528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_azir_truthberry_scrub
-/tp @s -55244 220 4544
+/tp @s -55326 220 4642
 wait 520
-/execute positioned -55244 100 4544 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -55326 100 4642 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_babatharnam_hinge_thickets
 quit

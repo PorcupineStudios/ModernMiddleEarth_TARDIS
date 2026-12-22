@@ -7,9 +7,9 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -27980 220 11456
+/tp @s -27937 220 11336
 wait 520
-/execute positioned -27980 100 11456 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -27937 100 11336 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_jah_keved_emberbloom_meadows
 /tp @s -27980 220 11840
@@ -17,24 +17,24 @@ wait 520
 /execute positioned -27980 100 11840 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_jah_keved_jella_woods
-/tp @s -20300 220 22592
+/tp @s -20540 220 22679
 wait 520
-/execute positioned -20300 100 22592 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -20540 100 22679 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_kharbranth_bellbloom_ledges
-/tp @s -21068 220 22976
+/tp @s -20163 220 21898
 wait 520
-/execute positioned -21068 100 22976 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -20163 100 21898 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_kharbranth_cliffs
-/tp @s -62156 220 14912
+/tp @s -62033 220 14765
 wait 520
-/execute positioned -62156 100 14912 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -62033 100 14765 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_makabak_brushgrass_sea
-/tp @s -62156 220 14528
+/tp @s -61964 220 14196
 wait 520
-/execute positioned -62156 100 14528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -61964 100 14196 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_makabak_dropdead_stands
 /tp @s -60620 220 14528
@@ -42,9 +42,9 @@ wait 520
 /execute positioned -60620 100 14528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_makabak_plains
-/tp @s -44108 220 24128
+/tp @s -43928 220 24063
 wait 520
-/execute positioned -44108 100 24128 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -43928 100 24063 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_marat_grain_sea
 /tp @s -41420 220 24896
