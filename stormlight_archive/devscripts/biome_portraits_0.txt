@@ -63,9 +63,9 @@ wait 520
 /execute positioned -52464 100 17278 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_azir_truthberry_scrub
-/tp @s -54076 220 3142
+/tp @s -53826 220 4142
 wait 520
-/execute positioned -54076 100 3142 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -53826 100 4142 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_babatharnam_hinge_thickets
 quit

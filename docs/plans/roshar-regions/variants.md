@@ -191,3 +191,6 @@ A fourth Emul sub-biome: wide fields of rustcups (our red-rock storm plant) wher
 
 ## Ridge lanes (pass 145, ours)
 A fourth Makabak sub-biome: the Tashikki sandstone ridges crowd together (four a chunk), lined up with the storm, lee vines thick behind them, the brushgrass scoured off between; smooth sandstone ground patches.
+
+## Open glades (pass 146, ours)
+A fourth Babatharnam sub-biome: clearings where no hinge tree has taken root, filled with the lush stonegrass and rockbuds (nine patches a chunk); rooted dirt ground patches.

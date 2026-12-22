@@ -8,9 +8,9 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -54919 220 4540
+/tp @s -55169 220 4290
 wait 520
-/execute positioned -54919 100 4540 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -55169 100 4290 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_babatharnam_jungle
 /tp @s -41554 220 12492

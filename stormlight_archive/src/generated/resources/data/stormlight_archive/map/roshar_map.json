@@ -549,6 +549,10 @@
             "weight": 18
           },
           {
+            "biome": "stormlight_archive:babatharnam_open_glades",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:babatharnam_hinge_thickets",
             "weight": 30
           }

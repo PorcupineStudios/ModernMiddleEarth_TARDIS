@@ -128,9 +128,9 @@ wait 520
 /execute positioned -66466 100 5446 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shinovar_sheepwalk
-/tp @s -54416 220 3600
+/tp @s -54916 220 4850
 wait 520
-/execute positioned -54416 100 3600 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -54916 100 4850 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_babatharnam_snail_bogs
 /tp @s -61578 220 16554
@@ -203,9 +203,9 @@ wait 520
 /execute positioned -35969 100 16669 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_snow_shoulders
-/tp @s -52919 220 1290
+/tp @s -53169 220 4290
 wait 520
-/execute positioned -52919 100 1290 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -53169 100 4290 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_babatharnam_vine_tangles
 /tp @s -18913 220 22148
@@ -318,4 +318,9 @@ wait 520
 /execute positioned -61750 100 15750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_makabak_ridge_lanes
+/tp @s -53500 220 2500
+wait 520
+/execute positioned -53500 100 2500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_babatharnam_open_glades
 quit

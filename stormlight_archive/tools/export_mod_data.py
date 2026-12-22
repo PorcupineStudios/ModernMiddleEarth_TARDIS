@@ -292,6 +292,10 @@ VARIANTS = {
     # ours): standing pools in the mud, snails in every chunk, few hinge trees
     "babatharnam_snail_bogs": {"parent": "babatharnam_jungle", "weight": 18, "tint": (-6, 2, -14),
                                "swap": {"babath_snails": "babath_snails_thick", "hinge_trees": "hinge_trees_few"}, "add": ["babath_bog_pools"]},
+    # pass 146: Babatharnam's open glades (ours: clearings in the jungle where no hinge tree has taken root, the lush
+    # stonegrass and rockbuds left to fill them)
+    "babatharnam_open_glades": {"parent": "babatharnam_jungle", "weight": 16, "tint": (-2, 14, -8),
+                                "swap": {"hinge_trees": None, "rockbuds_field": "rockbuds_glade"}},
     "babatharnam_hinge_thickets": {"parent": "babatharnam_jungle", "weight": 30, "tint": (-10, 4, -8), "swap": {"hinge_trees": "hinge_thickets"}},
     # Aimia's spire fields (the dark spires are our guess for scoured Aimia): spire after spire on the crem
     # pass 108: Aimia's frozen scour (canon: once the invaders broke the fabrials that kept Aimia alive, harsh storms and
@@ -632,6 +636,7 @@ VARIANT_PATCH = {
     "reshi_coast_fishing_hamlets": ("sand", 0.25),
     "emul_rustcup_fields": ("red_sand", 0.2),
     "makabak_ridge_lanes": ("smooth_sandstone", 0.2),
+    "babatharnam_open_glades": ("rooted_dirt", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2739,6 +2744,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "rockbuds_glade": retuned("rockbuds_glade", "rockbuds_field", count=9),
     "tashikk_outcrops_thick": retuned("tashikk_outcrops_thick", "tashikk_outcrops", count=4),
     "lee_vines_ridges": retuned("lee_vines_ridges", "lee_vines", count=6),
     "rustcups_thick": retuned("rustcups_thick", "rustcups", count=12),
