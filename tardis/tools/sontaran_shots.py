@@ -1,0 +1,117 @@
+"""
+Real in-game screenshots of the Sontarans from the headless dev client (docs/headless-client.md): ranks in a row, a
+squad fighting, a stunned one, their machines. Needs Xvfb, ImageMagick `import`, nbtlib, and the GameTest server's world
+in tardis/run/world (run `:tardis:runGameTestServer` once). Run from the repo root:
+  python3 tardis/tools/sontaran_shots.py [out dir] [scene...]     default /tmp/sontarans, every scene
+"""
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import room_shots  # noqa: E402  (same save set-up)
+
+RANKS = ["trooper", "grenadier", "medic", "commander", "general"]
+
+
+def one(rank, x, z, yaw, extra=""):
+    return (f'summon tardis_rb:sontaran {x} 101 {z} {{NoAI:1b,PersistenceRequired:1b,rank:"tardis_rb:{rank}",'
+            f'Rotation:[{yaw}f,0f]{extra}}}')
+
+
+LINE = [one(r, 0.5 + 1.7 * (i - 2), 0.5, 0) for i, r in enumerate(RANKS)]
+CLEAR = ["kill @e[type=!player]", "fill -16 101 -16 16 112 16 air"]
+# name: (commands, ticks to wait, camera x y z yaw pitch); the stage is a 33x33 lawn with its top at y 101
+SCENES = {
+    "line_front": (CLEAR + LINE, 60, (0.5, 101.2, 6.0, 180, 6)),
+    "line_back": ([], 10, (0.5, 101.4, -5.0, 0, 8)),
+    "face": ([], 10, (-2.9, 100.9, 2.3, 180, 0)),
+    "commander": ([], 10, (3.4, 101.0, 3.0, 150, 4)),
+    "stunned": (CLEAR + [one("trooper", -0.9, 0.5, 20, ",squad:[I;1,2,3,4],stun:4000,grenades:0"),
+                         one("trooper", 1.7, 0.5, 200, ",squad:[I;1,2,3,5],stun:4000,grenades:0")], 60,
+                (0.5, 101.2, 4.2, 180, 14)),
+    "squad": (CLEAR + ["execute positioned -6 101 0 run sontaran squad 7",
+                       "summon iron_golem 7 101 2 {attributes:[{id:\"generic.max_health\",base:900}],Health:900f}"],
+              75, (0.5, 104.5, 11.0, 180, 24)),
+    "squad_near": ([], 50, (-9.0, 103.0, 6.0, -125, 14)),
+    "salute": (CLEAR + ["sontaran honour @p 100", "execute positioned 0 101 0 run sontaran squad 5"], 90,
+               (0.5, 101.2, 5.5, 180, 8)),
+    "sphere": (CLEAR + ["kill @e[type=tardis_rb:sontaran_scout_sphere]", "execute positioned 0 101 0 rotated 0 0 run sontaran sphere",
+                        "setblock 5 101 3 tardis_rb:cordolaine_emitter"], 190, (1.5, 102.5, 9.5, 170, 12)),
+    "emitter": ([], 10, (5.5, 100.8, 5.6, 180, 20)),
+    "falling": (CLEAR + ["execute positioned 0 101 0 run sontaran sphere"], 50, (0.5, 101.0, 14.0, 180, -40)),
+}
+
+
+def datapack(names):
+    base = os.path.join(room_shots.SAVE, "datapacks", "shots")
+    fn = os.path.join(base, "data", "shots", "function")
+    tags = os.path.join(base, "data", "minecraft", "tags", "function")
+    os.makedirs(fn, exist_ok=True)
+    os.makedirs(tags, exist_ok=True)
+    with open(os.path.join(base, "pack.mcmeta"), "w") as f:
+        f.write('{"pack":{"pack_format":48,"description":"sontaran shots"}}')
+    with open(os.path.join(tags, "load.json"), "w") as f:
+        json.dump({"values": ["shots:load"]}, f)
+    lines = {"load": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false",
+                      "gamerule doMobLoot false", "gamerule sendCommandFeedback false", "time set 4000",
+                      "weather clear 1000000", "schedule function shots:stage 160t"],
+             "stage": ["gamemode spectator @a", "tp @a 0.5 104 8 180 20", "schedule function shots:floor 60t"],
+             "floor": ["fill -16 98 -16 16 99 16 dirt", "fill -16 100 -16 16 100 16 grass_block",
+                       f"schedule function shots:s_{names[0]} 20t"]}
+    for i, name in enumerate(names):
+        cmds, wait, cam = SCENES[name]
+        nxt = f"schedule function shots:s_{names[i + 1]} 70t" if i + 1 < len(names) else "say SHOTS done"
+        # the view first, then the wait: chunks and poses settle in front of the camera
+        lines["s_" + name] = [f"tp @a {' '.join(map(str, cam))}"] + cmds + [f"schedule function shots:t_{name} {wait}t"]
+        lines["t_" + name] = [f"tp @a {' '.join(map(str, cam))}", f"say SHOT {name}", nxt]
+    for name, body in lines.items():
+        with open(os.path.join(fn, name + ".mcfunction"), "w") as f:
+            f.write("\n".join(body) + "\n")
+
+
+def main():
+    out = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "/tmp/sontarans")
+    names = sys.argv[2:] or list(SCENES)
+    os.makedirs(out, exist_ok=True)
+    room_shots.save()
+    datapack(names)
+    env = dict(os.environ, DISPLAY=":97", LIBGL_ALWAYS_SOFTWARE="1")
+    xvfb = subprocess.Popen(["Xvfb", ":97", "-screen", "0", "1280x720x24"], stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL)
+    logname = "/tmp/sontaran_shots.log"
+    client = subprocess.Popen(["./gradlew", ":tardis:runClient", "-PquickPlay=room_shots", "-PwindowSize=1280x720"],
+                              cwd=room_shots.ROOT, env=env, stdout=open(logname, "w"), stderr=subprocess.STDOUT,
+                              start_new_session=True)
+    taken = set()
+    try:
+        deadline = time.time() + 900
+        while time.time() < deadline and client.poll() is None:
+            time.sleep(0.3)
+            text = open(logname, errors="replace").read()
+            for n in re.findall(r"SHOT (\w+)", text):
+                if n not in taken:
+                    taken.add(n)
+                    time.sleep(1)
+                    subprocess.run(["import", "-window", "root", os.path.join(out, n + ".png")], env=env)
+                    print("shot", n, flush=True)
+            if "SHOTS done" in text and taken >= set(names):
+                break
+        else:
+            print("the client stopped or ran out of time; see " + logname)
+    finally:
+        try:
+            os.killpg(client.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        xvfb.terminate()
+        shutil.rmtree(os.path.join(room_shots.SAVE, "datapacks", "shots"), ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()

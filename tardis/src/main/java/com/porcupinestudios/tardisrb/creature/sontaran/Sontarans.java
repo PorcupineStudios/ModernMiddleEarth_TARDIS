@@ -7,6 +7,11 @@ import com.porcupinestudios.tardisrb.creature.sontaran.gear.BlasterItem;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.Charge;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.Grenade;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.GrenadeItem;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.Campaign;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.EmitterBlock;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.EmitterBlockEntity;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.EmitterField;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.ScoutSphere;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -22,9 +27,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -36,6 +46,9 @@ public final class Sontarans {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE,
             TardisRB.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TardisRB.MOD_ID);
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TardisRB.MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(
+            Registries.BLOCK_ENTITY_TYPE, TardisRB.MOD_ID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT,
             SOUND_NAMESPACE);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB,
@@ -53,6 +66,18 @@ public final class Sontarans {
             "sontaran_grenade", () -> EntityType.Builder.<Grenade>of(Grenade::new, MobCategory.MISC)
                     .sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(2).build("sontaran_grenade"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<ScoutSphere>> SPHERE = ENTITIES.register(
+            "sontaran_scout_sphere", () -> EntityType.Builder.<ScoutSphere>of(ScoutSphere::new, MobCategory.MISC)
+                    .sized(3f, 3.1f).clientTrackingRange(12).updateInterval(1).fireImmune()
+                    .build("sontaran_scout_sphere"));
+
+    public static final DeferredBlock<EmitterBlock> EMITTER = BLOCKS.registerBlock("cordolaine_emitter",
+            EmitterBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f, 6f)
+                    .sound(SoundType.NETHERITE_BLOCK).noOcclusion()
+                    .lightLevel(s -> s.getValue(EmitterBlock.LIT) ? 9 : 0));
+    public static final Supplier<BlockEntityType<EmitterBlockEntity>> EMITTER_BE = BLOCK_ENTITIES.register(
+            "cordolaine_emitter", () -> BlockEntityType.Builder.of(EmitterBlockEntity::new, EMITTER.get()).build(null));
+
     public static final Supplier<DataComponentType<Charge>> CHARGE = COMPONENTS.registerComponentType(
             "sontaran_charge", b -> b.persistent(Charge.CODEC).networkSynchronized(Charge.STREAM_CODEC));
 
@@ -64,6 +89,10 @@ public final class Sontarans {
     public static final DeferredItem<GrenadeItem> GRENADE = ITEMS.registerItem("sontaran_grenade", GrenadeItem::new,
             new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CELL = ITEMS.registerSimpleItem("sontaran_cell");
+    static {
+        ITEMS.registerSimpleBlockItem(EMITTER);
+    }
+
     public static final DeferredItem<DeferredSpawnEggItem> EGG = ITEMS.registerItem("sontaran_spawn_egg",
             p -> new DeferredSpawnEggItem(SONTARAN, 0x23282E, 0x9A6A4C, p));
 
@@ -76,6 +105,9 @@ public final class Sontarans {
     public static final Supplier<SoundEvent> DEATH = sound("death");
     public static final Supplier<SoundEvent> BATON_HIT = sound("baton");
     public static final Supplier<SoundEvent> BEAM = sound("beam");
+    public static final Supplier<SoundEvent> SPHERE_FALL = sound("sphere_fall");
+    public static final Supplier<SoundEvent> SPHERE_LAND = sound("sphere_land");
+    public static final Supplier<SoundEvent> SIGNAL = sound("signal");
 
     public static final ResourceKey<DamageType> BLASTER_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE,
             TardisRB.id("sontaran_blaster"));
@@ -97,6 +129,8 @@ public final class Sontarans {
 
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
+        BLOCKS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
         ITEMS.register(modBus);
         SOUNDS.register(modBus);
         TABS.register(modBus);
@@ -104,6 +138,8 @@ public final class Sontarans {
         Honour.register(modBus);
         SontaranData.register();
         Squads.register();
+        Campaign.register();
+        EmitterField.register();
         SontaranCommand.register();
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(SONTARAN.get(), Sontaran.attributes().build()));
     }

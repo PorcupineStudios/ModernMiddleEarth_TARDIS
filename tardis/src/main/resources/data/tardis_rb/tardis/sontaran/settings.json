@@ -67,6 +67,15 @@
     "numb_ticks": 30,
     "command_range": 32
   },
+  "sphere": {
+    "health": 90,
+    "fall_speed": 1.7,
+    "impact": 8,
+    "open_ticks": 60,
+    "report_ticks": 2400,
+    "bar_range": 64
+  },
+  "emitter_radius": 24,
   "barks": {
     "war_cry": 2,
     "leader_down": 2,

@@ -3,12 +3,17 @@ package com.porcupinestudios.tardisrb.creature.sontaran;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.Campaign;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.ScoutSphere;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +23,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * {@code /sontaran squad <size>} (a commander, a medic and a mixed rest), {@code spawn <rank> [loyal]},
- * {@code honour <player> [value]}. Permission 2.
+ * {@code honour <player> [value]}, {@code sphere} (one lands here), {@code campaign [start [stage] | stop]}. Permission 2.
  */
 final class SontaranCommand {
     private SontaranCommand() {}
@@ -32,6 +37,20 @@ final class SontaranCommand {
                         .suggests((c, b) -> SharedSuggestionProvider.suggestResource(SontaranData.ranks().keySet(), b))
                         .executes(c -> spawn(c, false))
                         .then(Commands.literal("loyal").executes(c -> spawn(c, true)))))
+                .then(Commands.literal("sphere").executes(c -> {
+                    ScoutSphere.drop(c.getSource().getLevel(), BlockPos.containing(c.getSource().getPosition()),
+                            List.of(TardisRB.id("commander"), TardisRB.id("trooper"), TardisRB.id("trooper"),
+                                    TardisRB.id("medic")));
+                    return 1;
+                }))
+                .then(Commands.literal("campaign").executes(SontaranCommand::campaign)
+                        .then(Commands.literal("start").executes(c -> start(c, 0))
+                                .then(Commands.argument("stage", IntegerArgumentType.integer(0))
+                                        .executes(c -> start(c, IntegerArgumentType.getInteger(c, "stage")))))
+                        .then(Commands.literal("stop").executes(c -> {
+                            Campaign.of(c.getSource().getLevel()).end(c.getSource().getLevel());
+                            return campaign(c);
+                        })))
                 .then(Commands.literal("honour").then(Commands.argument("player", EntityArgument.player())
                         .executes(c -> honour(c, EntityArgument.getPlayer(c, "player")))
                         .then(Commands.argument("value", IntegerArgumentType.integer()).executes(c -> {
@@ -64,6 +83,21 @@ final class SontaranCommand {
             made.setOwner(owner);
         }
         return 1;
+    }
+
+    /** Starts a stage. */
+    private static int start(CommandContext<CommandSourceStack> c, int stage) {
+        Campaign.of(c.getSource().getLevel()).begin(c.getSource().getLevel(), stage,
+                BlockPos.containing(c.getSource().getPosition()));
+        return campaign(c);
+    }
+
+    private static int campaign(CommandContext<CommandSourceStack> c) {
+        Campaign now = Campaign.of(c.getSource().getLevel());
+        c.getSource().sendSuccess(() -> now.running() ? Component.translatable("tardis_rb.sontaran.command.campaign",
+                now.stage(), now.landsIn(c.getSource().getLevel()) / 20)
+                : Component.translatable("tardis_rb.sontaran.command.peace"), false);
+        return now.stage() + 1;
     }
 
     private static int honour(CommandContext<CommandSourceStack> c, ServerPlayer p) {

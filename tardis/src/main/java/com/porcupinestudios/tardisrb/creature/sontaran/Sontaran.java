@@ -10,6 +10,7 @@ import com.porcupinestudios.tardisrb.creature.sontaran.ai.HeavyBodyControl;
 import com.porcupinestudios.tardisrb.creature.sontaran.ai.OwnerGoal;
 import com.porcupinestudios.tardisrb.creature.sontaran.ai.TendGoal;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.BatonItem;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.Campaign;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -97,6 +98,7 @@ public class Sontaran extends PathfinderMob implements Enemy {
     private int calmTicks = HELMET_TICKS;
     private int grenades;
     private boolean staying;
+    private boolean general;
 
     public Sontaran(EntityType<? extends Sontaran> type, Level level) {
         super(type, level);
@@ -287,6 +289,11 @@ public class Sontaran extends PathfinderMob implements Enemy {
     public void setStaying(boolean stay) {
         staying = stay;
         getNavigation().stop();
+    }
+
+    /** Marks it as the one the whole campaign hangs on. */
+    public void setGeneral(boolean general) {
+        this.general = general;
     }
 
     @Override
@@ -500,6 +507,9 @@ public class Sontaran extends PathfinderMob implements Enemy {
             if (source.getEntity() instanceof Player p && ownerId() == null && !isStunned()) {
                 rank().ifPresent(r -> Honour.add(p, r.honour()));
             }
+            if (general) {
+                Campaign.of((ServerLevel) level()).generalFallen((ServerLevel) level(), position());
+            }
             if (squad != null) {
                 squad.fallen(this);
             }
@@ -581,6 +591,9 @@ public class Sontaran extends PathfinderMob implements Enemy {
     public void beamAway() {
         if (level() instanceof ServerLevel level) {
             beam(level, position());
+            if (general) { // beaten in a duel: that ends the war too
+                Campaign.of(level).generalFallen(level, position());
+            }
         }
         discard();
     }
@@ -602,6 +615,7 @@ public class Sontaran extends PathfinderMob implements Enemy {
         tag.putInt("grenades", grenades);
         tag.putInt("stun", stunTicks);
         tag.putBoolean("staying", staying);
+        tag.putBoolean("general", general);
         if (ownerId() != null) {
             tag.putUUID("owner", ownerId());
         }
@@ -631,6 +645,7 @@ public class Sontaran extends PathfinderMob implements Enemy {
             grenades = tag.getInt("grenades");
             stun(tag.getInt("stun"));
             staying = tag.getBoolean("staying");
+            general = tag.getBoolean("general");
         }
     }
 

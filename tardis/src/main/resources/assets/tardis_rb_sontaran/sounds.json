@@ -57,5 +57,23 @@
   "sounds": [
    "tardis_rb_sontaran:beam1"
   ]
+ },
+ "sphere_fall": {
+  "subtitle": "subtitles.tardis_rb_sontaran.sphere_fall",
+  "sounds": [
+   "tardis_rb_sontaran:sphere_fall1"
+  ]
+ },
+ "sphere_land": {
+  "subtitle": "subtitles.tardis_rb_sontaran.sphere_land",
+  "sounds": [
+   "tardis_rb_sontaran:sphere_land1"
+  ]
+ },
+ "signal": {
+  "subtitle": "subtitles.tardis_rb_sontaran.signal",
+  "sounds": [
+   "tardis_rb_sontaran:signal1"
+  ]
  }
 }

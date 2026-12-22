@@ -135,11 +135,11 @@ def face_rects(b):
 
 # ---------------------------------------------------------------- paint
 LOOKS = {  # suit, plate, trim, skin, marks
-    "trooper": {"suit": (40, 45, 56), "plate": (92, 98, 108), "trim": (120, 126, 134), "skin": (150, 108, 78)},
-    "grenadier": {"suit": (46, 47, 44), "plate": (96, 94, 84), "trim": (142, 108, 62), "skin": (140, 98, 70)},
-    "medic": {"suit": (44, 52, 58), "plate": (118, 124, 126), "trim": (176, 180, 178), "skin": (160, 118, 90)},
-    "commander": {"suit": (32, 34, 46), "plate": (84, 88, 102), "trim": (178, 140, 66), "skin": (144, 98, 68)},
-    "general": {"suit": (30, 28, 32), "plate": (70, 68, 76), "trim": (206, 164, 78), "skin": (132, 92, 66)},
+    "trooper": {"suit": (40, 45, 56), "plate": (92, 98, 108), "trim": (120, 126, 134), "skin": (172, 128, 98)},
+    "grenadier": {"suit": (46, 47, 44), "plate": (96, 94, 84), "trim": (142, 108, 62), "skin": (160, 116, 90)},
+    "medic": {"suit": (44, 52, 58), "plate": (118, 124, 126), "trim": (176, 180, 178), "skin": (184, 142, 114)},
+    "commander": {"suit": (32, 34, 46), "plate": (84, 88, 102), "trim": (178, 140, 66), "skin": (164, 116, 88)},
+    "general": {"suit": (30, 28, 32), "plate": (70, 68, 76), "trim": (206, 164, 78), "skin": (150, 106, 84)},
 }
 
 
@@ -218,22 +218,29 @@ class Face:
 
 
 def skin(f, look):
-    """Brown, creased, pitted hide."""
+    """Leathery, mottled, pitted hide. Folds are drawn by the parts that have them, not all over (planks)."""
     f.c[:] = look["skin"]
-    f.grain(0.10, 5)
-    f.grain(0.07)
-    if f.name not in ("top", "bottom"):
-        for y in range(2, f.h, 3):                                       # sagging creases
-            wob = np.round(noise(f.rng, 1, f.w, 5)[0] * 1.4).astype(int)
-            for x in range(f.w):
-                yy = y + wob[x]
-                if 0 <= yy < f.h and f.rng.random() < 0.72:
-                    f.c[yy, x] *= 0.8
-                    if yy + 1 < f.h:
-                        f.c[yy + 1, x] *= 1.08
-    for _ in range(f.h * f.w // 28):                                     # pits and spots
-        f.c[f.rng.integers(0, f.h), f.rng.integers(0, f.w)] *= f.rng.choice([0.7, 0.8, 1.14])
-    f.c[..., 0] *= 1 + 0.06 * noise(f.rng, f.h, f.w, 6)                   # blood under it
+    f.grain(0.13, 6)
+    f.grain(0.08, 3)
+    f.grain(0.035)
+    f.c[..., 0] *= 1 + 0.07 * noise(f.rng, f.h, f.w, 5)                   # blood under it
+    f.c[..., 2] *= 1 + 0.07 * noise(f.rng, f.h, f.w, 4)
+    for _ in range(f.h * f.w // 22):                                     # pits, each with a lit lower lip
+        y, x = f.rng.integers(0, f.h), f.rng.integers(0, f.w)
+        f.c[y, x] *= 0.8
+        if y + 1 < f.h:
+            f.c[y + 1, x] *= 1.08
+
+
+def fold(f, y, x0, x1, bend=0):
+    """A soft crease across a face, sagging by bend in the middle."""
+    n = max(1, x1 - x0 - 1)
+    for x in range(max(0, x0), min(f.w, x1)):
+        yy = y + int(round(bend * 4 * (x - x0) / n * (1 - (x - x0) / n)))
+        if 0 <= yy < f.h:
+            f.c[yy, x] *= 0.76
+            if yy + 1 < f.h:
+                f.c[yy + 1, x] *= 1.1
 
 
 def paint_face(role, f, look):
@@ -362,7 +369,16 @@ def paint_face(role, f, look):
         skin(f, look)
         f.light(1.1, 0.8)
         dark = np.array(look["skin"], float) * 0.36
+        if role == "head" and f.name in ("west", "east"):
+            fold(f, 3, 3, f.w - 3, 1)
+        if role == "head" and back:
+            for y in (3, 6):
+                fold(f, y, 2, f.w - 2, 1)
+        if role == "scalp" and front:
+            fold(f, f.h - 2, 2, f.w - 2, -1)
         if role == "head" and front:
+            fold(f, 7, 1, 7, 1)
+            fold(f, 7, f.w - 7, f.w - 1, 1)
             for x0 in (3, f.w - 7):                                     # small, deep, close eyes
                 f.c[3:6, x0 - 1:x0 + 5] *= 0.62
                 f.c[4, x0:x0 + 4] = (206, 196, 170)
@@ -375,8 +391,7 @@ def paint_face(role, f, look):
             for x in (3, f.w - 4):
                 f.dot(m + 1, x, dark)
             f.c[m + 1, 5:f.w - 5] *= 1.15
-            for x in range(5, f.w - 4, 3):
-                f.c[m + 2:, x] *= 0.86
+            fold(f, m + 2, 7, f.w - 7, 1)
         if role == "nose":
             f.c *= 1.06
             if front:
@@ -447,6 +462,61 @@ def gear_sheet():
         y, x = i // 4 * 8, i % 4 * 8
         img[y:y + 8, x:x + 8, :3] = np.clip(f.c, 0, 255)
     return Image.fromarray(img)
+
+
+def sphere_sheet():
+    """The scout sphere's plates, 32 pixels each: plate, worn plate, hatch, cabin (SphereRenderer.Tile)."""
+    img = np.zeros((64, 64, 4), np.uint8)
+    img[..., 3] = 255
+    rng = np.random.default_rng(1974)
+    for i, base in enumerate(((128, 134, 142), (108, 108, 110), (92, 98, 110), (54, 44, 44))):
+        f = Face(rng, 32, 32, base, "north")
+        f.grain(0.07, 8)
+        f.grain(0.04, 3)
+        f.grain(0.03)
+        if i < 3:
+            d = np.minimum.reduce([np.arange(32)[:, None] + np.zeros((1, 32)), 31 - np.arange(32)[:, None] + np.zeros((1, 32)),
+                                   np.arange(32)[None, :] + np.zeros((32, 1)), 31 - np.arange(32)[None, :] + np.zeros((32, 1))])
+            f.mul(np.where(d < 1, 0.45, np.where(d < 5, 1.12, 0.84 + 0.02 * np.minimum(d, 14))))
+            f.mul(np.repeat(np.linspace(1.12, 0.86, 32)[:, None], 32, 1))
+            for y, x in ((3, 3), (3, 28), (28, 3), (28, 28)):
+                f.dot(y, x, np.array(base) * 1.5)
+                f.dot(y + 1, x, np.array(base) * 0.4)
+            for x in range(6, 26):                                      # soot run down from the lower lip
+                if rng.random() < 0.35:
+                    n = rng.integers(2, 9)
+                    f.c[26 - n:26, x] *= np.linspace(1, 0.72, n)[:, None]
+            f.scratches(5 if i else 3)
+        if i == 1:                                                      # re-entry scorch
+            f.mul(1 - 0.45 * np.clip(noise(rng, 32, 32, 9) + 0.25, 0, 1))
+        if i == 2:
+            for y in range(10, 23, 3):                                  # treads: the hatch is the ramp
+                f.seam(y=y, depth=0.55, lip=1.3)
+        if i == 3:
+            f.seam(x=15)
+            for y in range(4, 30, 5):
+                f.c[y, 3:29] *= 0.6
+            for y in range(6, 28, 5):
+                for x in range(5, 28, 4):
+                    f.c[y:y + 2, x:x + 2] = ((236, 96, 44), (240, 170, 70), (90, 60, 56), (170, 54, 34))[rng.integers(0, 4)]
+        y, x = i // 2 * 32, i % 2 * 32
+        img[y:y + 32, x:x + 32, :3] = np.clip(f.c, 0, 255)
+    return Image.fromarray(img)
+
+
+def emitter_model(on):
+    """The cordolaine emitter: three feet, a drum of coils, a fork with the crystal between its tines."""
+    glow = "glow" if on else "black"
+    e = element
+    return [
+        e((5, 1, 5), (11, 3, 11), "dark"), e((3, 0, 3), (6, 2, 6), "steel"), e((10, 0, 3), (13, 2, 6), "steel"),
+        e((6.5, 0, 10), (9.5, 2, 13), "steel"), e((5.5, 3, 5.5), (10.5, 8, 10.5), "ribs"),
+        e((5, 4, 5), (11, 4.75, 11), "gold"), e((5, 6.25, 5), (11, 7, 11), "gold"),
+        e((5, 8, 5), (11, 9, 11), "steel"), e((5, 9, 7), (6.25, 15, 9), "steel"), e((9.75, 9, 7), (11, 15, 9), "steel"),
+        e((7, 9.5, 7), (9, 13.5, 9), glow), e((7.4, 13.5, 7.4), (8.6, 14.5, 8.6), "gold"),
+        e((6.25, 10.5, 7.6), (7, 11.25, 8.4), "gold"), e((9, 10.5, 7.6), (9.75, 11.25, 8.4), "gold"),
+        e((6.5, 3.5, 5.2), (9.5, 7.5, 5.5), glow if on else "dark"),
+    ]
 
 
 def element(a, b, material, rot=None):
@@ -635,7 +705,31 @@ def sounds(rng):
                   "Sontaran falls"),
         "baton": ([crackle(rng)], "Swagger stick discharges"),
         "beam": ([beam(rng)], "Teleport hums"),
+        "sphere_fall": ([sphere_fall(rng)], "Something falls"),
+        "sphere_land": ([sphere_land(rng)], "Sphere lands"),
+        "signal": ([signal(rng)], "Sphere signals"),
     }
+
+
+def sphere_fall(rng):
+    t = t_of(1.0)
+    roar = band(rng.normal(0, 1, t.size), 260, 220) * 7 + band(rng.normal(0, 1, t.size), 1400, 500) * 2
+    return (roar + np.sin(2 * np.pi * np.cumsum(900 - 380 * t) / RATE) * 0.6) * np.minimum(1, t / 0.1) * np.minimum(
+        1, (1 - t) / 0.15)
+
+
+def sphere_land(rng):
+    t = t_of(1.6)
+    boom = np.sin(2 * np.pi * np.cumsum(28 + 90 * np.exp(-t * 9)) / RATE) * np.exp(-t * 3.2) * 2
+    dirt = band(rng.normal(0, 1, t.size), 500, 600) * np.exp(-t * 6) * 6
+    ring = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, d in ((173, 3), (281, 4), (467, 6))) * 0.35
+    return np.tanh(boom + dirt + ring)
+
+
+def signal(rng):
+    t = t_of(1.1)
+    gate = (np.floor(t * 14) % 3 != 2) * np.minimum(1, (1.1 - t) / 0.2)
+    return np.sin(2 * np.pi * np.where(np.floor(t * 7) % 2 == 0, 740, 988) * t) * smooth(gate, 200) * np.exp(-t * 1.5)
 
 
 def write_ogg(sig, path):
@@ -680,6 +774,12 @@ def main():
     for name, (elements, disp) in gear_models().items():
         save_json({"textures": {"0": NS + ":item/sontaran_gear", "particle": NS + ":item/sontaran_gear"},
                    "elements": elements, "display": disp}, NS, "models", "item", name + ".json")
+    save_png(sphere_sheet(), NS, "textures", "entity", "sontaran", "sphere.png")
+    for name, on in (("cordolaine_emitter", True), ("cordolaine_emitter_off", False)):
+        save_json({"parent": "minecraft:block/block", "textures": {"0": NS + ":item/sontaran_gear",
+                   "particle": NS + ":item/sontaran_gear"}, "elements": emitter_model(on)}, NS, "models", "block",
+                  name + ".json")
+    save_json({"parent": NS + ":block/cordolaine_emitter"}, NS, "models", "item", "cordolaine_emitter.json")
     save_json({"parent": "minecraft:item/template_spawn_egg"}, NS, "models", "item", "sontaran_spawn_egg.json")
     if "--no-sounds" in sys.argv:
         return

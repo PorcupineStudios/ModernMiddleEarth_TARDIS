@@ -1,0 +1,119 @@
+{
+  "enabled": true,
+  "dimensions": [
+    "minecraft:overworld",
+    "lotr_port:middle_earth"
+  ],
+  "first_day": 7,
+  "nightly_chance": 0.07,
+  "rest_days": 12,
+  "near": 35,
+  "far": 70,
+  "stages": [
+    {
+      "name": "scout",
+      "delay": 200,
+      "report": 3600,
+      "spheres": [
+        [
+          "tardis_rb:commander",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper"
+        ]
+      ]
+    },
+    {
+      "name": "vanguard",
+      "delay": 24000,
+      "report": 4800,
+      "spheres": [
+        [
+          "tardis_rb:commander",
+          "tardis_rb:medic",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:grenadier"
+        ],
+        [
+          "tardis_rb:commander",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper"
+        ]
+      ],
+      "emitter": true
+    },
+    {
+      "name": "assault",
+      "delay": 24000,
+      "report": 6000,
+      "spheres": [
+        [
+          "tardis_rb:commander",
+          "tardis_rb:medic",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:grenadier"
+        ],
+        [
+          "tardis_rb:commander",
+          "tardis_rb:medic",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:grenadier"
+        ]
+      ],
+      "beamed": [
+        [
+          "tardis_rb:commander",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:grenadier"
+        ]
+      ],
+      "emitter": true
+    },
+    {
+      "name": "general",
+      "delay": 24000,
+      "report": 0,
+      "spheres": [
+        [
+          "tardis_rb:general",
+          "tardis_rb:medic",
+          "tardis_rb:medic",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:grenadier",
+          "tardis_rb:grenadier"
+        ],
+        [
+          "tardis_rb:commander",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:medic"
+        ]
+      ],
+      "beamed": [
+        [
+          "tardis_rb:commander",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:grenadier"
+        ],
+        [
+          "tardis_rb:commander",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:trooper",
+          "tardis_rb:grenadier"
+        ]
+      ],
+      "emitter": true
+    }
+  ]
+}

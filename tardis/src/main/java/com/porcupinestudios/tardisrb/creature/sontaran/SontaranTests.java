@@ -3,6 +3,10 @@ package com.porcupinestudios.tardisrb.creature.sontaran;
 import com.porcupinestudios.ringbearer.api.gametest.TestArea;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.BlasterItem;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.Campaign;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.EmitterBlockEntity;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.EmitterField;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.ScoutSphere;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -281,5 +285,73 @@ public final class SontaranTests {
         helper.assertValueEqual(gun.get(Sontarans.CHARGE.get()).left(), full - 1, "one shot fired");
         helper.assertValueEqual(p.getInventory().countItem(Sontarans.CELL.get()), 1, "one cell used");
         helper.succeed();
+    }
+
+    /** A sphere lands, opens, lets its crew out and calls; broken, it goes quiet and gives up its stores. */
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 600)
+    public static void aSphereLandsAndCanBeSilenced(GameTestHelper helper) {
+        TestArea.whenLoaded(helper, new BlockPos(-8, 0, -8), new BlockPos(8, 0, 8), 1, () -> {
+            floor(helper, 8);
+            ScoutSphere sphere = ScoutSphere.drop(helper.getLevel(), helper.absolutePos(new BlockPos(0, 2, 0)),
+                    List.of(TardisRB.id("commander"), TardisRB.id("trooper")));
+            helper.succeedWhen(() -> {
+                helper.assertTrue(sphere.state() == ScoutSphere.State.CALLING, "calling, not " + sphere.state() + " at "
+                        + sphere.position());
+                var crew = helper.getLevel().getEntitiesOfClass(Sontaran.class, sphere.getBoundingBox().inflate(16),
+                        s -> s.squadId().equals(sphere.squadId()));
+                helper.assertValueEqual(crew.size(), 2, "crew");
+                crew.forEach(Sontaran::discard);
+                Player p = player(helper, 0, 3);
+                sphere.hurt(sphere.damageSources().playerAttack(p), 1000);
+                helper.assertValueEqual(sphere.state(), ScoutSphere.State.WRECK, "wrecked");
+                sphere.discard();
+            });
+        });
+    }
+
+    /** Only a report that gets out brings the next stage; silence ends it. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void theCampaignFollowsTheReports(GameTestHelper helper) {
+        var stages = SontaranData.campaign().stages();
+        helper.assertTrue(stages.size() >= 2, "stages");
+        for (var stage : stages) {
+            helper.assertFalse(stage.spheres().isEmpty(), stage.name() + " lands nothing");
+            java.util.stream.Stream.concat(stage.spheres().stream(), stage.beamed().stream()).flatMap(List::stream)
+                    .forEach(r -> helper.assertTrue(SontaranData.rank(r).isPresent(), stage.name() + ": no rank " + r));
+        }
+        helper.assertValueEqual(stages.getLast().report(), 0, "the last stage sends no report");
+        Campaign c = new Campaign();
+        c.begin(helper.getLevel(), 0, helper.absolutePos(BlockPos.ZERO));
+        c.landedForTest(2);
+        c.silenced(helper.getLevel());
+        helper.assertTrue(c.running(), "one of two still calls");
+        c.reported(helper.getLevel());
+        helper.assertValueEqual(c.stage(), 1, "a report brings the next stage");
+        c.landedForTest(1);
+        c.silenced(helper.getLevel());
+        helper.assertFalse(c.running(), "silence ends it");
+        helper.succeed();
+    }
+
+    /** The emitter jams other people's bows, spares its owner, and a redstone signal turns it off. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void theEmitterJamsBows(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 2, 1);
+        helper.setBlock(at, Sontarans.EMITTER.get());
+        helper.runAfterDelay(3, () -> { // a block entity reports in on the tick after it is placed
+            EmitterBlockEntity be = helper.getBlockEntity(at);
+            Player p = player(helper, 2.5, 2.5);
+            helper.assertTrue(EmitterField.jammed(helper.getLevel(), p), "jammed");
+            be.setOwner(p.getUUID());
+            helper.assertFalse(EmitterField.jammed(helper.getLevel(), p), "its owner is spared");
+            be.setOwner(null);
+            helper.setBlock(at.above(), Blocks.REDSTONE_BLOCK);
+            helper.assertFalse(EmitterField.jammed(helper.getLevel(), p), "off with a redstone signal");
+            helper.setBlock(at.above(), Blocks.AIR);
+            helper.assertTrue(EmitterField.jammed(helper.getLevel(), p), "on again");
+            helper.setBlock(at, Blocks.AIR);
+            helper.assertFalse(EmitterField.jammed(helper.getLevel(), p), "gone");
+            helper.succeed();
+        });
     }
 }

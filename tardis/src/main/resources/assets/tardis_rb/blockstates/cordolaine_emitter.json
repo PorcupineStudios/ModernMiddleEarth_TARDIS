@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "tardis_rb:block/cordolaine_emitter"
+    },
+    "lit=false": {
+      "model": "tardis_rb:block/cordolaine_emitter_off"
+    }
+  }
+}

@@ -5,6 +5,7 @@ import com.mojang.serialization.JsonOps;
 import com.porcupinestudios.ringbearer.api.data.CodecJsonLoader;
 import com.porcupinestudios.ringbearer.api.data.MergedJsonLoader;
 import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.creature.sontaran.war.CampaignPlan;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +22,7 @@ public final class SontaranData {
 
     private static final CodecJsonLoader<Rank> RANKS = new CodecJsonLoader<>(FOLDER + "/rank", Rank.CODEC);
     private static volatile SontaranSettings settings;
+    private static volatile CampaignPlan campaign;
 
     private SontaranData() {}
 
@@ -28,12 +30,26 @@ public final class SontaranData {
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> {
             e.addListener(RANKS);
             e.addListener(new MergedJsonLoader(FOLDER, "settings", SontaranData::readSettings));
+            e.addListener(new MergedJsonLoader(FOLDER, "campaign", SontaranData::readCampaign));
         });
     }
 
     private static void readSettings(JsonObject json) {
         SontaranSettings.CODEC.parse(JsonOps.INSTANCE, json).ifSuccess(s -> settings = s)
                 .ifError(e -> TardisRB.LOG.error("[{}] settings: {}", FOLDER, e.message()));
+    }
+
+    private static void readCampaign(JsonObject json) {
+        CampaignPlan.CODEC.parse(JsonOps.INSTANCE, json).ifSuccess(c -> campaign = c)
+                .ifError(e -> TardisRB.LOG.error("[{}] campaign: {}", FOLDER, e.message()));
+    }
+
+    public static CampaignPlan campaign() {
+        CampaignPlan c = campaign;
+        if (c == null) {
+            throw new IllegalStateException("Sontaran campaign asked for before the world's data loaded");
+        }
+        return c;
     }
 
     /** The settings. Server side only: they are loaded with the world's data, before anything ticks. */
