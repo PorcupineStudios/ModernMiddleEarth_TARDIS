@@ -14,6 +14,8 @@ referenced from common code.
 | `exposure` | Wind exposure, roofs, rooms and underground, for every world | `exposure.md` |
 | `world` | Which world is which, the start world, spawns | `docs/plans/world-structure.md` |
 | `map` | The map key's network side (the ink map is coming: open PR "ink map, first slice") | root `CLAUDE.md` |
+| `race` | Player races (size, body, skins, attributes), disguises, discovered races | `races.md` |
+| `scry` | Seeing far places: gazes, visions, battles of wills | `scrying.md` |
 | `rig`, `navigation` | Big creatures: rigs and large navigation | `rigs.md`, `large-navigation.md` |
 | `variant` | Mob variants and runtime skins | `mob-variants.md` |
 | `condition` | One registry of condition types (unlocks, quests, story, research) | root `CLAUDE.md` |
@@ -23,7 +25,8 @@ referenced from common code.
 | `mixin` | The API's mixins (weather, recorder, variants, respawn) | |
 
 ## Moving a system into the API
-When something built for one mod turns out to be universal (the weather on 2026-12-10, exposure on 2026-12-18):
+When something built for one mod turns out to be universal (the weather on 2026-12-10, exposure on 2026-12-18, races and
+scrying on 2026-12-22):
 1. Give it a package named for what it is (`exposure`, not `survival`), and a how-to in `api/docs/<system>.md`; add
    it to the table above and to the root `CLAUDE.md`'s list.
 2. Leave the mod-specific part in the mod and give the API a hook for it, set by the mod at start-up: a provider

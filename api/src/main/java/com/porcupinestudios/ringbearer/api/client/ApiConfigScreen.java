@@ -24,6 +24,9 @@ public final class ApiConfigScreen {
                 "ringbearer_api-weather-client.toml");
         WindPush.register(modBus);
         com.porcupinestudios.ringbearer.api.client.rig.RigRenderer.init();
+        // players drawn as their race or disguise (race/Races), and the scrying screen (scry/Scrying)
+        com.porcupinestudios.ringbearer.api.client.race.RaceRenderer.register(modBus, container);
+        com.porcupinestudios.ringbearer.api.client.scry.ScryScreen.register();
         // the world's depth, kept for drawing over a shader pack's frame only where the sky shows (client/SkyMask)
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,
                 net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, SkyMask::afterLevel);

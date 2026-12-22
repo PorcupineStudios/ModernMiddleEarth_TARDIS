@@ -30,9 +30,9 @@ public final class LotrClientGame {
         }
         while (LotrClient.RACE_ADMIN_KEY.consumeClick()) {
             if (mc.player != null && mc.screen == null
-                    && mc.player.hasPermissions(com.porcupinestudios.lotrport.player.Races.ADMIN_LEVEL)) {
+                    && mc.player.hasPermissions(com.porcupinestudios.lotrport.player.LotrRaces.ADMIN_LEVEL)) {
                 com.porcupinestudios.lotrport.client.ui.UiScreen.request(new com.porcupinestudios.lotrport.ui.View.Target(
-                        com.porcupinestudios.lotrport.player.Races.ADMIN_VIEW, "", "players"));
+                        com.porcupinestudios.lotrport.player.LotrRaces.ADMIN_VIEW, "", "players"));
             }
         }
         while (LotrClient.MENU_KEY.consumeClick()) {

@@ -101,14 +101,18 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   **read `api/docs/rigs.md`** before touching `rig/`, `RiggedNpc` or `data/<ns>/rig/`.
 
 ## Player races
-- Races are `data/<ns>/player_race/<id>.json` (`player/Races.Def`: scale, attributes, `model` = an `NpcModels` body,
-  `skin`, `own_skin`, `hunger`, `max_height`, `female_skin`, `temperature`...), picked on first entering Middle-earth; admins tune them (`RaceTunes`). `client/RacePlayers`
+- **Moved to the shared API on 2026-12-22: read `api/docs/races.md`.** There: `race/Races`, `Race`, `RaceTunes`, the drawing
+  (`client/race/RaceRenderer`, `RaceSkins`, `RaceSkinRemap`) and the crouch and hunger mixins. Here: `player/LotrRaces`
+  (picker, admin screen, `/lotr_race`, factions, alignment, home, settlers), `player/RaceClimate`, and the bodies
+  (`client/NpcModels`, registered in `LotrClient.layers`). Below, `race_skin/` is `ringbearer/race_skin/`.
+- Races are `data/<ns>/ringbearer/races/<id>.json` (`Race`: scale, attributes, `model` = an `NpcModels` body,
+  `skin`, `own_skin`, `hunger`, `max_height`, `female_skin`, `temperature`...), picked on first entering Middle-earth; admins tune them (`RaceTunes`). `RaceRenderer`
   draws race players on the LOTR body. With `own_skin` (default true; every race since 2026-11-26) the player's own
-  skin is converted to that body by `client/RaceSkins` (read back from the GPU, cached per skin and body) using
-  `client/RaceSkinRemap` (pure Java, unit tested): trouser/jacket/sleeve layers flattened, hair from the hat (hangs
+  skin is converted to that body by `RaceSkins` (read back from the GPU, cached per skin and body) using
+  `RaceSkinRemap` (pure Java, unit tested): trouser/jacket/sleeve layers flattened, hair from the hat (hangs
   down the sides and back), hobbit feet from the leg bottom, elf ears from the head side, goblin ears and nose in the
   face's colour (see Goblins). Per-body rules:
-  `assets/<ns>/race_skin/<kind>.json` (`hang`, `ear_y`, `ears`, `orcish`). The race `skin` is the fallback (skin not
+  `assets/<ns>/ringbearer/race_skin/<body>.json` (`hair_rows`, `feet`, `goblin`, `hang`, `ear_y`, `ears`, `orcish`). The race `skin` is the fallback (skin not
   loaded, not 64x64), so it must be in the body's 64x64 layout.
 - Orcs and Uruks (2026-11-26, Aaron: a skin converter that still makes a player look orcish): bodies `orc` (a stoop,
   arms a little long, legs a little short) and `uruk` (broad, thick-limbed, upright) are `client/ShapedModel` shapes
@@ -120,15 +124,15 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   Uruks: dark brown, amber eyes, the hand. Pixels are ABGR (NativeImage's order). Fallback skins: LOTR's orc and Uruk
   skins padded to 64x64 by `converter/orc_player_skins.py` (`textures/entity/orc/player/`). `converter/body_preview.py`
   draws any of these bodies; JUnit `RaceSkinRemapTest`, GameTest `RaceTests.ownSkinIsSyncedPerRace`.
-  Armour: feet hide under boots and ears under helmets (`NpcModels.fitArmor`, NPCs too). Client config
+  Armour: feet hide under boots and ears under helmets (`NpcModels.fitArmor`, NPCs too). API client config
   `race.ownSkins` turns the conversion off.
 - Race tweaks (2026-12-01):
   - Spawn: choosing a first race no longer sends the player to the race's `spawn` waypoint or sets their respawn
-    there (they keep the starting alignment). The code stays in `Races.start`, behind COMMON config
+    there (they keep the starting alignment). The code stays in `LotrRaces.start`, behind COMMON config
     `race.spawnAtHome` (default false).
   - Height: `max_height` (blocks) caps the standing hitbox; elves (scale 1.05, 1.89 blocks) have 1.8, a Man's, so
     they fit under every two-block ceiling a Man does (carpet, paths, snow layers); their eyes stay at the elf
-    height (`RaceCrouchMixin`, synced in the `Races.Skin` payload). `client/RacePlayers` now draws race players at
+    height (`RaceCrouchMixin`, synced in the `RaceLook` payload). `RaceRenderer` now draws race players at
     vanilla's 15/16 player size: they were drawn at a mob's full size, 1/16 taller than their hitbox, so an elf's
     head went through a ceiling two blocks up.
   - Uruk and orc reskin on any skin (`RaceSkinRemap.orcish`): the skin tone is the face's commonest colour family
@@ -144,13 +148,13 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
     else the face's top row, whichever isn't skin-coloured; else `colour`), as LOTR's dwarf skins have one. Women
     have none (`female: false`; set true for Tolkien's bearded dwarf-women).
   - Gender: the picker's race page (click a race) has Man and Woman; saved as attachment `race_female` (kept on
-    death), synced in `Races.Skin`, set by ops with `/lotr_race gender <player> male|female` or on the admin player
+    death), synced in `RaceLook`, set by ops with `/lotr_race gender <player> male|female` or on the admin player
     page. Women show LOTR's chest box (6 x 3 x 2 at (24, 0), a child of the body on every race body, hidden under a
     chestplate: `NpcModels.fitArmor(model, entity, female)`), its texture taken from the shirt when converting their
     own skin, and fall back to the race's `female_skin` (LOTR's `*_female/0.png` for Men, hobbits, dwarves, elves,
     listed in `lotr_port_legacy_extra.tsv`; orcs, Uruks and goblins have none and use `skin`). NPCs stay male.
   - Race variables: `hunger` is now set per race (hobbits 1.25, orcs 1.15, Uruks 1.1, dwarves 0.9, elves 0.75), and
-    `temperature` (`Races.Climate`: `comfort_min`, `comfort_max`, `insulation`, `heat_tolerance`, `exhaustion`,
+    `temperature` (`race/Climate`: `comfort_min`, `comfort_max`, `insulation`, `heat_tolerance`, `exhaustion`,
     `frost_from`, `weakness_from`, degrees C) is felt in Middle-earth by `player/RaceClimate`: once a second the
     weather's air temperature (the biome's, 20 x base - 2, when not simulated), towards 15 C under a roof
     (`race.shelter`), plus the nearest lit block in `lotr_port:warms_players` (`race.fireWarmth` fading over

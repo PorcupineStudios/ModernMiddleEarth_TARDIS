@@ -1,7 +1,7 @@
 # The goblins (lotr_port:goblins) for the "UI screenshots" workflow: goblin warriors, archers and the Great Goblin on
 # the goblin body (rolled gear, standing still), then the player made a goblin (/lotr_race set) in their own skin
 # converted to the goblin body, seen from the front and from behind, then made an orc and an Uruk (their own skin made
-# orcish: race_skin/orc.json, uruk.json). On a stone platform high over the Shire spawn, at noon. The race picker
+# orcish: ringbearer/race_skin/orc.json, uruk.json). On a stone platform high over the Shire spawn, at noon. The race picker
 # opens on first entering Middle-earth, so the screen is closed before every shot.
 wait 200
 /gamerule doMobSpawning false

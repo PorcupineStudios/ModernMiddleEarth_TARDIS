@@ -148,7 +148,7 @@ public final class BodyTemperature {
         double cold = 0;
         double hot = 0;
         double rain = 0;
-        var race = com.porcupinestudios.lotrport.player.Races.of(p);
+        var race = com.porcupinestudios.ringbearer.api.race.Races.of(p);
         JsonObject races = GsonHelper.getAsJsonObject(insulation, "races", new JsonObject());
         if (race.isPresent() && races.has(race.get().getPath())) {
             JsonObject r = races.getAsJsonObject(race.get().getPath());

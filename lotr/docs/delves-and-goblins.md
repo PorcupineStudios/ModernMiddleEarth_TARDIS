@@ -36,7 +36,7 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   `converter/goblin_skins.py` (`textures/entity/goblin/`: 8 warriors, 4 hooded archers, the crowned Great Goblin (unused now);
   colours matched to Goblin Town's blocks), orc name bank and speech. Goblin Town's spawns and the Front Porch's
   ambush are goblins. `converter/body_preview.py` draws a skin on the goblin body (or the humanoid) outside the game.
-- Player race `goblin` (`player_race/goblin.json`: scale 0.8, a little faster, 2 less health, home Goblin Town,
+- Player race `goblin` (`ringbearer/races/goblin.json`: scale 0.8, a little faster, 2 less health, home Goblin Town,
   `own_skin`): the player's own skin is converted to the goblin body (`RaceSkinRemap` goblin rules: head, body, limbs
   as they are, flattened second layers, the vanilla hat kept, ears and nose painted in the face's median-brightness
   colour with a darker ear hollow). `/lotr_race set <player> <race>` (op 2) sets a race without the picker.

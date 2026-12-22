@@ -6,7 +6,6 @@ import java.util.Optional;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -21,7 +20,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
  * The LOTR shield a player wears, on their back (LOTRRenderShield): further out over a chestplate, and not while they
- * hold a real shield (that one draws in their hand, with its own stamped design if it has one).
+ * hold a real shield (that one draws in their hand, with its own stamped design if it has one). Race bodies get the
+ * layer from {@code LotrClient} (the API's {@code RaceBodies}).
  */
 @EventBusSubscriber(modid = LotrPort.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class ShieldLayer<M extends HumanoidModel<AbstractClientPlayer>> extends RenderLayer<AbstractClientPlayer, M> {
@@ -40,12 +40,6 @@ public class ShieldLayer<M extends HumanoidModel<AbstractClientPlayer>> extends 
                 renderer.addLayer(new ShieldLayer<>(renderer));
             }
         }
-    }
-
-    /** Adds the layer to another player renderer (the race bodies, {@link RacePlayers}). */
-    public static <M extends HumanoidModel<AbstractClientPlayer>> void addTo(
-            LivingEntityRenderer<AbstractClientPlayer, M> renderer) {
-        renderer.addLayer(new ShieldLayer<>(renderer));
     }
 
     @Override
