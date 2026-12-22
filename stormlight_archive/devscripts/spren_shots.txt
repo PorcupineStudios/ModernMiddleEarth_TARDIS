@@ -13,7 +13,7 @@ wait 200
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:honorspren 0.0 140 5 {NoAI:1b,Rotation:[180f,0f],Look:2}
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:highspren -1.5 140 5 {NoAI:1b,Rotation:[180f,0f],Look:0}
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:highspren -3.0 140 5 {NoAI:1b,Rotation:[180f,0f],Look:1}
-/execute in stormlight_archive:shadesmar run tp @s 0 140 0.6 0 2
+/execute in stormlight_archive:shadesmar run tp @s 0 140 1.9 0 2
 wait 120
 shot spren_shadesmar_1
 /kill @e[type=#stormlight_archive:radiant_spren]
@@ -22,7 +22,7 @@ wait 5
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:ashspren 0.75 140 5 {NoAI:1b,Rotation:[180f,0f],Look:1}
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:cultivationspren -0.75 140 5 {NoAI:1b,Rotation:[180f,0f],Look:0}
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:cultivationspren -2.25 140 5 {NoAI:1b,Rotation:[180f,0f],Look:1}
-/execute in stormlight_archive:shadesmar run tp @s 0 140 0.6 0 2
+/execute in stormlight_archive:shadesmar run tp @s 0 140 1.9 0 2
 wait 120
 shot spren_shadesmar_2
 /kill @e[type=#stormlight_archive:radiant_spren]
@@ -31,7 +31,7 @@ wait 5
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:mistspren 0.75 140 5 {NoAI:1b,Rotation:[180f,0f],Look:1}
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:cryptic -0.75 140 5 {NoAI:1b,Rotation:[180f,0f],Look:0}
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:cryptic -2.25 140 5 {NoAI:1b,Rotation:[180f,0f],Look:1}
-/execute in stormlight_archive:shadesmar run tp @s 0 140 0.6 0 2
+/execute in stormlight_archive:shadesmar run tp @s 0 140 1.9 0 2
 wait 120
 shot spren_shadesmar_3
 /kill @e[type=#stormlight_archive:radiant_spren]
@@ -40,7 +40,7 @@ wait 5
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:inkspren 0.75 140 5 {NoAI:1b,Rotation:[180f,0f],Look:1}
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:reacher -0.75 140 5 {NoAI:1b,Rotation:[180f,0f],Look:0}
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:reacher -2.25 140 5 {NoAI:1b,Rotation:[180f,0f],Look:1}
-/execute in stormlight_archive:shadesmar run tp @s 0 140 0.6 0 2
+/execute in stormlight_archive:shadesmar run tp @s 0 140 1.9 0 2
 wait 120
 shot spren_shadesmar_4
 /kill @e[type=#stormlight_archive:radiant_spren]
@@ -48,7 +48,7 @@ wait 5
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:peakspren 1.5 140 5 {NoAI:1b,Rotation:[180f,0f],Look:0}
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:peakspren 0.0 140 5 {NoAI:1b,Rotation:[180f,0f],Look:1}
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:peakspren -1.5 140 5 {NoAI:1b,Rotation:[180f,0f],Look:2}
-/execute in stormlight_archive:shadesmar run tp @s 0 140 0.6 0 2
+/execute in stormlight_archive:shadesmar run tp @s 0 140 1.9 0 2
 wait 120
 shot spren_shadesmar_5
 /kill @e[type=#stormlight_archive:radiant_spren]
@@ -62,7 +62,7 @@ wait 5
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:inkspren -2.6 140 6 {NoAI:1b,Rotation:[180f,0f],Look:0,Deadeye:1b}
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:reacher -3.9 140 6 {NoAI:1b,Rotation:[180f,0f],Look:0,Deadeye:1b}
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:peakspren -5.2 140 6 {NoAI:1b,Rotation:[180f,0f],Look:0,Deadeye:1b}
-/execute in stormlight_archive:shadesmar run tp @s 0 140.2 -0.5 0 4
+/execute in stormlight_archive:shadesmar run tp @s 0 140.1 0.8 0 4
 wait 100
 shot spren_deadeyes
 /kill @e[type=#stormlight_archive:radiant_spren]
@@ -75,7 +75,7 @@ wait 300
 /execute in stormlight_archive:roshar run summon stormlight_archive:honorspren 1.2 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
 /execute in stormlight_archive:roshar run summon stormlight_archive:highspren 0.0 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
 /execute in stormlight_archive:roshar run summon stormlight_archive:ashspren -1.2 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
-/execute in stormlight_archive:roshar run tp @s 0 199.6 0.2 0 28
+/execute in stormlight_archive:roshar run tp @s 0 199.5 0.9 0 36
 wait 140
 shot spren_roshar_1
 /time set 18000
@@ -87,7 +87,7 @@ wait 5
 /execute in stormlight_archive:roshar run summon stormlight_archive:cultivationspren 1.2 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
 /execute in stormlight_archive:roshar run summon stormlight_archive:mistspren 0.0 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
 /execute in stormlight_archive:roshar run summon stormlight_archive:cryptic -1.2 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
-/execute in stormlight_archive:roshar run tp @s 0 199.6 0.2 0 28
+/execute in stormlight_archive:roshar run tp @s 0 199.5 0.9 0 36
 wait 140
 shot spren_roshar_2
 /time set 18000
@@ -99,7 +99,7 @@ wait 5
 /execute in stormlight_archive:roshar run summon stormlight_archive:inkspren 1.2 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
 /execute in stormlight_archive:roshar run summon stormlight_archive:reacher 0.0 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
 /execute in stormlight_archive:roshar run summon stormlight_archive:peakspren -1.2 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
-/execute in stormlight_archive:roshar run tp @s 0 199.6 0.2 0 28
+/execute in stormlight_archive:roshar run tp @s 0 199.5 0.9 0 36
 wait 140
 shot spren_roshar_3
 /time set 18000

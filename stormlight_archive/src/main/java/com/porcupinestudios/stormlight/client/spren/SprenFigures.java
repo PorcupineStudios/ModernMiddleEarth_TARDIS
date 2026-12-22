@@ -124,24 +124,29 @@ final class SprenFigures {
     /** A Cryptic's head in Shadesmar: the same pattern in the round, its planes crossing. In the head's pose, blocks. */
     static void symbol(RadiantSpren spren, float age, PoseStack pose, MultiBufferSource buffers) {
         VertexConsumer to = buffers.getBuffer(GLOW);
-        double r = 0.36;
+        double r = 0.42;
         for (int plane = 0; plane < 3; plane++) {
             pose.pushPose();
-            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(plane * 60 + (spren.isDeadeye() ? 0 : age * 0.6f)));
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(plane * 60 + (plane == 0 || spren.isDeadeye() ? 0 : age * 0.8f)));
             pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(plane * 25));
             PoseStack.Pose at = pose.last();
             double t = age / 20.0;
-            double size = plane == 0 ? r : r * 0.86;
+            double size = plane == 0 ? r : r * 0.8;
+            boolean whole = plane == 0; // the one that faces you; the others are only its great lines, crossing it
             for (int pass = 0; pass < 2; pass++) {
                 boolean halo = pass == 0;
-                SprenShapes.Lines lines = (x0, y0, x1, y1, w, s) -> {
+                SprenShapes.Lines lines = (x0, y0, x1, y1, w, full) -> {
+                    if (!whole && w < 0.85) {
+                        return;
+                    }
+                    double s = whole ? full : full * 0.5;
                     // bent out of its plane, differently as it turns
-                    Vec3 a = new Vec3(x0 * size, y0 * size, Math.sin(x0 * 4 + t) * Math.cos(y0 * 4) * 0.07);
-                    Vec3 b = new Vec3(x1 * size, y1 * size, Math.sin(x1 * 4 + t) * Math.cos(y1 * 4) * 0.07);
+                    Vec3 a = new Vec3(x0 * size, y0 * size, Math.sin(x0 * 4 + t) * Math.cos(y0 * 4) * 0.03);
+                    Vec3 b = new Vec3(x1 * size, y1 * size, Math.sin(x1 * 4 + t) * Math.cos(y1 * 4) * 0.03);
                     double l = Math.max(1e-6, Math.hypot(x1 - x0, y1 - y0));
                     Vec3 side = new Vec3(-(y1 - y0) / l, (x1 - x0) / l, 0);
-                    double wide = (halo ? 0.011 : 0.0045) * w;
-                    stroke(at, to, a, b, side, wide, wide, halo ? argb(0.4 * s, 0x2A2640)
+                    double wide = (halo ? 0.017 : 0.0085) * w;
+                    stroke(at, to, a, b, side, wide, wide, halo ? argb(0.55 * s, 0x3A3458)
                             : argb(s, spren.isDeadeye() ? 0x77737F : 0xC9C2EE), LightTexture.FULL_BRIGHT);
                 };
                 if (spren.isDeadeye()) {
@@ -158,12 +163,13 @@ final class SprenFigures {
     static void cracks(RadiantSpren spren, SprenTrail trail, float age, Vec3 here, PoseStack.Pose pose, MultiBufferSource buffers) {
         Plane p = Plane.under(spren, trail);
         VertexConsumer to = buffers.getBuffer(GLOW);
-        double cycle = age / 70.0;
-        long turn = (long) Math.floor(cycle);
-        double f = cycle - turn;
-        double grown = Math.min(1, f * 1.7);
-        double fade = f > 0.75 ? 1 - (f - 0.75) * 4 : 1;
-        crack(p, spren.getId() * 7L + turn, grown, fade, 0.75, pose, to);
+        for (int half = 0; half < 2; half++) { // a new one grows as the last closes, so it is never gone
+            double cycle = age / 90.0 + half * 0.5;
+            long turn = (long) Math.floor(cycle);
+            double f = cycle - turn;
+            double fade = f > 0.6 ? 1 - (f - 0.6) * 2.5 : 1;
+            crack(p, spren.getId() * 7L + turn * 2 + half, Math.min(1, 0.1 + f * 1.5), fade, 0.75, pose, to);
+        }
         // where it has just been
         Vec3 last = null;
         for (SprenTrail.Mark m : trail.marks()) {
@@ -233,15 +239,15 @@ final class SprenFigures {
             for (int k = 0; k <= n * up; k++) {
                 double f = k / (double) n;
                 double a = f * 9 + s * Math.PI * 2 / 3 + Math.sin(age * 0.03) * 0.3;
-                double r = 0.16 * (1 - f * 0.55);
+                double r = 0.19 * (1 - f * 0.45);
                 Vec3 at = new Vec3(Math.cos(a) * r, f * 0.42, Math.sin(a) * r);
                 if (last != null) {
-                    stroke(pose, solid, last, at, across(last, at, eye), 0.028, 0.026, argb(1, s == 1 ? 0x6AAA4C : 0x4E8A36), light);
-                    if (k % 5 == s) {
+                    stroke(pose, solid, last, at, across(last, at, eye), 0.017, 0.014, argb(1, s == 1 ? 0x6AAA4C : 0x4E8A36), light);
+                    if (k % 7 == s) {
                         leaf(pose, solid, at, k * 7 + s, light);
                     }
                     if (k % 6 == s) {
-                        fleck(pose, solid, at, 0.025, light);
+                        fleck(pose, solid, at, 0.018, light);
                     }
                 }
                 last = at;
@@ -250,7 +256,7 @@ final class SprenFigures {
         if (up > 0.9) { // the face in the vines, turned to whoever looks
             Vec3 to = new Vec3(eye.x, 0, eye.z).normalize();
             Vec3 right = new Vec3(0, 1, 0).cross(to);
-            Vec3 face = to.scale(0.17).add(0, 0.33, 0);
+            Vec3 face = to.scale(0.2).add(0, 0.33, 0);
             fleck(pose, solid, face.add(right.scale(0.055)), 0.026, light);
             fleck(pose, solid, face.subtract(right.scale(0.055)), 0.026, light);
         }

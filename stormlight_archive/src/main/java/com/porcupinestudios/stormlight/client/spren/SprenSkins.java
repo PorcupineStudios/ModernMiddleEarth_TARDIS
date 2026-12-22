@@ -63,7 +63,7 @@ final class SprenSkins {
      * still while the figure moves across them. Lit evenly, so only the outline shows. Works on whole quads.
      */
     static final class Stars extends Skin {
-        private static final float TILES = 4; // of the star texture round the horizon: whole, so the join is unseen
+        private static final float TILES = 14; // of the star texture round the horizon: whole, so the join is unseen
         private final float[] x = new float[4];
         private final float[] y = new float[4];
         private final float[] z = new float[4];
@@ -123,9 +123,9 @@ final class SprenSkins {
             int rgb;
             float a;
             if (tint == 0) {
-                float hue = facing * 1.4f + (nx * 0.3f + ny * 0.5f + nz * 0.2f) + (x + z) / Math.max(d, 1) * 0.25f + y * 0.35f;
-                rgb = Mth.hsvToRgb(hue - Mth.floor(hue), 0.62f, 1.0f);
-                a = strength * (0.35f + 0.65f * edge);
+                float hue = facing * 2.6f + nx * 0.55f + ny * 0.4f + nz * 0.35f + y * 0.12f;
+                rgb = Mth.hsvToRgb(hue - Mth.floor(hue), 0.5f, 1.0f);
+                a = strength * (0.3f + 1.2f * edge);
             } else {
                 float glint = (float) Math.pow(Math.abs(Mth.sin((facing + ny * 0.4f + y * 0.6f) * 5)), 6);
                 rgb = tint;

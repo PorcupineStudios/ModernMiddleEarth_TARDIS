@@ -543,9 +543,9 @@ def tiles(rng):
     out = {}
     for name, dim in (("stars", 1.0), ("stars_dead", 0.22)):
         img = np.zeros((n, n, 4))
-        img[..., :3] = np.array([5, 5, 12]) + neb[..., None] ** 3 * np.array([22, 16, 44]) * dim
+        img[..., :3] = np.array([5, 5, 12]) + neb[..., None] ** 2 * np.array([34, 26, 66]) * dim
         r2 = np.random.default_rng(77)
-        for _ in range(150):
+        for _ in range(260):
             x, y, m = r2.integers(0, n), r2.integers(0, n), r2.random() ** 3
             c = np.array([255, 255, 255]) * (0.35 + 0.65 * m) * dim
             img[y, x, :3] = np.maximum(img[y, x, :3], c)
@@ -557,8 +557,8 @@ def tiles(rng):
         out[name] = img
     f = tileable(rng, 64, ((3, 1.0), (6, 0.6), (12, 0.3)))
     fog = np.zeros((64, 64, 4))
-    fog[..., :3] = 200 + 55 * f[..., None]
-    fog[..., 3] = 60 + 195 * np.clip((f - 0.25) * 1.6, 0, 1)
+    fog[..., :3] = 215 + 40 * f[..., None]
+    fog[..., 3] = 255 * np.clip((f - 0.22) * 2.4, 0, 1)
     out["fog"] = fog
     sheen = np.full((16, 16, 4), 255.0)
     sheen[..., :3] *= 0.8 + 0.2 * tileable(rng, 16, ((4, 1.0), (8, 0.5)))[..., None]

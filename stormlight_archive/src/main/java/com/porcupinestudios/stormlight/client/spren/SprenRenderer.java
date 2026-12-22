@@ -99,15 +99,15 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
             case MISTSPREN -> {
                 model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(skin)), light, overlay, -1);
                 animate(inner, spren, age, partial);
-                int fogLight = lit(light, 9);
+                int fogLight = lit(light, 13);
                 float drift = dead ? 0 : age * 0.006f;
-                for (int i = 0; i < 2; i++) { // two skins of fog, drifting apart
+                for (int i = 0; i < 3; i++) { // skins of fog, drifting apart, the outer ones thin wisps
                     pose.pushPose();
-                    float grow = i == 0 ? 0.985f : 1.05f;
-                    pose.scale(grow, i == 0 ? 0.995f : 1.01f, grow);
+                    float grow = 0.985f + i * 0.1f;
+                    pose.scale(grow, 0.995f + i * 0.012f, grow);
                     VertexConsumer fog = buffers.getBuffer(RenderType.entityTranslucent(SprenClient.texture("fog")));
-                    inner.renderToBuffer(pose, new SprenSkins.Fog(fog, i == 0 ? drift : 0.4f - drift * 0.7f,
-                            FastColor.ARGB32.color(i == 0 ? 190 : 95, dead ? 0x8A8A92 : 0xDCE4F2)), fogLight, overlay, -1);
+                    inner.renderToBuffer(pose, new SprenSkins.Fog(fog, i * 0.4f + drift * (1 + i * 0.6f) * (i == 1 ? -1 : 1),
+                            FastColor.ARGB32.color(235 - i * 75, dead ? 0x8A8A92 : 0xF0F5FF)), fogLight, overlay, -1);
                     pose.popPose();
                 }
             }
@@ -118,14 +118,14 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
                 }
                 pose.pushPose();
                 model.toHead(pose);
-                pose.translate(0, -5.0f / 16, 0);
+                pose.translate(0, -3.8f / 16, 0);
                 SprenFigures.symbol(spren, age, pose, buffers);
                 pose.popPose();
             }
             case INKSPREN -> {
                 model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(skin)), light, overlay, -1);
                 if (!dead) {
-                    sheen(model, 0, 0.42f, lit(light, 7), overlay, pose, buffers);
+                    sheen(model, 0, 0.3f, lit(light, 7), overlay, pose, buffers);
                 }
             }
             case REACHER -> {
@@ -160,7 +160,7 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
 
     /** The light in a peakspren's cracks, slowly brighter and darker like coals. */
     private void molten(SprenModel model, RadiantSpren spren, float age, PoseStack pose, MultiBufferSource buffers) {
-        int k = (int) (255 * (0.78f + 0.22f * Mth.sin(age * 0.05f + spren.getId())));
+        int k = (int) (255 * (0.5f + 0.14f * Mth.sin(age * 0.05f + spren.getId())));
         model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(SprenClient.texture("peakspren_" + spren.look() + "_glow"))),
                 LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, FastColor.ARGB32.color(255, k, k, k));
     }
@@ -226,7 +226,7 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
                         buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(spren))), light, -1);
                 pose.pushPose();
                 body(spren, partial, spren.bodyHeight(false), pose);
-                sheen(model, 0, 0.42f, lit(light, 5), OverlayTexture.NO_OVERLAY, pose, buffers);
+                sheen(model, 0, 0.3f, lit(light, 5), OverlayTexture.NO_OVERLAY, pose, buffers);
                 pose.popPose();
             }
             case PEAKSPREN -> {

@@ -177,6 +177,7 @@ public class RadiantSpren extends PathfinderMob {
     }
 
     public void setLook(int look) {
+        settle(); // or the look it is given at first would replace this one
         entityData.set(LOOK, look);
         changed();
     }
