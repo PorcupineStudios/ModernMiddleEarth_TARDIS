@@ -58,9 +58,9 @@ wait 520
 /execute positioned -42724 100 24244 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_marat_tor_fields
-/tp @s -64076 220 12340
+/tp @s -63826 220 11590
 wait 520
-/execute positioned -64076 100 12340 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -63826 100 11590 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_misted_foothills
 /tp @s -55628 220 -448

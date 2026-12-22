@@ -61,3 +61,10 @@ Shin archers shoot at anyone who comes near (Wind and Truth 19-20); the Shin hol
 hollows where the mist lies. Pale mistcups grow thick there (`mistcups_dells`, count 7), rockbuds grow in fields, rock
 moss covers 40% of the ground, and no Shin trees stand. Portrait at (-57328, 7008), added to
 devscripts/biome_portraits_7.txt: /mnt/project-files/stormlight/regions/kr_biome_misted_mist_dells_s.jpg.
+
+## Sub-biome: Misted runoff rills (pass 124, 2026-12-22)
+- Canon: the Misted Mountains break the highstorms, which drop their rain on the eastern slopes. The rills are our guess.
+- `misted_runoff_rills` (weight 18): stony slopes cut by dry runoff rills (`misted_rills`, three drain cracks a chunk),
+  no trees or plain grass, mossy boulders kept, cobblestone over 20% of the ground.
+  Portrait: regions/kr_biome_misted_runoff_rills_s.jpg. The three sibling portraits had moved out of their biomes;
+  all were moved back and re-shot.

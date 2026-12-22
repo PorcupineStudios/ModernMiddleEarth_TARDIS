@@ -8,9 +8,9 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -61326 220 11724
+/tp @s -62826 220 10724
 wait 520
-/execute positioned -61326 100 11724 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -62826 100 10724 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_misted_open_slopes
 /tp @s 17197 220 8732

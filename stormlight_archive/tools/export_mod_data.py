@@ -342,6 +342,11 @@ VARIANTS = {
     # thick, rockbuds in fields, moss on the rock, no Shin trees
     "misted_mist_dells": {"parent": "misted_foothills", "weight": 20, "tint": (-6, 2, 8),
                           "swap": {"mistcups": "mistcups_dells", "rockbuds_sparse": "rockbuds_field", "misted_trees": None}},
+    # pass 124: the Misted foothills' runoff rills (canon: the Misted Mountains break the highstorms, which drop their
+    # rain on the eastern slopes, Fandom: Shinovar/Misted Mountains; the rills are ours): stony slopes cut by dry runoff
+    # rills three to a chunk, mossy boulders kept, no trees
+    "misted_runoff_rills": {"parent": "misted_foothills", "weight": 18, "tint": (-2, -4, 6),
+                            "swap": {"misted_trees": None, "minecraft:patch_grass_plain": None}, "add": ["misted_rills"]},
     "misted_open_slopes": {"parent": "misted_foothills", "weight": 25, "tint": (6, 10, 0),
                            "swap": {"misted_trees": None, "soil_pockets": "soil_pockets_thick", "mossy_boulders": "mossy_boulders_thick"}},
     # the Uncharted isles' ochre reefs (canon: no one has sailed into the Origin and come back, TWoK 12; legends tell of
@@ -525,6 +530,7 @@ VARIANT_PATCH = {
     "northern_herb_hollows": ("rooted_dirt", 0.25),
     "uncharted_rock_pools": ("smooth_basalt", 0.25),
     "hexi_scoured_slopes": ("gravel", 0.3),
+    "misted_runoff_rills": ("cobblestone", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2620,6 +2626,7 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "hexi_scour_boulders": feature("hexi_scour_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:andesite")}},
         [{"type": "minecraft:count", "count": 1}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
          {"type": "minecraft:biome"}]),

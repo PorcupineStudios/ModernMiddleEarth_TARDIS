@@ -727,6 +727,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:misted_runoff_rills",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:misted_open_slopes",
             "weight": 25
           }
