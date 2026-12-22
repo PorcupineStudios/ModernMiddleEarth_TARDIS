@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Rimebulb: bulbs grow on Aimia's packed ice. */
+    @GameTest(template = "empty", batch = "regions_rimebulb", timeoutTicks = 60)
+    public static void rimebulbsSitOnTheScour(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.PACKED_ICE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "rimebulbs", ground.offset(0, 1, -3 + 2 * i), 9600 + i);
+        }
+        Block bulb = SAContent.RIMEBULB.get();
+        int bulbs = count(level, ground.above(), 9, p -> level.getBlockState(p).is(bulb));
+        // clear every bulb the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(bulb)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(bulbs >= 5, "rimebulb on Aimian ice (" + bulbs + ")"));
+    }
+
     /** Knucklewort: knuckles grow on the Storm Barrens blackstone. */
     @GameTest(template = "empty", batch = "regions_knucklewort", timeoutTicks = 60)
     public static void knucklewortsGripTheBarrens(GameTestHelper helper) {

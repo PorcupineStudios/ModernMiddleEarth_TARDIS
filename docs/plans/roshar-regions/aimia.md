@@ -84,3 +84,6 @@ basalt among the spires (both ours). The basalt is close to the crem's colour an
 - `aimia_frozen_scour` (weight 18): wind-stripped dark rock with ordinary crem drifts instead of thick ones, no
   greatshell remains, packed ice in the hollows (ground patch, 25%) and rime (`aimia_rime`) on deepslate faces.
   Portrait: regions/kr_biome_aimia_frozen_scour_s.jpg.
+
+## Rimebulb (pass 168, ours)
+A storm-proof plant for Aimia's frozen scour: a glassy blue-green bulb with a crown of fine whiskers; before a storm the whiskers draw in and the bulb sits sealed like a pebble of ice. Patches of 40 tries, two a chunk. Block stormlight_archive:rimebulb (RockPlantBlock), drawn texture, GameTest rimebulbsSitOnTheScour. Shots: /mnt/project-files/stormlight/regions/kr_rimebulb_close_b.jpg, kr_rimebulb_field_b.jpg
