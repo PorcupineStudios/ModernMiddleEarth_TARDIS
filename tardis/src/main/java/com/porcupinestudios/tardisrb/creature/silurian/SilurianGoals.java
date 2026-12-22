@@ -345,10 +345,12 @@ final class SilurianGoals {
         }
     }
 
-    /** Its shelter is asleep: back to a free pod, and into it. */
+    /** Its shelter is asleep: back to a free pod, and into it. One that can't find its way gets there unseen in the end. */
     static final class ReturnToPod extends Goal {
         private final Silurian self;
+        private static final int LOST = 1200;
         private BlockPos pod;
+        private int walked;
 
         ReturnToPod(Silurian self) {
             this.self = self;
@@ -381,7 +383,10 @@ final class SilurianGoals {
 
         @Override
         public void tick() {
-            if (pod.distToCenterSqr(self.position()) < 4) {
+            walked++;
+            // a path ends up to a block short of the pod's front
+            if (pod.distToCenterSqr(self.position()) < 7
+                    || walked > adjustedTickDelay(LOST) && self.level().getNearestPlayer(self, 24) == null) {
                 if (self.level().getBlockEntity(pod) instanceof PodEntity e) {
                     e.setOccupant(Optional.of(self.casteId()));
                     self.playSound(SoundEvents.PISTON_EXTEND, 0.7F, 0.6F);

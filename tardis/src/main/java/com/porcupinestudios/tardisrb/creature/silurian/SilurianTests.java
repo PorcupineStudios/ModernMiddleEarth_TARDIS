@@ -65,8 +65,10 @@ public final class SilurianTests {
         for (int x = -2; x <= 10; x++) {
             for (int z = -2; z <= 10; z++) {
                 helper.setBlock(x, 1, z, Blocks.DIRT);
+                boolean edge = x == -2 || x == 10 || z == -2 || z == 10;
                 for (int y = 2; y <= 5; y++) {
-                    helper.setBlock(x, y, z, Blocks.AIR);
+                    // walled in: they stroll, and can't climb back up
+                    helper.setBlock(x, y, z, edge && y <= 3 ? Blocks.STONE : Blocks.AIR);
                 }
             }
         }
