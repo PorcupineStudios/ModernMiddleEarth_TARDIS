@@ -2858,4 +2858,31 @@ public final class RegionTests {
             helper.assertTrue(all == inNook, "none along a plain wall or in the open (" + (all - inNook) + ")");
         });
     }
+
+    /** House Davar's quarries: a stepped pit open to the sky, floored and faced with Veden marble. */
+    @GameTest(template = "empty", batch = "regions_davar", timeoutTicks = 60)
+    public static void davarQuarriesCutSteppedMarblePits(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        boolean placed = place(level, "davar_quarries", ground.above(), 5501);
+        int cx = (ground.getX() >> 4) * 16 + 8, cz = (ground.getZ() >> 4) * 16 + 8;
+        int top = ground.getY() + 1;
+        int open = 0;
+        for (int dy = 1; dy <= 6; dy++) {
+            if (level.getBlockState(new BlockPos(cx, top - dy, cz)).isAir()
+                    || !level.getBlockState(new BlockPos(cx, top - dy, cz)).isSolid()) {
+                open++;
+            }
+        }
+        boolean marbleFloor = level.getBlockState(new BlockPos(cx, top - 7, cz)).is(net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.porcupinestudios.stormlight.StormlightArchive.id("veden_marble")));
+        int finalOpen = open;
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(cx - 16, top - 10, cz - 16), new BlockPos(cx + 16, top + 8, cz + 16))) {
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> {
+            helper.assertTrue(placed, "the quarry was cut");
+            helper.assertTrue(finalOpen == 6, "the pit is open six blocks down at its middle (" + finalOpen + ")");
+            helper.assertTrue(marbleFloor, "its floor is Veden marble");
+        });
+    }
 }

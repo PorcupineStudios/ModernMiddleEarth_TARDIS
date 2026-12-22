@@ -1,0 +1,51 @@
+{
+  "type": "stormlight_archive:veden_estate",
+  "config": {
+    "wall": {
+      "Name": "stormlight_archive:veden_marble"
+    },
+    "cap": {
+      "Name": "minecraft:smooth_stone_slab",
+      "Properties": {
+        "type": "bottom",
+        "waterlogged": "false"
+      }
+    },
+    "path": {
+      "Name": "minecraft:polished_andesite"
+    },
+    "window": {
+      "Name": "minecraft:glass_pane",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "plants": [
+      {
+        "Name": "stormlight_archive:shalebark_fan_rose"
+      },
+      {
+        "Name": "stormlight_archive:shalebark_fan_ember"
+      },
+      {
+        "Name": "stormlight_archive:shalebark_fan_gold"
+      },
+      {
+        "Name": "stormlight_archive:shalebark_fan_blue"
+      },
+      {
+        "Name": "stormlight_archive:eyes_of_ishi"
+      },
+      {
+        "Name": "stormlight_archive:eyes_of_ishi"
+      },
+      {
+        "Name": "stormlight_archive:rockbud"
+      }
+    ]
+  }
+}

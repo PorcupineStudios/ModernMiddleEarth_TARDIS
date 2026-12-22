@@ -42,7 +42,7 @@ emberblooms.
 
 ## Not built yet
 The rain-shadow belt west of the Peaks (needs its own biome); Bavland's mines and ore-rich dusty ground (built: passes 25 and 49); Eyes of Ishi (built in a second pass below)
-and valaplumes (built below); jella leaves drawing in (built below); axehounds, cremlings, (prickleshells: built in pass 37 below); Vedenar on the Tarat coast; the Davar
+and valaplumes (built below); jella leaves drawing in (built below); axehounds, cremlings, (prickleshells: built in pass 37 below); Vedenar on the Tarat coast; the Davar (built: pass 56)
 estate and its walled gardens.
 
 ## Canon review (2026-12-15)
@@ -79,3 +79,14 @@ the marble boulders are gone. Rain shadow, Bavland and axehounds noted for later
   step). Round the mines, 3 patches a chunk of coarse dirt, gravel, tuff and packed mud, with iron and copper ore
   showing at the surface in some. They thin out with the same `near_point` fade as the mines. The dust and surface ore
   are our guess; canon only says Bavland is a land of many small mines. Shot kr_bavland_mines_d.jpg.
+
+- Pass 56 (claude/roshar-pass56-davar-quarries): House Davar's lands.
+  - Canon (Fandom: House Davar, TWoK 7): a minor house grew rich on new marble deposits. Each time a quarry was worked
+    out the lord "found" another; in fact he had Soulcast it.
+  - Ours: the Davar estate (feature `davar_estate`, the Veden estate plan) stands at one fixed chunk in Jah Keved, at
+    DAVAR (-20296, 8008). Where it stands is our guess.
+  - Stepped marble quarries surround it: feature `davar_quarries`, `MarbleQuarryFeature`, about 1 in 20 chunks within
+    200 blocks and not within 40. Each is three 2-block steps of Veden marble, with a ladder down the north face.
+    Half are worked out (rubble, moss); the rest have cut blocks stacked on the rim.
+  - GameTest davarQuarriesCutSteppedMarblePits. Shots kr_davar_estate_*.jpg and kr_davar_quarries_top_b/_d.jpg
+    (devscripts/davar_shots.txt).

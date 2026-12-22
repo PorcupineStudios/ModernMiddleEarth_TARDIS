@@ -66,6 +66,7 @@ public final class SAWorldgen {
         FEATURES.register("purelake_grotto", PurelakeGrottoFeature::new);
         FEATURES.register("reshi_village", ReshiVillageFeature::new);
         FEATURES.register("veden_estate", VedenEstateFeature::new);
+        FEATURES.register("marble_quarry", MarbleQuarryFeature::new);
         FEATURES.register("herdaz_ruin", HerdazRuinFeature::new);
         FEATURES.register("steen_harbour", SteenHarbourFeature::new);
         FEATURES.register("vivim_thicket", VivimThicketFeature::new);

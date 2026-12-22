@@ -1,0 +1,14 @@
+{
+  "feature": "stormlight_archive:davar_estate",
+  "placement": [
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -20304,
+      "z": 8000,
+      "radius": 4
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

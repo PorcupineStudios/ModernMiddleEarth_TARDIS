@@ -1,0 +1,20 @@
+# Pass 56: House Davar's estate and its marble quarries. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -20296 220 8008
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -20296 220 8008
+wait 600
+/execute positioned -20270 100 8040 positioned over world_surface run tp @s ~ ~22 ~ 135 35
+wait 100
+shot kr_davar_estate
+/tp @s -20296 160 8008 0 90
+wait 300
+/execute positioned -20296 100 8008 positioned over world_surface run tp @s ~ ~45 ~ 0 90
+wait 200
+shot kr_davar_quarries_top
+quit

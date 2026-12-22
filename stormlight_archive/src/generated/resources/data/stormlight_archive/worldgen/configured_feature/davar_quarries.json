@@ -1,0 +1,22 @@
+{
+  "type": "stormlight_archive:marble_quarry",
+  "config": {
+    "stone": {
+      "Name": "stormlight_archive:veden_marble"
+    },
+    "cut": {
+      "Name": "stormlight_archive:veden_marble"
+    },
+    "rubble": {
+      "Name": "minecraft:cobblestone"
+    },
+    "moss": {
+      "Name": "minecraft:moss_carpet"
+    },
+    "min_radius": 5,
+    "max_radius": 9,
+    "steps": 3,
+    "step_depth": 2,
+    "worked_out_chance": 0.5
+  }
+}

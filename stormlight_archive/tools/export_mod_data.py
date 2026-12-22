@@ -539,6 +539,7 @@ ROSSEN_DAR = (int((1866 - 2519.2) * 64), int((1843 - 1447) * 64))
 # Marat's other tribal cities on the Southern Depths (canon: loosely joined, tribally run cities, Oathbringer 106; Rossen
 # Dar lies west of Jabom). Neither has a map label: ours stand east along the same coast, each tribe in its own colours.
 JABOM = (-36000, 25560)
+DAVAR = (-20304, 8000)      # House Davar's estate: the corner of the chunk it stands in, in Jah Keved (ours)
 JA_DRAN = (-33000, 25440)
 KHARBRANTH = (round((2224.3 - 2519.2) * 64), round((1796.8 - 1447.0) * 64))   # its map label; the city faces the nearest shore
 AKINAH = (-75885, -96)
@@ -1486,6 +1487,21 @@ F.update({
                   + [state(f"{NS}:eyes_of_ishi"), state(f"{NS}:eyes_of_ishi"), state(f"{NS}:rockbud")]}},
         [{"type": "minecraft:rarity_filter", "chance": 120}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # House Davar's lands (canon: a minor house grown rich on marble quarries, the new ones secretly Soulcast, TWoK 7;
+    # where in Jah Keved is our guess): its walled estate at DAVAR, and stepped marble quarries round it, some worked out
+    "davar_estate": feature("davar_estate", {"type": f"{NS}:veden_estate", "config": {
+        "wall": state(VEDEN_MARBLE), "cap": state("minecraft:smooth_stone_slab", {"type": "bottom", "waterlogged": "false"}),
+        "path": state("minecraft:polished_andesite"),
+        "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "plants": [state(f"{NS}:shalebark_fan_{c}") for c in ("rose", "ember", "gold", "blue")]
+                  + [state(f"{NS}:eyes_of_ishi"), state(f"{NS}:eyes_of_ishi"), state(f"{NS}:rockbud")]}},
+        [{"type": f"{NS}:near_point", "x": DAVAR[0], "z": DAVAR[1], "radius": 4}, {"type": "minecraft:biome"}]),
+    "davar_quarries": feature("davar_quarries", {"type": f"{NS}:marble_quarry", "config": {
+        "stone": state(VEDEN_MARBLE), "cut": state(VEDEN_MARBLE), "rubble": state("minecraft:cobblestone"),
+        "moss": state("minecraft:moss_carpet"), "min_radius": 5, "max_radius": 9, "steps": 3, "step_depth": 2,
+        "worked_out_chance": 0.5}},
+        [{"type": "minecraft:rarity_filter", "chance": 20},
+         {"type": f"{NS}:near_point", "x": DAVAR[0], "z": DAVAR[1], "radius": 200, "exclude": 40}, {"type": "minecraft:biome"}]),
     # abandoned Herdazian farmsteads (canon: fought over, the Fused set to crush it, RoW 1; farming country is a guess; the ruins are our guess,
     # with the region's feral lavis): roofless granite houses broken to stumps, rubble, moss and lavis inside, a field wall
     "herdaz_ruins": feature("herdaz_ruins", {"type": f"{NS}:herdaz_ruin", "config": {
@@ -2317,7 +2333,7 @@ PLAINS_FEATURES = {
     "jah_keved": steps(local=[F["veden_quarry_stone"], F["bavland_dust"]],
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"],
-                            F["veden_estates"], F["vedenar"], F["bavland_mines"]]),
+                            F["veden_estates"], F["davar_quarries"], F["davar_estate"], F["vedenar"], F["bavland_mines"]]),
     "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"], F["akinah"], F["fake_gemhearts"]]),
     "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"], F["kasitor"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
