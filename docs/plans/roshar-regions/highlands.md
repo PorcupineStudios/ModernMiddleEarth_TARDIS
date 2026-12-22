@@ -109,3 +109,10 @@ ground. Portrait at (-40080, 19984), added to devscripts/biome_portraits_7.txt:
 - `central_nomad_steppe` (weight 18 in the central highlands): no stumpweights, dendroliths or scalespray; Hexi's
   nomad camps (stone windbreak, hide tents) about 1 chunk in 24 (`nomad_camps_tufallia`), coarse dirt over 30% of the
   ground. Portrait: regions/kr_biome_central_nomad_steppe_s.jpg.
+
+## Sub-biome: northern herb hollows (pass 120, 2026-12-22)
+- Canon: knobweed sap cleans wounds and blackbane is a poison; surgeons know both (TWoK). An upland thick with them is
+  our guess.
+- `northern_herb_hollows` (weight 18 in the northern highlands): knobweed in every lee (`knobweed_lee_thick`, 12 a
+  chunk), blackbane in every chunk (`blackbane_thick`), no ridgebark, firemoss or stormlichen (the lichen's orange
+  hid the herbs), rooted dirt over 25% of the ground. Portrait: regions/kr_biome_northern_herb_hollows_s.jpg.

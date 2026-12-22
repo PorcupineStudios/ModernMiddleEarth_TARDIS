@@ -168,4 +168,9 @@ wait 520
 /execute positioned 4048 100 -9280 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_granite_ruins
+/tp @s -26208 220 -1984
+wait 520
+/execute positioned -26208 100 -1984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_northern_herb_hollows
 quit

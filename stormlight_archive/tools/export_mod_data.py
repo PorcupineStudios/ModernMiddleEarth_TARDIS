@@ -271,6 +271,11 @@ VARIANTS = {
     # northern highlands' ridgebark scrub (ridgebark is canon; scrub country ours)
     "northern_ridgebark_scrub": {"parent": "northern_highlands", "weight": 25, "tint": (-6, -4, -8),
                                  "swap": {"ridgebark_scrub": "ridgebark_thick", "blackbane": None}},
+    # pass 120: the northern highlands' herb hollows (canon: knobweed sap cleans wounds and blackbane is a poison, both
+    # known to surgeons, TWoK; a sheltered upland thick with both is ours): knobweed in every lee, blackbane common,
+    # no ridgebark scrub
+    "northern_herb_hollows": {"parent": "northern_highlands", "weight": 18, "tint": (-4, 10, 0),
+                              "swap": {"knobweed_lee": "knobweed_lee_thick", "blackbane": "blackbane_thick", "ridgebark_scrub": None, "firemoss": None, "stormlichen": None}},
     # northern highlands' firemoss flats (firemoss is canon; flats ours): firemoss thick on bare rock, no boulders
     "northern_firemoss_flats": {"parent": "northern_highlands", "weight": 20, "tint": (14, 4, -6),
                                 "swap": {"firemoss": "firemoss_thick", "north_boulders": None, "stormlichen": None}},
@@ -507,6 +512,7 @@ VARIANT_PATCH = {
     "reshi_coast_carapace_strand": ("calcite", 0.2),
     "central_nomad_steppe": ("coarse_dirt", 0.3),
     "unclaimed_granite_ruins": ("granite", 0.25),
+    "northern_herb_hollows": ("rooted_dirt", 0.25),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2602,6 +2608,8 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "knobweed_lee_thick": retuned("knobweed_lee_thick", "knobweed_lee", count=12),
+    "blackbane_thick": retuned("blackbane_thick", "blackbane", chance=1),
     "natan_ruins_unclaimed": retuned("natan_ruins_unclaimed", "natan_ruins", chance=8),
     "nomad_camps_tufallia": retuned("nomad_camps_tufallia", "nomad_camps", chance=24),
     "carapace_spines_strand": retuned("carapace_spines_strand", "carapace_spines", chance=2),
