@@ -221,3 +221,6 @@ A fourth Purelake sub-biome. Canon: rock breaks the surface more near the shores
 
 ## Lee gardens (pass 155, ours)
 A fourth Storm Barrens sub-biome: where the basalt ridges crowd close their lee sides shelter all the life the Barrens have; stonefists (ten a chunk) and stonebiters (two patches a chunk) thick in every lee, no pillars; coarse dirt patches where a little soil gathers.
+
+## Nomad backwaters (pass 156)
+A fourth Hexi sub-biome. Canon: nomads live in Hexi's backwaters (Oathbringer 106). Ours: a stretch where their camps lie close (about one in twelve chunks against one in sixty), no Hexi trees, coarse dirt patches where the ground is grazed and trodden.

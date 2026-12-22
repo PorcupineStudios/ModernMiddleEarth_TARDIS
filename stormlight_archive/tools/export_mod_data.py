@@ -564,6 +564,10 @@ VARIANTS = {
     "hexi_scoured_slopes": {"parent": "hexi_highlands", "weight": 16, "tint": (-4, -6, 2),
                             "swap": {"hexi_ripples": None, "hexi_trees": None, "stormlichen": None, "leetails": None, "nomad_camps": None},
                             "add": ["hexi_scour_boulders", "clasproots"]},
+    # pass 156: Hexi's nomad backwaters (canon: nomads live in Hexi's backwaters, Oathbringer 106; a stretch where their
+    # camps lie close is ours): a camp about every twelve chunks, trees few, grazed ground
+    "hexi_nomad_backwaters": {"parent": "hexi_highlands", "weight": 16, "tint": (6, 2, -6),
+                              "swap": {"nomad_camps": "nomad_camps_hexi", "hexi_trees": None}},
     "hexi_open_ripples": {"parent": "hexi_highlands", "weight": 25, "tint": (10, 6, 0), "swap": {"hexi_trees": None, "hexi_ripples": "hexi_ripples_open"}},
 }
 VARIANT_PARENT = {v: d["parent"] for v, d in VARIANTS.items()}
@@ -689,6 +693,7 @@ VARIANT_PATCH = {
     "northern_lichen_moors": ("gravel", 0.2),
     "kharbranth_hasper_crags": ("tuff", 0.25),
     "storm_barrens_lee_gardens": ("coarse_dirt", 0.15),
+    "hexi_nomad_backwaters": ("coarse_dirt", 0.25),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2796,6 +2801,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "nomad_camps_hexi": retuned("nomad_camps_hexi", "nomad_camps", chance=12),
     "stonefists_thick": retuned("stonefists_thick", "stonefists", count=10),
     "stonebiters_thick": retuned("stonebiters_thick", "stonebiters", type="minecraft:count", count=2),
     "lake_outcrops_often": retuned("lake_outcrops_often", "lake_outcrops", chance=2),

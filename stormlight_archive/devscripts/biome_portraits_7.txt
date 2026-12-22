@@ -368,4 +368,9 @@ wait 520
 /execute positioned 9000 100 -7000 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_storm_barrens_lee_gardens
+/tp @s -34750 220 18250
+wait 520
+/execute positioned -34750 100 18250 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_hexi_nomad_backwaters
 quit
