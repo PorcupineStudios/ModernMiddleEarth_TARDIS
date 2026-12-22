@@ -66,3 +66,10 @@ landscape (forest by the mountains, rolling grassy hills, timber homes, monaster
     aboard) stands by the gate.
   - The pasture is skipped wherever water lies under any part of it.
   - GameTest shinPastureFencesItsHerd. Shot kr_shin_pasture_b.jpg (devscripts/shin_pasture_shots.txt).
+
+## Sub-biome: Shin sheepwalk (pass 110, 2026-12-22)
+- Canon: Shinovar is grazing country; Szeth's father trained shepherds (Wind and Truth). Strawberries are a rare Shin
+  treat (TWoK 48). Downs grazed short with paddocks close together are our guess.
+- `shinovar_sheepwalk` (weight 20): no trees or forest, the tall grass cropped away, pastures about 1 chunk in 8
+  (`shin_pastures_downs`, against 1 in 30) and wild strawberries 1 in 3 (`wild_strawberries_thick`).
+  Portrait: regions/kr_biome_shinovar_sheepwalk_s.jpg.

@@ -123,4 +123,9 @@ wait 520
 /execute positioned -76176 100 -240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_aimia_frozen_scour
+/tp @s -67216 220 7696
+wait 520
+/execute positioned -67216 100 7696 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_shinovar_sheepwalk
 quit

@@ -128,6 +128,12 @@ VARIANTS = {
                                   "minecraft:flower_plains": "minecraft:flower_meadow"}},
     # Shin woodland (canon: Shin trees keep their leaves out in the wind, TWoK Interlude 4; where they gather
     # is our guess): stands of Shin trees out in the grass
+    # pass 110: Shin sheepwalk downs (canon: Shinovar is grazing country, Szeth's father trained shepherds, Wind and
+    # Truth; strawberries are a Shin treat, TWoK 48; open downs grazed short are ours): no trees, the tall grass cropped,
+    # pastures every few chunks, wild strawberries thick in the short turf
+    "shinovar_sheepwalk": {"parent": "shinovar", "weight": 20, "tint": (6, 16, -2),
+                           "swap": {"shin_trees": None, "shin_forest": None, "shin_forest_ferns": None, "minecraft:patch_tall_grass_2": None,
+                                    "wild_strawberries": "wild_strawberries_thick", "shin_pastures": "shin_pastures_downs"}},
     "shinovar_woodland": {"parent": "shinovar", "weight": 25, "tint": (-14, -6, -10), "swap": {"shin_trees": "shin_woods"}},
     # the Purelake's gnarled shallows (canon: gnarled trees stand in the shallows, roots gripping holes in the bed,
     # OB 92): gnarlroot trees close together
@@ -2547,6 +2553,8 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "wild_strawberries_thick": retuned("wild_strawberries_thick", "wild_strawberries", chance=3),
+    "shin_pastures_downs": retuned("shin_pastures_downs", "shin_pastures", chance=8),
     "aimia_rime": feature("aimia_rime", {"type": "minecraft:multiface_growth", "config": {   # rime on Aimia's dark rock
         "block": f"{NS}:rimefrost", "search_range": 12, "can_place_on_floor": False, "can_place_on_ceiling": False,
         "can_place_on_wall": True, "chance_of_spreading": 0.6, "can_be_placed_on": ["minecraft:deepslate", "minecraft:cobbled_deepslate", "minecraft:smooth_basalt"]}},
