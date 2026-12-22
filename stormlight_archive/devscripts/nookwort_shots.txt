@@ -1,0 +1,21 @@
+# Pass 55: nookwort in the corners of the Horneater foothills' steps and boulders.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -16460 220 2624
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -16460 220 2624
+wait 500
+/execute positioned -16460 100 2624 positioned over world_surface run tp @s ~ ~4 ~ -45 35
+wait 100
+shot kr_nookwort
+/execute positioned -16461 100 2625 positioned over world_surface run setblock ~1 ~ ~ minecraft:stone
+/execute positioned -16461 100 2625 positioned over world_surface run setblock ~ ~ ~1 minecraft:stone
+/execute positioned -16461 100 2625 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:nookwort
+/execute positioned -16463 100 2623 positioned over world_surface run tp @s ~ ~1 ~ -45 35
+wait 60
+shot kr_nookwort_close
+quit

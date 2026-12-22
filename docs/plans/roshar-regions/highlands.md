@@ -60,3 +60,9 @@ labelled as a guess.
     foothills, last in their vegetation lists.
   - GameTest leetailTrailsWestOfRock (a wall: leetail only in its 3-block lee). Shots kr_leetail_a.jpg and
     kr_leetail_close_a.jpg (devscripts/leetail_shots.txt).
+- Pass 55 (claude/roshar-pass55-cornerwort): nookwort (block `nookwort`, feature `nookworts`). This is our invention:
+  a squat red rosette that only takes hold in a nook, where rock shelters it on two sides that meet. Storms from any
+  quarter pass over it, so it lines the notches of every terrain step.
+  - Found in the northern highlands, the Horneater foothills, the Herdaz crags and the Kharbranth cliffs.
+  - GameTest nookwortHidesInCorners (an L wall: nookwort only in its corners).
+  - Shots kr_nookwort_a.jpg and kr_nookwort_close_a.jpg (devscripts/nookwort_shots.txt).

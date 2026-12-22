@@ -2832,4 +2832,30 @@ public final class RegionTests {
             helper.assertTrue(wrong == 0, "none on the windward side or out in the open (" + wrong + ")");
         });
     }
+
+    /** Nookwort grows only in nooks: every one has rock on two sides that meet, as in the inside corner of an L wall. */
+    @GameTest(template = "empty", batch = "regions_nookwort", timeoutTicks = 60)
+    public static void nookwortHidesInCorners(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        int wx = ground.getX() + 2, wz = ground.getZ() + 2;
+        for (int d = -5; d <= 0; d++) {
+            for (int dy = 1; dy <= 2; dy++) {
+                level.setBlock(new BlockPos(wx, ground.getY() + dy, wz + d), Blocks.STONE.defaultBlockState(), 2);
+                level.setBlock(new BlockPos(wx + d, ground.getY() + dy, wz), Blocks.STONE.defaultBlockState(), 2);
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "nookworts", ground.above(), 5400 + i);
+        }
+        Block nookwort = SAContent.NOOKWORT.get();
+        java.util.function.Predicate<BlockPos> solid = q -> level.getBlockState(q).isSolid();
+        int inNook = count(level, ground, 9, p -> level.getBlockState(p).is(nookwort)
+                && (solid.test(p.east()) || solid.test(p.west())) && (solid.test(p.north()) || solid.test(p.south())));
+        int all = count(level, ground, 9, p -> level.getBlockState(p).is(nookwort));
+        helper.succeedIf(() -> {
+            helper.assertTrue(inNook >= 1, "nookwort in the wall's corner (" + inNook + ")");
+            helper.assertTrue(all == inNook, "none along a plain wall or in the open (" + (all - inNook) + ")");
+        });
+    }
 }

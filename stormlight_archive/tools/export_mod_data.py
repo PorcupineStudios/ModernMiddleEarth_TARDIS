@@ -2022,6 +2022,16 @@ F["leetails"] = feature("leetails", {"type": "minecraft:random_patch", "config":
     on_surface(5))
 MISTCUP = state(f"{NS}:mistcup")
 F["mistcups"] = feature("mistcups", patch(simple(MISTCUP), 28, 5, MISTCUP), on_surface(2))
+NOOKWORT = state(f"{NS}:nookwort")
+_NOOKS = [((1, 0, 0), (0, 0, 1)), ((1, 0, 0), (0, 0, -1)), ((-1, 0, 0), (0, 0, 1)), ((-1, 0, 0), (0, 0, -1))]
+F["nookworts"] = feature("nookworts", {"type": "minecraft:random_patch", "config": {"tries": 96, "xz_spread": 7, "y_spread": 2, "feature": {
+    "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(NOOKWORT)}},
+    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+        {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}, {"type": "minecraft:would_survive", "state": NOOKWORT},
+        {"type": "minecraft:any_of", "predicates": [{"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:solid", "offset": list(a)}, {"type": "minecraft:solid", "offset": list(b)}]} for a, b in _NOOKS]}]}}]}}},
+    on_surface(6))
+NOOKWORT_BIOMES = ("northern_highlands", "horneater_foothills", "herdaz_crags", "kharbranth_cliffs")
 MISTCUP_BIOMES = ("misted_foothills", "misted_mountains")
 LEETAIL_BIOMES = ("hexi_highlands", "horneater_foothills", "northern_highlands", "unclaimed_hills", "central_highlands", "urithiru_foothills")
 F.update({
@@ -2342,6 +2352,8 @@ for _b in LEETAIL_BIOMES:        # after the graspers
     PLAINS_FEATURES[_b][9].append(F["leetails"])
 for _b in MISTCUP_BIOMES:        # last
     PLAINS_FEATURES[_b][9].append(F["mistcups"])
+for _b in NOOKWORT_BIOMES:       # last
+    PLAINS_FEATURES[_b][9].append(F["nookworts"])
 def variant_features(d):
     """A variant's features: its parent's, with features swapped in place (so the order across biomes holds) or dropped,
     and any additions put before the parent's settlements."""
@@ -2775,6 +2787,7 @@ RAMPS = {
     "goldgrass": [(122, 96, 34), (196, 164, 64), (238, 214, 120)],
     "leetail": [(84, 96, 80), (148, 160, 126), (214, 220, 186)],
     "mistcup": [(70, 84, 88), (122, 140, 138), (184, 200, 194)],
+    "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "hingetree": [(66, 54, 40), (118, 98, 70), (170, 148, 108)],
     "hinge_frond": [(28, 72, 34), (54, 118, 50), (110, 168, 76)],
     "snail": [(70, 52, 40), (150, 110, 70), (214, 180, 120)],
@@ -2999,6 +3012,7 @@ THIRD_PARTY = {
     "goldgrass": (PPCE, "grass", dict(ramp="goldgrass", contrast=1.1), "cross"),
     "leetail": (PPCE, "grass", dict(ramp="leetail", contrast=1.1), "cross"),
     "mistcup": (PPCE, "grass", dict(ramp="mistcup", contrast=1.1), "cross"),
+    "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "hingetree_log": (PPCE, "stripped_jungle_log", dict(ramp="hingetree", contrast=1.2), "log"),
     "hingetree_log_top": (PPCE, "stripped_jungle_log_top", dict(ramp="hingetree"), "texture"),
     "hingetree_fronds": (PPCE, "jungle_leaves", dict(ramp="hinge_frond", contrast=1.2), "leaves"),
@@ -3503,6 +3517,15 @@ def _draw_leetail(r):
         for k in range(3):                                   # the plume at the tip
             _pp(im, r, tx + k, ty + (k % 2), 0.95 - 0.1 * k)
     return im
+def _draw_nookwort(r):
+    """Nookwort: a low rosette of thick, blunt leaves fanned out flat from a dark heart."""
+    im = _plant_canvas()
+    for x0, x1, top in ((7, 2, 11), (8, 13, 11), (7, 4, 9), (8, 11, 9), (7, 7, 8), (8, 8, 8)):
+        _line(im, r, x0, 15, x1, top, 0.25, 0.85)
+        _line(im, r, x0, 14, x1, top + 1, 0.2, 0.6)
+    for x in range(6, 10):
+        _pp(im, r, x, 15, 0.05)
+    return im
 def _draw_mistcup(r):
     """Mistcup: three squat stalks of stony skin, each opening into a wide cup with water bright in its mouth."""
     im = _plant_canvas()
@@ -3617,7 +3640,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "nookwort": _draw_nookwort,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

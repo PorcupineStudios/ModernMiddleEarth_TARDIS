@@ -271,6 +271,11 @@ public final class SAContent {
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Mistcup (ours; docs/plans/roshar-regions/misted.md): squat stone-skinned stalks topped with cups that catch the
      *  Misted Mountains' mist and hold the water, low enough to sit out the storms. */
+    /** Nookwort (ours; docs/plans/roshar-regions/highlands.md): a squat fleshy rosette that only takes hold in a nook,
+     *  where rock shelters it on two sides at once, so storms from any quarter pass over it. */
+    public static final DeferredBlock<RockPlantBlock> NOOKWORT = BLOCKS.registerBlock("nookwort", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<RockPlantBlock> MISTCUP = BLOCKS.registerBlock("mistcup", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_CYAN).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.DECORATED_POT).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
@@ -583,6 +588,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(GOLDGRASS);
         ITEMS.registerSimpleBlockItem(LEETAIL);
         ITEMS.registerSimpleBlockItem(MISTCUP);
+        ITEMS.registerSimpleBlockItem(NOOKWORT);
         ITEMS.registerSimpleBlockItem(DRIPGRASS);
         ITEMS.registerSimpleBlockItem(STORMBENT_LOG);
         ITEMS.registerSimpleBlockItem(STORMBENT_LEAVES);
