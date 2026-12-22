@@ -163,3 +163,10 @@ it is the wind, not the storm, that sweeps the rock. Pale wind-polished sandston
 no scrub and there are no truthberries. Boulders are thick (`azish_boulders_thick`), with stonefists (pass 86) and lee
 vines in their lee. Portrait at (-52208, 14176), added to devscripts/biome_portraits_7.txt:
 /mnt/project-files/stormlight/regions/kr_biome_azir_wind_pavement_s.jpg.
+
+## Pass 100: portraits fixed
+The rebuilt contact sheet (/mnt/project-files/stormlight/biomes/_all_biomes.jpg, 100 portraits) showed four weak
+portraits. Thaylen peaks had been shot at night, which is fixed: the portrait devscripts now stop the day cycle. The
+hinge thickets had been shot in dark rain and are now fixed too. The ochre reefs view had sat at the map's edge; it now
+stands at (-209040, -23024). The Rira lily fens still show rain, because Rira's local weather model is wet there and
+`/weather clear` doesn't stop it.

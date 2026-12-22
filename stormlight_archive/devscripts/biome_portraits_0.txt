@@ -4,6 +4,7 @@ hud off
 /execute in stormlight_archive:roshar run tp @s -77516 220 2240
 /gamemode spectator
 /gamerule doDaylightCycle false
+/gamerule doDaylightCycle false
 /time set 2000
 /weather clear
 wait 200

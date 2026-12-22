@@ -4,6 +4,7 @@ hud off
 /execute in stormlight_archive:roshar run tp @s -160844 220 -49600
 /gamemode spectator
 /gamerule doDaylightCycle false
+/gamerule doDaylightCycle false
 /time set 2000
 /weather clear
 wait 200
@@ -12,9 +13,9 @@ wait 520
 /execute positioned -160844 100 -49600 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_uncharted_isles
-/tp @s -161353 220 -60871
+/tp @s -209040 220 -23024
 wait 520
-/execute positioned -161353 100 -60871 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -209040 100 -23024 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_uncharted_ochre_reefs
 /tp @s 5688 220 -4051
