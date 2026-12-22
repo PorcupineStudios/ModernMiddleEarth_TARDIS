@@ -103,9 +103,9 @@ wait 520
 /execute positioned -43580 100 23484 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_marat_brush_flats
-/tp @s -20112 220 21776
+/tp @s -19862 220 21776
 wait 520
-/execute positioned -20112 100 21776 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -19862 100 21776 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_kharbranth_laits
 /tp @s -67960 220 10530
@@ -208,9 +208,9 @@ wait 520
 /execute positioned -53169 100 4290 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_babatharnam_vine_tangles
-/tp @s -18913 220 22148
+/tp @s -18663 220 22148
 wait 520
-/execute positioned -18913 100 22148 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -18663 100 22148 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_kharbranth_shalebark_terraces
 /tp @s -44032 220 6804
@@ -353,4 +353,9 @@ wait 520
 /execute positioned -25250 100 -900 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_lichen_moors
+/tp @s -20250 220 22500
+wait 520
+/execute positioned -20250 100 22500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_kharbranth_hasper_crags
 quit

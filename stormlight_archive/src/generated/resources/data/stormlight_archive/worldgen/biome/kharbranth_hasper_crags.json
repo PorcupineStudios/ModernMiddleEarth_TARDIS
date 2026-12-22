@@ -1,0 +1,78 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.15,
+  "downfall": 0.5,
+  "effects": {
+    "fog_color": 13161174,
+    "sky_color": 8038614,
+    "water_color": 3696780,
+    "water_fog_color": 1717322,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 7771752,
+    "foliage_color": 7771752
+  },
+  "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:mink",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "stormlight_archive:rat",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ],
+    "water_creature": [
+      {
+        "type": "stormlight_archive:sarpenthyn",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:kharbranth_boulders_thick"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stonegrass_sparse",
+      "stormlight_archive:shalebark_wilds",
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:vinebuds_sparse",
+      "stormlight_archive:shalebark_snails",
+      "stormlight_archive:kharbranth",
+      "stormlight_archive:hasper_clusters_thick",
+      "stormlight_archive:songlings",
+      "stormlight_archive:nookworts"
+    ],
+    []
+  ]
+}

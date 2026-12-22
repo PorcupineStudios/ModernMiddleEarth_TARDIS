@@ -401,6 +401,12 @@ VARIANTS = {
     # Kharbranth itself sits in one, TWoK 3; these smaller ones on its coast are ours): sheltered hollows in the
     # andesite, full of shalebark fans, bellblooms and stonegrass, a stone hut in some
     "kharbranth_laits": {"parent": "kharbranth_cliffs", "weight": 20, "tint": (-8, 8, -2), "add": ["kharbranth_lait_hollows"]},
+    # pass 153: Kharbranth's hasper crags (canon: haspers are shellfish that cling to rock and open in the rain; crags
+    # crusted with them on this wet coast are ours): broken andesite crags, haspers thick on every face, few bellblooms;
+    # no ships
+    "kharbranth_hasper_crags": {"parent": "kharbranth_cliffs", "weight": 16, "tint": (-2, -2, 8),
+                                "swap": {"hasper_clusters": "hasper_clusters_thick", "kharbranth_boulders": "kharbranth_boulders_thick",
+                                         "bellblooms": None}},
     "kharbranth_bellbloom_ledges": {"parent": "kharbranth_cliffs", "weight": 25, "tint": (4, 4, 10),
                                     "swap": {"bellblooms": "bellblooms_thick", "vinebuds_sparse": None}},
     # the Reshi coast's tidecup strand (tidecups ours): tidecups thick, no frondtrees
@@ -670,6 +676,7 @@ VARIANT_PATCH = {
     "reshi_village_isles": ("packed_mud", 0.2),
     "central_scalespray_stands": ("mud", 0.2),
     "northern_lichen_moors": ("gravel", 0.2),
+    "kharbranth_hasper_crags": ("tuff", 0.25),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}

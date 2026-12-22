@@ -18,14 +18,14 @@ wait 520
 /execute positioned -27230 100 10590 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_jah_keved_jella_woods
-/tp @s -20290 220 21679
+/tp @s -20290 220 22179
 wait 520
-/execute positioned -20290 100 21679 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -20290 100 22179 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_kharbranth_bellbloom_ledges
-/tp @s -19663 220 21398
+/tp @s -20163 220 21648
 wait 520
-/execute positioned -19663 100 21398 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -20163 100 21648 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_kharbranth_cliffs
 /tp @s -61533 220 14765

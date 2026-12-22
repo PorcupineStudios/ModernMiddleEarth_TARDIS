@@ -212,3 +212,6 @@ A fourth central highlands sub-biome. Canon: scalespray grows in the highlands. 
 
 ## Lichen moors (pass 152, ours)
 A fourth northern highlands sub-biome: high open moor where stormlichen (ours, pass 62) crusts nearly every rock (nine patches a chunk against three), no ridgebark scrub or boulders; gravel patches. Reads as an orange moor from above; thin it if it looks too loud.
+
+## Hasper crags (pass 153)
+A fourth Kharbranth cliffs sub-biome. Canon: haspers are shellfish that cling to rock. Ours: broken andesite crags on the wet coast, crusted with haspers (three clusters a chunk), no bellblooms; tuff patches. No ships.
