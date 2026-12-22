@@ -126,3 +126,6 @@ ground. Portrait at (-40080, 19984), added to devscripts/biome_portraits_7.txt:
 
 ## Cremwort (pass 161, ours)
 A storm-proof plant for the Marat crem pans: a squat knob of thick leaves that lets the crem the storms drop set over it into a pale shell, with only green slits open on top to breathe. Patches of 40 tries, five a chunk, on clay. Block stormlight_archive:cremwort (RockPlantBlock), drawn texture, GameTest cremwortsCrustOnCremPans. Close-up: /mnt/project-files/stormlight/regions/kr_cremwort_close_b.jpg
+
+## Tufthorn (pass 174, ours)
+A storm-proof plant for the Marat tor fields: a squat dark knob with a spray of stiff cream bristles from its crown; before a storm the bristles pull back inside and the knob sits like a pebble among the tors. Patches of 40 tries, two a chunk. Block stormlight_archive:tufthorn (RockPlantBlock), drawn texture, GameTest tufthornsBristleAmongTheTors. Shots: /mnt/project-files/stormlight/regions/kr_tufthorn_close_b.jpg, kr_tufthorn_field_b.jpg

@@ -169,6 +169,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:stonefist` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:stormlichen` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:truthberry_bush` | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:tufthorn` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:winterwort` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:fake_gemheart` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:shellfood_bed` (and its shells), `shellfood`, `cooked_shellfood` | drawn by tools/export_mod_data.py | this project |
