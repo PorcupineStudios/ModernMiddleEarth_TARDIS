@@ -3,6 +3,7 @@
   "eyes": "#ff3a00",
   "reach": {
     "max_y": -40,
+    "buried": true,
     "chance": 0.004
   },
   "spreads": 0.08,

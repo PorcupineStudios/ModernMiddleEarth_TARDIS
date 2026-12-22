@@ -22,16 +22,21 @@ import net.minecraft.world.level.Level;
  */
 public record Influence(int eyes, boolean grief, Optional<Reach> reach, double spreads, boolean sparesKin,
         List<String> lines) {
-    /** Where an outside mind gets in: a world (any if missing), at or below a height, with this chance each second. */
-    public record Reach(Optional<ResourceKey<Level>> dimension, int maxY, double chance) {
+    /**
+     * Where an outside mind gets in: a world (any if missing), at or below a height, perhaps only under a
+     * roof of ground ({@code buried}: a flat world's surface lies as deep as a mine), with this chance each second.
+     */
+    public record Reach(Optional<ResourceKey<Level>> dimension, int maxY, boolean buried, double chance) {
         static final Codec<Reach> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ResourceKey.codec(Registries.DIMENSION).optionalFieldOf("dimension").forGetter(Reach::dimension),
                 Codec.INT.optionalFieldOf("max_y", Integer.MAX_VALUE).forGetter(Reach::maxY),
+                Codec.BOOL.optionalFieldOf("buried", false).forGetter(Reach::buried),
                 Codec.doubleRange(0, 1).fieldOf("chance").forGetter(Reach::chance))
                 .apply(i, Reach::new));
 
         boolean covers(Entity e) {
-            return e.getY() <= maxY && dimension.map(d -> d.equals(e.level().dimension())).orElse(true);
+            return e.getY() <= maxY && !(buried && e.level().canSeeSky(e.blockPosition()))
+                    && dimension.map(d -> d.equals(e.level().dimension())).orElse(true);
         }
     }
 

@@ -387,6 +387,7 @@ public final class OodTests {
         Ood o = ood(h, 2, 2, Condition.FREE);
         var beast = OodData.influence(TardisRB.id("beast")).orElseThrow();
         h.assertTrue(beast.reach().orElseThrow().maxY() < 0 && !beast.grief(), "the Beast is deep down");
+        h.assertFalse(beast.reach().orElseThrow().covers(o), "not under open sky, however low the ground is");
         h.assertTrue("n".equals(Dream.Way.direction(0, -10)) && "e".equals(Dream.Way.direction(10, 0))
                 && "sw".equals(Dream.Way.direction(-10, 10)), "directions");
         ServerPlayer p = player(h, 100);
