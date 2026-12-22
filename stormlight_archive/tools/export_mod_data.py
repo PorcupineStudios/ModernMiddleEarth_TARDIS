@@ -183,6 +183,23 @@ VARIANTS = {
     # are ours): carapace spines close set, no frondtrees
     "reshi_shell_ridges": {"parent": "reshi_isles", "weight": 22, "tint": (10, 6, 0),
                            "swap": {"carapace_spines": "carapace_spines_thick", "frondtrees": None}},
+    # --- pass 51 (2026-12-22): second variants for the last parents with one
+    # gnarled banks on the Purelake's shores (gnarlroots at the water are ours, see purelake.md): gnarlroots close set
+    "purelake_gnarl_banks": {"parent": "purelake_shores", "weight": 22, "tint": (-4, 2, -8),
+                             "swap": {"gnarlroot_shore": "gnarlroot_banks", "stagm_shore": None}},
+    # Kharbranth's shalebark terraces (canon: shalebark grows in shelves like stacked plates, TWoK 3): shalebark thick,
+    # no bellblooms
+    "kharbranth_shalebark_terraces": {"parent": "kharbranth_cliffs", "weight": 22, "tint": (-6, 6, 2),
+                                      "swap": {"shalebark_wilds": "shalebark_terraces", "bellblooms": None}},
+    # the Reshi coast's frond groves (frondtrees are ours, Reshi Sea storm trees): frondtrees in groves, few tidecups
+    "reshi_coast_frond_groves": {"parent": "reshi_coast", "weight": 22, "tint": (-10, 8, -6),
+                                 "swap": {"frondtrees_coast": "frondtrees_coast_groves", "tidecups": None}},
+    # the Uncharted isles' spirebud thickets (spirebuds are ours): pale spirebuds close set, no ochre
+    "uncharted_spirebud_thickets": {"parent": "uncharted_isles", "weight": 22, "tint": (8, 8, 10),
+                                    "swap": {"spirebud_colonies": "spirebud_thickets", "spirebud_ochre": None}},
+    # Urithiru's snowy shoulders (canon: the tower stands high in cold mountains, WoR): deep snow, rockbuds sparse
+    "urithiru_snow_shoulders": {"parent": "urithiru_foothills", "weight": 20, "tint": (10, 10, 14),
+                                "swap": {"frost_snow": "deep_snow"}},
     "babatharnam_hinge_thickets": {"parent": "babatharnam_jungle", "weight": 30, "tint": (-10, 4, -8), "swap": {"hinge_trees": "hinge_thickets"}},
     # Aimia's spire fields (the dark spires are our guess for scoured Aimia): spire after spire on the crem
     "aimia_spire_fields": {"parent": "aimia", "weight": 25, "tint": (-8, -8, -4), "swap": {"dark_spires": "dark_spire_fields"}},
@@ -336,6 +353,8 @@ VARIANT_PATCH = {
     "emul_redrock_badlands": ("red_terracotta", 0.35), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
+    "purelake_gnarl_banks": ("mud", 0.3), "kharbranth_shalebark_terraces": ("moss_block", 0.2),
+    "reshi_coast_frond_groves": ("moss_block", 0.25), "uncharted_spirebud_thickets": ("pink_terracotta", 0.25),
     "unclaimed_hills_rockbud_slopes": ("moss_block", 0.15), "babatharnam_vine_tangles": ("mud", 0.3),
     "reshi_shell_ridges": (f"{NS}:dead_carapace", 0.3),
     "herdaz_boulder_fields": ("cobblestone", 0.25), "herdaz_lavis_terraces": ("packed_mud", 0.3),
@@ -2148,6 +2167,10 @@ def retuned(name, base, **change):
     return placed(name, base, pl)
 F.update({
     "stumpweight_thick": retuned("stumpweight_thick", "stumpweight_groves", noise_level=-0.3, below_noise=3, above_noise=9),
+    "gnarlroot_banks": retuned("gnarlroot_banks", "gnarlroot_shore", chance=2),
+    "shalebark_terraces": retuned("shalebark_terraces", "shalebark_wilds", count=14),
+    "frondtrees_coast_groves": retuned("frondtrees_coast_groves", "frondtrees_coast", type="minecraft:count", count=3),
+    "spirebud_thickets": retuned("spirebud_thickets", "spirebud_colonies", count=4),
     "vinebuds_tangle": retuned("vinebuds_tangle", "vinebuds", type="minecraft:count", count=4),
     "carapace_spines_thick": retuned("carapace_spines_thick", "carapace_spines", type="minecraft:count", count=2),
     "dendrolith_fields": retuned("dendrolith_fields", "dendroliths", type="minecraft:count", count=2),

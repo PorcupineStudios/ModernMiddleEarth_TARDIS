@@ -126,3 +126,11 @@ Second variants for parents that had only one:
 - `reshi_shell_ridges`: carapace spines close set on dead shell, with no frondtrees.
 
 Shots kr_<name>_a.jpg (devscripts/variants_7_shots.txt).
+
+## Pass 51: five more sub-biomes (claude/roshar-pass51-variants-8)
+`purelake_gnarl_banks`, `kharbranth_shalebark_terraces`, `reshi_coast_frond_groves`, `uncharted_spirebud_thickets` and
+`urithiru_snow_shoulders`. Every land parent now has at least two variants. Shots kr_<name>_a.jpg
+(devscripts/variants_8_shots.txt).
+
+Open: in their shots, the Kharbranth terraces' shalebark and the Purelake banks' gnarlroots read thinner than
+intended (the camera spot may be at the variant's edge).

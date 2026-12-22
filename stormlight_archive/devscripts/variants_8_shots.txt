@@ -1,0 +1,40 @@
+# Pass 51: five more sub-biomes. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -20300 220 21632
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 200
+/tp @s -20300 220 21632
+/weather clear
+wait 500
+/execute positioned -20300 100 21632 positioned over world_surface run tp @s ~ ~10 ~ 35 22
+wait 80
+shot kr_kharbranth_shalebark_terraces
+/tp @s -45548 220 7232
+/weather clear
+wait 500
+/execute positioned -45548 100 7232 positioned over world_surface run tp @s ~ ~10 ~ 35 22
+wait 80
+shot kr_purelake_gnarl_banks
+/tp @s -41804 220 3008
+/weather clear
+wait 500
+/execute positioned -41804 100 3008 positioned over world_surface run tp @s ~ ~10 ~ 35 22
+wait 80
+shot kr_reshi_coast_frond_groves
+/tp @s -161132 220 -52192
+/weather clear
+wait 500
+/execute positioned -161132 100 -52192 positioned over world_surface run tp @s ~ ~10 ~ 35 22
+wait 80
+shot kr_uncharted_spirebud_thickets
+/tp @s -38540 220 13376
+/weather clear
+wait 500
+/execute positioned -38540 100 13376 positioned over world_surface run tp @s ~ ~10 ~ 35 22
+wait 80
+shot kr_urithiru_snow_shoulders
+quit
