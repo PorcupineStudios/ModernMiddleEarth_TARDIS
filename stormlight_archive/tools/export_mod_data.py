@@ -332,6 +332,10 @@ VARIANTS = {
     "central_nomad_steppe": {"parent": "central_highlands", "weight": 18, "tint": (8, 6, 0),
                              "swap": {"stumpweight_groves": None, "dendroliths": None, "scalespray_trees": None},
                              "add": ["nomad_camps_tufallia"]},
+    # pass 151: central highlands' scalespray stands (scalespray is canon in the highlands; stands of it are ours): squat
+    # scalespray four a chunk, no stumpweights, the fruit easy to find
+    "central_scalespray_stands": {"parent": "central_highlands", "weight": 16, "tint": (-2, 6, 4),
+                                  "swap": {"scalespray_trees": "scalespray_stands", "stumpweight_groves": None}},
     # central highlands' dendrolith fields (dendrolith is canon; fields ours)
     "central_dendrolith_fields": {"parent": "central_highlands", "weight": 20, "tint": (6, 4, 8),
                                   "swap": {"dendroliths": "dendrolith_fields", "stumpweight_groves": None}},
@@ -660,6 +664,7 @@ VARIANT_PATCH = {
     "aimia_fabrial_wastes": ("cyan_terracotta", 0.15),
     "horneater_hamlet_slopes": (f"{NS}:horneater_slate", 0.4),
     "reshi_village_isles": ("packed_mud", 0.2),
+    "central_scalespray_stands": ("mud", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2767,6 +2772,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "scalespray_stands": retuned("scalespray_stands", "scalespray_trees", count=4),
     "reshi_villages_isles": retuned("reshi_villages_isles", "reshi_villages", chance=10),
     "hamlet_pools": retuned("hamlet_pools", "emerald_pools", chance=10),
     "unkalaki_towns_foothills": retuned("unkalaki_towns_foothills", "unkalaki_towns", chance=3),

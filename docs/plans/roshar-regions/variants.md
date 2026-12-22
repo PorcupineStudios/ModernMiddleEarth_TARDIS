@@ -206,3 +206,6 @@ A fourth Horneater foothills sub-biome. Canon: Unkalaki villages cluster round v
 
 ## Village isles (pass 150)
 A fourth Reshi Isles sub-biome. Canon: the Reshi live on the isles, some of them living greatshells (WoR). Ours: isles crowded with Reshi villages (about one in ten chunks; one in five covered the ground in huts), no frond trees, packed mud patches.
+
+## Scalespray stands (pass 151)
+A fourth central highlands sub-biome. Canon: scalespray grows in the highlands. Ours: stands of squat scalespray (four a chunk), no stumpweights, mud patches.

@@ -158,9 +158,9 @@ wait 520
 /execute positioned -42104 100 2540 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_coast_carapace_strand
-/tp @s -41104 220 13584
+/tp @s -41354 220 14584
 wait 520
-/execute positioned -41104 100 13584 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41354 100 14584 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_nomad_steppe
 /tp @s 4048 220 -8780
@@ -343,4 +343,9 @@ wait 520
 /execute positioned -32000 100 -15500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_village_isles
+/tp @s -40750 220 17000
+wait 520
+/execute positioned -40750 100 17000 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_central_scalespray_stands
 quit

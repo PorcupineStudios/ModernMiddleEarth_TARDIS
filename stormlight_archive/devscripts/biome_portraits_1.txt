@@ -13,9 +13,9 @@ wait 520
 /execute positioned -55169 100 4290 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_babatharnam_jungle
-/tp @s -41554 220 12492
+/tp @s -41804 220 12742
 wait 520
-/execute positioned -41554 100 12492 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41804 100 12742 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_dendrolith_fields
 /tp @s -41676 220 13160
@@ -23,9 +23,9 @@ wait 520
 /execute positioned -41676 100 13160 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_highlands
-/tp @s -41260 220 15728
+/tp @s -41260 220 11978
 wait 520
-/execute positioned -41260 100 15728 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41260 100 11978 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_stumpweight_groves
 /tp @s -55428 220 22165

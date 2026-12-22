@@ -699,6 +699,10 @@
             "weight": 18
           },
           {
+            "biome": "stormlight_archive:central_scalespray_stands",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:central_dendrolith_fields",
             "weight": 20
           }
