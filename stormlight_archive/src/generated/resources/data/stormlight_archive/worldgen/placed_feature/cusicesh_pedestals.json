@@ -1,0 +1,11 @@
+{
+  "feature": "stormlight_archive:cusicesh_pedestals",
+  "placement": [
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -55080,
+      "z": -11740,
+      "radius": 48
+    }
+  ]
+}

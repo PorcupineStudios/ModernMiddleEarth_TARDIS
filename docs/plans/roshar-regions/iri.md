@@ -68,5 +68,9 @@ Cusicesh rises in Kasitor's bay, at (-55080, -11740) north-west of the city.
     in-world ten minutes would be under 10 seconds of play, so this is longer.
   - All numbers are in `assets/stormlight_archive/spren/cusicesh.json`.
 - GameTest `cusiceshRisesEachMorning`. Shots kr_cusicesh_b.jpg (devscripts/cusicesh_shots.txt).
-- Not built: the golden pedestals where its hands rest, the viewing platform, and the drained feeling it leaves on
-  witnesses.
+- Not built: the viewing platform, and the drained feeling it leaves on witnesses. (Golden pedestals: pass 47.)
+- Pass 47 (claude/roshar-pass47-cusicesh-pedestals): the golden pedestals where its hands rest (feature
+  `cusicesh_pedestals`, `world/CusiceshPedestalsFeature`). They're four round columns of gold out of the bay, each
+  capped one block over the water, at the arms' reach. The export takes the spren's place and reach from one
+  `CUSICESH` table for both the pedestals and spren/cusicesh.json, so the hands always land on them. GameTest
+  `cusiceshPedestalsWaitInTheBay`. Shot kr_cusicesh_close_c.jpg.

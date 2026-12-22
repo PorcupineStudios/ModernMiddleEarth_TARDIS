@@ -1,0 +1,15 @@
+{
+  "type": "stormlight_archive:cusicesh_pedestals",
+  "config": {
+    "x": -55080,
+    "z": -11740,
+    "reach": 21.0,
+    "gold": {
+      "Name": "minecraft:gold_block"
+    },
+    "cap": {
+      "Name": "minecraft:gold_block"
+    },
+    "above": 1
+  }
+}
