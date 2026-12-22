@@ -1,0 +1,18 @@
+# Pass 53: mistcups on the Misted foothills.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -64076 220 11840
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -64076 220 11840
+wait 500
+/execute positioned -64076 100 11840 positioned over world_surface run tp @s ~ ~2 ~ -90 25
+wait 100
+shot kr_mistcup
+/execute positioned -64076 100 12224 positioned over world_surface run tp @s ~ ~2 ~ 0 25
+wait 400
+shot kr_mistcup_slopes
+quit

@@ -45,3 +45,7 @@ Shin archers shoot at anyone who comes near (Wind and Truth 19-20); the Shin hol
   northern end (`near_point` at map pixel 1580, 1300, radius 5,000 and fade 2,500), about 1 in 5 chunks before those
   filters.
 - GameTest shinWatchPostsStandOnTimber. Shot: devscripts/watch_post_shots.txt, placed by hand away from the border.
+- Pass 53 (claude/roshar-pass53-mistcups): mistcup (block `mistcup`, feature `mistcups`). This plant is our invention:
+  squat stalks with a stony skin, each topped with a cup that catches the mountains' mist and holds the water. It stays
+  low enough to sit out the storms. Its texture is drawn pale blue-grey and it grows in small clumps on the Misted
+  foothills and mountains (last in their vegetation). Shot: kr_mistcup_a.jpg (devscripts/mistcup_shots.txt).

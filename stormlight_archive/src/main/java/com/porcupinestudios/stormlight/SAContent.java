@@ -269,6 +269,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> LEETAIL = BLOCKS.registerBlock("leetail", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GREEN).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Mistcup (ours; docs/plans/roshar-regions/misted.md): squat stone-skinned stalks topped with cups that catch the
+     *  Misted Mountains' mist and hold the water, low enough to sit out the storms. */
+    public static final DeferredBlock<RockPlantBlock> MISTCUP = BLOCKS.registerBlock("mistcup", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_CYAN).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.DECORATED_POT).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<UnderwaterPlantBlock> DRIPGRASS = BLOCKS.registerBlock("dripgrass", UnderwaterPlantBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.PLANT));
     /** Natanatan (docs/plans/roshar-regions/natanatan.md): stormbent trees, combed west by the storms. */
@@ -577,6 +582,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(BABATH_SNAIL);
         ITEMS.registerSimpleBlockItem(GOLDGRASS);
         ITEMS.registerSimpleBlockItem(LEETAIL);
+        ITEMS.registerSimpleBlockItem(MISTCUP);
         ITEMS.registerSimpleBlockItem(DRIPGRASS);
         ITEMS.registerSimpleBlockItem(STORMBENT_LOG);
         ITEMS.registerSimpleBlockItem(STORMBENT_LEAVES);
