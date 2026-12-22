@@ -120,4 +120,24 @@ final class KharbranthLayoutTest {
         }
         System.out.println("Kharbranth: " + n + " houses, colours " + java.util.Arrays.toString(fam));
     }
+
+    /** The Veil's colonnade: two rows of pillars, mirrored, clear of the walls, the doors and the lamps' chains. */
+    @org.junit.jupiter.api.Test
+    void veilHasTwoMirroredRowsOfPillars() {
+        int shafts = 0;
+        for (int du = 0; du <= KharbranthPlan.HALL_LEN; du++) {
+            for (int v = -KharbranthPlan.HALL_HALF; v <= KharbranthPlan.HALL_HALF; v++) {
+                int p = KharbranthPlan.veilPillar(du, v);
+                org.junit.jupiter.api.Assertions.assertEquals(p, KharbranthPlan.veilPillar(du, -v), "mirrored at " + du + "," + v);
+                if (p > 0) {
+                    org.junit.jupiter.api.Assertions.assertTrue(Math.abs(v) < KharbranthPlan.HALL_HALF - 1 && Math.abs(v) > 3
+                            && du > 1 && du < KharbranthPlan.HALL_LEN - 1, "clear of the walls and the middle at " + du + "," + v);
+                    org.junit.jupiter.api.Assertions.assertFalse(Math.floorMod(du, 6) == 3 && Math.floorMod(v, 6) == 3,
+                            "a lamp chain hangs at " + du + "," + v);
+                }
+                if (p == 2) shafts++;
+            }
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(shafts >= 8 * 4, "at least four pillars a side (" + shafts / 4 + " in all)");
+    }
 }

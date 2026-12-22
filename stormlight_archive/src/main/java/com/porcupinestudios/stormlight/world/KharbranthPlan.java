@@ -175,6 +175,22 @@ public final class KharbranthPlan {
         return u + v * v / (3.0 * l.width()) + k * (5 * Math.sin(u * 0.06 + v * 0.11) + 3 * Math.sin(v * 0.23 - u * 0.04));
     }
 
+    /** The Veil's colonnade (ours; canon gives the Conclave a pillared hall behind its entrance, TWoK 7): two rows of
+     *  2x2 pillars, VEIL_ROW in from each side wall, every VEIL_EVERY along the hall, clear of the front and back walls.
+     *  2 = the shaft, 1 = the ring round it that only the foot and the head fill, 0 = open floor. */
+    static final int VEIL_ROW = 5, VEIL_EVERY = 8;
+
+    public static int veilPillar(int du, int v) {
+        if (du < 4 || du > HALL_LEN - 4) {
+            return 0;
+        }
+        int a = HALL_HALF - VEIL_ROW - Math.abs(v), b = Math.floorMod(du, VEIL_EVERY) - VEIL_EVERY / 2;  // shaft: a,b in {0,1}
+        if (a >= 0 && a <= 1 && b >= 0 && b <= 1) {
+            return 2;
+        }
+        return a >= -1 && a <= 2 && b >= -1 && b <= 2 ? 1 : 0;
+    }
+
     static int front(Layout l) {
         return l.length() - FRONT;
     }

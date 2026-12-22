@@ -174,7 +174,9 @@ Still open from the canon check:
 - Canon puts Kharbranth on the Frostlands' west coast, on the mainland. Ours sits where the map's label is, and the
   map draws that on an isle.
 - The steel door's carved pattern is not built.
-- The long sloping pillared hall behind the entrance is not built.
+- The pillared hall behind the entrance: pass 85 (2026-12-22) put a colonnade in the Veil itself (two rows of 2x2 pillars,
+  5 in from each side wall, every 8 along the hall, wider at foot and head; `KharbranthPlan.veilPillar`). The hall does
+  not slope yet.
 - Rockslide scree on the east side: built in pass 74 (2026-12-22), see below.
 
 ## Sources

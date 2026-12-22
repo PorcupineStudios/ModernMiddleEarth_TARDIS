@@ -791,8 +791,11 @@ public class KharbranthFeature extends Feature<KharbranthFeature.Config> {
             level.setBlock(m.set(x, tc - 1, z), c.trim(), 2);
         } else {
             level.setBlock(m.set(x, tc - 1, z), ((du + v) & 3) == 0 ? c.trim() : c.floor(), 2);
+            int pillar = KharbranthPlan.veilPillar(du, v);
             for (int y = tc; y < tc + HALL_H; y++) {
-                level.setBlock(m.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+                int row = y - tc;                                                // a colonnade down each side of the Veil:
+                boolean stone = pillar == 2 || pillar == 1 && (row < 2 || row >= HALL_H - 2);   // shafts, wider foot and head
+                level.setBlock(m.set(x, y, z), stone ? c.trim() : Blocks.AIR.defaultBlockState(), 2);
             }
             level.setBlock(m.set(x, tc + HALL_H, z), c.rock(), 2);
             if (Math.floorMod(du, 6) == 3 && Math.floorMod(v, 6) == 3) {
