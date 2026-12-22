@@ -250,7 +250,7 @@ public final class OodStructure extends Structure {
                     double d = Math.sqrt(x * x + z * z);
                     boolean path = Math.abs(x) <= 1 && z > 0 || d < 9.5;
                     s.ground(x, z, path ? Blocks.POLISHED_ANDESITE.defaultBlockState()
-                            : (x + z) % 7 == 0 ? Blocks.GRAVEL.defaultBlockState() : SNOW, 13);
+                            : Math.floorMod(Mth.getSeed(x, 0, z) >> 16, 9) == 0 ? Blocks.GRAVEL.defaultBlockState() : SNOW, 13);
                 }
             }
             // the wall, a gate to the south
