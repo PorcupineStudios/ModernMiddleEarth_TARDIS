@@ -204,6 +204,10 @@ VARIANTS = {
     # the look is ours): farms gone, steadings in ruins close together, feral lavis thick where the fields were
     "herdaz_broken_fields": {"parent": "herdaz_crags", "weight": 20, "tint": (8, -2, -6),
                              "swap": {"lavis_farms": None, "herdaz_ruins": "herdaz_ruins_thick", "lavis_clusters": "lavis_clusters_wild"}},
+    # pass 136: Herdaz's moss crags (ours; canon: Herdaz is rocky, crag-cut country, and moss grows thick where the
+    # storm water runs off the rock): bare granite tops furred with moss in every chunk, rockbuds in the cracks, no farms
+    "herdaz_moss_crags": {"parent": "herdaz_crags", "weight": 16, "tint": (-10, 6, -8),
+                          "swap": {"granite_moss": "granite_moss_thick", "lavis_farms": None, "lavis_clusters": None}},
     "herdaz_lavis_terraces": {"parent": "herdaz_crags", "weight": 20, "tint": (10, 8, -6), "swap": {"lavis_farms": "lavis_farms_dense"}},
     # Steen's breachtree woods (breachtree is canon, a cotton plant; in Steen it is our choice): the squat breachtrees close together
     "steen_breachtree_woods": {"parent": "steen_coast", "weight": 25, "tint": (-12, -2, -8), "swap": {"breachtree_scattered": "breachtree_woods"}},
@@ -589,6 +593,7 @@ VARIANT_PATCH = {
     "marat_crem_pans": ("clay", 0.35),
     "azir_walled_farms": ("coarse_dirt", 0.2),
     "iri_hasper_pools": ("mud", 0.25),
+    "herdaz_moss_crags": ("granite", 0.35),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2690,6 +2695,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "granite_moss_thick": retuned("granite_moss_thick", "granite_moss", type="minecraft:count", count=3),
     "iri_ponds_often": retuned("iri_ponds_often", "iri_ponds", chance=2),
     "hasper_clusters_thick": retuned("hasper_clusters_thick", "hasper_clusters", type="minecraft:count", count=3),
     "crem_drifts_marat": retuned("crem_drifts_marat", "crem_drifts_thick", count=10),

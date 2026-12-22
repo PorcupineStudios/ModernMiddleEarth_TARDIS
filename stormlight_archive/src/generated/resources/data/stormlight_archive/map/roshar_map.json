@@ -461,6 +461,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:herdaz_moss_crags",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:herdaz_lavis_terraces",
             "weight": 20
           }

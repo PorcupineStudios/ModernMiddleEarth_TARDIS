@@ -75,3 +75,9 @@ the Fused (RoW 1). The look is ours. The farms are gone. Ruined steadings stand 
 one chunk in 8), and feral lavis grows thick where the fields were (`lavis_clusters_wild`). Coarse soil covers 35% of
 the ground. Portrait at (-12432, -496), added to devscripts/biome_portraits_7.txt:
 /mnt/project-files/stormlight/regions/kr_biome_herdaz_broken_fields_s.jpg.
+
+## Sub-biome: Herdaz moss crags (pass 136, 2026-12-22)
+- Ours. Canon: Herdaz is rocky, crag-cut country; moss growing thick where storm water runs off the rock is our guess.
+- `herdaz_moss_crags` (weight 16): granite moss in every chunk (`granite_moss_thick`, count 3), granite over 35% of
+  the ground, no lavis farms or clusters. Portrait: regions/kr_biome_herdaz_moss_crags_s.jpg.
+- The crags' and lavis terraces' portraits had moved out of their biomes; both moved and re-shot.
