@@ -99,7 +99,16 @@
     "min_distance": 4,
     "tamper_chance": 0.15,
     "tamper_blocks": 160,
-    "nest_chance": 0.3
+    "nest_chance": 0.3,
+    "meddle_chance": 0.02,
+    "meddle_with": [
+      "x*",
+      "z*",
+      "facing",
+      "relative",
+      "land",
+      "handbrake"
+    ]
   },
   "order": {
     "attention": 30,

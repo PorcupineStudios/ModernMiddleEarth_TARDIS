@@ -2,10 +2,12 @@ package com.porcupinestudios.tardisrb.creature.silence;
 
 import com.porcupinestudios.tardisrb.TardisRB;
 import io.netty.buffer.ByteBuf;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -17,14 +19,17 @@ public final class SilenceNet {
     public static Consumer<Forget> forgetHandler = p -> { };
     public static Consumer<Compel> compelHandler = p -> { };
 
+    public static Consumer<Play> playHandler = p -> { };
+
     private SilenceNet() {}
 
     static void register(IEventBus modBus) {
         modBus.addListener((RegisterPayloadHandlersEvent event) -> {
-            var r = event.registrar("silence-1");
+            var r = event.registrar("silence-2");
             r.playToClient(Speak.TYPE, Speak.CODEC, (p, ctx) -> ctx.enqueueWork(() -> speakHandler.accept(p)));
             r.playToClient(Forget.TYPE, Forget.CODEC, (p, ctx) -> ctx.enqueueWork(() -> forgetHandler.accept(p)));
             r.playToClient(Compel.TYPE, Compel.CODEC, (p, ctx) -> ctx.enqueueWork(() -> compelHandler.accept(p)));
+            r.playToClient(Play.TYPE, Play.CODEC, (p, ctx) -> ctx.enqueueWork(() -> playHandler.accept(p)));
         });
     }
 
@@ -38,6 +43,10 @@ public final class SilenceNet {
 
     public static void compel(ServerPlayer player, float yaw, int ticks) {
         PacketDistributor.sendToPlayer(player, new Compel(yaw, ticks));
+    }
+
+    public static void play(ServerPlayer player, Play play) {
+        PacketDistributor.sendToPlayer(player, play);
     }
 
     /** Words heard from a Silent in sight: lang key and how long they hang in the air. Gone the moment it is. */
@@ -72,6 +81,28 @@ public final class SilenceNet {
 
         @Override
         public Type<Compel> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * A recorder played back.
+     *
+     * @param entries all it holds, oldest first
+     * @param said what each was told to do (lang key; empty: nothing)
+     * @param from the first one to hear now
+     * @param freed the suggestions that let go of the player by being heard
+     */
+    public record Play(List<Recordings.Entry> entries, List<String> said, int from, List<ResourceLocation> freed)
+            implements CustomPacketPayload {
+        public static final Type<Play> TYPE = new Type<>(TardisRB.id("silence_play"));
+        static final StreamCodec<ByteBuf, Play> CODEC = StreamCodec.composite(
+                ByteBufCodecs.fromCodec(Recordings.Entry.CODEC).apply(ByteBufCodecs.list()), Play::entries,
+                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Play::said, ByteBufCodecs.VAR_INT, Play::from,
+                ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()), Play::freed, Play::new);
+
+        @Override
+        public Type<Play> type() {
             return TYPE;
         }
     }

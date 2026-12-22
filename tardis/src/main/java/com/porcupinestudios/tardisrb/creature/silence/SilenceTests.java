@@ -794,4 +794,34 @@ public final class SilenceTests {
                     });
         });
     }
+
+    // ------------------------------------------------------------------ slice 4
+
+    @GameTest(template = EMPTY, batch = "silence_meddle", timeoutTicks = 200)
+    public static void controlsTurnWhenNobodyLooks(GameTestHelper h) {
+        run(h, 4, () -> {
+            TardisRecord t = tardis(h, "Not how I left it");
+            BlockPos at = new BlockPos(0, 2, 4);
+            h.setBlock(at, com.porcupinestudios.tardisrb.block.TardisBlocks.CONSOLE.get());
+            var console = (com.porcupinestudios.tardisrb.block.ConsoleBlockEntity) h.getLevel().getBlockEntity(
+                    h.absolutePos(at));
+            console.setShown(List.of(
+                    new com.porcupinestudios.tardisrb.block.ConsoleBlockEntity.Shown("tardis_rb:x_lever_1", "lever", 0,
+                            0, 0, 0, 1, java.util.Map.of("0", "x0"), List.of()),
+                    new com.porcupinestudios.tardisrb.block.ConsoleBlockEntity.Shown("tardis_rb:demat_lever", "lever",
+                            0, 0, 0, 0, 1, java.util.Map.of("0", "jump"), List.of())));
+            ServerPlayer p = player(h, "Nyssa");
+            var server = h.getLevel().getServer();
+            h.assertTrue(Stowaways.meddle(server, t, console).isEmpty(), "not while she watches");
+            look(p, 180);
+            int before = console.state("x0");
+            for (int i = 0; i < 3; i++) {
+                h.assertTrue(Stowaways.meddle(server, t, console).equals(Optional.of("x0")),
+                        "a coordinate, never the take-off lever");
+            }
+            h.assertTrue(console.state("x0") != before, "it stands differently: " + console.state("x0"));
+            forget(h, t);
+            done(h, p);
+        });
+    }
 }

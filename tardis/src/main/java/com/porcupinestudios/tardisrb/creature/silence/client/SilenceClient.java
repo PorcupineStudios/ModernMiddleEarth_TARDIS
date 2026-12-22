@@ -2,6 +2,7 @@ package com.porcupinestudios.tardisrb.creature.silence.client;
 
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.creature.silence.Silence;
+import com.porcupinestudios.tardisrb.creature.silence.SilenceNet;
 import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -49,6 +50,7 @@ public final class SilenceClient {
         event.enqueueWork(() -> ItemProperties.register(Silence.NANO_RECORDER.get(), TardisRB.id("unheard"),
                 (stack, level, entity, seed) -> NanoRecorderItem.of(stack).unheard() > 0 ? 1 : 0));
         Amnesia.init();
+        SilenceNet.playHandler = PlaybackScreen::open;
         NeoForge.EVENT_BUS.addListener(Amnesia::tick);
         NeoForge.EVENT_BUS.addListener(Amnesia::walk);
         NeoForge.EVENT_BUS.addListener(Amnesia::before);

@@ -46,7 +46,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | TARDIS Architect: rearrange the interior's rooms on a grid, corridors as tiles, rooms moved with their contents (2026-12-09) | `docs/plans/tardis-architect.md` |
 | TARDIS energy: every cost in kinetic, artron or rift energy; rifts (2026-12-09) | `docs/plans/tardis-energy.md` |
 | The dead TARDIS: a wreck room and gutted console rebuilt piece by piece, the consciousness that sets its type (2026-12-09) | `docs/plans/dead-tardis.md` |
-| The Silence (2026-12-22): forgotten when you look away; suggestions, tally marks, recorder, eye drive, nests, the broadcast, stowaways, the Order, the Confessor; slices 1 to 3 built | `docs/plans/silence.md` |
+| The Silence (2026-12-22): forgotten when you look away; suggestions, tally marks, recorder, eye drive, nests, the broadcast, stowaways, the Order, the Confessor; slices 1 to 4 built | `docs/plans/silence.md` |
 | Cybermen: a Cyber version of every mob and NPC, skins painted at runtime from each mob's model (9-slice plating, rivets, faces), conversion on kill (2026-12-10); phase 1 built | `docs/plans/cybermen.md` |
 | The Nerdverse as a standalone Godot game (2026-12-18, proposal): an original paid game with mod support, engine choices, how each `api/` system carries over, milestones | `docs/plans/godot-standalone.md` |
 

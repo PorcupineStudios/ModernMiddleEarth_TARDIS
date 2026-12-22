@@ -78,6 +78,10 @@ SCENES = {
     "gear": (["time set 6000", "give @a tardis_rb:order_sidearm", "give @a tardis_rb:confessor_drive",
               "give @a tardis_rb:order_agent_spawn_egg", "give @a tardis_rb:confessor_spawn_egg"], "0.5 100 1.3 0 0",
              "adventure", [], 5),
+    "playback": (["time set 18000", "item replace entity @p weapon.mainhand with tardis_rb:nano_recorder["
+                  "tardis_rb:silence_recordings={unheard:1,entries:["
+                  "{day:53100L,count:3,distance:4,seconds:17,wounds:6,suggestion:'tardis_rb:open_doors',order:true}]}]",
+                  "silence suggest @p tardis_rb:open_doors"], "0.5 100 0.5 0 0", "adventure", ["silence play @p"], 8),
     "blocks": (["time set 6000", "setblock 0 100 4 tardis_rb:perception_filter_core",
                 "setblock 2 100 4 tardis_rb:transmitter[facing=north,lit=true,loaded=true]",
                 "setblock -2 100 4 tardis_rb:scratched_deepslate", "setblock -2 101 4 tardis_rb:scratched_deepslate",

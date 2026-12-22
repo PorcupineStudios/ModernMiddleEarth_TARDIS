@@ -1,6 +1,6 @@
 # The Silence (2026-12-22)
 
-The memory-proof Silents: creatures you forget the moment you look away. Slices 1 to 3 (all of "What is built") are in
+The memory-proof Silents: creatures you forget the moment you look away. Slices 1 to 4 (all of "What is built") are in
 `tardis/`, package `creature/silence`. Everything is ours: code, model, textures and sounds.
 
 ## The idea in one line
@@ -28,20 +28,22 @@ you leaves the screen when it leaves your sight, and only evidence you prepared 
 | Discharge | Draws lit blocks dark for a few seconds, then lightning that jumps on to others. One hard blow (`discharge.flinch`) breaks the charge. Keep your back turned long enough and it lets you go | `SilentGoals.Discharge`, `Pranks` |
 | Other mobs | Forget too: they drop a Silent they can't see and can't set out after one | `Silence.targeted`, `SilentEntity` |
 | Tally marker | One mark per encounter, drawn on arms (seen by everyone, and on your own bare hand). Water washes them off. Each mark helps shake suggestions off | `item/TallyMarkerItem`, `client/TallyLayer` |
-| Nano recorder | Records every encounter while carried, blinks when unheard. Hearing a suggestion back frees you of it | `item/NanoRecorderItem`, `Playback` |
+| Nano recorder | Records every encounter while carried, blinks when unheard. Playing it opens a screen that speaks each one out, the words as they come (sneak: from the first). Hearing a suggestion back frees you of it | `item/NanoRecorderItem`, `Playback`, `client/PlaybackScreen` |
 | Eye drive | Nothing forgotten, no suggestion takes, wears only while in use. Silents that see you see them attack; their lightning goes through it into you. Mended with copper | `item/EyeDriveItem` |
 | Transmitter | Needs a recorded order and redstone. In reach: mobs that can fight and aren't monsters attack Silents, more damage to them, "no hand raised" fails, none come | `Broadcasts`, `block/Transmitter*` |
 | Haunting | No natural spawns. Each player has *attention* (0-100): grows with time played, faster near a nest and three times faster in the past; an encounter uses some up. More attention, more often and more of them, in the dark, out of view. New players get 48,000 ticks of grace | `Haunting` |
 | Nest | Buried hall with a shaft and an old hatch above. Silents hang from its dome; sneak and they sleep. Its core refills it and draws attention within 128 blocks; breaking it wakes them all and ends that | `Nests`, `world/NestStructure`, `block/FilterCore*` |
 | Confession | Sneak and hold out an empty hand to a calm one: costs 3 levels and your tally marks, takes half your paradox instability | `Confession` |
 | Stowaways | A Silent near a TARDIS with its doors open and nobody looking walks in and stays; the TARDIS keeps only how many (`aboard.max`). Now and then one steps out near a player and goes back into hiding. Each makes landings likelier to go astray (`aboard.tamper_chance`), sometimes towards a nest, with only "This isn't where you set the controls for. Is it?". Inside a TARDIS the haunting can only come through its doors | `Stowaways`, `SilentGoals.Board` |
+| Meddling | With crew aboard and nobody looking at the console, a stowaway now and then turns a control (`aboard.meddle_chance`, `aboard.meddle_with`: coordinates, facing, landing, the handbrake; never the take-off lever) | `Stowaways.meddle` |
 | Life signs | The monitor's ship side counts everyone aboard, stowaways too, and says nothing about it | `Stowaways.lifeSigns` |
 | Clearing them out | Kill the ones that show themselves, or put a transmitter on the air aboard: every one comes out of hiding, one each 5 s | `Stowaways.tick` |
 | Tally wall | A tally marker draws on walls too, up to 20 a block. Doesn't wash off. Whoever carries a marker adds one to the nearest (5 blocks) at each encounter. Comparators read it, observers see each new mark: an alarm for something nobody remembers | `block/TallyWallBlock` |
 | The Order | People who serve them, remembering by their own eye drives. Two guard each nest. With enough attention, a squad of three comes for whoever carries a recording or ten tally marks. They take aim, then fire a weak bolt that slows; at 35% health you are searched instead of killed: recordings wiped, arms washed, and they leave. An agent badly hurt near a Silent has its drive burnt out from afar, so good drives come from agents fought alone. A broadcast turns them on their masters | `OrderAgent`, `Order`, `item/SidearmItem` |
 | The Confessor | 180 health, once per nest, called by a broadcast within 24 blocks of the core. Its boss bar is only there while you look at it. Unseen for 1.5 s, it steps up behind you. Watched, it speaks for 2 s, and whoever still looks at the end drops what they hold and can hardly move (an eye drive protects). At two thirds and one third health it calls others | `Confessor` |
 | The Confessor's eye drive | Its drop: never wears, no lightning finds it, and Silents don't mind you wearing it | `EyeDriveItem.unnoticed` |
-| `/silence` | `status`, `attention`, `haunt`, `agents`, `confessor`, `aboard`, `tally`, `suggest`, `free`; skips every requirement | `SilenceCommand` |
+| Ring Realms | Data only, read if it is installed: the policy *The Quiet Hand* (little crime, few quarrels, nobody has a new idea, everyone feels something is missing), colonists born with the trait *Keeps count*, and what both say | `data/tardis_rb/ringrealms/` |
+| `/silence` | `status`, `attention`, `haunt`, `agents`, `confessor`, `aboard`, `tally`, `suggest`, `play`, `free`; skips every requirement | `SilenceCommand` |
 
 Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reload` applies them).
 
@@ -70,9 +72,9 @@ Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reloa
 - They never go for the player's things: a dropped item lies at your feet, lights drawn dark come back.
 
 ## Next
-- Aboard: stowaways that turn knobs on the console while nobody looks, a hiding place to find in service ducts.
-- Ring Realms: colonists who forget too, tally marks on walls, a colony quietly governed (policies nobody voted for).
+- Aboard: a hiding place to find in service ducts.
+- Ring Realms: the Quiet Hand turning up by itself in a colony with a nest near, tally marks on its walls.
 - Their own time ship: the nest's rotor as salvage for the repair tree.
 - The Order inside towns: agents who pass for townsfolk until you carry evidence past them.
-- Eye drive in a Curios slot; a playback screen instead of chat lines.
+- Eye drive in a Curios slot.
 - History: ask the recorder who opened that door.

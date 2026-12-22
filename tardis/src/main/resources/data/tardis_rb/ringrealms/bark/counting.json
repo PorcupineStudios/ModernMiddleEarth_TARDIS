@@ -1,0 +1,9 @@
+{
+  "lines": [
+    "ringrealms.bark.tardis_rb.counting.1",
+    "ringrealms.bark.tardis_rb.counting.2",
+    "ringrealms.bark.tardis_rb.counting.3"
+  ],
+  "trait": "tardis_rb:keeps_count",
+  "weight": 2
+}

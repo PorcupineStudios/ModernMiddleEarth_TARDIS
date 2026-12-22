@@ -6,6 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.porcupinestudios.tardisrb.core.TardisManager;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
+import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
 import com.porcupinestudios.tardisrb.interior.Interiors;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -20,7 +21,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * {@code /silence}: status, attention, free, haunt, agents, confessor, aboard, suggest and tally, for operators. Commands skip
+ * {@code /silence}: status, attention, free, haunt, agents, confessor, aboard, suggest, play and tally, for operators. Commands skip
  * every requirement (grace time, cooldowns, how many suggestions a player can carry).
  */
 final class SilenceCommand {
@@ -110,6 +111,19 @@ final class SilenceCommand {
                         .executes(c -> aboard(c, -1))
                         .then(Commands.argument("count", IntegerArgumentType.integer(0, 64))
                                 .executes(c -> aboard(c, IntegerArgumentType.getInteger(c, "count"))))))
+                .then(Commands.literal("play").then(Commands.argument("player", EntityArgument.player())
+                        .executes(c -> {
+                            // all of the recorder they carry, as if they played it
+                            ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                            Recordings r = NanoRecorderItem.of(Evidence.find(p, NanoRecorderItem.class));
+                            if (r.entries().isEmpty()) {
+                                c.getSource().sendFailure(Component.translatable(
+                                        "commands.tardis_rb.silence.no_recordings", p.getDisplayName()));
+                                return 0;
+                            }
+                            Playback.play(p, r, true);
+                            return r.entries().size();
+                        })))
                 .then(Commands.literal("tally").then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("marks", IntegerArgumentType.integer(0, 1000)).executes(c -> {
                             ServerPlayer p = EntityArgument.getPlayer(c, "player");

@@ -257,10 +257,12 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
      * @param tamperChance chance per stowaway that a landing goes astray
      * @param tamperBlocks how far astray at most
      * @param nestChance chance that astray means towards a nest
+     * @param meddleChance chance per stowaway, each 5 seconds with crew aboard, that a control is turned
+     * @param meddleWith the controls' actions they turn (a {@code *} at the end stands for anything)
      */
     public record Aboard(int max, double range, double minDistance, double tamperChance, int tamperBlocks,
-            double nestChance) {
-        static final Aboard DEFAULT = new Aboard(3, 24, 4, 0.15, 160, 0.3);
+            double nestChance, double meddleChance, List<String> meddleWith) {
+        static final Aboard DEFAULT = new Aboard(3, 24, 4, 0.15, 160, 0.3, 0.02, List.of("x*", "z*"));
         static final Codec<Aboard> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(0, 64).optionalFieldOf("max", DEFAULT.max).forGetter(Aboard::max),
                 Codec.doubleRange(1, 64).optionalFieldOf("range", DEFAULT.range).forGetter(Aboard::range),
@@ -271,7 +273,17 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
                 Codec.intRange(0, 10_000).optionalFieldOf("tamper_blocks", DEFAULT.tamperBlocks)
                         .forGetter(Aboard::tamperBlocks),
                 Codec.doubleRange(0, 1).optionalFieldOf("nest_chance", DEFAULT.nestChance)
-                        .forGetter(Aboard::nestChance)).apply(i, Aboard::new));
+                        .forGetter(Aboard::nestChance),
+                Codec.doubleRange(0, 1).optionalFieldOf("meddle_chance", DEFAULT.meddleChance)
+                        .forGetter(Aboard::meddleChance),
+                Codec.STRING.listOf().optionalFieldOf("meddle_with", DEFAULT.meddleWith)
+                        .forGetter(Aboard::meddleWith)).apply(i, Aboard::new));
+
+        /** Whether they turn a control with this action. */
+        boolean meddles(String action) {
+            return meddleWith.stream().anyMatch(m -> m.endsWith("*") ? action.startsWith(m.substring(0, m.length() - 1))
+                    : m.equals(action));
+        }
     }
 
     /**

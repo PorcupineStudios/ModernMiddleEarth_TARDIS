@@ -1,6 +1,7 @@
 package com.porcupinestudios.tardisrb.creature.silence;
 
 import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.block.ConsoleBlockEntity;
 import com.porcupinestudios.tardisrb.block.Exteriors;
 import com.porcupinestudios.tardisrb.console.ConsoleControls;
 import com.porcupinestudios.tardisrb.core.TardisManager;
@@ -11,7 +12,10 @@ import com.porcupinestudios.tardisrb.flight.Landing;
 import com.porcupinestudios.tardisrb.interior.Interiors;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
 import com.porcupinestudios.tardisrb.progression.Tuning;
+import com.porcupinestudios.tardisrb.time.TimeTravel;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -195,6 +199,14 @@ public final class Stowaways {
         if (server.getTickCount() % 100 != 0) {
             return;
         }
+        double chance = SilenceTuning.get().aboard().meddleChance();
+        for (TardisRecord t : TardisManager.get(server).all()) {
+            int n = count(t);
+            if (n > 0 && server.overworld().random.nextDouble() < chance * n
+                    && !Interiors.aboard(server, t).isEmpty()) {
+                TimeTravel.console(server, t).ifPresent(c -> meddle(server, t, c));
+            }
+        }
         // "you should kill us all on sight", said in every corridor: nowhere left to hide
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (Broadcasts.reaches(p.level(), p.position())) {
@@ -204,6 +216,31 @@ public final class Stowaways {
     }
 
     // ------------------------------------------------------------------ the controls
+
+    /**
+     * One of the controls is turned while nobody looks at the console: the crew finds it standing otherwise than they
+     * left it. Gives the action of the control, or empty if somebody was looking or there is nothing to turn.
+     */
+    static Optional<String> meddle(MinecraftServer server, TardisRecord tardis, ConsoleBlockEntity console) {
+        if (!(console.getLevel() instanceof ServerLevel level)
+                || Perception.spotSeen(level, Vec3.atBottomCenterOf(console.getBlockPos()), 48)
+                || Broadcasts.reaches(level, Vec3.atCenterOf(console.getBlockPos()))) {
+            return Optional.empty();
+        }
+        SilenceTuning.Aboard a = SilenceTuning.get().aboard();
+        record Turn(ConsoleBlockEntity.Shown control, String part) {}
+        List<Turn> can = new ArrayList<>();
+        for (ConsoleBlockEntity.Shown c : console.shown()) {
+            c.actions().keySet().stream().sorted().filter(part -> a.meddles(c.action(part)))
+                    .forEach(part -> can.add(new Turn(c, part)));
+        }
+        if (can.isEmpty()) {
+            return Optional.empty();
+        }
+        Turn t = can.get(level.random.nextInt(can.size()));
+        ConsoleControls.use(server, tardis, console, t.control, t.part, Optional.empty());
+        return Optional.of(t.control.action(t.part));
+    }
 
     private static void land(JumpEvent.Land e) {
         SilenceTuning.Aboard a = SilenceTuning.get().aboard();
