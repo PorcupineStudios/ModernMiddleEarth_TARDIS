@@ -1,0 +1,15 @@
+# Pass 63: Panatham, Babatharnam's stilted jungle town, at its map label. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -46720 220 3014
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -46720 220 3014
+wait 700
+/execute positioned -46640 100 3124 positioned over world_surface run tp @s ~ ~40 ~ 145 28
+wait 100
+shot kr_panatham
+quit

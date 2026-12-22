@@ -1,0 +1,69 @@
+{
+  "type": "stormlight_archive:rossen_dar",
+  "config": {
+    "x": -46720,
+    "z": 3014,
+    "radius": 90,
+    "dried": {
+      "Name": "minecraft:jungle_planks"
+    },
+    "hard": {
+      "Name": "minecraft:dark_oak_planks"
+    },
+    "fresh": {
+      "Name": "minecraft:stripped_jungle_wood",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "street": {
+      "Name": "minecraft:packed_mud"
+    },
+    "garden": {
+      "Name": "stormlight_archive:rockbud"
+    },
+    "canopies": [
+      {
+        "Name": "minecraft:orange_wool"
+      },
+      {
+        "Name": "minecraft:yellow_wool"
+      },
+      {
+        "Name": "minecraft:lime_wool"
+      },
+      {
+        "Name": "minecraft:green_wool"
+      }
+    ],
+    "wares": [
+      {
+        "Name": "minecraft:decorated_pot",
+        "Properties": {
+          "facing": "north",
+          "cracked": "false",
+          "waterlogged": "false"
+        }
+      },
+      {
+        "Name": "minecraft:barrel",
+        "Properties": {
+          "facing": "up",
+          "open": "false"
+        }
+      },
+      {
+        "Name": "minecraft:orange_carpet"
+      },
+      {
+        "Name": "minecraft:lantern",
+        "Properties": {
+          "hanging": "false",
+          "waterlogged": "false"
+        }
+      }
+    ],
+    "style": "stilted",
+    "stagger": 7
+  }
+}

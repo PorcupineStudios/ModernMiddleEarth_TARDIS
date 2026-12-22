@@ -32,7 +32,7 @@ Hinge trees (six tries a chunk); rockbud fields, vinebuds, snails.
 
 ## Not built yet
 Hinge trees folding flat: built in the second pass below;
-the Reshi Sea coast, the lake by Rira and the mountains (map); Panatham and Sween.
+the Reshi Sea coast, the lake by Rira and the mountains (map); (Panatham: built in pass 63 below) and Sween.
 
 ## Canon review (2026-12-15)
 Checked against the Fandom wiki (Babatharnam, Marabethia, Yulay, Purelake, Rira, Silver Kingdoms) and Coppermind
@@ -44,3 +44,12 @@ labelled guesses.
 
 - Second pass (claude/roshar-pass2-hinge): hinge trees now lie down for real. Each tree stands on a `hingetree_foot` block; in the minutes before a highstorm it lays the whole tree (trunk and crown) flat to the west, the lee, and some time after the storm it raises it again (`hinge_rise_chance` in highstorms.json, slow to rise). A tree only swings where the ground is clear. Trees found lying at worldgen rise after a few minutes unless a storm is near.
 - Canon check of the plant passes (2026-12-16): lying flat for a storm is canon (TWoK 46), but canon never names these trees: "hinge tree" is our name. Falling to the west and rising slowly are our guesses.
+
+- Pass 63 (claude/roshar-pass63-panatham): Panatham (feature `panatham`, Rossen Dar's city plan with a new
+  `"stilted"` house style).
+  - Canon: a city of Babatharnam (map label). The country's trees lie down for storms, and its rulers are the oldest
+    (TWoK 46). How the city looks isn't told.
+  - Ours: at its map label (-46720, 3014), radius 90, a jungle town of houses on stilts. Each has posts three high,
+    a jungle-plank floor and walls, a dark hipped roof stepping up to a ridge, and a ladder to the west door.
+    Orange, yellow and green canopies stand at the bazaar.
+  - Shot kr_panatham_a.jpg (devscripts/panatham_shots.txt).

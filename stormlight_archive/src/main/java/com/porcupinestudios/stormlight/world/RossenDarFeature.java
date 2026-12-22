@@ -196,6 +196,10 @@ public class RossenDarFeature extends Feature<RossenDarFeature.Config> {
             domed(level, c, m, x, z, hx, hz, floor, i, j);
             return;
         }
+        if (c.style().equals("stilted")) {
+            stilted(level, c, m, x, z, hx, hz, floor, i, j);
+            return;
+        }
         int last = 7, h = hash(i, j, 4) < 0.33 ? 7 : 4;
         if (c.style().equals("towered")) {
             // a corner tower on half the houses, rising four over the roof (the tribe's look, ours)
@@ -242,6 +246,44 @@ public class RossenDarFeature extends Feature<RossenDarFeature.Config> {
                 level.setBlock(m.set(x, floor + h + 1, z), c.hard(), 2);
             }
             level.setBlock(m.set(x, floor + h + 2, z), c.canopies().get((int) (hash(i, j, 9) * c.canopies().size()) % c.canopies().size()), 2);
+        }
+    }
+
+    /** A house on stilts (style "stilted", ours, for wet jungle country): posts three high at the corners and the middle,
+     *  a plank floor over them, walls three high set in one from the edge, a hipped roof stepping in to a ridge, and a
+     *  ladder up the west side to the door. */
+    private static void stilted(WorldGenLevel level, Config c, BlockPos.MutableBlockPos m, int x, int z, int hx, int hz,
+                                int floor, int i, int j) {
+        int last = 7, deck = floor + 3;
+        boolean post = (hx == 0 || hx == last || hx == 3) && (hz == 0 || hz == last || hz == 3) || hx == 1 && hz == 3;
+        if (post) {
+            for (int y = floor; y < deck; y++) {
+                level.setBlock(m.set(x, y, z), c.hard(), 2);
+            }
+        }
+        boolean ladder = hx == 0 && hz == 3;
+        if (ladder) {
+            for (int y = floor; y <= deck; y++) {
+                level.setBlock(m.set(x, y, z), net.minecraft.world.level.block.Blocks.LADDER.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LadderBlock.FACING, net.minecraft.core.Direction.WEST), 2);
+            }
+        } else {
+            level.setBlock(m.set(x, deck, z), c.dried(), 2);
+        }
+        boolean wall = (hx == 1 || hx == last - 1) && hz >= 1 && hz <= last - 1 || (hz == 1 || hz == last - 1) && hx >= 1 && hx <= last - 1;
+        if (wall) {
+            for (int y = deck + 1; y <= deck + 3; y++) {
+                boolean door = hx == 1 && hz == 3 && y <= deck + 2;
+                boolean window = y == deck + 2 && (hz == 1 || hz == last - 1) && (hx == 3 || hx == 4);
+                if (!door && !window) {
+                    level.setBlock(m.set(x, y, z), c.dried(), 2);
+                }
+            }
+        }
+        int inset = Math.min(Math.min(hx, last - hx), Math.min(hz, last - hz));
+        level.setBlock(m.set(x, deck + 4 + inset, z), c.hard(), 2);
+        if (inset == 3 && hash(i, j, 14) < 0.3 && !c.canopies().isEmpty() && hx == 3 && hz == 3) {
+            level.setBlock(m.set(x, deck + 8, z), c.canopies().get((int) (hash(i, j, 9) * c.canopies().size()) % c.canopies().size()), 2);
         }
     }
 

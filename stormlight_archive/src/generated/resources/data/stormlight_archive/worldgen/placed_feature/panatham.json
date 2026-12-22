@@ -1,0 +1,11 @@
+{
+  "feature": "stormlight_archive:panatham",
+  "placement": [
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -46720,
+      "z": 3014,
+      "radius": 125
+    }
+  ]
+}

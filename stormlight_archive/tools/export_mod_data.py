@@ -539,6 +539,7 @@ ROSSEN_DAR = (int((1866 - 2519.2) * 64), int((1843 - 1447) * 64))
 # Marat's other tribal cities on the Southern Depths (canon: loosely joined, tribally run cities, Oathbringer 106; Rossen
 # Dar lies west of Jabom). Neither has a map label: ours stand east along the same coast, each tribe in its own colours.
 JABOM = (-36000, 25560)
+PANATHAM = (round((1789.2 - 2519.2) * 64), round((1494.1 - 1447) * 64))   # Babatharnam's city, at its map label
 NEW_NATANAN = (round((2814.5 - 2519.2) * 64), round((1569.6 - 1447) * 64))   # at its map label (inland on our globe)
 DAVAR = (-20304, 8000)      # House Davar's estate: the corner of the chunk it stands in, in Jah Keved (ours)
 JA_DRAN = (-33000, 25440)
@@ -1819,6 +1820,17 @@ F.update({
                   state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:light_blue_carpet"),
                   state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"})], "style": "towered", "stagger": 5}},
         [{"type": f"{NS}:near_point", "x": NEW_NATANAN[0], "z": NEW_NATANAN[1], "radius": 125}]),
+    # Panatham (canon: a city of Babatharnam, whose hinged trees lie down for storms and whose old rule, TWoK 46; its look
+    # isn't told): Rossen Dar's plan as a jungle town of houses on stilts, jungle-wood walls, dark hipped roofs (ours)
+    "panatham": feature("panatham", {"type": f"{NS}:rossen_dar", "config": {
+        "x": PANATHAM[0], "z": PANATHAM[1], "radius": 90,
+        "dried": state("minecraft:jungle_planks"), "hard": state("minecraft:dark_oak_planks"), "fresh": state("minecraft:stripped_jungle_wood", {"axis": "y"}),
+        "street": state("minecraft:packed_mud"), "garden": state(f"{NS}:rockbud"),
+        "canopies": [state(f"minecraft:{c}_wool") for c in ("orange", "yellow", "lime", "green")],
+        "wares": [state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"}),
+                  state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:orange_carpet"),
+                  state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"})], "style": "stilted", "stagger": 7}},
+        [{"type": f"{NS}:near_point", "x": PANATHAM[0], "z": PANATHAM[1], "radius": 125}]),
     "ja_dran": feature("ja_dran", {"type": f"{NS}:rossen_dar", "config": {
         "x": JA_DRAN[0], "z": JA_DRAN[1], "radius": 65,
         "dried": state(f"{NS}:dried_crem"), "hard": state(f"{NS}:hardened_crem"), "fresh": state(f"{NS}:crem"),
@@ -2400,7 +2412,7 @@ PLAINS_FEATURES = {
                             F["veden_estates"], F["davar_quarries"], F["davar_estate"], F["vedenar"], F["bavland_mines"]]),
     "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"], F["akinah"], F["fake_gemhearts"]]),
     "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"], F["kasitor"]]),
-    "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"]]),
+    "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"], F["panatham"]]),
     "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],
                                                            F["vinebuds"]]),
     "kharbranth_cliffs": steps(local=[F["kharbranth_boulders"]], veg=[F["shalebark_wilds"], F["rockbuds_sparse"], F["vinebuds_sparse"],
