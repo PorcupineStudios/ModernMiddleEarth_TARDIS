@@ -185,3 +185,6 @@ stands at (-209040, -23024). The Rira lily fens still show rain, because Rira's 
 - `azir_walled_farms` (weight 16): lavis farms in most chunks (`lavis_farms_azir`, chance 3) walled in Azish stone;
   no scrub or truthberries; coarse dirt over 20%. Portrait: regions/kr_biome_azir_walled_farms_s.jpg.
 - The scrubland's, brittle flats' and wind pavement's portraits had moved out of their biomes; all moved and re-shot.
+
+## Rustcup fields (pass 144, ours)
+A fourth Emul sub-biome: wide fields of rustcups (our red-rock storm plant) where the red rock holds a little soil; no Azish scrub, no boulders, red sand patches. All ours: canon Emul is rocky war country with no named plant fields.
