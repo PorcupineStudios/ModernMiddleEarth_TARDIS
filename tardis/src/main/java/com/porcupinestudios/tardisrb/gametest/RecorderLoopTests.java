@@ -270,11 +270,15 @@ public final class RecorderLoopTests {
         BlockPos pos = helper.absolutePos(new BlockPos(2, 2, 4));
         int trackers = ApiConfig.RECORDER_LOOP_TRACKERS.get();
         ApiConfig.RECORDER_LOOP_TRACKERS.set(0); // no room to watch: only the sweep can find it
+        double busy = ApiConfig.RECORDER_LOOP_SWEEP_BUSY_MS.get();
+        // nor may the server's own quiet-time sweep come first: this test counts what its own sweep folds
+        ApiConfig.RECORDER_LOOP_SWEEP_BUSY_MS.set(0.0);
         TreeMap<Long, BlockState> beats = new TreeMap<>();
         runMachine(helper, pos, BlockLog.player(UUID.randomUUID()), 40, beats);
         long end = beats.lastKey();
         helper.runAfterDelay(end - server.overworld().getGameTime() + 3, () -> {
             ApiConfig.RECORDER_LOOP_TRACKERS.set(trackers);
+            ApiConfig.RECORDER_LOOP_SWEEP_BUSY_MS.set(busy);
             long folded = log.loopStats().folded();
             List<Long> wrongBefore = wrongMoments(log, pos, beats, beats.firstKey());
             helper.assertTrue(wrongBefore.isEmpty(), "the raw record is wrong at " + wrongBefore);
