@@ -66,3 +66,13 @@ on the open flats. It is in all three Barrens biomes (feature `stonefists`, appe
   (`fulgurites_thick`, count 8); scorched smooth basalt over 20% of the ground.
   Portrait: regions/kr_biome_storm_barrens_fulgurite_flats_s.jpg. The pillar fields' portrait had moved out of its
   biome; it was moved back and re-shot.
+
+## Plant: boltcress (pass 141, 2026-12-22)
+- Ours. On the fulgurite flats nothing stands; a plant there would lie flat and turn its back on the storms.
+- Boltcress (`stormlight_archive:boltcress`, a RockPlantBlock): a pale blue-grey fan of strap leaves pressed flat to
+  the dark ground, every leaf combed the same way, away from the Origin. Feature `boltcress` (40 tries, spread 6, 5
+  patches a chunk), only in `storm_barrens_fulgurite_flats` (through the variant's add list).
+- GameTest `boltcressFansOnDarkFlats` (it clears its plants afterwards). Shots: regions/kr_boltcress_close_b.jpg and
+  the fulgurite flats' portrait.
+- Adding a test shifted the GameTest layout, and `shinPastureFencesItsHerd` then read a neighbouring test's leftovers
+  above its plot as the ground; it now clears 32 blocks up instead of 6.

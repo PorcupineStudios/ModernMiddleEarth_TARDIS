@@ -321,6 +321,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> CLASPROOT = BLOCKS.registerBlock("clasproot", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_GREEN).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Boltcress (ours; docs/plans/roshar-regions/stormbarrens.md): a pale blue-grey fan of strap leaves pressed flat to
+     *  the Storm Barrens' fulgurite flats, every leaf combed the same way, away from the Origin the storms blow out of. */
+    public static final DeferredBlock<RockPlantBlock> BOLTCRESS = BLOCKS.registerBlock("boltcress", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -643,6 +648,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(BARNACLEBUD);
         ITEMS.registerSimpleBlockItem(SHELLCAP);
         ITEMS.registerSimpleBlockItem(CLASPROOT);
+        ITEMS.registerSimpleBlockItem(BOLTCRESS);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

@@ -2942,7 +2942,7 @@ public final class RegionTests {
         int cx = (ground.getX() >> 4) * 16 + 8, cz = (ground.getZ() >> 4) * 16 + 8;
         for (int dx = -18; dx <= 18; dx++) {
             for (int dz = -18; dz <= 18; dz++) {
-                for (int dy = -3; dy <= 6; dy++) {
+                for (int dy = -3; dy <= 32; dy++) {   // high: a neighbour test's leftovers above would be read as the ground
                     level.setBlock(new BlockPos(cx + dx, ground.getY() + dy, cz + dz),
                             dy < 0 ? Blocks.DIRT.defaultBlockState() : dy == 0 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
                 }
@@ -2961,7 +2961,7 @@ public final class RegionTests {
         int animals = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, box).size();
         level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, box).forEach(e -> e.discard());
         int f = fences, g = gates, w = water, st = stone;
-        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(cx - 18, ground.getY() - 3, cz - 18), new BlockPos(cx + 18, ground.getY() + 6, cz + 18))) {
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(cx - 18, ground.getY() - 3, cz - 18), new BlockPos(cx + 18, ground.getY() + 32, cz + 18))) {
             level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         helper.succeedIf(() -> {
@@ -3062,6 +3062,26 @@ public final class RegionTests {
         Block bud = SAContent.BARNACLEBUD.get();
         int buds = count(level, ground.above(), 9, p -> level.getBlockState(p).is(bud));
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
+    }
+
+    /** Boltcress: fans grow on the Storm Barrens' dark flats. */
+    @GameTest(template = "empty", batch = "regions_boltcress", timeoutTicks = 60)
+    public static void boltcressFansOnDarkFlats(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.SMOOTH_BASALT.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "boltcress", ground.offset(0, 1, -3 + 2 * i), 8800 + i);
+        }
+        Block fan = SAContent.BOLTCRESS.get();
+        int fans = count(level, ground.above(), 9, p -> level.getBlockState(p).is(fan));
+        // clear every fan the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(fan)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(fans >= 5, "boltcress on the dark flats (" + fans + ")"));
     }
 
     /** Clasproot: discs grow on the Hexi scoured slopes' bare rock. */
