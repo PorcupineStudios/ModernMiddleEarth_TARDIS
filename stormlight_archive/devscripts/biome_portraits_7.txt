@@ -52,4 +52,9 @@ wait 520
 /execute positioned -57328 100 7008 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_misted_mist_dells
+/tp @s -39408 220 5472
+wait 520
+/execute positioned -39408 100 5472 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_purelake_open_waters
 quit

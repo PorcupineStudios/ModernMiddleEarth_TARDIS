@@ -305,6 +305,10 @@
             "weight": 50
           },
           {
+            "biome": "stormlight_archive:purelake_open_waters",
+            "weight": 25
+          },
+          {
             "biome": "stormlight_archive:purelake_gnarled_shallows",
             "weight": 30
           }

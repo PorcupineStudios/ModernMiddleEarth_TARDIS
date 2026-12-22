@@ -127,6 +127,10 @@ VARIANTS = {
     "shinovar_woodland": {"parent": "shinovar", "weight": 25, "tint": (-14, -6, -10), "swap": {"shin_trees": "shin_woods"}},
     # the Purelake's gnarled shallows (canon: gnarled trees stand in the shallows, roots gripping holes in the bed,
     # OB 92): gnarlroot trees close together
+    # pass 91: the Purelake's open waters (canon: further in from the coast the lake is placid and empty, OB 92): no
+    # gnarlroots, outcrops or stagm, only the bare bed with its furrows and drain holes, ribbonfrond and pebbles
+    "purelake_open_waters": {"parent": "purelake", "weight": 25, "tint": (0, 0, 0),
+                             "swap": {"gnarlroot_shallows": None, "lake_outcrops": None, "stagm_shallows": None}},
     "purelake_gnarled_shallows": {"parent": "purelake", "weight": 30, "tint": (-10, 4, -12),
                                   "swap": {"gnarlroot_shallows": "gnarlroot_stands"}},
     # Iri's goldgrass prairie (goldgrass is our Iriali plant, after their golden hair): wide swathes, no ponds

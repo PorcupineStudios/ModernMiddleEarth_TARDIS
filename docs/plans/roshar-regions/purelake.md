@@ -83,3 +83,11 @@ stumpy cort and the Skybreaker fortress added above for later.
     gravel floors now and then. They show through the clear water as darker lines.
   - GameTest lakebedFurrowsCutOnlyUnderWater. Shots kr_lakebed_furrows_a.jpg and _top_a.jpg
     (devscripts/lakebed_furrow_shots.txt).
+
+## Open waters (pass 91, 2026-12-22)
+`purelake_open_waters` is the Purelake's second sub-biome. Canon (OB 92) says that further from the coast the lake is
+placid and empty. These patches have no gnarlroots, outcrops or stagm. They keep the bare bed with its furrows and drain
+holes, the ribbonfrond, the pebbles and the fish. Villages and grottos can still turn up there. Portrait at
+(-39408, 5472), added to devscripts/biome_portraits_7.txt:
+/mnt/project-files/stormlight/regions/kr_biome_purelake_open_waters_s.jpg. Every land and lake parent now has at least
+two sub-biomes.
