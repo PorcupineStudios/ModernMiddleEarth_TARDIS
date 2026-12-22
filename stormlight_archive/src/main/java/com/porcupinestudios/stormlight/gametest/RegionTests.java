@@ -3031,6 +3031,22 @@ public final class RegionTests {
         });
     }
 
+    /** Rustcup: cups grow on Emul's red rock. */
+    @GameTest(template = "empty", batch = "regions_rustcup", timeoutTicks = 60)
+    public static void rustcupsGrowOnRedRock(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.RED_TERRACOTTA.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "rustcups", ground.offset(0, 1, -6 + 4 * i), 8400 + i);
+        }
+        Block cup = SAContent.RUSTCUP.get();
+        int cups = count(level, ground.above(), 9, p -> level.getBlockState(p).is(cup));
+        helper.succeedIf(() -> helper.assertTrue(cups >= 5, "rustcups on the red rock (" + cups + ")"));
+    }
+
     /** Iri's strands: sand and shingle only where the golden ground meets water. */
     @GameTest(template = "empty", batch = "regions_iri_strands", timeoutTicks = 60)
     public static void iriStrandsLineTheWater(GameTestHelper helper) {

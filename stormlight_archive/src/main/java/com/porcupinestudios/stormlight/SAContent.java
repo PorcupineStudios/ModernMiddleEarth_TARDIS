@@ -299,6 +299,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> RIMEKNOT = BLOCKS.registerBlock("rimeknot", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PURPLE).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Rustcup (ours; docs/plans/roshar-regions/makabak.md): a squat cup of leathery rust-red leaves in Emul's dry red rock
+     *  country; it drinks the storm water caught in its cup and shuts into a hard knot while the storm passes. */
+    public static final DeferredBlock<RockPlantBlock> RUSTCUP = BLOCKS.registerBlock("rustcup", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<UnderwaterPlantBlock> DRIPGRASS = BLOCKS.registerBlock("dripgrass", UnderwaterPlantBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.PLANT));
     /** Natanatan (docs/plans/roshar-regions/natanatan.md): stormbent trees, combed west by the storms. */
@@ -609,6 +614,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(LEETAIL);
         ITEMS.registerSimpleBlockItem(MISTCUP);
         ITEMS.registerSimpleBlockItem(RIMEKNOT);
+        ITEMS.registerSimpleBlockItem(RUSTCUP);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
         ITEMS.registerSimpleBlockItem(STORMLICHEN);
         ITEMS.registerSimpleBlockItem(FULGURITE);
