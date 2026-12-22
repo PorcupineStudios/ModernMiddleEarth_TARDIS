@@ -635,6 +635,10 @@
             "weight": 25
           },
           {
+            "biome": "stormlight_archive:emul_war_marches",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:emul_runoff_flats",
             "weight": 25
           }

@@ -97,3 +97,10 @@ GameTest rustcupsGrowOnRedRock.
 - `makabak_rockbud_farmland` (weight 18): `rockbud_farms_makabak` (the lavis farm feature with rockbuds on crem beds
   inside low sandstone walls, about 1 chunk in 4, a quarter of the rows harvested), no drop-deads or scrub, coarse dirt
   over 30% of the ground. Portrait: regions/kr_biome_makabak_rockbud_farmland_s.jpg.
+
+## Sub-biome: Emul war marches (pass 114, 2026-12-22)
+- Canon: Emul and Tukar have fought for years over Sesemalex Dar; Tukar's armies follow the god-priest Tezim (TWoK 46,
+  55). Army camps on the open plain, and Tukar's colours, are our guesses.
+- `emul_war_marches` (weight 16 in Emul): Tukari war camps (`tukari_war_camps`, the Herdaz occupation camp layout with
+  white tents, an orange officers' pavilion and orange banners, about 1 chunk in 14), scrub trampled away, coarse dirt
+  over 25% of the ground. Portrait: regions/kr_biome_emul_war_marches_s.jpg.

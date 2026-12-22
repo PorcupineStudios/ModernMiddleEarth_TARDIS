@@ -143,4 +143,9 @@ wait 520
 /execute positioned -48272 100 -12528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_rira_ore_hills
+/tp @s -55952 220 20752
+wait 520
+/execute positioned -55952 100 20752 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_emul_war_marches
 quit
