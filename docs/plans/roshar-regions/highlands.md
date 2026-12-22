@@ -86,3 +86,9 @@ tuff, which never showed; they now have weathered granite. Hexi's open ripples h
 terracotta) where they had tan dripstone. The ripple stripes still dominate both Hexi biomes from above. The Plains'
 rockbud fields and shalebark also look like their parent, because the crem tiles hide any ground patch: left as is,
 since canon's Plains are one even crem waste. Sheet: /mnt/project-files/stormlight/biomes/_marat_hexi_variants.jpg.
+
+Pass 75 (2026-12-22): Hexi's ripple rows now differ by sub-biome. The open ripples get close rows with hardly a gap
+(spacing 2, gaps 5%, `hexi_ripples_open`). Among the trees of the rest of Hexi the rows lie wider and broken (spacing 3,
+gaps 35%). The ripple feature only lays rows in the one biome it names, so the open ripples had none of their own
+before. Their old portrait stood in plain Hexi; it now sits at (-35716, 18662), and the real sub-biome is treeless,
+close-rippled, with dark troughs. Sheet: /mnt/project-files/stormlight/regions/kr_hexi_find_a_r.jpg.

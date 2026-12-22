@@ -22,9 +22,9 @@ wait 520
 /execute positioned -25292 100 14912 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_hexi_highlands
-/tp @s -37580 220 17984
+/tp @s -35716 220 18662
 wait 520
-/execute positioned -37580 100 17984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -35716 100 18662 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_hexi_open_ripples
 /tp @s -16460 220 2624

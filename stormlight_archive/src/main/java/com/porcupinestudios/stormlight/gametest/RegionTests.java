@@ -720,7 +720,8 @@ public final class RegionTests {
         int lowWest = count(level, base.offset(-5, 0, 0), 2, p -> p.getX() < base.getX() - 2 && p.getY() <= base.getY() + 1
                 && level.getBlockState(p).is(SAContent.HUNCHWOOD_LOG.get()));
         int east = count(level, base.offset(3, 3, 0), 2, p -> p.getX() > base.getX() && level.getBlockState(p).is(SAContent.HUNCHWOOD_LOG.get()));
-        boolean ripples = place(level, "hexi_ripples", ground.offset(-8, 1, -8), 3701);
+        boolean ripples = place(level, "hexi_ripples", ground.offset(-8, 1, -8), 3701)
+                | place(level, "hexi_ripples_open", ground.offset(-8, 1, -8), 3702);
         BlockPos crust = ground.offset(-6, 1, 6);
         level.setBlock(crust, SAContent.HEXI_RIPPLE.get().defaultBlockState(), 3);
         boolean stays = SAContent.HEXI_RIPPLE.get().defaultBlockState().canSurvive(level, crust);

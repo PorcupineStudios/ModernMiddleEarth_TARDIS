@@ -293,7 +293,7 @@ VARIANTS = {
     "thaylen_moss_downs": {"parent": "thaylen_highlands", "weight": 20, "tint": (4, 10, 2),
                            "swap": {"mastwood_groves": None, "fingermoss": "fingermoss_thick", "frillbloom": "frillbloom_thick"}},
     # the Hexi ripples (our guess): open ripple country with no trees
-    "hexi_open_ripples": {"parent": "hexi_highlands", "weight": 25, "tint": (10, 6, 0), "swap": {"hexi_trees": None}},
+    "hexi_open_ripples": {"parent": "hexi_highlands", "weight": 25, "tint": (10, 6, 0), "swap": {"hexi_trees": None, "hexi_ripples": "hexi_ripples_open"}},
 }
 VARIANT_PARENT = {v: d["parent"] for v, d in VARIANTS.items()}
 PLAINS = ["shattered_plains", "shattered_plains_chasm", "shattered_plains_rockbud_fields",
@@ -1298,7 +1298,12 @@ MISTED_LOOK = {"sky": (150, 166, 186), "fog": (214, 218, 222), "grass": (104, 14
 # the grain back west. Here: fields of marat_grain, disc creatures (entity/MaratDisc) and polyps (block/MaratPolypBlock).
 F.update({
     "hexi_ripples": feature("hexi_ripples", {"type": f"{NS}:ripple_field", "config": {
-        "block": state(f"{NS}:hexi_ripple"), "biome": f"{NS}:hexi_highlands", "spacing": 2, "gap_chance": 0.2}},
+        "block": state(f"{NS}:hexi_ripple"), "biome": f"{NS}:hexi_highlands", "spacing": 3, "gap_chance": 0.35}},
+        [{"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}]),
+    # pass 75: the open ripples are where the wrinkling is unbroken, close rows nearly without gaps; among the trees of
+    # the rest of Hexi the rows lie wider and broken (the spacing per sub-biome is ours)
+    "hexi_ripples_open": feature("hexi_ripples_open", {"type": f"{NS}:ripple_field", "config": {
+        "block": state(f"{NS}:hexi_ripple"), "biome": f"{NS}:hexi_open_ripples", "spacing": 2, "gap_chance": 0.05}},
         [{"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}]),
     "hexi_trees": feature("hexi_trees", {"type": f"{NS}:hunched_tree", "config": {
         "trunk": state(f"{NS}:hunchwood_log", {"axis": "y"}),
