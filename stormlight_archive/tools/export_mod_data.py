@@ -211,6 +211,11 @@ VARIANTS = {
     # --- pass 50 (2026-12-22): second variants for parents that had one
     # the Unclaimed Hills' rockbud slopes (canon, TWoK 2: the hills are covered in rockbuds with their vines out,
     # pulling in at a touch): rockbuds thick, little scrub
+    # pass 119: the Unclaimed Hills' granite ruins (canon: the hills were once part of Natanatan, the Granite Kingdom, and
+    # are now nearly empty, TWoK 28 and the map of Roshar): Natanatan's toppled granite ruins left standing in the grass,
+    # little scrub
+    "unclaimed_granite_ruins": {"parent": "unclaimed_hills", "weight": 18, "tint": (2, -2, 4),
+                                "swap": {"snarlbrush_scrub": None}, "add": ["natan_ruins_unclaimed"]},
     "unclaimed_hills_rockbud_slopes": {"parent": "unclaimed_hills", "weight": 25, "tint": (4, 10, -2),
                                        "swap": {"rockbuds_sparse": "rockbuds_field", "snarlbrush_scrub": None}},
     # Babatharnam's vine tangles (canon: a hot, wet jungle land, TWoK 46; the tangles are ours): vinebuds everywhere
@@ -501,6 +506,7 @@ VARIANT_PATCH = {
     "purelake_wading_flats": ("clay", 0.35),
     "reshi_coast_carapace_strand": ("calcite", 0.2),
     "central_nomad_steppe": ("coarse_dirt", 0.3),
+    "unclaimed_granite_ruins": ("granite", 0.25),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2596,6 +2602,7 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "natan_ruins_unclaimed": retuned("natan_ruins_unclaimed", "natan_ruins", chance=8),
     "nomad_camps_tufallia": retuned("nomad_camps_tufallia", "nomad_camps", chance=24),
     "carapace_spines_strand": retuned("carapace_spines_strand", "carapace_spines", chance=2),
     "purelake_shore_pools": retuned("purelake_shore_pools", "iri_ponds", chance=1),

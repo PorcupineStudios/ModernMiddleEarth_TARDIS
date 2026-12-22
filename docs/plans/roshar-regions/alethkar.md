@@ -111,3 +111,9 @@ each chunk builds its own columns from one pure plan, so the city is whole howev
 - Test: `RegionTests.kholinarTrustsInItsWalls` (a 90-block copy: wall, gate, banded blades and cuts, palace, inlay,
   houses; it clears itself away after, since it reaches other tests' plots).
 - Vivim (claude/roshar-pass17-vivim, 2026-12-21). Canon: vivim trees wind their branches together into an almost impenetrable wall (OB 10), and a vivim forest fills a valley by Hearthstone (Coppermind). Ours: canon calls them trees, but no tall trees grow outside Shinovar, so here vivim grows as low hedges, 2 to 3 blocks high, running north-south across the storms' path. Block `vivim` (block/VivimBlock) is a thin bark stem that joins every vivim beside it and roots on solid ground, like a chorus stem, so each hedge is one lattice. It drops 1 to 3 sticks, or itself with silk touch. Small dull green `vivim_leaves` grow on the top and on the lee (west) face. The feature is `vivim_thicket` (world/VivimThicketFeature, sizes in JSON); hedges are scattered across Alethkar, and the variant `alethkar_vivim_vale` has hedge after hedge. GameTest vivimHedgesTangle. Shots: devscripts/vivim_shots.txt.
+
+## Sub-biome: Unclaimed Hills granite ruins (pass 119, 2026-12-22)
+- Canon: the Unclaimed Hills were once part of Natanatan, the Granite Kingdom, and are now nearly empty (TWoK 28; the
+  map of Roshar). Its ruins standing out here are our guess.
+- `unclaimed_granite_ruins` (weight 18): Natanatan's toppled granite ruins (`natan_ruins_unclaimed`, about 1 chunk in
+  8), no snarlbrush scrub, granite over 25% of the ground. Portrait: regions/kr_biome_unclaimed_granite_ruins_s.jpg.

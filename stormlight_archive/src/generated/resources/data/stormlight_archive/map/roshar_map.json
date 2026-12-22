@@ -253,6 +253,10 @@
             "weight": 30
           },
           {
+            "biome": "stormlight_archive:unclaimed_granite_ruins",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:unclaimed_hills_rockbud_slopes",
             "weight": 25
           }
