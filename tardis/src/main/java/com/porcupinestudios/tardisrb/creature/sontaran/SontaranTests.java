@@ -138,19 +138,18 @@ public final class SontaranTests {
     }
 
     /** A squad reports in as one, the commander leads, and it brings down a golem between them. In a batch of its own:
-     * the golem goes for the neighbouring tests' soldiers otherwise. */
-    @GameTest(template = EMPTY, batch = "sontarans_squad", timeoutTicks = 900)
+     * neighbouring tests' mobs would join in. */
+    @GameTest(template = "arena", batch = "sontarans_squad", timeoutTicks = 900)
     public static void aSquadFightsTogether(GameTestHelper helper) {
-        BlockPos a = new BlockPos(-12, 0, -12);
-        BlockPos b = new BlockPos(12, 0, 12);
+        BlockPos a = BlockPos.ZERO;
+        BlockPos b = new BlockPos(25, 0, 19);
         TestArea.whenLoaded(helper, a, b, 1, () -> {
-            floor(helper, 12);
             UUID id = UUID.randomUUID();
-            Sontaran leader = soldier(helper, "commander", -4, 0, id);
-            Sontaran trooper = soldier(helper, "trooper", -4, 2, id);
-            soldier(helper, "trooper", -4, -2, id);
-            soldier(helper, "medic", -6, 0, id);
-            IronGolem golem = helper.spawn(EntityType.IRON_GOLEM, new BlockPos(6, 2, 0));
+            Sontaran leader = soldier(helper, "commander", 6, 10, id);
+            Sontaran trooper = soldier(helper, "trooper", 6, 12, id);
+            soldier(helper, "trooper", 6, 8, id);
+            soldier(helper, "medic", 4, 10, id);
+            IronGolem golem = helper.spawn(EntityType.IRON_GOLEM, new BlockPos(17, 2, 10));
             helper.succeedWhen(() -> {
                 helper.assertTrue(trooper.squad() != null && trooper.squad().leader() == leader || !leader.isAlive(),
                         "the commander leads");

@@ -44,7 +44,9 @@ A new rank needs `rank/`, a skin `textures/entity/sontaran/<look>.png` and the l
 - GameTests that care who is near use their own batch (`sontarans_vats`): neighbouring tests stand 12 blocks apart.
   Run them all with `-Dringbearer.gametest.only=sontarans.*` (the pattern must match the whole batch name).
 - `tools/sontaran.py` rewrites every `.ogg` with new bytes even when nothing changed; pass `--no-sounds` for art only.
-- A fight in the shared batch `sontarans` draws in the neighbouring tests' mobs: give it its own batch.
+- A test where mobs fight uses the template `arena` and its own batch. The game puts barriers round a test's template
+  and spaces tests by its size, so on `empty` (one block) they stood in barriers and in each other's plots.
+- Never call `helper.onEachTick` inside a callback: it changes the schedule being run and can crash the test server.
 - The client can't be told to stop drawing a jammed bow, so the emitter also puts it on a short cooldown.
 
 ## Not built

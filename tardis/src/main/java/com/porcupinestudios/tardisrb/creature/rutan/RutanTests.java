@@ -110,19 +110,17 @@ public final class RutanTests {
     }
 
     /** Left alone together, a Rutan and a Sontaran fight without being told to. */
-    @GameTest(template = "empty", batch = "sontarans_war", timeoutTicks = 300)
+    @GameTest(template = "arena", batch = "sontarans_war", timeoutTicks = 300)
     public static void theyAreAtWar(GameTestHelper helper) {
-        stage(helper, () -> {
-            Rutan rutan = put(helper, Rutans.RUTAN.get(), 1, 1);
+        TestArea.whenLoaded(helper, BlockPos.ZERO, new BlockPos(25, 0, 19), 1, () -> {
+            Rutan rutan = put(helper, Rutans.RUTAN.get(), 6, 10);
             rutan.setNoAi(false);
-            Sontaran s = Mustering.soldier(helper.getLevel(), helper.absoluteVec(new Vec3(8, 2, 1)),
+            Sontaran s = Mustering.soldier(helper.getLevel(), helper.absoluteVec(new Vec3(13, 2, 10)),
                     TardisRB.id("trooper"), UUID.randomUUID());
             boolean[] struck = new boolean[2]; // the fight may be over before both are looked at together
-            helper.onEachTick(() -> {
+            helper.succeedWhen(() -> { // looked at every tick; onEachTick can't be used from inside a running callback
                 struck[0] |= s.getLastHurtByMob() == rutan && lost(s) > 0;
                 struck[1] |= rutan.getLastHurtByMob() == s && lost(rutan) > 0;
-            });
-            helper.succeedWhen(() -> {
                 helper.assertTrue(struck[0], "the Rutan strikes");
                 helper.assertTrue(struck[1], "the Sontaran strikes");
                 s.discard();
