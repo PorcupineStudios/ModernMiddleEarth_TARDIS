@@ -88,6 +88,14 @@ final class TalkScreen extends Screen {
     }
 
     @Override
+    public void tick() {
+        var level = Minecraft.getInstance().level;
+        if (level == null || !(level.getEntity(talk.elder()) instanceof net.minecraft.world.entity.LivingEntity e) || !e.isAlive()) {
+            onClose();
+        }
+    }
+
+    @Override
     public boolean isPauseScreen() {
         return false;
     }

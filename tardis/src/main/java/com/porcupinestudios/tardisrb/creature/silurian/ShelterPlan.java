@@ -82,6 +82,11 @@ final class ShelterPlan {
         return l.out <= END && side <= HALF && y <= (side >= HALF - 1 ? 4 : 5);
     }
 
+    /** Whether a column is on one of the eight lines out from the core. */
+    private static boolean rib(int x, int z) {
+        return x == 0 || z == 0 || Math.abs(x) == Math.abs(z);
+    }
+
     private boolean nearInside(int x, int y, int z) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
@@ -104,21 +109,46 @@ final class ShelterPlan {
     BlockState at(int x, int y, int z) {
         if (inside(x, y, z)) {
             BlockState s = furnish(x, y, z);
-            return s == null ? Blocks.AIR.defaultBlockState() : s;
+            return s == null ? age(x, y, z) : s;
         }
         return nearInside(x, y, z) ? wall(x, y, z) : null;
+    }
+
+    /** What time did to the empty places: roots through the ceilings, webs in the corners. */
+    private BlockState age(int x, int y, int z) {
+        if (y >= 4 && !inside(x, y + 1, z)) {
+            if (roll(x, y, z, x * x + z * z <= (HUB + 1) * (HUB + 1) ? 16 : 9) == 0) {
+                return Blocks.HANGING_ROOTS.defaultBlockState();
+            }
+            Local l = Local.of(x, z);
+            if (l.out > ROOM && Math.abs(l.side) == HALF && roll(x, y, z, 5) == 1) {
+                return Blocks.COBWEB.defaultBlockState();
+            }
+        }
+        return Blocks.AIR.defaultBlockState();
     }
 
     private BlockState wall(int x, int y, int z) {
         Local l = Local.of(x, z);
         if (y < 1) {
-            boolean path = Math.abs(l.side) <= 1 || x * x + z * z <= 16;
+            double r = Math.sqrt(x * x + z * z);
+            // lights let into the hub's floor round the core, and down the middle of the wings
+            if (y == 0 && (r >= 5.6 && r < 6.6 && rib(x, z) || l.out >= ROOM && l.side == 0 && Math.floorMod(l.out, 5) == 2)) {
+                return Silurians.LAMP.get().defaultBlockState();
+            }
+            boolean path = Math.abs(l.side) <= 1 || r <= 4;
             return (path ? Silurians.TILES : Silurians.STONE).get().defaultBlockState();
         }
         boolean hub = x * x + z * z <= (HUB + 2) * (HUB + 2);
         boolean warm = !hub && l.out >= ROOM && wing(l.way) == Wing.HATCHERY;
         // lamps along the walls at head height and in the ceilings; the hatchery is kept hot
-        if (y == 3 && !hub && Math.floorMod(l.out, warm ? 3 : 6) == 0 && Math.abs(l.side) == (l.out < ROOM ? 2 : HALF + 1)
+        if (hub && y >= 5) {
+            // eight ribs meet over the core, lit where they leave the wall and at the crown
+            boolean lit = y == 5 || y == 7 || x * x + z * z <= 5;
+            return rib(x, z) || x * x + z * z <= 5 ? lit ? Silurians.LAMP.get().defaultBlockState()
+                    : Silurians.PILLAR.get().defaultBlockState() : Silurians.STONE.get().defaultBlockState();
+        }
+        if (y == 3 && !hub && Math.floorMod(l.out, warm ? 2 : 4) == 0 && Math.abs(l.side) == (l.out < ROOM ? 2 : HALF + 1)
                 || hub && y == 4 && roll(x, 0, z, 5) == 0
                 || !hub && y >= 5 && l.side == 0 && Math.floorMod(l.out, 4) == 2) {
             return Silurians.LAMP.get().defaultBlockState();
@@ -150,6 +180,10 @@ final class ShelterPlan {
     private BlockState hub(int x, int y, int z, double r2) {
         if (x == 0 && z == 0 && y == 1) {
             return Silurians.CORE.get().defaultBlockState();
+        }
+        // four lit pillars stand between the core and the wings
+        if (Math.abs(x) == 4 && Math.abs(z) == 4 && y <= 3) {
+            return (y == 3 ? Silurians.LAMP : Silurians.PILLAR).get().defaultBlockState();
         }
         if (y == 1 && r2 <= 2) {
             return Silurians.SLAB.get().defaultBlockState();

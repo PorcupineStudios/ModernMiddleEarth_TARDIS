@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 
 /** The shelter itself, or ({@code above}) what shows of it on the surface: a lift in a ring of stones on blue grass. */
 public final class ShelterPiece extends StructurePiece {
-    private static final int RING = 6;
+    private static final int RING = 9;
 
     private final BlockPos middle;
     private final long seed;
@@ -131,7 +131,7 @@ public final class ShelterPiece extends StructurePiece {
                     continue;
                 }
                 double turn = Math.atan2(z - cz, x - cx) / Math.PI * 3;
-                if (r >= 4.5 && r < 5.5 && Math.abs(turn - Math.rint(turn)) < 0.1) {
+                if (r >= 6.5 && r < 7.5 && Math.abs(turn - Math.rint(turn)) < 0.1) {
                     int height = here.nextInt(4);
                     for (int y = 1; y <= height; y++) {
                         level.setBlock(top.above(y), ShelterPlan.standing(y - 1).defaultBlockState(), 2);

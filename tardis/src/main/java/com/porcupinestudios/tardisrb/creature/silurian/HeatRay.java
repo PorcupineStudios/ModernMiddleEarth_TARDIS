@@ -44,8 +44,9 @@ public final class HeatRay {
                 e -> e instanceof LivingEntity && e.isPickable() && !e.isSpectator() && e != shooter, 0.25F);
         LivingEntity struck = null;
         if (hit != null) {
-            end = hit.getLocation();
             struck = (LivingEntity) hit.getEntity();
+            // this kind of hit result only gives the entity's feet
+            end = struck.getBoundingBox().inflate(0.25).clip(from, end).orElse(struck.getBoundingBox().getCenter());
             DamageSource source = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                     .getHolderOrThrow(DAMAGE), shooter);
             if (struck instanceof BodyHeat.ColdBlooded cold) {

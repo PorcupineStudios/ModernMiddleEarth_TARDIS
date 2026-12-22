@@ -77,8 +77,8 @@ public final class RaptorModel extends AgeableHierarchicalModel<ShelterRaptor> {
         PartDefinition head = neck.addOrReplaceChild("head", CubeListBuilder.create().texOffs(64, 0).addBox(-2.5F, -4, -3, 5, 5, 5)
                 .texOffs(64, 10).addBox(-1.9F, -3, -9, 4, 3, 6), PartPose.offsetAndRotation(0, -8, 0, -0.55F, 0, 0));
         head.addOrReplaceChild("jaw", CubeListBuilder.create().texOffs(84, 0).addBox(-1.7F, 0, -8, 3, 1, 8), PartPose.offset(0, 0.2F, -0.5F));
-        head.addOrReplaceChild("crest", CubeListBuilder.create().texOffs(106, 0).addBox(-0.5F, -3, 0, 1, 4, 6),
-                PartPose.offsetAndRotation(0, -3.5F, -1, 0.35F, 0, 0));
+        head.addOrReplaceChild("crest", CubeListBuilder.create().texOffs(106, 0).addBox(-0.5F, -2, -2.5F, 1, 2, 7),
+                PartPose.offsetAndRotation(0, -3.6F, -0.5F, 0.12F, 0, 0));
         PartDefinition tail = body.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(0, 26).addBox(-2.5F, -2.5F, 0, 5, 6, 10),
                 PartPose.offset(0, -2, 5.5F));
         tail.addOrReplaceChild("tip", CubeListBuilder.create().texOffs(30, 26).addBox(-1.5F, -1.5F, 0, 3, 3, 14), PartPose.offset(0, -0.4F, 9));

@@ -7,6 +7,9 @@ crept past, woken, fought, frozen, bargained with or put back to sleep.
 Code: `tardis/.../creature/silurian` (its own registers, client classes and tests, one line in `TardisRB`). Numbers:
 `data/tardis_rb/tardis/silurian/`. Names: `assets/tardis_silurian/lang/`, so race branches don't fight over one file.
 
+**Status (2026-12-22)**: everything below is built (notes: `tardis/docs/silurians.md`). Not built: Silurian colonists beyond
+their race file, shelters in Middle-earth, Sea Devils.
+
 ## What the show gives us
 - Cold-blooded hunters: fast when warm, sluggish when cold (tardis.fandom "Silurian").
 - Shelters with hibernation units, dug to outlast a disaster that never came. Drilling woke one (The Hungry Earth).

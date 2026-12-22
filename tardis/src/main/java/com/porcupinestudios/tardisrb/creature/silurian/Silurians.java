@@ -68,7 +68,7 @@ public final class Silurians {
 
     // ---- creatures
     public static final DeferredHolder<EntityType<?>, EntityType<Silurian>> SILURIAN = ENTITIES.register("silurian",
-            () -> EntityType.Builder.of(Silurian::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.72F)
+            () -> EntityType.Builder.of(Silurian::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.72F).ridingOffset(-0.65F)
                     .clientTrackingRange(10).build("silurian"));
     public static final DeferredHolder<EntityType<?>, EntityType<ShelterRaptor>> RAPTOR = ENTITIES.register("shelter_raptor",
             () -> EntityType.Builder.of(ShelterRaptor::new, MobCategory.CREATURE).sized(1.1F, 1.8F).eyeHeight(1.7F)

@@ -53,6 +53,15 @@ final class SilurianCommand {
                                     s.sendSuccess(() -> Component.translatable("tardis_rb.silurian.command.treaty",
                                             p.getDisplayName()), true);
                                 }))))
+                        .then(Commands.literal("talk").then(Commands.argument("player", EntityArgument.player())
+                                .executes(c -> {
+                                    var p = EntityArgument.getPlayer(c, "player");
+                                    p.serverLevel().getEntitiesOfClass(Silurian.class, p.getBoundingBox().inflate(16),
+                                                    e -> e.caste().speaks() && !e.torpid()).stream()
+                                            .min(java.util.Comparator.comparingDouble(p::distanceToSqr))
+                                            .ifPresent(e -> SilurianTalk.open(p, e));
+                                    return 1;
+                                })))
                         .then(Commands.literal("snare").then(Commands.argument("player", EntityArgument.player())
                                 .executes(c -> on(c.getSource(), (s, core) ->
                                         core.take(s.getLevel(), EntityArgument.getPlayer(c, "player"))))))));

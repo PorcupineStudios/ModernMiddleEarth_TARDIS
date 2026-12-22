@@ -56,7 +56,9 @@ final class BeamRenderer {
     /** A flat strip turned to the eye. */
     private static void strip(VertexConsumer out, PoseStack.Pose pose, Shot s, Vec3 eye, float half, int r, int g, int b, int a) {
         Vec3 side = s.to.subtract(s.from).cross(s.from.subtract(eye)).normalize().scale(half);
-        for (Vec3 v : new Vec3[] {s.from.add(side), s.to.add(side), s.to.subtract(side), s.from.subtract(side)}) {
+        // both ways round, since the back of a face isn't drawn
+        for (Vec3 v : new Vec3[] {s.from.add(side), s.to.add(side), s.to.subtract(side), s.from.subtract(side),
+                s.from.subtract(side), s.to.subtract(side), s.to.add(side), s.from.add(side)}) {
             out.addVertex(pose, (float) v.x, (float) v.y, (float) v.z).setColor(r, g, b, a);
         }
     }

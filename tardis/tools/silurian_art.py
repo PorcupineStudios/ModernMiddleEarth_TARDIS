@@ -120,7 +120,8 @@ def netting(under, cord):
     """The open net shirt they wear, over skin."""
     def m(face, x, y, w, h, r):
         on = (x + y) % 4 == 0 or (x - y) % 4 == 0
-        c = cord if on else under(face, x, y, w, h, r)
+        skin = under(face, x, y, w, h, r)
+        c = mix(skin, cord, 0.55) if on else skin
         k = 1 + r.normal(0, 0.03)
         return tuple(v * k for v in c)
     return m
@@ -191,7 +192,7 @@ def silurian(name, back, belly, stripe, iris, garment, trim, armoured):
     paint(img, (86, 0, 1, 2, 8), skin(mix(back, stripe, 0.4), stripe, dark), name)
     paint(img, (104, 0, 1, 4, 3), lambda f, x, y, w, h, r: mix(stripe, dark, 0.5 if (x + y) % 2 else 0.1), name)
     paint(img, (112, 8, 7, 1, 1), skin(mix(back, dark, 0.25), back, dark), name)
-    paint(img, (112, 0, 2, 2, 1), lambda f, x, y, w, h, r: (214, 40, 26) if f == "front" else dark, name)
+    paint(img, (112, 0, 2, 2, 1), lambda f, x, y, w, h, r: ((214, 60, 34) if x != y else (120, 20, 22)) if f == "front" else dark, name)
     paint(img, (0, 64, 1, 1, 10), lambda f, x, y, w, h, r: mix((196, 70, 92), (120, 30, 60), (x % 3) / 3), name)
     face_details(img, iris, belly, dark)
     mask_details(img, (255, 120, 40))
@@ -255,15 +256,15 @@ def colonist():
 def silurian_eyes():
     img = np.zeros((128, 128, 4))
     fx, fy, _, _ = faces(*HEAD)["front"]
-    put(img, fx + 1, fy + 4, (190, 160, 50))
-    put(img, fx + 6, fy + 4, (190, 160, 50))
+    put(img, fx + 1, fy + 4, (96, 76, 18))
+    put(img, fx + 6, fy + 4, (96, 76, 18))
     fx, fy, _, _ = faces(*MASK)["front"]
     for x in (2, 5):
         put(img, fx + x, fy + 4, (230, 100, 30))
     fx, fy, _, _ = faces(112, 0, 2, 2, 1)["front"]
     for x in range(2):
         for y in range(2):
-            put(img, fx + x, fy + y, (235, 50, 30) if y else (170, 30, 20))
+            put(img, fx + x, fy + y, (120, 18, 10) if (x + y) % 2 else (56, 8, 6))
     save(img, ASSETS / "textures/entity/silurian/eyes.png")
 
 
@@ -287,6 +288,13 @@ def raptor():
         k = scales(x, y, 3) * (1 + r.normal(0, 0.04))
         return tuple(v * k for v in c)
 
+    def limb(face, x, y, w, h, r):
+        c = mix(back, dark, 0.05 + 0.4 * y / max(1, h - 1))
+        if y % 3 == 0 and face != "front":
+            c = mix(c, stripe, 0.6)
+        k = scales(x, y, 3) * (1 + r.normal(0, 0.04))
+        return tuple(v * k for v in c)
+
     def horn(face, x, y, w, h, r):
         return mix((206, 192, 158), dark, y / max(1, h))
 
@@ -296,14 +304,15 @@ def raptor():
     def claw_foot(face, x, y, w, h, r):
         if face == "front" or face in ("left", "right") and (x < 2 if face == "left" else x > w - 3):
             return (44, 38, 30)
-        return hide("front", x, y, w, h, r)
+        return limb("front", x, y, w, h, r)
 
-    for box in [(0, 0, 8, 9, 15), (46, 0, 4, 11, 5), (64, 0, 5, 5, 5), (64, 10, 4, 3, 6), (0, 26, 5, 6, 10), (30, 26, 3, 3, 14),
-                (66, 26, 2, 6, 2), (0, 44, 4, 10, 6), (20, 44, 2, 9, 3)]:
+    for box in [(0, 0, 8, 9, 15), (46, 0, 4, 11, 5), (64, 0, 5, 5, 5), (64, 10, 4, 3, 6), (0, 26, 5, 6, 10), (30, 26, 3, 3, 14)]:
         paint(img, box, hide, "raptor")
+    for box in [(0, 44, 4, 10, 6), (66, 26, 2, 6, 2), (20, 44, 2, 9, 3)]:
+        paint(img, box, limb, "raptor")
     paint(img, (84, 0, 3, 1, 8), lambda f, x, y, w, h, r: (150, 62, 62) if f == "top" else hide("bottom", x, y, w, h, r), "jaw")
     paint(img, (0, 60, 1, 2, 13), crest, "ridge")
-    paint(img, (106, 0, 1, 4, 6), crest, "crest")
+    paint(img, (106, 0, 1, 2, 7), crest, "crest")
     paint(img, (74, 26, 2, 2, 5), claw_foot, "hand")
     paint(img, (30, 44, 3, 2, 7), claw_foot, "foot")
     paint(img, (50, 44, 1, 3, 2), horn, "claw")
@@ -454,7 +463,7 @@ def blocks():
         sx = (x + row * 2) % 4
         line = sx == 0 or y % 4 == 0
         wave = 0.5 + 0.5 * math.sin((y + f * 2) * math.pi / 8)
-        return [90 + 80 * wave, 230, 140 + 40 * wave, (150 if line else 46) + 50 * wave]
+        return [70 + 70 * wave, 200 + 30 * wave, 130 + 30 * wave, (70 if line else 22) + 45 * wave]
     tile(barrier, "barrier", frames=8)
 
     def metal(x, y, r, f):
@@ -641,9 +650,22 @@ def models():
     for phase in PHASES:
         def tilted(e, angle, axis="y"):
             return {**e, "rotation": {"origin": [8, 8, 8], "axis": axis, "angle": angle}}
+        # the crystal stands two blocks tall, in lengths of one texture each
         elements = [box((1, 0, 1), (15, 3, 15), "bronze"), box((3, 3, 3), (13, 5, 13), "stone"),
-                    tilted(box((5.5, 5, 5.5), (10.5, 15, 10.5), "crystal"), 45),
-                    box((6.5, 4, 6.5), (9.5, 16, 9.5), "crystal")]
+                    tilted(box((5, 5, 5), (11, 16, 11), "crystal"), 45), box((5.5, 4, 5.5), (10.5, 16, 10.5), "crystal")]
+        for e in (box((5.5, 0, 5.5), (10.5, 8, 10.5), "crystal"), box((6, 0, 6), (10, 12, 10), "crystal"), box((7, 0, 7), (9, 15, 9), "crystal")):
+            e["from"][1] += 16
+            e["to"][1] += 16
+            elements.append(tilted(e, 45) if e["to"][1] == 28 else e)
+        # shards leaning out round it
+        for a, b, axis, angle in (((-3, 2, 6), (1, 14, 10), "z", 22.5), ((15, 1, 5), (19, 17, 9), "z", -22.5),
+                                  ((5, 0, -4), (9, 16, 0), "x", -22.5), ((7, 1, 16), (11, 12, 20), "x", 22.5)):
+            shard = box((8 - (b[0] - a[0]) / 2, 0, 8 - (b[2] - a[2]) / 2), (8 + (b[0] - a[0]) / 2, b[1] - a[1], 8 + (b[2] - a[2]) / 2), "crystal")
+            elements.append({**shard, "from": list(a), "to": list(b), "rotation": {
+                "origin": [(a[0] + b[0]) / 2, a[1], (a[2] + b[2]) / 2], "axis": axis, "angle": angle}})
+        for e in elements:
+            if e["faces"]["up"]["texture"] == "#crystal":
+                e.update(shade=False, neoforge_data={"block_light": 15, "sky_light": 15})
         for x, z in ((2, 2), (12, 2), (2, 12), (12, 12)):
             elements.append(box((x, 3, z), (x + 2, 11, z + 2), "bronze"))
         write(m / f"block/shelter_core_{phase}.json", {"parent": "block/block", "render_type": "minecraft:cutout", "ambientocclusion": False,
@@ -701,8 +723,8 @@ def models():
         {**part([7.2, 1, 10], [8.8, 6.5, 12.5], grip), "rotation": {"origin": [8, 6, 11], "axis": "x", "angle": -22.5}}],
         "display": {"thirdperson_righthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.8, 0.8, 0.8]},
                     "thirdperson_lefthand": {"rotation": [0, 0, 0], "translation": [0, 3, 1], "scale": [0.8, 0.8, 0.8]},
-                    "firstperson_righthand": {"rotation": [0, 4, 0], "translation": [1, 4, 0], "scale": [0.8, 0.8, 0.8]},
-                    "firstperson_lefthand": {"rotation": [0, -4, 0], "translation": [1, 4, 0], "scale": [0.8, 0.8, 0.8]},
+                    "firstperson_righthand": {"rotation": [0, 4, 0], "translation": [1, 3, 0], "scale": [0.55, 0.55, 0.55]},
+                    "firstperson_lefthand": {"rotation": [0, -4, 0], "translation": [1, 3, 0], "scale": [0.55, 0.55, 0.55]},
                     "gui": {"rotation": [20, 125, 0], "translation": [0, 1, 0], "scale": [1.05, 1.05, 1.05]},
                     "ground": {"translation": [0, 3, 0], "scale": [0.5, 0.5, 0.5]},
                     "fixed": {"rotation": [0, 90, 0], "scale": [0.9, 0.9, 0.9]}}})
