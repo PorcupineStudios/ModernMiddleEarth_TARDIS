@@ -247,6 +247,32 @@
             "weight": 12
           }
         ],
+        "stormlight_archive:azir_scrubland": [
+          {
+            "biome": "stormlight_archive:azir_scrubland",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:azir_sand_flats",
+            "weight": 14
+          },
+          {
+            "biome": "stormlight_archive:azir_brittle_flats",
+            "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:azir_wind_pavement",
+            "weight": 20
+          },
+          {
+            "biome": "stormlight_archive:azir_walled_farms",
+            "weight": 16
+          },
+          {
+            "biome": "stormlight_archive:azir_truthberry_scrub",
+            "weight": 20
+          }
+        ],
         "stormlight_archive:iri_plains": [
           {
             "biome": "stormlight_archive:iri_plains",
@@ -514,28 +540,6 @@
           },
           {
             "biome": "stormlight_archive:thaylen_moss_downs",
-            "weight": 20
-          }
-        ],
-        "stormlight_archive:azir_scrubland": [
-          {
-            "biome": "stormlight_archive:azir_scrubland",
-            "weight": 50
-          },
-          {
-            "biome": "stormlight_archive:azir_brittle_flats",
-            "weight": 25
-          },
-          {
-            "biome": "stormlight_archive:azir_wind_pavement",
-            "weight": 20
-          },
-          {
-            "biome": "stormlight_archive:azir_walled_farms",
-            "weight": 16
-          },
-          {
-            "biome": "stormlight_archive:azir_truthberry_scrub",
             "weight": 20
           }
         ],

@@ -103,6 +103,10 @@ VARIANTS = {
     "alethkar_stormward_wilds": {"parent": "alethkar", "weight": 12, "ground": ("stone", 0.7, 0.1, None), "tint": (-4, -6, 2),
                                  "swap": {"lavis_farms": None, "alethi_towns": None, "vivim_thickets": None, "markel_trees": None,
                                           "shalebark_sparse": "shalebark_downs", "rockbuds_sparse": "rockbuds_glade"}},
+    # pass 192: Azir's sand flats (ours: canon gives Azir a dry west where the storms are weaker, but not its open
+    # country): wind-sorted sand over the pale ground, scrub and boulders gone, truthberries and lee vines kept
+    "azir_sand_flats": {"parent": "azir_scrubland", "weight": 14, "tint": (16, 12, 2),
+                        "swap": {"azish_scrub": None, "azish_boulders": None}},
     # pass 191: Iri's sandstone tors (ours: Iri's inland is barely described past its warmth and gold): squat pale
     # sandstone tors two a chunk on dry upland, fingermoss and frillbloom on the rock, no goldgrass swathes or ponds
     "iri_sandstone_tors": {"parent": "iri_plains", "weight": 14, "tint": (12, 6, 2),
@@ -772,6 +776,7 @@ VARIANT_PATCH = {
     "central_vinebud_downs": ("moss_block", 0.15),
     "northern_boulder_fells": ("tuff", 0.15),
     "iri_sandstone_tors": ("smooth_sandstone", 0.15),
+    "azir_sand_flats": ("sand", 0.35),
     "urithiru_rimeknot_fells": ("tuff", 0.25),
     "uncharted_vine_isles": (f"{NS}:rock_moss", 0.3),
 }
