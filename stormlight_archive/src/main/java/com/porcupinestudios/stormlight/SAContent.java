@@ -376,6 +376,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> DUSTPLUME = BLOCKS.registerBlock("dustplume", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Lanternwort (ours; docs/plans/roshar-regions/thaylenah.md): a ribbed red-orange cage on a short stalk under the Thaylen
+     *  mastwoods; before a storm the ribs clamp together into a hard closed pod. */
+    public static final DeferredBlock<RockPlantBlock> LANTERNWORT = BLOCKS.registerBlock("lanternwort", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -709,6 +714,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(RIMEBULB);
         ITEMS.registerSimpleBlockItem(SHELLCOIL);
         ITEMS.registerSimpleBlockItem(DUSTPLUME);
+        ITEMS.registerSimpleBlockItem(LANTERNWORT);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

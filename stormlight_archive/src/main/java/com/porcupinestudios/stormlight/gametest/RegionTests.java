@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Lanternwort: cages grow on the mastwood-forest andesite. */
+    @GameTest(template = "empty", batch = "regions_lanternwort", timeoutTicks = 60)
+    public static void lanternwortsLightTheMastwoodFloor(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.ANDESITE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "lanternworts", ground.offset(0, 1, -3 + 2 * i), 9900 + i);
+        }
+        Block lantern = SAContent.LANTERNWORT.get();
+        int lanterns = count(level, ground.above(), 9, p -> level.getBlockState(p).is(lantern));
+        // clear every cage the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(lantern)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(lanterns >= 5, "lanternwort on the mastwood floor (" + lanterns + ")"));
+    }
+
     /** Dustplume: plumes grow on the quarry-hill calcite. */
     @GameTest(template = "empty", batch = "regions_dustplume", timeoutTicks = 60)
     public static void dustplumesFeatherTheQuarryHills(GameTestHelper helper) {

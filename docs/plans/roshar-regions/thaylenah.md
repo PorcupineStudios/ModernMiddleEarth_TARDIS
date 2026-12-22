@@ -98,3 +98,6 @@ shot are. (Checked in pass 98: they are crem, which the Thaylen highlands lay ov
 - `thaylen_vine_ledges` (weight 16): vinebuds in every chunk (`vinebuds_ledges`, count 5), mossy cobblestone over 20%,
   no mastwood or frillbloom. Portrait: regions/kr_biome_thaylen_vine_ledges_s.jpg.
 - The highlands', moss downs' and rime heath's portraits had moved out of their biomes; all moved and re-shot.
+
+## Lanternwort (pass 171, ours)
+A storm-proof plant for the mastwood forest floor: a short dark stalk holding up an open oval cage of curved red-orange ribs; before a storm the ribs clamp together into a hard closed pod. Patches of 40 tries, three a chunk. Block stormlight_archive:lanternwort (RockPlantBlock), drawn texture, GameTest lanternwortsLightTheMastwoodFloor. Shots: /mnt/project-files/stormlight/regions/kr_lanternwort_close_b.jpg, kr_lanternwort_field_b.jpg
