@@ -3068,6 +3068,28 @@ public final class RegionTests {
         });
     }
 
+    /** The Frostlands' ice pans: rockbuds keep to the rock, none on the ice. */
+    @GameTest(template = "empty", batch = "regions_ice_pans", timeoutTicks = 60)
+    public static void rockbudsKeepOffTheIce(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            boolean ice = p.getX() < ground.getX();
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState()
+                    : ice ? Blocks.PACKED_ICE.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 8; i++) {
+            place(level, "rockbuds_off_ice", ground.offset(0, 1, -7 + 2 * i), 8800 + i);
+        }
+        Block bud = SAContent.ROCKBUD.get();
+        int rock = count(level, ground.above(), 9, p -> level.getBlockState(p).is(bud) && level.getBlockState(p.below()).is(Blocks.STONE));
+        int ice = count(level, ground.above(), 9, p -> level.getBlockState(p).is(bud) && level.getBlockState(p.below()).is(Blocks.PACKED_ICE));
+        helper.succeedIf(() -> {
+            helper.assertTrue(rock >= 3, "rockbuds on the rock (" + rock + ")");
+            helper.assertTrue(ice == 0, "none on the ice (" + ice + ")");
+        });
+    }
+
     /** Iri's strands: sand and shingle only where the golden ground meets water. */
     @GameTest(template = "empty", batch = "regions_iri_strands", timeoutTicks = 60)
     public static void iriStrandsLineTheWater(GameTestHelper helper) {

@@ -63,4 +63,4 @@ moved to guesses; coastal cities noted.
 and has some of the strongest storms. Storm water left in the flat hollows freezes into pans of packed ice covering 30%
 of the ground. There are no frostleaf stands or crustspine. Portrait at (-1008, 18272), added to
 devscripts/biome_portraits_7.txt: /mnt/project-files/stormlight/regions/kr_biome_frostlands_ice_pans_s.jpg. Open
-issue: rockbuds can sit on the ice.
+issue fixed in pass 94: there the rockbuds keep off the ice (`rockbuds_off_ice`, GameTest rockbudsKeepOffTheIce).

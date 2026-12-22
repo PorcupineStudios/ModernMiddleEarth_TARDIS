@@ -110,7 +110,7 @@ VARIANTS = {
     # pass 93: the Frostlands' ice pans (ours; canon: the land is flat, unusually cold, its storms among the strongest):
     # storm water left in the flat hollows freezes into pans of ice; no frostleaf stands or crustspine, a little snow
     "frostlands_ice_pans": {"parent": "frostlands", "weight": 20, "tint": (8, 12, 18),
-                            "swap": {"frostleaf_stands": None, "crustspine": None}},
+                            "swap": {"frostleaf_stands": None, "crustspine": None, "rockbuds_sparse": "rockbuds_off_ice"}},
     # crustspine brakes (canon: crustspine seen on the Frostlands caravan route, WoR 15; brakes are our guess)
     "frostlands_crustspine_brakes": {"parent": "frostlands", "weight": 20, "ground": (f"{NS}:frostland_shale", 0.05, 0.25, None), "tint": (-4, -8, -12),
                                      "swap": {"crustspine": "crustspine_brakes", "frostleaf_stands": None}},
@@ -2194,6 +2194,12 @@ _rk["config"]["feature"]["placement"][0]["predicate"]["predicates"].append(     
     {"type": "minecraft:not", "predicate": {"type": "minecraft:matching_blocks", "offset": [0, -1, 0],
                                             "blocks": ["minecraft:snow_block", "minecraft:powder_snow", "minecraft:packed_ice"]}})
 F["rimeknots"] = feature("rimeknots", _rk, on_surface(3))
+# pass 94: the Frostlands' ice pans grew rockbuds on the ice; there they keep to the rock
+_rb = patch(simple(ROCKBUD), 6, 6, ROCKBUD)
+_rb["config"]["feature"]["placement"][0]["predicate"]["predicates"].append(
+    {"type": "minecraft:not", "predicate": {"type": "minecraft:matching_blocks", "offset": [0, -1, 0],
+                                            "blocks": ["minecraft:packed_ice", "minecraft:ice", "minecraft:blue_ice"]}})
+F["rockbuds_off_ice"] = feature("rockbuds_off_ice", _rb, on_surface(1))
 # pass 84: rustcup (ours) in Emul's dry red rock country: a squat cup of leathery rust-red leaves that catches storm water
 # and shuts into a hard knot while the storm passes
 RUSTCUP = state(f"{NS}:rustcup")
