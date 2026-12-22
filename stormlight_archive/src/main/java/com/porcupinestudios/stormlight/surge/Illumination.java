@@ -9,6 +9,8 @@ import com.porcupinestudios.ringbearer.api.rig.RigHost;
 import com.porcupinestudios.ringbearer.api.rig.RigSkeleton;
 import com.porcupinestudios.ringbearer.api.scry.Scrying;
 import com.porcupinestudios.ringbearer.api.weather.StormWalls;
+import com.porcupinestudios.ringbearer.api.weather.WeatherMap;
+import com.porcupinestudios.ringbearer.api.weather.WeatherSettings;
 import com.porcupinestudios.ringbearer.api.weather.WeatherSim;
 import com.porcupinestudios.ringbearer.api.weather.Weathers;
 import com.porcupinestudios.stormlight.StormlightArchive;
@@ -220,23 +222,24 @@ public final class Illumination {
     /** The next highstorm at a place: ticks until its wall (0: it is here) and its strength there, or null. */
     @javax.annotation.Nullable
     static SurgeNet.Foresight storm(ServerLevel level, double x, double z) {
-        StormWalls.Passage now = Weathers.stormWall(level, x, z);
-        if (now != null && now.intensity() > 0) {
-            return new SurgeNet.Foresight(0, (float) now.strength());
+        // one that is on, or already within sight (sent by a command too)
+        StormWalls.Passage near = Weathers.stormWall(level, x, z);
+        if (near != null) {
+            return new SurgeNet.Foresight(near.intensity() > 0 ? 0 : Math.max(0, -near.since()), (float) near.strength());
         }
         WeatherSim sim = Weathers.sim(level);
-        double[] next = sim == null ? null : StormWalls.next(Weathers.settings(level), sim.t.map, sim.seed(), x, z,
-                level.getGameTime());
+        return sim == null ? null : coming(sim.t.settings(), sim.t.map, sim.seed(), x, z, level.getGameTime());
+    }
+
+    /** The next one on the schedule after game tick {@code now}. */
+    @javax.annotation.Nullable
+    static SurgeNet.Foresight coming(WeatherSettings s, WeatherMap map, long seed, double x, double z, double now) {
+        double[] next = StormWalls.next(s, map, seed, x, z, now);
         if (next == null) {
             return null;
         }
-        // the storm as it will be a little behind its wall, when it blows its hardest
-        double strength = 0;
-        for (int after = 0; after <= 600; after += 100) {
-            StormWalls.Passage p = Weathers.stormWall(level, x, z, next[1] + after);
-            strength = p == null ? strength : Math.max(strength, p.intensity());
-        }
-        return new SurgeNet.Foresight(next[1] - level.getGameTime(), (float) Math.min(1, strength));
+        return new SurgeNet.Foresight(next[1] - now, (float) StormWalls.at(s, map, seed, x, z, next[1] + 1).stream()
+                .filter(p -> p.index() == (long) next[0]).mapToDouble(StormWalls.Passage::strength).findFirst().orElse(1));
     }
 
     static boolean decoy(ServerPlayer player, SurgeState s, SurgeTier t) {

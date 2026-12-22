@@ -1,9 +1,10 @@
 package com.porcupinestudios.stormlight.surge;
 
+import com.porcupinestudios.ringbearer.api.weather.StormWalls;
 import com.porcupinestudios.stormlight.StormlightArchive;
 import com.porcupinestudios.stormlight.entity.fauna.Chasmfiend;
 import com.porcupinestudios.stormlight.entity.fauna.Fauna;
-import com.porcupinestudios.stormlight.world.Realms;
+import com.porcupinestudios.stormlight.weather.RosharWeather;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -13,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -186,13 +186,12 @@ public final class SurgeTests {
         helper.assertTrue(Adhesion.grip(golem) == Adhesion.Grip.SLOWED, "a golem is slowed: " + Adhesion.grip(golem));
         Chasmfiend f = Fauna.CHASMFIEND.get().create(helper.getLevel());
         helper.assertTrue(f != null && Adhesion.grip(f) == Adhesion.Grip.RIPS_FREE, "a chasmfiend rips free");
-        helper.runAfterDelay(10, () -> {
-            Vec3 was = z.position();
-            helper.onEachTick(() -> z.push(0.2, 0, 0));
-            helper.runAfterDelay(15, () -> {
-                helper.assertTrue(z.position().distanceTo(was) < 0.2, "held fast, moved " + z.position().distanceTo(was));
-                helper.succeed();
-            });
+        Vec3[] was = new Vec3[1];
+        helper.runAfterDelay(10, () -> was[0] = z.position());
+        helper.onEachTick(() -> z.push(was[0] == null ? 0 : 0.2, 0, 0));
+        helper.runAfterDelay(25, () -> {
+            helper.assertTrue(z.position().distanceTo(was[0]) < 0.2, "held fast, moved " + z.position().distanceTo(was[0]));
+            helper.succeed();
         });
     }
 
@@ -478,14 +477,15 @@ public final class SurgeTests {
         helper.succeed();
     }
 
-    /** On Roshar the next highstorm is foreseen from the weather itself. */
-    @GameTest(template = "empty", timeoutTicks = 400)
+    /** The next highstorm is foreseen from Roshar's own weather: when its wall comes, and how strong. */
+    @GameTest(template = "empty")
     public static void theNextHighstormIsForeseen(GameTestHelper helper) {
-        ServerLevel roshar = helper.getLevel().getServer().getLevel(Realms.ROSHAR);
-        helper.assertTrue(roshar != null, "no Roshar");
-        SurgeNet.Foresight seen = Illumination.storm(roshar, 0, 0);
-        helper.assertTrue(seen != null && seen.ticks() >= 0 && seen.ticks() < 12 * 24000, "a storm within 12 days: " + seen);
-        helper.assertTrue(seen.strength() > 0, "with some strength: " + seen);
+        double now = 1_000_000;
+        double[] next = StormWalls.next(RosharWeather.settings(), RosharWeather.map(), 12345L, 0, 0, now);
+        SurgeNet.Foresight seen = Illumination.coming(RosharWeather.settings(), RosharWeather.map(), 12345L, 0, 0, now);
+        helper.assertTrue(seen != null && seen.ticks() < 12 * 24000, "a storm within 12 days: " + seen);
+        near(helper, seen.ticks(), next[1] - now, "when it comes");
+        helper.assertTrue(seen.strength() > 0.5 && seen.strength() <= 1, "strong at Kholinar: " + seen);
         helper.succeed();
     }
 
