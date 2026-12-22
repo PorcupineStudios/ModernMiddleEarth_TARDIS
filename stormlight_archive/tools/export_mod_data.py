@@ -180,6 +180,10 @@ VARIANTS = {
     # Steen's breachtree woods (breachtree is canon, a cotton plant; in Steen it is our choice): the squat breachtrees close together
     "steen_breachtree_woods": {"parent": "steen_coast", "weight": 25, "tint": (-12, -2, -8), "swap": {"breachtree_scattered": "breachtree_woods"}},
     # Steen's winterwort downs (our guess): open, no trees, winterwort and fourleaf thick
+    # pass 106: Steen's longroot flats (canon: longroot grows in rock cracks where stormwater pools, TWoK 37; a
+    # stretch of chalk cut by many such cracks is ours): cracks every few blocks, no breachtrees, more fourleaf
+    "steen_longroot_flats": {"parent": "steen_coast", "weight": 18, "tint": (-4, 6, 4),
+                             "swap": {"stormwater_cracks": "stormwater_cracks_dense", "breachtree_scattered": None, "fourleaf": "fourleaf_thick"}},
     "steen_winterwort_downs": {"parent": "steen_coast", "weight": 20, "tint": (8, 10, -2),
                                "swap": {"breachtree_scattered": None, "winterwort": "winterwort_thick", "fourleaf": "fourleaf_thick"}},
     # the Horneater foothills' snowfields (canon: away from the warm crater lakes the slopes are freezing, with ice
@@ -440,6 +444,7 @@ VARIANT_PATCH = {
     # pass 71: Steen's breachtree woods looked like the open coast round them: the woods' floor is dark with their
     # shed husks and rotted cotton (ours), and the coast's own groves are thinned (below) so it reads open
     "steen_breachtree_woods": ("rooted_dirt", 0.3),
+    "steen_longroot_flats": ("mud", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2527,6 +2532,7 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "stormwater_cracks_dense": retuned("stormwater_cracks_dense", "stormwater_cracks", count=3),
     "kharbranth_lait_hollows": feature("kharbranth_lait_hollows", {"type": f"{NS}:lait_hollow", "config": {
         "rock": state("minecraft:andesite"), "rime": state("minecraft:air"),
         "plants": [state(f"{NS}:shalebark_fan_{c}") for c in ("rose", "gold", "blue", "ember")] + [BELLBLOOM, BELLBLOOM, ROCKBUD, STONEGRASS, STONEGRASS],

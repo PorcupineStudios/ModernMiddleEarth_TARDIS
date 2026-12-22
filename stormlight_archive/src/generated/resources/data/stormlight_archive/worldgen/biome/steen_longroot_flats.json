@@ -1,0 +1,63 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.6,
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 13818070,
+    "sky_color": 10271446,
+    "water_color": 4623530,
+    "water_fog_color": 1983066,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 8167022,
+    "foliage_color": 8167022
+  },
+  "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:mink",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [
+      "stormlight_archive:stormwater_cracks_dense"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stonegrass_lush",
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:fourleaf_thick",
+      "stormlight_archive:winterwort",
+      "stormlight_archive:vinebuds_sparse",
+      "stormlight_archive:steen_harbours",
+      "stormlight_archive:steen_towns",
+      "stormlight_archive:hasper_clusters"
+    ],
+    []
+  ]
+}

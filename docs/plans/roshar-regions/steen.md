@@ -51,3 +51,10 @@ Pass 71 (2026-12-22): the Steen coast and its breachtree woods looked alike in t
 are thinned to a lone tree where the noise peaks (`breachtree_scattered`), so the coast reads as open downs. The woods'
 floor is dark with shed husks and rotted cotton (rooted dirt, our guess). The old coast portrait stood on the woods'
 edge, so it now sits at (-64346, 15927).
+
+## Sub-biome: Steen longroot flats (pass 106, 2026-12-22)
+- Canon: longroot grows in rock cracks where stormwater collects (TWoK 37). A stretch of chalk cut by many such cracks
+  is our guess.
+- `steen_longroot_flats` (weight 18 in the Steen coast): stormwater cracks three per chunk instead of one, each with
+  longroot, no breachtrees, thicker fourleaf, and dark mud where the water soaks in (ground patch, 20%). Seven per chunk
+  read as a snowy marsh, so it was thinned. Portrait: regions/kr_biome_steen_longroot_flats_s.jpg.

@@ -439,6 +439,10 @@
             "weight": 25
           },
           {
+            "biome": "stormlight_archive:steen_longroot_flats",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:steen_winterwort_downs",
             "weight": 20
           }
