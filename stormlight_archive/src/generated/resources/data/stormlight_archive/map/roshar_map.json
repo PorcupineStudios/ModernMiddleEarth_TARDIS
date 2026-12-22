@@ -359,6 +359,10 @@
             "weight": 30
           },
           {
+            "biome": "stormlight_archive:thaylen_rime_heath",
+            "weight": 20
+          },
+          {
             "biome": "stormlight_archive:thaylen_moss_downs",
             "weight": 20
           }

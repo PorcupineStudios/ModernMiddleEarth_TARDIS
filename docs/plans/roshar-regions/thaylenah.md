@@ -84,3 +84,11 @@ north of its map label (the generated map puts the label inland), on the east sh
 - Not built: palaces, the temples' carvings and statues, the Simulacrum of Paralet, the mountain behind.
 - Test: `RegionTests.thaylenCityClimbsToTheRoyalWard` (a 100-block copy: wall, ten braziers, domes, the Oathgate's
   inlay, doors, fallen houses, pier posts, terraces climbing east).
+
+## Rime heath (pass 97, 2026-12-22)
+`thaylen_rime_heath` is the Thaylen highlands' third sub-biome. Canon says Thaylenah is cold, frigid to outsiders; the
+heath itself is ours. There is no mastwood and no frillbloom. Marble boulders are thick (`marble_boulders_thick`) and
+carry rime on their faces (`rimefrost_heath`, the Frostlands' rimefrost allowed on marble, andesite and calcite). Pale
+calcite covers 30% of the ground. Portrait at (-14832, 26976), added to devscripts/biome_portraits_7.txt:
+/mnt/project-files/stormlight/regions/kr_biome_thaylen_rime_heath_s.jpg. Not checked yet: what the brown patches in the
+shot are.

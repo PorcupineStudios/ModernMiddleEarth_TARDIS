@@ -325,6 +325,12 @@ VARIANTS = {
                                    "swap": {"storm_ridges": "storm_ridges_thick", "storm_pillars": None}},
     # the Thaylen moss downs (fingermoss and frillbloom canon rockbud kinds; the downs ours): no mastwood groves,
     # fingermoss and frillbloom thick
+    # pass 97: the Thaylen rime heath (canon: Thaylenah is cold, frigid to outsiders; the heath is ours): no mastwood,
+    # no frillbloom, marble boulders thick, rime on their faces, pale calcite ground
+    "thaylen_rime_heath": {"parent": "thaylen_highlands", "weight": 20, "tint": (6, 10, 16),
+                           "swap": {"mastwood_groves": None, "mastwood_lone": None, "frillbloom": None,
+                                    "marble_boulders": "marble_boulders_thick"},
+                           "add": ["rimefrost_heath"]},
     "thaylen_moss_downs": {"parent": "thaylen_highlands", "weight": 20, "tint": (4, 10, 2),
                            "swap": {"mastwood_groves": None, "fingermoss": "fingermoss_thick", "frillbloom": "frillbloom_thick"}},
     # the Hexi ripples (our guess): open ripple country with no trees
@@ -392,6 +398,7 @@ VARIANT_PATCH = {
     "emul_redrock_badlands": ("red_terracotta", 0.35), "rira_lavis_fields": ("coarse_dirt", 0.3), "azir_wind_pavement": ("smooth_sandstone", 0.3),
     "frostlands_ice_pans": ("packed_ice", 0.3), "jah_keved_vine_highlands": (f"{NS}:rock_moss", 0.35),
     "natanatan_desolate_plains": (f"{NS}:hardened_crem", 0.35),
+    "thaylen_rime_heath": ("calcite", 0.3),
     "misted_mist_dells": (f"{NS}:rock_moss", 0.4), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
@@ -2493,6 +2500,14 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "marble_boulders_thick": retuned("marble_boulders_thick", "marble_boulders", chance=1),
+    "rimefrost_heath": feature("rimefrost_heath", {"type": "minecraft:multiface_growth", "config": {   # rime on marble and andesite
+        "block": f"{NS}:rimefrost", "search_range": 12, "can_place_on_floor": False, "can_place_on_ceiling": False,
+        "can_place_on_wall": True, "chance_of_spreading": 0.6, "can_be_placed_on": [MARBLE, "minecraft:andesite", "minecraft:calcite"]}},
+        [{"type": "minecraft:count", "count": 20}, {"type": "minecraft:in_square"},
+         {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+         {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": {"type": "minecraft:uniform", "min_inclusive": -3, "max_inclusive": 3}},
+         {"type": "minecraft:biome"}]),
     "crem_drifts_natan": retuned("crem_drifts_natan", "crem_drifts", count=2),   # its own id: added last
     "azish_boulders_thick": retuned("azish_boulders_thick", "azish_boulders", chance=2),
     "mistcups_dells": retuned("mistcups_dells", "mistcups", count=7),

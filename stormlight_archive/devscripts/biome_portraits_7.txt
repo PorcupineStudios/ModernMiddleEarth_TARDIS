@@ -77,4 +77,9 @@ wait 520
 /execute positioned 16912 100 7008 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_natanatan_desolate_plains
+/tp @s -14832 220 26976
+wait 520
+/execute positioned -14832 100 26976 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_thaylen_rime_heath
 quit
