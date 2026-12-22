@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "F F",
+    "FTF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "tardis_rb:zygon_flesh"
+    },
+    "T": {
+      "item": "tardis_rb:zygon_tissue"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:zygon_vat",
+    "count": 1
+  }
+}

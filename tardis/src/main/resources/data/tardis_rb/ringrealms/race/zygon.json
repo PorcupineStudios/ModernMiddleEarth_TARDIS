@@ -1,0 +1,59 @@
+{
+  "name": "Zygon",
+  "weight": 0,
+  "scale": 1.0,
+  "adult_age": 40,
+  "lifespan": 800,
+  "food_per_day": 2,
+  "need_rates": {
+    "comfort": 0.8,
+    "safety": 1.2,
+    "food": 0.7
+  },
+  "stats": {
+    "strength": {
+      "min": 10,
+      "max": 18
+    },
+    "intelligence": {
+      "min": 10,
+      "max": 18
+    },
+    "charisma": {
+      "min": 4,
+      "max": 12
+    },
+    "wisdom": {
+      "min": 8,
+      "max": 16
+    },
+    "dexterity": {
+      "min": 6,
+      "max": 13
+    }
+  },
+  "passions": {
+    "building": 0.2,
+    "hauling": 0.2
+  },
+  "job_factors": {
+    "ringrealms:cook": 0.8,
+    "ringrealms:builder": 1.1
+  },
+  "morality": 0.0,
+  "corruption_resistance": 0.4,
+  "comfort_min": 4,
+  "comfort_max": 26,
+  "names": [
+    "Broton",
+    "Odda",
+    "Madra",
+    "Etta",
+    "Zyra",
+    "Korvan",
+    "Harkon",
+    "Brelak",
+    "Sorva",
+    "Tavik"
+  ]
+}

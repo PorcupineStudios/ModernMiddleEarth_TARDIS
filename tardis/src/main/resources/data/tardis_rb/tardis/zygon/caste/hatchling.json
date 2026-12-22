@@ -1,0 +1,11 @@
+{
+  "health": 14,
+  "damage": 3,
+  "speed": 0.34,
+  "armor": 0,
+  "scale": 0.62,
+  "infiltrates": false,
+  "grows_into": "tardis_rb:zygon",
+  "grow_ticks": 48000,
+  "natural_weight": 1
+}

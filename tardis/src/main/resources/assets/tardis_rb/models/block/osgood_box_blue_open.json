@@ -1,0 +1,221 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "box": "tardis_rb:block/zygon/box_blue",
+  "in": "tardis_rb:block/zygon/box_blue_inside",
+  "button": "tardis_rb:block/zygon/box_button",
+  "particle": "tardis_rb:block/zygon/box_blue"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    4
+   ],
+   "to": [
+    14,
+    4,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#box"
+    },
+    "south": {
+     "texture": "#box"
+    },
+    "east": {
+     "texture": "#box"
+    },
+    "west": {
+     "texture": "#box"
+    },
+    "up": {
+     "texture": "#box"
+    },
+    "down": {
+     "texture": "#box"
+    }
+   }
+  },
+  {
+   "from": [
+    2.7,
+    3.9,
+    4.7
+   ],
+   "to": [
+    13.3,
+    4.1,
+    11.3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#in"
+    },
+    "south": {
+     "texture": "#in"
+    },
+    "east": {
+     "texture": "#in"
+    },
+    "west": {
+     "texture": "#in"
+    },
+    "up": {
+     "texture": "#in"
+    },
+    "down": {
+     "texture": "#in"
+    }
+   }
+  },
+  {
+   "from": [
+    3.6,
+    4,
+    6
+   ],
+   "to": [
+    6.9,
+    5,
+    9.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#button"
+    },
+    "south": {
+     "texture": "#button"
+    },
+    "east": {
+     "texture": "#button"
+    },
+    "west": {
+     "texture": "#button"
+    },
+    "up": {
+     "texture": "#button"
+    },
+    "down": {
+     "texture": "#button"
+    }
+   }
+  },
+  {
+   "from": [
+    9.1,
+    4,
+    6
+   ],
+   "to": [
+    12.4,
+    5,
+    9.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#button"
+    },
+    "south": {
+     "texture": "#button"
+    },
+    "east": {
+     "texture": "#button"
+    },
+    "west": {
+     "texture": "#button"
+    },
+    "up": {
+     "texture": "#button"
+    },
+    "down": {
+     "texture": "#button"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    4,
+    11.4
+   ],
+   "to": [
+    14,
+    12,
+    14.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#box"
+    },
+    "south": {
+     "texture": "#box"
+    },
+    "east": {
+     "texture": "#box"
+    },
+    "west": {
+     "texture": "#box"
+    },
+    "up": {
+     "texture": "#box"
+    },
+    "down": {
+     "texture": "#box"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     4,
+     12
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    2.7,
+    4.6,
+    11.3
+   ],
+   "to": [
+    13.3,
+    11.4,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#in"
+    },
+    "south": {
+     "texture": "#in"
+    },
+    "east": {
+     "texture": "#in"
+    },
+    "west": {
+     "texture": "#in"
+    },
+    "up": {
+     "texture": "#in"
+    },
+    "down": {
+     "texture": "#in"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     4,
+     12
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  }
+ ]
+}

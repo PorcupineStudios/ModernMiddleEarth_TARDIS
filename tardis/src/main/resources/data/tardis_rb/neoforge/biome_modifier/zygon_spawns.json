@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#tardis_rb:spawns_zygons",
+  "spawners": {
+    "type": "tardis_rb:zygon",
+    "weight": 4,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

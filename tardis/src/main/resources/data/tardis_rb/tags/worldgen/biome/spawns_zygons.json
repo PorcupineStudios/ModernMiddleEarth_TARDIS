@@ -1,0 +1,28 @@
+{
+  "values": [
+    "#minecraft:has_structure/village_plains",
+    "#minecraft:has_structure/village_taiga",
+    "#minecraft:has_structure/village_savanna",
+    "#minecraft:has_structure/village_snowy",
+    {
+      "id": "lotr_port:breeland",
+      "required": false
+    },
+    {
+      "id": "lotr_port:dale",
+      "required": false
+    },
+    {
+      "id": "lotr_port:eriador",
+      "required": false
+    },
+    {
+      "id": "lotr_port:dunland",
+      "required": false
+    },
+    {
+      "id": "lotr_port:dorwinion",
+      "required": false
+    }
+  ]
+}

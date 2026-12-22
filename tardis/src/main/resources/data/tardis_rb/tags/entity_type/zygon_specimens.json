@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:villager",
+    "minecraft:wandering_trader",
+    {
+      "id": "lotr_port:npc",
+      "required": false
+    }
+  ]
+}

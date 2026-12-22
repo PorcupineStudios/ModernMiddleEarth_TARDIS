@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "level=0,poisoned=false": {
+   "model": "tardis_rb:block/zygon_vat_0"
+  },
+  "level=0,poisoned=true": {
+   "model": "tardis_rb:block/zygon_vat_0"
+  },
+  "level=1,poisoned=false": {
+   "model": "tardis_rb:block/zygon_vat_1"
+  },
+  "level=1,poisoned=true": {
+   "model": "tardis_rb:block/zygon_vat_1_spoiled"
+  },
+  "level=2,poisoned=false": {
+   "model": "tardis_rb:block/zygon_vat_2"
+  },
+  "level=2,poisoned=true": {
+   "model": "tardis_rb:block/zygon_vat_2_spoiled"
+  },
+  "level=3,poisoned=false": {
+   "model": "tardis_rb:block/zygon_vat_3"
+  },
+  "level=3,poisoned=true": {
+   "model": "tardis_rb:block/zygon_vat_3_spoiled"
+  }
+ }
+}

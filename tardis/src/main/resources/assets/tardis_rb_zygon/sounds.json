@@ -1,0 +1,151 @@
+{
+  "ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.drowned.ambient_water",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.ambient"
+  },
+  "hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.drowned.hurt_water",
+        "type": "event",
+        "pitch": 0.65,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.hurt"
+  },
+  "death": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.drowned.death_water",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.death"
+  },
+  "sting": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.bee.sting",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.sting"
+  },
+  "charge": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.charge"
+  },
+  "discharge": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.impact",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.discharge"
+  },
+  "morph": {
+    "sounds": [
+      {
+        "name": "minecraft:block.honey_block.slide",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:entity.slime.squish",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.morph"
+  },
+  "pod_seal": {
+    "sounds": [
+      {
+        "name": "minecraft:block.honey_block.place",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.pod_seal"
+  },
+  "pod_open": {
+    "sounds": [
+      {
+        "name": "minecraft:block.honey_block.break",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.pod_open"
+  },
+  "skarasen_ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.elder_guardian.ambient",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.skarasen_ambient"
+  },
+  "skarasen_hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.hurt",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.skarasen_hurt"
+  },
+  "skarasen_roar": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.roar",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.skarasen_roar"
+  },
+  "signal": {
+    "sounds": [
+      {
+        "name": "minecraft:block.conduit.ambient.short",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 1
+      }
+    ],
+    "subtitle": "subtitles.tardis_rb_zygon.signal"
+  }
+}
