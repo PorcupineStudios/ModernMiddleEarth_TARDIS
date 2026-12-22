@@ -1,0 +1,397 @@
+package com.porcupinestudios.tardisrb.creature.angel;
+
+import com.porcupinestudios.ringbearer.api.ApiComponents;
+import com.porcupinestudios.ringbearer.api.gametest.TestArea;
+import com.porcupinestudios.ringbearer.api.time.TimeCharge;
+import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.gametest.TimeTravelTests;
+import com.porcupinestudios.tardisrb.time.PastWorlds;
+import com.porcupinestudios.tardisrb.time.TimeTravel;
+import com.porcupinestudios.tardisrb.time.gear.TimeTransit;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * The Weeping Angels' done-when ({@code docs/plans/weeping-angels.md}): stone while seen, fast when not; blinking and
+ * winking; two angels hold each other; only a pickaxe marks one; the touch strands in the past and the slow path leads
+ * home; the angel in the eye; stolen light and energy. Each test runs alone (its own batch): an angel hunts, and is
+ * seen by, players on other tests' plots.
+ */
+@GameTestHolder(TardisRB.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class AngelTests {
+    private static final String AREA = "platform";
+
+    private AngelTests() {}
+
+    /** Players and angels of one test, cleared away at its end. */
+    private static final class Scene {
+        final GameTestHelper helper;
+        final List<ServerPlayer> players = new ArrayList<>();
+        final List<WeepingAngel> angels = new ArrayList<>();
+        boolean over;
+        private int tick;
+        private int ticks;
+        private java.util.function.IntConsumer each;
+        private Runnable end;
+
+        Scene(GameTestHelper helper) {
+            this.helper = helper;
+            for (int x = -2; x < 14; x++) { // floor enough to run on
+                for (int z = -2; z < 14; z++) {
+                    helper.setBlock(x, 1, z, Blocks.STONE);
+                    for (int y = 2; y < 6; y++) {
+                        helper.setBlock(x, y, z, Blocks.AIR);
+                    }
+                }
+            }
+        }
+
+        Vec3 at(double x, double z) {
+            return helper.absoluteVec(new Vec3(x, 2, z));
+        }
+
+        ServerPlayer player(double x, double z, double lookX, double lookZ) {
+            ServerPlayer p = TimeTravelTests.mockPlayer(helper);
+            p.setGameMode(GameType.SURVIVAL);
+            Vec3 at = at(x, z);
+            p.teleportTo(helper.getLevel(), at.x, at.y, at.z, 0, 0);
+            look(p, lookX, lookZ);
+            players.add(p);
+            return p;
+        }
+
+        void look(ServerPlayer p, double x, double z) {
+            Vec3 d = at(x, z).subtract(p.position());
+            float yaw = (float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90;
+            p.setYRot(yaw);
+            p.setYHeadRot(yaw);
+            p.setXRot(0);
+        }
+
+        WeepingAngel angel(double x, double z, float fed) {
+            WeepingAngel a = AngelContent.ANGEL.get().create(helper.getLevel());
+            Vec3 at = at(x, z);
+            a.moveTo(at.x, at.y, at.z, 0, 0);
+            a.setFed(fed);
+            a.wake();
+            helper.getLevel().addFreshEntity(a);
+            angels.add(a);
+            return a;
+        }
+
+        /** Runs {@code each} every tick (mock players don't tick themselves), then {@code end}. */
+        void run(int ticks, java.util.function.IntConsumer each, Runnable end) {
+            tick = 0;
+            this.ticks = ticks;
+            this.each = each;
+            this.end = end;
+        }
+
+        /** One tick of the test. */
+        void tick() {
+            if (over || each == null) {
+                return;
+            }
+            players.forEach(ServerPlayer::doTick);
+            each.accept(++tick);
+            if (!over && tick >= ticks) {
+                each = null;
+                end.run();
+            }
+        }
+
+        void guard(Runnable r) {
+            try {
+                r.run();
+            } catch (RuntimeException e) {
+                clear();
+                throw e;
+            }
+        }
+
+        void clear() {
+            over = true;
+            angels.forEach(net.minecraft.world.entity.Entity::discard);
+            players.forEach(p -> {
+                TimeTravel.home(p);
+                helper.getLevel().getServer().getPlayerList().remove(p);
+            });
+            players.clear();
+            angels.clear();
+        }
+
+        void done() {
+            clear();
+            helper.succeed();
+        }
+    }
+
+    /**
+     * Sets a scene once the ground round the plot ticks (and the world is {@code age} ticks old), then runs it. All of
+     * it hangs on one listener set at the start: the game crashes on much scheduling from inside a scheduled step.
+     */
+    private static void scene(GameTestHelper helper, long age, java.util.function.Consumer<Scene> body) {
+        BlockPos from = new BlockPos(-2, 0, -2);
+        BlockPos to = new BlockPos(14, 0, 14);
+        TestArea.load(helper, from, to);
+        Scene[] scene = new Scene[1];
+        helper.onEachTick(() -> {
+            if (scene[0] != null) {
+                scene[0].guard(scene[0]::tick);
+            } else if (TestArea.ticking(helper, from, to) && TimeTravel.now(helper.getLevel().getServer()) >= age) {
+                helper.getLevel().setDayTime(6000);
+                scene[0] = new Scene(helper);
+                scene[0].guard(() -> body.accept(scene[0]));
+            }
+        });
+    }
+
+    private static void scene(GameTestHelper helper, java.util.function.Consumer<Scene> body) {
+        scene(helper, 0, body);
+    }
+
+    @GameTest(template = AREA, batch = "angel_seen", timeoutTicks = 300)
+    public static void stoneWhileSeenAndFastWhenNot(GameTestHelper helper) {
+        scene(helper, s -> {
+            ServerPlayer p = s.player(1, 1, 11, 1);
+            WeepingAngel a = s.angel(11, 1, 0.5F);
+            Vec3 from = a.position();
+            s.run(20, i -> { }, () -> {
+                helper.assertTrue(a.isLocked(), "seen, but not stone");
+                helper.assertTrue(a.position().distanceTo(from) < 0.01, "moved while seen: " + a.position());
+                s.look(p, -10, 1); // turns away
+                int[] took = {0};
+                s.run(60, i -> {
+                    if (took[0] == 0 && a.distanceTo(p) < 3) {
+                        took[0] = i;
+                        s.look(p, 11, 1);
+                    }
+                }, () -> {
+                    helper.assertTrue(took[0] > 0 && took[0] < 40, "never came, or slowly: " + took[0] + " at "
+                            + a.position() + " from " + from);
+                    helper.assertTrue(a.isLocked() && a.angelPose().eyesOpen(), "looked back at: locked "
+                            + a.isLocked() + " " + a.angelPose());
+                    helper.assertTrue(p.getHealth() == p.getMaxHealth(), "hurt though they looked back");
+                    s.done();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = AREA, batch = "angel_blink", timeoutTicks = 600)
+    public static void eyesDryBlinkAndRestByWinking(GameTestHelper helper) {
+        scene(helper, s -> {
+            ServerPlayer p = s.player(1, 1, 11, 1);
+            WeepingAngel a = s.angel(12, 1, 0);
+            Vec3 from = a.position();
+            int dry = AngelTuning.get().eyes().dryTicks();
+            boolean[] blinked = {false};
+            s.run(dry + 20, i -> {
+                if (i == dry / 2) {
+                    float wet = AngelGaze.wet(p);
+                    helper.assertTrue(wet > 0.4 && wet < 0.6, "half dry: " + wet);
+                    helper.assertTrue(a.position().distanceTo(from) < 0.01, "moved before any blink");
+                }
+                blinked[0] |= AngelSight.view(p).blind(p.level().getGameTime());
+            }, () -> {
+                helper.assertTrue(blinked[0], "never blinked");
+                helper.assertTrue(a.position().distanceTo(from) > 0.5, "didn't use the blink: " + a.position());
+                // one eye shut: it still holds the angel on the open side, and the eyes recover
+                float wet = AngelGaze.wet(p);
+                p.setYRot(p.getYRot() - 15); // the angel is right of the middle
+                AngelSight.set(p, true, false, 1.25F, 0.72F);
+                Vec3 there = a.position();
+                s.run(30, i -> { }, () -> {
+                    helper.assertTrue(AngelGaze.wet(p) > wet, "a wink rested nothing");
+                    helper.assertTrue(a.position().distanceTo(there) < 0.01, "moved in front of the open eye");
+                    AngelSight.set(p, false, true, 1.25F, 0.72F);
+                    s.run(4, i -> { }, () -> {
+                        helper.assertTrue(!a.isLocked(), "held by a shut eye");
+                        s.done();
+                    });
+                });
+            });
+        });
+    }
+
+    @GameTest(template = AREA, batch = "angel_kin", timeoutTicks = 400)
+    public static void twoAngelsHoldEachOther(GameTestHelper helper) {
+        scene(helper, s -> {
+            ServerPlayer p = s.player(6, 6, 6, 60); // sees neither: they come from both sides
+            WeepingAngel a = s.angel(1, 5.5, 0.5F);
+            WeepingAngel b = s.angel(11, 5.5, 0.5F);
+            boolean[] gone = {false};
+            s.run(200, i -> {
+                if (!gone[0]) {
+                    p.setHealth(p.getMaxHealth());
+                }
+                if (!gone[0] && a.angelPose().eyesOpen() && b.angelPose().eyesOpen()) {
+                    gone[0] = true; // slips out from between them
+                    Vec3 out = s.at(6, 13);
+                    p.teleportTo(out.x, out.y, out.z);
+                }
+            }, () -> {
+                helper.assertTrue(gone[0], "they never both uncovered: " + a.angelPose() + " " + b.angelPose());
+                helper.assertTrue(a.isHeldByKin() && b.isHeldByKin(), "not holding each other: " + a.isHeldByKin()
+                        + " " + b.isHeldByKin() + " at " + a.position() + " " + b.position());
+                s.done();
+            });
+        });
+    }
+
+    @GameTest(template = AREA, batch = "angel_pickaxe", timeoutTicks = 200)
+    public static void onlyAPickaxeMarksOne(GameTestHelper helper) {
+        scene(helper, s -> {
+            ServerPlayer p = s.player(3, 3, 5, 3);
+            WeepingAngel a = s.angel(5, 3, 0.5F);
+            a.setStatue(true);
+            float full = a.getHealth();
+            p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
+            a.hurt(p.damageSources().playerAttack(p), 10);
+            helper.assertTrue(a.getHealth() == full, "a sword marked it");
+            p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_PICKAXE));
+            a.hurt(p.damageSources().playerAttack(p), 10);
+            helper.assertTrue(a.getHealth() < full, "a pickaxe didn't");
+            a.invulnerableTime = 0;
+            a.hurt(p.damageSources().playerAttack(p), 1000);
+            s.run(5, i -> { }, () -> {
+                helper.assertItemEntityPresent(AngelContent.STATUE.get(), new BlockPos(5, 2, 3), 3);
+                s.done();
+            });
+        });
+    }
+
+    /** Thrown back, the victim stands in the past; sleeping the days out brings them home. */
+    @GameTest(template = AREA, batch = "angel_touch", timeoutTicks = 6000)
+    public static void theTouchStrandsAndTheSlowPathLeadsHome(GameTestHelper helper) {
+        scene(helper, AngelTuning.get().touch().minSpan() + 50, s -> {
+            ServerPlayer p = s.player(3, 3, -10, 3);
+            WeepingAngel a = s.angel(5, 3, 0);
+            helper.assertTrue(AngelTouch.take(a, p, 0), "couldn't take them");
+            helper.assertTrue(TimeTransit.travelling(p), "not on their way");
+            helper.assertTrue(a.fed() > 0.05, "it fed on nothing: " + a.fed());
+            int[] phase = {0};
+            s.run(2500, i -> {
+                if (phase[0] == 0 && !TimeTransit.travelling(p)) {
+                    phase[0] = 1;
+                    helper.assertTrue(PastWorlds.isPast(p.level().dimension()), "not in a past: "
+                            + p.level().dimension().location());
+                    helper.assertTrue(AngelTouch.stranded(p), "not stranded");
+                    helper.assertTrue(p.onGround() || !p.level().getBlockState(p.blockPosition().below()).isAir(),
+                            "left hanging in the air at " + p.position());
+                    int nights = AngelTouch.victim(p).nights();
+                    for (int n = 0; n < nights; n++) {
+                        AngelTouch.sleptANight(p);
+                    }
+                    helper.assertTrue(TimeTransit.travelling(p), "the slow path led nowhere");
+                } else if (phase[0] == 1 && !TimeTransit.travelling(p)) {
+                    phase[0] = 2;
+                    helper.assertTrue(TimeTravel.timeOf(p).isEmpty() && p.level() == helper.getLevel(),
+                            "not home: " + p.level().dimension().location());
+                    helper.assertTrue(!AngelTouch.stranded(p), "still counted as stranded");
+                    s.done();
+                }
+            }, () -> helper.assertTrue(phase[0] == 2, "still on the way after it all: " + phase[0]));
+        });
+    }
+
+    @GameTest(template = AREA, batch = "angel_image", timeoutTicks = 2400)
+    public static void theAngelInTheEye(GameTestHelper helper) {
+        scene(helper, s -> {
+            ServerPlayer p = s.player(3, 3, 6, 3);
+            WeepingAngel a = s.angel(6, 3, 0);
+            a.setAngelPose(AngelPose.WATCHING);
+            a.setYRot(90); // looks back
+            int stare = AngelTuning.get().image().stareTicks();
+            s.run(stare + 5, i -> p.setXRot(3), () -> {
+                float image = AngelTouch.victim(p).image();
+                helper.assertTrue(image >= 1, "it didn't take hold: " + image + " " + a.angelPose() + " locked "
+                        + a.isLocked());
+                a.discard();
+                AngelSight.set(p, true, true, 1.25F, 0.72F);
+                s.run(AngelTuning.get().image().starveTicks() / 2 + 20, i -> { }, () -> {
+                    helper.assertTrue(AngelTouch.victim(p).image() == 0, "shut eyes didn't starve it");
+                    AngelSight.set(p, false, false, 1.25F, 0.72F);
+                    // left alone, it climbs out
+                    p.setData(AngelContent.VICTIM, AngelTouch.victim(p).withImage(1.99F));
+                    s.run(20, i -> { }, () -> {
+                        var out = helper.getLevel().getEntitiesOfClass(WeepingAngel.class, p.getBoundingBox()
+                                .inflate(6));
+                        s.angels.addAll(out);
+                        helper.assertTrue(out.size() == 1, "climbed out: " + out.size());
+                        s.done();
+                    });
+                });
+            });
+        });
+    }
+
+    @GameTest(template = AREA, batch = "angel_tricks", timeoutTicks = 300)
+    public static void stealsLightAndEnergyAndWakesStatues(GameTestHelper helper) {
+        scene(helper, s -> {
+            ServerPlayer p = s.player(1, 1, -10, 1);
+            WeepingAngel a = s.angel(5, 5, 0.95F);
+            a.setNoAi(true);
+            helper.setBlock(6, 2, 6, Blocks.CAMPFIRE);
+            helper.assertBlockProperty(new BlockPos(6, 2, 6), BlockStateProperties.LIT, true);
+            AngelTricks.putOut(a, helper.getLevel(), 6);
+            helper.assertBlockProperty(new BlockPos(6, 2, 6), BlockStateProperties.LIT, false);
+            WeepingAngel statue = s.angel(5, 8, 0);
+            statue.setStatue(true);
+            helper.assertTrue(AngelTricks.wakeStatue(a, helper.getLevel(), AngelTuning.get().tricks())
+                    && !statue.isStatue(), "a fed angel woke nothing");
+            helper.assertTrue(a.fed() < 0.9, "for nothing");
+            statue.discard();
+            // awake and unseen near someone carrying a cell, it drinks from it
+            ItemStack cell = new ItemStack(Items.AMETHYST_SHARD);
+            cell.set(ApiComponents.TIME_CHARGE.get(), new TimeCharge(1, 1000, 1000));
+            p.getInventory().add(cell);
+            helper.assertTrue(AngelTricks.timeAbout(p, AngelTuning.get().hunts()), "a full cell draws nothing");
+            Vec3 far = s.at(1, 1);
+            a.setNoAi(false);
+            s.run(60, i -> {
+                p.setHealth(p.getMaxHealth());
+                p.teleportTo(far.x, far.y + 3, far.z); // out of its reach, not of its thirst
+            }, () -> {
+                helper.assertTrue(TimeCharge.total(p.getInventory(), 1) < 1000, "the cell is still full");
+                s.done();
+            });
+        });
+    }
+
+    @GameTest(template = AREA, batch = "angel_mirror", timeoutTicks = 200)
+    public static void theMirrorHoldsOneThroughABlink(GameTestHelper helper) {
+        scene(helper, s -> {
+            ServerPlayer p = s.player(3, 3, 9, 3);
+            WeepingAngel a = s.angel(9, 3, 0.5F);
+            a.setYRot(90);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AngelContent.MIRROR.get()));
+            AngelContent.MIRROR.get().use(p.level(), p, InteractionHand.MAIN_HAND);
+            AngelSight.set(p, true, true, 1.25F, 0.72F);
+            Vec3 from = a.position();
+            s.run(20, i -> { }, () -> {
+                helper.assertTrue(a.isLocked() && a.position().distanceTo(from) < 0.01, "the mirror held nothing");
+                p.stopUsingItem();
+                s.run(5, i -> { }, () -> {
+                    helper.assertTrue(a.position().distanceTo(from) > 0.1, "held without the mirror");
+                    s.done();
+                });
+            });
+        });
+    }
+}

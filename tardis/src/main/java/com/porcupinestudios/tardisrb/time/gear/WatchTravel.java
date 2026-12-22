@@ -166,8 +166,11 @@ public final class WatchTravel {
         }
     }
 
-    /** The level a jump to {@code to} lands in: the past of the present the player is in (opened now). */
-    private static ServerLevel destination(ServerPlayer player, long to) {
+    /**
+     * The level a jump on foot to {@code to} lands in: the past of the present the player is in (opened now). Also for
+     * whatever else throws one person back (a Weeping Angel's touch).
+     */
+    public static ServerLevel destination(ServerPlayer player, long to) {
         ServerLevel here = player.serverLevel();
         ResourceKey<Level> source = PastWorlds.isPast(here.dimension())
                 ? PastWorlds.present(player.server, here.dimension()) : here.dimension();

@@ -1,0 +1,91 @@
+{
+  "sight": {
+    "range": 64,
+    "dark_light": 2,
+    "dark_reach": 2.5,
+    "kin_range": 12,
+    "kin_angle": 50
+  },
+  "eyes": {
+    "enabled": true,
+    "range": 32,
+    "dry_ticks": 240,
+    "rest_ticks": 80,
+    "closed_ticks": 16,
+    "wink_ticks": 200,
+    "blink_ticks": 8,
+    "after_blink": 0.6
+  },
+  "image": {
+    "enabled": true,
+    "range": 5,
+    "angle": 7,
+    "stare_ticks": 80,
+    "countdown_ticks": 1200,
+    "starve_ticks": 240,
+    "born": 0.4
+  },
+  "body": {
+    "speed": {
+      "starved": 0.36,
+      "fed": 0.58
+    },
+    "health": {
+      "starved": 30,
+      "fed": 80
+    },
+    "wake": {
+      "starved": 10,
+      "fed": 28
+    },
+    "hunt": 48,
+    "sleep_after": 1200,
+    "commit": 4.5,
+    "reach": 0.9,
+    "chip": 1,
+    "blast": 1.5
+  },
+  "touch": {
+    "displace": true,
+    "days": {
+      "starved": 1,
+      "fed": 5
+    },
+    "min_span": 2400,
+    "snap": 14,
+    "pause": 100,
+    "grace": 160,
+    "slow_path": true,
+    "night_hunger": 12
+  },
+  "hunger": {
+    "per_day": 0.12,
+    "kill": 0.1,
+    "prey": 0.15,
+    "decay_per_day": 0.05,
+    "cell_range": 8,
+    "cell_per_second": 20,
+    "cell_full": 20000,
+    "tardis_range": 7,
+    "tardis_per_second": 5,
+    "tardis_full": 5000
+  },
+  "tricks": {
+    "light_ticks": 30,
+    "light_radius": 6,
+    "voice_ticks": 500,
+    "wake_statues_at": 0.9,
+    "wake_statue_cost": 0.4,
+    "wake_statue_radius": 8,
+    "most": 6
+  },
+  "hunts": {
+    "every": 6000,
+    "chance": 0.15,
+    "cells": 500,
+    "tardis": 32,
+    "from": 28,
+    "to": 48,
+    "fed": 0.15
+  }
+}

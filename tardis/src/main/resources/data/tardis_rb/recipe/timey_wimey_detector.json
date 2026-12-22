@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " B ",
+    "RDR",
+    "ICI"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bell"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "D": {
+      "tag": "c:gems/amethyst"
+    },
+    "I": {
+      "tag": "c:ingots/copper"
+    },
+    "C": {
+      "item": "minecraft:clock"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:timey_wimey_detector",
+    "count": 1
+  }
+}

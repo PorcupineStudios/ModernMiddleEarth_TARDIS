@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FSF",
+    "SSS",
+    " S "
+  ],
+  "key": {
+    "F": {
+      "item": "minecraft:stone_slab"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:angel_statue",
+    "count": 1
+  }
+}

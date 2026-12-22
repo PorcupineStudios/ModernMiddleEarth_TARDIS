@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "create:mechanical_drill",
+      "required": false
+    },
+    {
+      "id": "create:mechanical_saw",
+      "required": false
+    }
+  ]
+}
