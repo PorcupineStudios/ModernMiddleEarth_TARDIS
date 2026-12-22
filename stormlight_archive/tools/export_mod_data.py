@@ -3252,6 +3252,8 @@ sound_lang.update(_fl)
 fauna_tool.export_data(RES, write, lang)
 write(os.path.join(ASSETS, "sounds.json"), sound_entries)
 lang.update(sound_lang)
+import surges as surges_tool  # the Surges' names
+lang.update(surges_tool.LANG)
 # the chull's numbers (read at startup by entity/CreatureStats), its food (a tag, reloadable)
 write(os.path.join(DATA, "creature", "chull.json"), {
     "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py.",

@@ -1,0 +1,8 @@
+{
+  "_comment": "Gravitation: lash (Basic Lashing, which way you fall; the same way again adds a Lashing) and pull (Reverse Lashing, things fall toward a point). accel in blocks per tick per tick for each Lashing, max_speed in blocks per tick.",
+  "base": { "modes": ["lash", "pull"], "cost": 2, "cost_per_second": 1.0, "accel": 0.08, "max_speed": 1.2, "max_lashings": 1, "wall_speed": 0.28,
+    "pull_cost": 10, "pull_range": 24, "pull_radius": 6, "pull_seconds": 6, "pull_strength": 0.09, "pull_projectiles": 0.45 },
+  "ideals": { "3": { "max_lashings": 2, "max_speed": 1.7, "pull_radius": 8 }, "4": { "max_lashings": 3, "max_speed": 2.2, "pull_radius": 10 }, "5": { "max_lashings": 4, "max_speed": 2.8, "cost_per_second": 0.7 } },
+  "orders": { "windrunner": {}, "skybreaker": {} },
+  "lesser": { "max_lashings": 1, "max_speed": 0.9, "pull_radius": 4 }
+}

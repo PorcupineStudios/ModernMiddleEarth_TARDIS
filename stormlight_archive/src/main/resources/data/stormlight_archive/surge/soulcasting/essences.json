@@ -1,0 +1,13 @@
+{
+  "_comment": "The ten Essences and their gems (docs/plans/stormlight-archive.md, Soulcasting). block: what a block becomes; item: what a dropped item becomes, and what a block gives when the Essence has no block. smoke and fire: what is left in the block's place.",
+  "zephyr": { "gem": "sapphire", "block": "minecraft:air", "color": "8FC7FF" },
+  "vapor": { "gem": "smokestone", "block": "minecraft:air", "smoke": true, "color": "8A8A94" },
+  "spark": { "gem": "ruby", "block": "minecraft:fire", "item": "minecraft:blaze_powder", "color": "FF5A36" },
+  "lucentia": { "gem": "diamond", "block": "minecraft:glass", "item": "minecraft:glass", "color": "E8F6FF" },
+  "pulp": { "gem": "emerald", "block": "minecraft:oak_log", "item": "minecraft:wheat", "color": "3FBF5F" },
+  "blood": { "gem": "garnet", "block": "minecraft:water", "color": "A8243A" },
+  "tallow": { "gem": "zircon", "block": "minecraft:honeycomb_block", "item": "minecraft:honeycomb", "color": "D9C27A" },
+  "foil": { "gem": "amethyst", "block": "minecraft:iron_block", "item": "minecraft:iron_ingot", "color": "A46BE0" },
+  "talus": { "gem": "topaz", "block": "minecraft:stone", "item": "minecraft:cobblestone", "color": "C98A3A" },
+  "sinew": { "gem": "heliodor", "item": "minecraft:beef", "color": "E0B0A0" }
+}

@@ -1,0 +1,15 @@
+{
+  "_comment": "Illumination, light shaped by will. Truthwatchers see (sight: the invisible, unopened loot, weak points, illusions; share 1 shows it to allies near; foresight: the next highstorm). Lightweavers show (decoy, wall).",
+  "base": { "modes": [], "cost": 2 },
+  "orders": {
+    "truthwatcher": {
+      "set": { "modes": ["sight"], "sight_range": 16, "cost_per_second": 0.4, "share": 0, "share_range": 24, "weak_from": 1.2 },
+      "ideals": { "3": { "sight_range": 24, "share": 1 }, "4": { "sight_range": 32 }, "5": { "sight_range": 48, "modes": ["sight", "foresight"], "foresight_cost": 10, "foresight_days": 12 } }
+    },
+    "lightweaver": {
+      "set": { "modes": ["decoy", "wall"], "decoy_cost": 12, "decoy_seconds": 15, "decoy_draw": 16, "decoys": 1, "decoy_health": 1,
+        "wall_cost": 10, "wall_range": 10, "wall_seconds": 60, "wall_width": 3, "wall_height": 3, "walls": 1 },
+      "ideals": { "3": { "decoys": 2, "decoy_seconds": 25, "wall_seconds": 180, "walls": 2 }, "4": { "decoys": 3, "wall_width": 5, "wall_height": 4, "walls": 3 }, "5": { "decoys": 4, "decoy_seconds": 45, "wall_seconds": 600, "wall_width": 7, "wall_height": 5, "walls": 5 } }
+    }
+  }
+}

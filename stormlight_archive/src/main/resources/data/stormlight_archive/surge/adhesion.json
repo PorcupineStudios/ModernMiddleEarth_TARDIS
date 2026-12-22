@@ -1,0 +1,7 @@
+{
+  "_comment": "Adhesion, the Full Lashing: what touches a coated block sticks. base < base ideals < orders.<order> < its ideals < lesser (squires); a later layer replaces a number, never adds to it. What a coat can hold: grip.json.",
+  "base": { "modes": ["stick"], "cost": 6, "range": 5, "seconds": 12, "coat_radius": 0, "boss_seconds": 3, "slow": 0.35, "stagger_seconds": 1.5 },
+  "ideals": { "3": { "seconds": 18, "coat_radius": 1 }, "4": { "seconds": 25 }, "5": { "seconds": 35 } },
+  "orders": { "windrunner": {}, "bondsmith": {} },
+  "lesser": { "seconds": 6, "coat_radius": 0 }
+}

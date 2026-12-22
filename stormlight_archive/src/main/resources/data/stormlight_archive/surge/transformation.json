@@ -1,0 +1,10 @@
+{
+  "_comment": "Transformation, Soulcasting. cost is a sideways or downward cast; each step up in value (soulcasting/values.json) multiplies it by growth. persuasion + familiarity against the target's will (soulcasting/wills.json): at instant_ideal and at least the will, the cast succeeds at once; else a rhythm of beats, more of them and tighter the further short you fall.",
+  "base": { "modes": ["zephyr", "vapor", "spark", "lucentia", "pulp", "blood", "tallow", "foil", "talus", "sinew"],
+    "range": 6, "cost": 4, "growth": 3, "item_share": 0.25, "max_items": 16, "persuasion": 10, "familiarity_max": 40, "familiarity_casts": 60,
+    "instant_ideal": 3, "beats": 4, "beats_per_ten": 1, "max_beats": 14, "beat_ticks": 14, "min_beat_ticks": 7, "window_ticks": 4.0, "window_shrink_per_ten": 0.4, "min_window_ticks": 1.2, "hits_needed": 0.75,
+    "fail_cost_share": 0.5, "backfire_chance": 0.15, "backfire_per_ten": 0.08, "backfire_damage": 4 },
+  "ideals": { "3": { "persuasion": 22 }, "4": { "persuasion": 38, "growth": 2.7 }, "5": { "persuasion": 60, "growth": 2.4 } },
+  "orders": { "lightweaver": {}, "elsecaller": {} },
+  "lesser": { "persuasion": 5 }
+}
