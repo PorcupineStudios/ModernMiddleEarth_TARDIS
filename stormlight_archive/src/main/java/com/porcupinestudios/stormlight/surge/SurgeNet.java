@@ -294,7 +294,7 @@ public final class SurgeNet {
     }
 
     static void send(ServerPlayer player, CustomPacketPayload payload) {
-        if (player.connection != null && player.connection.hasChannel(payload)) { // test players have no channel
+        if (player.connection != null && !player.isFakePlayer() && player.connection.hasChannel(payload)) {
             PacketDistributor.sendToPlayer(player, payload);
         }
     }

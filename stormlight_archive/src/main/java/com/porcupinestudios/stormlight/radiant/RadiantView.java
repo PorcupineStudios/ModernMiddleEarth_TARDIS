@@ -30,7 +30,7 @@ public record RadiantView(Optional<ResourceLocation> order, Optional<ResourceLoc
         List<String> unlocks, Optional<ResourceLocation> lender, int lenderIdeal, List<String> lent, boolean plate,
         float plateIntegrity, List<ResourceLocation> broken, int color) {
     public static final RadiantView NONE = new RadiantView(Optional.empty(), Optional.empty(), Optional.empty(), 0, 0, 0,
-            0, List.of(), Optional.empty(), 0, List.of(), false, 0, List.of(), 0xFFFFFF);
+            0, List.of(), Optional.empty(), 0, List.of(), false, 1, List.of(), 0xFFFFFF);
 
     private static final StreamCodec<io.netty.buffer.ByteBuf, Optional<ResourceLocation>> OPTIONAL_ID =
             ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC);
