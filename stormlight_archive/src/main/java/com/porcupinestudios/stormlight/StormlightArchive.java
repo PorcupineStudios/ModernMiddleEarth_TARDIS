@@ -30,6 +30,7 @@ public final class StormlightArchive {
         container.registerConfig(ModConfig.Type.COMMON, SAConfig.SPEC);
         com.porcupinestudios.stormlight.entity.SAEntities.register(modBus);
         com.porcupinestudios.stormlight.entity.fauna.Fauna.register(modBus); // axehounds, chasmfiends, skyeels
+        com.porcupinestudios.stormlight.entity.spren.RadiantSprens.register(modBus); // the intelligent spren
         SAContent.register(modBus);
         SAWorldgen.register(modBus);
         NeoForge.EVENT_BUS.addListener(WorldWrap::onPlayerTick);

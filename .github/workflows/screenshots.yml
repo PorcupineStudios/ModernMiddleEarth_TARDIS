@@ -2,17 +2,18 @@ name: UI screenshots
 
 # Runs the real game client on a virtual screen and takes screenshots with a dev script (client/DevScript): a
 # Middle-earth world from the world check, then a script from lotr/devscripts/ (the one a push changed, or
-# the one asked for; ui_shots.txt by default). The pictures go to the workflow's
+# the one asked for; ui_shots.txt by default). Scripts in stormlight_archive/devscripts/ run on a new Roshar world. The pictures go to the workflow's
 # artifacts and to the orphan branch ci-screenshots (one commit per run), so anyone can look without signing in.
 on:
   workflow_dispatch:
     inputs:
       script:
-        description: 'Dev script in lotr/devscripts/ to run'
+        description: 'Dev script to run, from lotr/devscripts/ or stormlight_archive/devscripts/'
         default: ui_shots.txt
   push:
     paths:
       - 'lotr/devscripts/**'
+      - 'stormlight_archive/devscripts/**'
       - '.github/workflows/screenshots.yml'
 
 permissions:
@@ -35,8 +36,12 @@ jobs:
         run: |
           s="${{ inputs.script }}"
           if [ -z "$s" ]; then
-            s=$(git diff --name-only HEAD~1 HEAD -- lotr/devscripts | head -1 | xargs -r basename)
+            s=$(git diff --name-only HEAD~1 HEAD -- lotr/devscripts stormlight_archive/devscripts | head -1 | xargs -r basename)
           fi
+          mod=lotr; prop=lotr_port
+          if [ -n "$s" ] && [ -f "stormlight_archive/devscripts/$s" ]; then mod=stormlight_archive; prop=stormlight_archive; fi
+          echo "MOD=$mod" >> "$GITHUB_ENV"
+          echo "PROP=$prop" >> "$GITHUB_ENV"
           echo "SCRIPT=${s:-ui_shots.txt}" >> "$GITHUB_ENV"
           echo "script: ${s:-ui_shots.txt}"
       - uses: actions/setup-java@v4
@@ -48,7 +53,26 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q xvfb x11-xserver-utils libgl1-mesa-dri libglu1-mesa
           pip install -q nbtlib
+      - name: A Roshar world
+        # the server makes the world (Roshar is the start world without the LOTR port) and is told to stop once it is up
+        if: env.MOD == 'stormlight_archive'
+        timeout-minutes: 30
+        run: |
+          mkdir -p stormlight_archive/run
+          echo "eula=true" > stormlight_archive/run/eula.txt
+          printf 'online-mode=false\nlevel-name=made\nmax-tick-time=-1\n' > stormlight_archive/run/server.properties
+          ./gradlew :stormlight_archive:runServer --stacktrace > worldcheck.log 2>&1 &
+          for i in $(seq 1 300); do
+            grep -q 'Done (' worldcheck.log && break
+            kill -0 $! 2>/dev/null || break
+            sleep 5
+          done
+          sleep 5
+          pkill -TERM -f 'stormlight_archive.*[Ss]erver' || true
+          wait || true
+          tail -20 worldcheck.log
       - name: A Middle-earth world
+        if: env.MOD == 'lotr'
         # the CI world check's server: it makes the world, checks it and stops. 10 GB heap as in build.yml (the client
         # starts only after it stops): at 6 GB the run of 2026-11-26 never finished. Its log is kept and its tail printed,
         # so a slow or stuck world can be read (the step used to show only its last 5 lines, and nothing on a timeout).
@@ -63,45 +87,49 @@ jobs:
           tail -40 worldcheck.log
       - name: Make it a save the client opens with cheats
         run: |
-          mkdir -p lotr/run/saves lotr/run/config
-          cp -r lotr/run/middle-earth-check lotr/run/saves/ui
-          rm -f lotr/run/saves/ui/session.lock
+          mkdir -p "$MOD/run/saves" "$MOD/run/config"
+          made=middle-earth-check
+          [ "$MOD" = stormlight_archive ] && made=made
+          cp -r "$MOD/run/$made" "$MOD/run/saves/ui"
+          rm -f "$MOD/run/saves/ui/session.lock"
           python3 - <<'PY'
-          import nbtlib
-          f = nbtlib.load('lotr/run/saves/ui/level.dat')
+          import nbtlib, os
+          f = nbtlib.load(os.environ['MOD'] + '/run/saves/ui/level.dat')
           d = f['Data']
           d['allowCommands'] = nbtlib.Byte(1)
           d['confirmedExperimentalSettings'] = nbtlib.Byte(1)
           d['GameType'] = nbtlib.Int(1)
           f.save()
-          print('level.dat: cheats on, creative, experimental settings confirmed (the player is placed in Middle-earth on joining)')
+          print('level.dat: cheats on, creative, experimental settings confirmed (the player is placed in the start world on joining)')
           PY
-          printf 'onboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\njoinedFirstServer:true\n' > lotr/run/options.txt
-          echo '{"initialScreenShown": true}' > lotr/run/config/immersive_portals.json
-          cp lotr/devscripts/*.txt lotr/run/
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\njoinedFirstServer:true\n' > "$MOD/run/options.txt"
+          echo '{"initialScreenShown": true}' > "$MOD/run/config/immersive_portals.json"
+          cp "$MOD"/devscripts/*.txt "$MOD/run/"
       - name: Run the client and the script
         timeout-minutes: 20
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
-          export JAVA_TOOL_OPTIONS="-Dlotr_port.devscript=$SCRIPT"
+          export JAVA_TOOL_OPTIONS="-D$PROP.devscript=$SCRIPT"
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +extension RANDR" \
-            ./gradlew :lotr:runClient -PquickPlay=ui -PwindowSize=1280x720 --stacktrace > client.log 2>&1 || true
+            ./gradlew ":$MOD:runClient" -PquickPlay=ui -PwindowSize=1280x720 --stacktrace > client.log 2>&1 || true
           grep -i -E 'devscript|screenshot|exception|error' client.log | grep -v -i 'Invalid path in pack' | tail -60
-          ls -la lotr/run/screenshots || true
+          ls -la "$MOD/run/screenshots" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ui-screenshots
           path: |
-            lotr/run/screenshots/
+            */run/screenshots/
             client.log
             worldcheck.log
       - name: Publish to the ci-screenshots branch
         if: always()
         run: |
-          [ -d lotr/run/screenshots ] || exit 0
-          mkdir /tmp/shots && cp lotr/run/screenshots/*.png /tmp/shots/ && cp client.log /tmp/shots/ || true
+          mkdir /tmp/shots
+          cp "$MOD"/run/screenshots/*.png /tmp/shots/ || true
+          cp client.log worldcheck.log /tmp/shots/ || true
+          [ -n "$(ls /tmp/shots)" ] || exit 0
           cd /tmp/shots
           git init -q -b ci-screenshots
           git config user.name "github-actions"

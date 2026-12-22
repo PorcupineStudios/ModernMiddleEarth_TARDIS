@@ -1,0 +1,16 @@
+{
+  "_comment": "Reloads with /reload (entity/spren/SprenTuning). talk_lines: how many spren.stormlight_archive.reacher.talk.<n> lines the language file has, from 1. Written by tools/spren.py.",
+  "names": [
+    "Mirel",
+    "Tavik",
+    "Ondo",
+    "Sefa",
+    "Karo",
+    "Lisk",
+    "Benno",
+    "Hale"
+  ],
+  "talk_lines": 5,
+  "voice": "minecraft:block.copper.step",
+  "voice_pitch": 0.9
+}

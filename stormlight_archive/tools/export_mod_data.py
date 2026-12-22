@@ -17,6 +17,9 @@ import numpy as np
 from PIL import Image
 
 GD, SD, MOD = sys.argv[1:4]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import spren as spren_tool  # the intelligent spren: rigs, skins, tiles, numbers, words, where they spawn
+
 NS = "stormlight_archive"
 RES = os.path.join(MOD, "src", "generated", "resources")
 DATA = os.path.join(RES, "data", NS)
@@ -1851,7 +1854,7 @@ for c, b in meta["shadesmar_biomes"].items():
     rgb = tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
     write(os.path.join(DATA, "worldgen", "biome", "shadesmar", f"{b}.json"),
           biome_json(0.5, 0.0, rgb, (4, 3, 10), (34, 26, 60), water=rgb, water_fog=(20, 16, 40), precip=False,
-                     features=SM_FEATURES.get(b)))
+                     features=SM_FEATURES.get(b), ambient=spren_tool.ambient(b)))
     lang[f"biome.{NS}.shadesmar.{b}"] = title(b)
 write(os.path.join(DATA, "worldgen", "biome", "shadesmar", f"{SM_BEYOND}.json"),
       biome_json(0.5, 0.0, SM_BEYOND_LOOK["colour"], SM_BEYOND_LOOK["sky"], SM_BEYOND_LOOK["fog"],
@@ -3250,6 +3253,8 @@ _fe, _fl = fauna_tool.export(RES)
 sound_entries.update(_fe)
 sound_lang.update(_fl)
 fauna_tool.export_data(RES, write, lang)
+spren_tool.export(RES)
+spren_tool.export_data(RES, write, lang)
 write(os.path.join(ASSETS, "sounds.json"), sound_entries)
 lang.update(sound_lang)
 # the chull's numbers (read at startup by entity/CreatureStats), its food (a tag, reloadable)

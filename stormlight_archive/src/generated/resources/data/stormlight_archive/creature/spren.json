@@ -1,0 +1,98 @@
+{
+  "_comment": "The intelligent spren's sizes in blocks (width, height) in each realm, and attributes. Read at startup. Written by tools/spren.py.",
+  "max_health": 20.0,
+  "movement_speed": 0.23,
+  "follow_range": 32.0,
+  "sizes": {
+    "honorspren": {
+      "shadesmar": [
+        0.6,
+        1.8
+      ],
+      "roshar": [
+        0.3,
+        0.4
+      ]
+    },
+    "highspren": {
+      "shadesmar": [
+        0.6,
+        1.9
+      ],
+      "roshar": [
+        0.35,
+        0.8
+      ]
+    },
+    "ashspren": {
+      "shadesmar": [
+        0.6,
+        1.8
+      ],
+      "roshar": [
+        0.6,
+        0.3
+      ]
+    },
+    "cultivationspren": {
+      "shadesmar": [
+        0.6,
+        1.8
+      ],
+      "roshar": [
+        0.5,
+        0.5
+      ]
+    },
+    "mistspren": {
+      "shadesmar": [
+        0.6,
+        1.8
+      ],
+      "roshar": [
+        0.6,
+        0.5
+      ]
+    },
+    "cryptic": {
+      "shadesmar": [
+        0.6,
+        2.3
+      ],
+      "roshar": [
+        0.5,
+        0.2
+      ]
+    },
+    "inkspren": {
+      "shadesmar": [
+        0.6,
+        1.8
+      ],
+      "roshar": [
+        0.25,
+        0.4
+      ]
+    },
+    "reacher": {
+      "shadesmar": [
+        0.6,
+        1.8
+      ],
+      "roshar": [
+        0.3,
+        0.3
+      ]
+    },
+    "peakspren": {
+      "shadesmar": [
+        0.8,
+        2.0
+      ],
+      "roshar": [
+        0.4,
+        0.6
+      ]
+    }
+  }
+}
