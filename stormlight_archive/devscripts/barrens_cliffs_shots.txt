@@ -1,0 +1,15 @@
+# Pass 48: the Storm Barrens' crumbling sea cliffs (sea to the north; generate naturally). Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 7850 220 -9700
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s 7850 220 -9700
+wait 500
+/execute positioned 7850 100 -9690 positioned over world_surface run tp @s ~ ~14 ~ 180 22
+wait 120
+shot kr_barrens_cliffs
+quit

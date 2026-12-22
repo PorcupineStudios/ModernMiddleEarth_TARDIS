@@ -46,4 +46,4 @@ question), and canon names granite for Natanatan; a granite try looked garish, s
   `world/CrumblingCoastFeature`). Wherever the strip meets the sea, there are 2 to 5 basalt stacks, 6 to 15 high,
   banded with blackstone, with a broken shelf and smooth-basalt rubble. The Barrens' coast mostly faces north, so the
   feature gained the config `any_side`, which takes the nearest sea in any direction. GameTest
-  stormBarrensCliffsCrumbleAnySide. Not shot yet.
+  stormBarrensCliffsCrumbleAnySide. Shot kr_barrens_cliffs_a.jpg (devscripts/barrens_cliffs_shots.txt, near 7850, -9700).
