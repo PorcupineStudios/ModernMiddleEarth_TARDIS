@@ -79,3 +79,6 @@ on the open flats. It is in all three Barrens biomes (feature `stonefists`, appe
 
 ## Knucklewort (pass 167, ours)
 A storm-proof plant for the Storm Barrens pillar fields, where the storms hit hardest: a squat dark knuckle with five stubby grey-violet fingers; before a storm the fingers curl in into a tight, stone-hard fist. Patches of 40 tries, two a chunk. Block stormlight_archive:knucklewort (RockPlantBlock), drawn texture, GameTest knucklewortsGripTheBarrens. Shots: /mnt/project-files/stormlight/regions/kr_knucklewort_close_b.jpg, kr_knucklewort_field_b.jpg
+
+## Bonewort (pass 183, ours)
+A storm-proof plant for the Storm Barrens ridge fields: an upright bone-pale rib with paired spines angling up from it, longest low down, like a backbone stood on end; before a storm the spines fold flat along the rib and it leans into its crack. Patches of 40 tries, two a chunk. Block stormlight_archive:bonewort (RockPlantBlock), drawn texture, GameTest bonewortsRibTheBarrensRidges. Shots: /mnt/project-files/stormlight/regions/kr_bonewort_close_b.jpg, kr_bonewort_field_b.jpg

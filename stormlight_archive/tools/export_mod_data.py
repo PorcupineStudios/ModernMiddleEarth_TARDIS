@@ -556,7 +556,8 @@ VARIANTS = {
     "horneater_slate_ridges": {"parent": "horneater_foothills", "weight": 20, "tint": (-4, -4, 0), "swap": {"slate_boulders": "slate_ridges"}, "add": ["flaresprigs"]},
     # the Storm Barrens' ridge fields (our guess for the land nearest the Origin): storm ridge after storm ridge, no pillars
     "storm_barrens_ridge_fields": {"parent": "storm_barrens", "weight": 25, "tint": (-2, -4, 0),
-                                   "swap": {"storm_ridges": "storm_ridges_thick", "storm_pillars": None}},
+                                   "swap": {"storm_ridges": "storm_ridges_thick", "storm_pillars": None},
+                                   "add": ["boneworts"]},
     # pass 155: the Storm Barrens' lee gardens (ours, like stonefists and stonebiters): where the ridges crowd close,
     # their lee sides shelter all the life the Barrens have; stonefists and stonebiters thick in every lee, no pillars
     "storm_barrens_lee_gardens": {"parent": "storm_barrens", "weight": 16, "tint": (-4, 0, -6),
@@ -2541,6 +2542,9 @@ BARNACLEBUD = state(f"{NS}:barnaclebud")
 # pass 116: floodwrack (ours) on the Plains' chasm floors: strap leaves hooked into the rock that lie flat in the floods
 FLOODWRACK = state(f"{NS}:floodwrack")
 F["floodwrack"] = feature("floodwrack", patch(simple(FLOODWRACK), 48, 6, FLOODWRACK), on_surface(4))
+# pass 183: bonewort (ours) in the Storm Barrens ridge fields: a spined rib whose spines fold flat before a storm
+BONEWORT = state(f"{NS}:bonewort")
+F["boneworts"] = feature("boneworts", patch(simple(BONEWORT), 40, 6, BONEWORT), on_surface(2))
 # pass 182: crookstem (ours) on the Urithiru scree: a crooked stalk that curls into a coil before a storm
 CROOKSTEM = state(f"{NS}:crookstem")
 F["crookstems"] = feature("crookstems", patch(simple(CROOKSTEM), 40, 6, CROOKSTEM), on_surface(1))
@@ -3616,6 +3620,7 @@ RAMPS = {
     "dewspire": [(34, 46, 44), (120, 146, 140), (224, 236, 232)],
     "flaresprig": [(44, 18, 40), (170, 46, 136), (250, 150, 222)],
     "crookstem": [(40, 50, 14), (140, 170, 40), (226, 244, 150)],
+    "bonewort": [(54, 46, 38), (176, 164, 140), (246, 240, 224)],
     "floodwrack": [(30, 40, 26), (92, 112, 60), (170, 178, 112)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
@@ -3875,6 +3880,7 @@ THIRD_PARTY = {
     "dewspire": (PPCE, "grass", dict(ramp="dewspire", contrast=1.1), "cross"),
     "flaresprig": (PPCE, "grass", dict(ramp="flaresprig", contrast=1.1), "cross"),
     "crookstem": (PPCE, "grass", dict(ramp="crookstem", contrast=1.1), "cross"),
+    "bonewort": (PPCE, "grass", dict(ramp="bonewort", contrast=1.1), "cross"),
     "floodwrack": (PPCE, "grass", dict(ramp="floodwrack", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
@@ -4799,6 +4805,19 @@ def _draw_crookstem(r):
     for x in range(4, 8):                                 # the dark foot
         _pp(im, r, x, 15, 0.1)
     return im
+def _draw_bonewort(r):
+    """Bonewort: an upright pale rib with a darker groove, paired spines angling up and out from it, longest low down,
+    like a fish's backbone stood on end."""
+    im = _plant_canvas()
+    for y in range(2, 16):                                # the rib
+        _pp(im, r, 7, y, 0.8)
+        _pp(im, r, 8, y, 0.45)
+    for i, y in enumerate(range(13, 3, -2)):              # spines
+        length = 5 - i // 2
+        for s in range(1, length + 1):
+            _pp(im, r, 7 - s, y - s // 2, 0.9 - 0.06 * s)
+            _pp(im, r, 8 + s, y - s // 2, 0.75 - 0.06 * s)
+    return im
 def _draw_clasproot(r):
     """Clasproot: seen from the side, a low flat dome hugging the ground, darker rim roots splayed at its edge, a ring of
     pale buds on top."""
@@ -4955,7 +4974,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "fancomb": _draw_fancomb, "crestwort": _draw_crestwort, "knucklewort": _draw_knucklewort, "rimebulb": _draw_rimebulb, "shellcoil": _draw_shellcoil, "dustplume": _draw_dustplume, "lanternwort": _draw_lanternwort, "spoolwort": _draw_spoolwort, "clampleaf": _draw_clampleaf, "tufthorn": _draw_tufthorn, "funnelwort": _draw_funnelwort, "beadwort": _draw_beadwort, "plateleaf": _draw_plateleaf, "rollpad": _draw_rollpad, "spearwort": _draw_spearwort, "dewspire": _draw_dewspire, "flaresprig": _draw_flaresprig, "crookstem": _draw_crookstem, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "fancomb": _draw_fancomb, "crestwort": _draw_crestwort, "knucklewort": _draw_knucklewort, "rimebulb": _draw_rimebulb, "shellcoil": _draw_shellcoil, "dustplume": _draw_dustplume, "lanternwort": _draw_lanternwort, "spoolwort": _draw_spoolwort, "clampleaf": _draw_clampleaf, "tufthorn": _draw_tufthorn, "funnelwort": _draw_funnelwort, "beadwort": _draw_beadwort, "plateleaf": _draw_plateleaf, "rollpad": _draw_rollpad, "spearwort": _draw_spearwort, "dewspire": _draw_dewspire, "flaresprig": _draw_flaresprig, "crookstem": _draw_crookstem, "bonewort": _draw_bonewort, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

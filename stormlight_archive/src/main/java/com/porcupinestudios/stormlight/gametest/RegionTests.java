@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Bonewort: ribs grow on the Barrens ridge tuff. */
+    @GameTest(template = "empty", batch = "regions_bonewort", timeoutTicks = 60)
+    public static void bonewortsRibTheBarrensRidges(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.TUFF.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "boneworts", ground.offset(0, 1, -3 + 2 * i), 9925 + i);
+        }
+        Block bone = SAContent.BONEWORT.get();
+        int bones = count(level, ground.above(), 9, p -> level.getBlockState(p).is(bone));
+        // clear every rib the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(bone)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(bones >= 5, "bonewort on the Barrens ridges (" + bones + ")"));
+    }
+
     /** Crookstem: crooks grow on the Urithiru scree gravel. */
     @GameTest(template = "empty", batch = "regions_crookstem", timeoutTicks = 60)
     public static void crookstemsBendOverTheScree(GameTestHelper helper) {

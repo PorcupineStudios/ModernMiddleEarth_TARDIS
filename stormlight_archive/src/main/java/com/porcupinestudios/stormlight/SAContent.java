@@ -436,6 +436,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> CROOKSTEM = BLOCKS.registerBlock("crookstem", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Bonewort (ours; docs/plans/roshar-regions/stormbarrens.md): a bone-pale upright rib with paired spines in the lee of
+     *  the Storm Barrens ridges; before a storm the spines fold flat along the rib and it leans into its crack. */
+    public static final DeferredBlock<RockPlantBlock> BONEWORT = BLOCKS.registerBlock("bonewort", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -781,6 +786,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(DEWSPIRE);
         ITEMS.registerSimpleBlockItem(FLARESPRIG);
         ITEMS.registerSimpleBlockItem(CROOKSTEM);
+        ITEMS.registerSimpleBlockItem(BONEWORT);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

@@ -132,6 +132,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:bellbloom` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:blackbane` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:boltcress` | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:bonewort` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:clampleaf` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:clasproot` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:cremwort` | drawn by tools/export_mod_data.py | this project |
