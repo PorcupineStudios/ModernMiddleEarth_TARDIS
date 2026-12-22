@@ -325,6 +325,10 @@
             "weight": 25
           },
           {
+            "biome": "stormlight_archive:purelake_village_waters",
+            "weight": 22
+          },
+          {
             "biome": "stormlight_archive:purelake_gnarled_shallows",
             "weight": 30
           }

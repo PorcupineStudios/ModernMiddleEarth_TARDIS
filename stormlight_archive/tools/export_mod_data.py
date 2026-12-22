@@ -141,6 +141,12 @@ VARIANTS = {
     # gnarlroots, outcrops or stagm, only the bare bed with its furrows and drain holes, ribbonfrond and pebbles
     "purelake_open_waters": {"parent": "purelake", "weight": 25, "tint": (0, 0, 0),
                              "swap": {"gnarlroot_shallows": None, "lake_outcrops": None, "stagm_shallows": None}},
+    # pass 129: the Purelake's village waters (canon: Purelakers live out on the lake in villages of low houses, OB 92):
+    # villages twice as often, ribbonfrond and pebbles thick, no outcrops or gnarlroots
+    "purelake_village_waters": {"parent": "purelake", "weight": 22, "tint": (-6, 8, -4),
+                               "swap": {"ribbonfrond": "ribbonfrond_meadow", "lakebed_pebbles": "lakebed_pebbles_thick",
+                                        "lake_outcrops": None, "gnarlroot_shallows": None,
+                                        "purelake_villages": "purelake_villages_often"}},
     "purelake_gnarled_shallows": {"parent": "purelake", "weight": 30, "tint": (-10, 4, -12),
                                   "swap": {"gnarlroot_shallows": "gnarlroot_stands"}},
     # Iri's goldgrass prairie (goldgrass is our Iriali plant, after their golden hair): wide swathes, no ponds
@@ -2643,6 +2649,9 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "ribbonfrond_meadow": retuned("ribbonfrond_meadow", "ribbonfrond", count=4),
+    "lakebed_pebbles_thick": retuned("lakebed_pebbles_thick", "lakebed_pebbles", count=5),
+    "purelake_villages_often": retuned("purelake_villages_often", "purelake_villages", chance=30),
     "hexi_scour_boulders": feature("hexi_scour_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:andesite")}},
         [{"type": "minecraft:count", "count": 1}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
          {"type": "minecraft:biome"}]),

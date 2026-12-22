@@ -1,0 +1,63 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.9,
+  "downfall": 0.6,
+  "effects": {
+    "fog_color": 12898006,
+    "sky_color": 8038614,
+    "water_color": 9887450,
+    "water_fog_color": 7914696,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 6399120,
+    "foliage_color": 6399120
+  },
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 14,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ],
+    "water_ambient": [
+      {
+        "type": "stormlight_archive:purelake_fish",
+        "weight": 25,
+        "minCount": 6,
+        "maxCount": 10
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:drainholes",
+      "stormlight_archive:lakebed_furrows",
+      "stormlight_archive:skybreaker_compound"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stagm_shallows",
+      "stormlight_archive:ribbonfrond_meadow",
+      "stormlight_archive:lakebed_pebbles_thick",
+      "stormlight_archive:purelake_villages_often",
+      "stormlight_archive:purelake_grottos",
+      "stormlight_archive:obsidian_ruins"
+    ],
+    []
+  ]
+}

@@ -98,3 +98,11 @@ two sub-biomes.
 - `purelake_wading_flats` (weight 20 in the shores): a pool in nearly every chunk (`purelake_shore_pools`, the Iri
   pond feature), stagm beds instead of lone stagm, no gnarlroots, pale clay over 35% of the ground.
   Portrait: regions/kr_biome_purelake_wading_flats_s.jpg.
+
+## Sub-biome: Purelake village waters (pass 129, 2026-12-22)
+- Canon: Purelakers live out on the lake in villages of low houses (Oathbringer 92).
+- `purelake_village_waters` (weight 22): villages more than twice as often (`purelake_villages_often`, chance 30),
+  ribbonfrond in every chunk (`ribbonfrond_meadow`) and more pebbles (`lakebed_pebbles_thick`), no outcrops or
+  gnarlroots. First tried as "frond meadows", but the fronds are too small to read from above, so it was renamed for
+  what shows: the villages. Portrait: regions/kr_biome_purelake_village_waters_s.jpg.
+- The gnarled shallows' and open waters' portraits had moved out of their biomes; both moved back and re-shot.
