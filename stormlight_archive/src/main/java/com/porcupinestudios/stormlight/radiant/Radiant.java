@@ -57,7 +57,7 @@ public final class Radiant {
     }
 
     public static RadiantView view(Player player) {
-        return player.getData(VIEW);
+        return player.hasData(VIEW) ? player.getData(VIEW) : RadiantView.NONE;
     }
 
     /** The saved bond (server only). */
