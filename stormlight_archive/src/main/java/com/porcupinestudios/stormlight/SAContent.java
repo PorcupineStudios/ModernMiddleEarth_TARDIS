@@ -381,6 +381,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> LANTERNWORT = BLOCKS.registerBlock("lanternwort", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Spoolwort (ours; docs/plans/roshar-regions/iri.md): copper-red ribbon leaves loose about a short stem among Iri's
+     *  goldgrass; before a storm the ribbons wind round the stem into a tight hard spool. */
+    public static final DeferredBlock<RockPlantBlock> SPOOLWORT = BLOCKS.registerBlock("spoolwort", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -715,6 +720,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(SHELLCOIL);
         ITEMS.registerSimpleBlockItem(DUSTPLUME);
         ITEMS.registerSimpleBlockItem(LANTERNWORT);
+        ITEMS.registerSimpleBlockItem(SPOOLWORT);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

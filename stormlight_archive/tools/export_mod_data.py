@@ -167,7 +167,7 @@ VARIANTS = {
                                   "swap": {"gnarlroot_shallows": "gnarlroot_stands"}},
     # Iri's goldgrass prairie (goldgrass is our Iriali plant, after their golden hair): wide swathes, no ponds
     "iri_goldgrass_prairie": {"parent": "iri_plains", "weight": 30, "tint": (16, 10, -10),
-                              "swap": {"goldgrass_swathes": "goldgrass_prairie", "iri_ponds": None}},
+                              "swap": {"goldgrass_swathes": "goldgrass_prairie", "iri_ponds": None}, "add": ["spoolworts"]},
     # Iri's dripgrass fens (Stormlight RPG sourcebook: Lake Iri, on the Rira border, is harvested for
     # dripgrass; fens across Iri's plains are our guess): pond after pond
     # pass 102: Iri's frill gardens (frillbloom and fingermoss are canon Rosharan plants, TWoK 49 and 57; gardens of them
@@ -2535,6 +2535,9 @@ BARNACLEBUD = state(f"{NS}:barnaclebud")
 # pass 116: floodwrack (ours) on the Plains' chasm floors: strap leaves hooked into the rock that lie flat in the floods
 FLOODWRACK = state(f"{NS}:floodwrack")
 F["floodwrack"] = feature("floodwrack", patch(simple(FLOODWRACK), 48, 6, FLOODWRACK), on_surface(4))
+# pass 172: spoolwort (ours) on Iri's goldgrass prairie: ribbon leaves that wind into a spool before a storm
+SPOOLWORT = state(f"{NS}:spoolwort")
+F["spoolworts"] = feature("spoolworts", patch(simple(SPOOLWORT), 40, 6, SPOOLWORT), on_surface(3))
 # pass 171: lanternwort (ours) in the Thaylen mastwood forest: a ribbed cage that clamps into a pod before a storm
 LANTERNWORT = state(f"{NS}:lanternwort")
 F["lanternworts"] = feature("lanternworts", patch(simple(LANTERNWORT), 40, 6, LANTERNWORT), on_surface(3))
@@ -3566,6 +3569,7 @@ RAMPS = {
     "shellcoil": [(40, 46, 18), (112, 124, 52), (196, 200, 118)],
     "dustplume": [(70, 46, 20), (170, 120, 56), (236, 206, 150)],
     "lanternwort": [(60, 20, 14), (186, 74, 30), (250, 176, 90)],
+    "spoolwort": [(54, 16, 20), (152, 48, 44), (226, 128, 104)],
     "floodwrack": [(30, 40, 26), (92, 112, 60), (170, 178, 112)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
@@ -3814,6 +3818,7 @@ THIRD_PARTY = {
     "shellcoil": (PPCE, "grass", dict(ramp="shellcoil", contrast=1.1), "cross"),
     "dustplume": (PPCE, "grass", dict(ramp="dustplume", contrast=1.1), "cross"),
     "lanternwort": (PPCE, "grass", dict(ramp="lanternwort", contrast=1.1), "cross"),
+    "spoolwort": (PPCE, "grass", dict(ramp="spoolwort", contrast=1.1), "cross"),
     "floodwrack": (PPCE, "grass", dict(ramp="floodwrack", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
@@ -4585,6 +4590,20 @@ def _draw_lanternwort(r):
         _pp(im, r, x, 3, 0.3)
         _pp(im, r, x, 12, 0.25)
     return im
+def _draw_spoolwort(r):
+    """Spoolwort: a short dark stem with four long ribbon leaves curling loosely out and down from it, each ribbon
+    twisting so its light face shows in bands."""
+    import math
+    im = _plant_canvas()
+    for y in range(7, 16):                                # the stem
+        _pp(im, r, 8, y, 0.1)
+    for side, top, length in ((-1, 7, 7), (1, 8, 6), (-1, 10, 5), (1, 11, 5)):
+        for s in range(length):                           # each ribbon arcs out then droops
+            x = 8 + side * (1 + s)
+            y = top - 2 + round(0.12 * (s - 2) ** 2 * 1.5)
+            _pp(im, r, x, y, 0.4 + 0.45 * (s % 3 == 1))
+            _pp(im, r, x, y + 1, 0.3)
+    return im
 def _draw_clasproot(r):
     """Clasproot: seen from the side, a low flat dome hugging the ground, darker rim roots splayed at its edge, a ring of
     pale buds on top."""
@@ -4741,7 +4760,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "fancomb": _draw_fancomb, "crestwort": _draw_crestwort, "knucklewort": _draw_knucklewort, "rimebulb": _draw_rimebulb, "shellcoil": _draw_shellcoil, "dustplume": _draw_dustplume, "lanternwort": _draw_lanternwort, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "fancomb": _draw_fancomb, "crestwort": _draw_crestwort, "knucklewort": _draw_knucklewort, "rimebulb": _draw_rimebulb, "shellcoil": _draw_shellcoil, "dustplume": _draw_dustplume, "lanternwort": _draw_lanternwort, "spoolwort": _draw_spoolwort, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

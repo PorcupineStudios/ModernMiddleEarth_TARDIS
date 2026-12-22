@@ -98,3 +98,6 @@ grow thick (`frillbloom_thick`, `fingermoss_thick`, shared with the Thaylen moss
   every chunk (`hasper_clusters_thick`, count 3), no goldgrass swathes or frillbloom, mud over 25%.
   Portrait: regions/kr_biome_iri_hasper_pools_s.jpg.
 - The plains', goldgrass prairie's and dripgrass fens' portraits had moved out of their biomes; all moved and re-shot.
+
+## Spoolwort (pass 172, ours)
+A storm-proof plant for the goldgrass prairie: a short dark stem with four copper-red ribbon leaves curling loosely out and down; before a storm the ribbons wind round the stem into a tight, hard spool. Red against the gold grass. Patches of 40 tries, three a chunk. Block stormlight_archive:spoolwort (RockPlantBlock), drawn texture, GameTest spoolwortsRibbonThePrairie. Shots: /mnt/project-files/stormlight/regions/kr_spoolwort_close_b.jpg, kr_spoolwort_field_b.jpg
