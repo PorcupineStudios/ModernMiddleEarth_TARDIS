@@ -230,7 +230,7 @@ VARIANTS = {
     # are weakest, so it can afford open towns): towns several times as often, breachtrees thinned to none, fourleaf
     # kept for the fields
     "steen_town_country": {"parent": "steen_coast", "weight": 16, "tint": (6, 4, 0),
-                           "swap": {"steen_towns": "steen_towns_often", "breachtree_scattered": None}},
+                           "swap": {"steen_towns": "steen_towns_often", "breachtree_scattered": None}, "add": ["foldbells"]},
     "steen_winterwort_downs": {"parent": "steen_coast", "weight": 20, "tint": (8, 10, -2),
                                "swap": {"breachtree_scattered": None, "winterwort": "winterwort_thick", "fourleaf": "fourleaf_thick"}},
     # pass 107: Horneater vent fields (canon: in Kaladin's storm vision Unkalaki villages cluster near vents giving off
@@ -2534,6 +2534,9 @@ BARNACLEBUD = state(f"{NS}:barnaclebud")
 # pass 116: floodwrack (ours) on the Plains' chasm floors: strap leaves hooked into the rock that lie flat in the floods
 FLOODWRACK = state(f"{NS}:floodwrack")
 F["floodwrack"] = feature("floodwrack", patch(simple(FLOODWRACK), 48, 6, FLOODWRACK), on_surface(4))
+# pass 164: foldbell (ours) on Steen's town country: a hanging bell of petals that folds into a hard husk for a storm
+FOLDBELL = state(f"{NS}:foldbell")
+F["foldbells"] = feature("foldbells", patch(simple(FOLDBELL), 40, 6, FOLDBELL), on_surface(4))
 # pass 163: gritwort (ours) round Rira's mines: a cushion rooted in the gravel that pulls its leaves under the grit
 GRITWORT = state(f"{NS}:gritwort")
 F["gritworts"] = feature("gritworts", patch(simple(GRITWORT), 40, 6, GRITWORT), on_surface(4))
@@ -3533,6 +3536,7 @@ RAMPS = {
     "cremwort": [(70, 84, 48), (176, 160, 128), (226, 214, 188)],
     "pikeleaf": [(52, 22, 18), (140, 62, 40), (212, 150, 104)],
     "gritwort": [(38, 44, 36), (104, 116, 96), (178, 186, 164)],
+    "foldbell": [(46, 60, 34), (176, 104, 124), (240, 206, 214)],
     "floodwrack": [(30, 40, 26), (92, 112, 60), (170, 178, 112)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
@@ -3773,6 +3777,7 @@ THIRD_PARTY = {
     "cremwort": (PPCE, "grass", dict(ramp="cremwort", contrast=1.1), "cross"),
     "pikeleaf": (PPCE, "grass", dict(ramp="pikeleaf", contrast=1.1), "cross"),
     "gritwort": (PPCE, "grass", dict(ramp="gritwort", contrast=1.1), "cross"),
+    "foldbell": (PPCE, "grass", dict(ramp="foldbell", contrast=1.1), "cross"),
     "floodwrack": (PPCE, "grass", dict(ramp="floodwrack", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
@@ -4429,6 +4434,21 @@ def _draw_gritwort(r):
     for x, y in ((4, 12), (9, 11), (11, 13), (6, 14), (12, 11)):   # caught grit
         _pp(im, r, x, y, 0.95)
     return im
+def _draw_foldbell(r):
+    """Foldbell: a short dark stem arching over at the top, one soft bell of pale petals hanging from its tip, flared
+    at the mouth."""
+    im = _plant_canvas()
+    for y in range(6, 16):                                # the stem rising at x 5, bending over to the right
+        _pp(im, r, 5, y, 0.08)
+    for x, y in ((6, 5), (7, 5), (8, 6)):
+        _pp(im, r, x, y, 0.1)
+    for y in range(7, 13):                                # the bell under the tip, widening downward
+        half = 1 + (y - 7) // 2
+        for x in range(9 - half, 9 + half + 1):
+            _pp(im, r, x, y, 0.55 + 0.35 * (y - 7) / 5 - 0.1 * (x == 9))
+    for x in (6, 12):
+        _pp(im, r, x, 12, 0.9)                           # the flared lip
+    return im
 def _draw_clasproot(r):
     """Clasproot: seen from the side, a low flat dome hugging the ground, darker rim roots splayed at its edge, a ring of
     pale buds on top."""
@@ -4585,7 +4605,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

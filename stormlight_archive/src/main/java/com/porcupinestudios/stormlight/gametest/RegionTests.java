@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Foldbell: bells grow on Steen's pale rock. */
+    @GameTest(template = "empty", batch = "regions_foldbell", timeoutTicks = 60)
+    public static void foldbellsNodOnSteenRock(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.DIORITE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "foldbells", ground.offset(0, 1, -3 + 2 * i), 9200 + i);
+        }
+        Block bell = SAContent.FOLDBELL.get();
+        int bells = count(level, ground.above(), 9, p -> level.getBlockState(p).is(bell));
+        // clear every bell the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(bell)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(bells >= 5, "foldbell on Steen rock (" + bells + ")"));
+    }
+
     /** Gritwort: cushions grow on the gravel round Rira's mines. */
     @GameTest(template = "empty", batch = "regions_gritwort", timeoutTicks = 60)
     public static void gritwortsCushionTheMineGravel(GameTestHelper helper) {

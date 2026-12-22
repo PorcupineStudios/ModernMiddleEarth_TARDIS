@@ -66,3 +66,6 @@ edge, so it now sits at (-64346, 15927).
   trodden dirt paths over 12% of the ground. Portrait: regions/kr_biome_steen_town_country_s.jpg.
 - The breachtree woods', winterwort downs' and longroot flats' portraits had moved out of their biomes; all moved
   and re-shot.
+
+## Foldbell (pass 164, ours)
+A storm-proof plant for Steen's town country: a short stem bowed under one hanging bell of soft pink petals; before a storm the petals fold up round the stem into a hard pale husk. Patches of 40 tries, four a chunk. Block stormlight_archive:foldbell (RockPlantBlock), drawn texture, GameTest foldbellsNodOnSteenRock. Shots: /mnt/project-files/stormlight/regions/kr_foldbell_close_b.jpg, kr_foldbell_field_b.jpg

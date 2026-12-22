@@ -341,6 +341,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> GRITWORT = BLOCKS.registerBlock("gritwort", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Foldbell (ours; docs/plans/roshar-regions/steen.md): a low stem bowed under one hanging bell of soft petals on
+     *  Steen's town country; before a storm the petals fold up round the stem into a hard pale husk. */
+    public static final DeferredBlock<RockPlantBlock> FOLDBELL = BLOCKS.registerBlock("foldbell", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -667,6 +672,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(CREMWORT);
         ITEMS.registerSimpleBlockItem(PIKELEAF);
         ITEMS.registerSimpleBlockItem(GRITWORT);
+        ITEMS.registerSimpleBlockItem(FOLDBELL);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
