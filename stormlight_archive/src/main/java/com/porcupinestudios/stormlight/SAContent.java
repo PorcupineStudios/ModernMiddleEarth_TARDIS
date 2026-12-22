@@ -431,6 +431,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> FLARESPRIG = BLOCKS.registerBlock("flaresprig", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Crookstem (ours; docs/plans/roshar-regions/urithiru.md): a pale chartreuse stalk bent over in a crook on the scree
+     *  below Urithiru; before a storm the crook curls down into a tight hard coil against the stones. */
+    public static final DeferredBlock<RockPlantBlock> CROOKSTEM = BLOCKS.registerBlock("crookstem", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -775,6 +780,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(SPEARWORT);
         ITEMS.registerSimpleBlockItem(DEWSPIRE);
         ITEMS.registerSimpleBlockItem(FLARESPRIG);
+        ITEMS.registerSimpleBlockItem(CROOKSTEM);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

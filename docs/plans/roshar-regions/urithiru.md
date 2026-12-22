@@ -54,3 +54,6 @@ tools/export_mod_data.py. GameTest `rimeknotHoldsToBareRock`. Close-up (the seco
   orange stormlichen or leetails. Portrait: regions/kr_biome_urithiru_glacier_tongues_s.jpg.
 - Adding it moved the foothills' and scree's portraits out of their biomes; both moved back and re-shot. The snow
   shoulders had no portrait; it has one now.
+
+## Crookstem (pass 182, ours)
+A storm-proof plant for the scree below Urithiru: a pale chartreuse stalk rising from a dark foot and bent over at the top into a crook; before a storm the crook curls down into a tight hard coil against the stones. Patches of 40 tries, one a chunk (two crowded the high scree). Block stormlight_archive:crookstem (RockPlantBlock), drawn texture, GameTest crookstemsBendOverTheScree. Shots: /mnt/project-files/stormlight/regions/kr_crookstem_close_b.jpg, kr_crookstem_field_b.jpg
