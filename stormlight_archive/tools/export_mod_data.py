@@ -380,6 +380,13 @@ VARIANTS = {
     "jah_keved_vine_highlands": {"parent": "jah_keved", "weight": 20, "tint": (-6, 10, -8),
                                  "swap": {"vinebuds": "vinebuds_tangle", "jella_trees": None, "lavis_farms": None, "emberblooms": None}},
     # Jah Keved's emberbloom meadows (emberblooms ours, see jahkeved.md): open, emberblooms and valaplumes thick
+    # pass 132: Jah Keved's quarry hills (canon: the Davar estate's wealth came from its marble quarries, TWoK; that
+    # quarries cluster in hills of good stone is ours): quarries in most chunks, quarried stone strewn about, no jella,
+    # markels or farms
+    "jah_keved_quarry_hills": {"parent": "jah_keved", "weight": 16, "tint": (6, 4, 6),
+                               "swap": {"davar_quarries": "davar_quarries_often", "veden_quarry_stone": "veden_quarry_stone_thick",
+                                        "jella_trees": None, "markel_trees_common": None, "snarlbrush_thickets": None,
+                                        "lavis_farms": None}},
     "jah_keved_emberbloom_meadows": {"parent": "jah_keved", "weight": 20, "tint": (12, 2, -6),
                                      "swap": {"emberblooms": "emberblooms_thick", "jella_trees": None, "markel_trees_common": None}},
     # --- pass 6 (2026-12-21): second variants for the biomes that had one
@@ -563,6 +570,7 @@ VARIANT_PATCH = {
     "urithiru_glacier_tongues": ("packed_ice", 0.45),
     "frostlands_frostleaf_drifts": ("coarse_dirt", 0.2),
     "natanatan_prickletac_scrub": ("tuff", 0.35),
+    "jah_keved_quarry_hills": ("calcite", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2664,6 +2672,8 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "davar_quarries_often": retuned("davar_quarries_often", "davar_quarries", chance=4),
+    "veden_quarry_stone_thick": retuned("veden_quarry_stone_thick", "veden_quarry_stone", type="minecraft:count", count=1),
     "prickletac_scrub": retuned("prickletac_scrub", "prickletac_tuff", type="minecraft:count", count=3),
     "frostleaf_drift_beds": feature("frostleaf_drift_beds", patch(simple(state(f"{NS}:frostleaf")), 64, 7, state(f"{NS}:frostleaf")), on_surface(3)),
     "frostleaf_litter_thick": retuned("frostleaf_litter_thick", "frostleaf_litter", type="minecraft:count", count=1),

@@ -97,3 +97,11 @@ often overgrown with vines. Here vinebuds grow in tangles (`vinebuds_tangle`, sh
 over rock moss covering 35% of the ground. The markels keep their snarlbrush. There are no jella, lavis fields or
 emberblooms. Portrait at (-25584, 11616), added to devscripts/biome_portraits_7.txt:
 /mnt/project-files/stormlight/regions/kr_biome_jah_keved_vine_highlands_s.jpg.
+
+## Sub-biome: Jah Keved quarry hills (pass 132, 2026-12-22)
+- Canon: the Davar estate's wealth came from its marble quarries (TWoK). Quarries clustering in hills of good stone
+  is ours.
+- `jah_keved_quarry_hills` (weight 16): quarries five times as often (`davar_quarries_often`, chance 4), quarried
+  stone in every chunk (`veden_quarry_stone_thick`), no jella, markels, snarlbrush or lavis farms; calcite over 20%.
+  Portrait: regions/kr_biome_jah_keved_quarry_hills_s.jpg.
+- All four other Jah Keved portraits (the parent's included) had moved out of their biomes; all moved and re-shot.

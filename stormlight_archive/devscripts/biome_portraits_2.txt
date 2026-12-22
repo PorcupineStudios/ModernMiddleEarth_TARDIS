@@ -63,9 +63,9 @@ wait 520
 /execute positioned -58628 100 -8548 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_iri_plains
-/tp @s -20300 220 8000
+/tp @s -27550 220 12500
 wait 520
-/execute positioned -20300 100 8000 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -27550 100 12500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_jah_keved
 quit

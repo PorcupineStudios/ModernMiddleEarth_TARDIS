@@ -1,0 +1,19 @@
+{
+  "feature": "stormlight_archive:davar_quarries",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 4
+    },
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -20304,
+      "z": 8000,
+      "radius": 200,
+      "exclude": 40
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

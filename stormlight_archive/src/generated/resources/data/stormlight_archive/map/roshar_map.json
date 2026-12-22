@@ -409,6 +409,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:jah_keved_quarry_hills",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:jah_keved_emberbloom_meadows",
             "weight": 20
           }
