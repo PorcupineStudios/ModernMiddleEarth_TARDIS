@@ -426,6 +426,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> DEWSPIRE = BLOCKS.registerBlock("dewspire", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Flaresprig (ours; docs/plans/roshar-regions/horneater.md): an upright forked sprig with magenta tips on the Horneater
+     *  slate ridges; before a storm the forks fold together into one hard prong. */
+    public static final DeferredBlock<RockPlantBlock> FLARESPRIG = BLOCKS.registerBlock("flaresprig", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_MAGENTA).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -769,6 +774,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(ROLLPAD);
         ITEMS.registerSimpleBlockItem(SPEARWORT);
         ITEMS.registerSimpleBlockItem(DEWSPIRE);
+        ITEMS.registerSimpleBlockItem(FLARESPRIG);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

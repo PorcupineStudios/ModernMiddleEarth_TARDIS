@@ -56,3 +56,6 @@ canon's ice fields beyond the warmth are added. "Shardpool" is a fan term; the p
 - `horneater_vent_fields` (weight 18 in the foothills): `foothill_vents`, two clusters a chunk of magma vents set into
   the slate, and scorched tuff over 30% of the ground. Being a foothills variant it is tagged `warm_water`, so its pools
   steam. Portrait: regions/kr_biome_horneater_vent_fields_s.jpg.
+
+## Flaresprig (pass 181, ours)
+A storm-proof plant for the Horneater slate ridges: a dark upright stem forking twice, each of its four tips a bright magenta flare; before a storm the forks fold together into one hard prong. Patches of 40 tries, two a chunk. Block stormlight_archive:flaresprig (RockPlantBlock), drawn texture, GameTest flaresprigsForkOnTheSlateRidges. Shots: /mnt/project-files/stormlight/regions/kr_flaresprig_close_b.jpg, kr_flaresprig_field_b.jpg
