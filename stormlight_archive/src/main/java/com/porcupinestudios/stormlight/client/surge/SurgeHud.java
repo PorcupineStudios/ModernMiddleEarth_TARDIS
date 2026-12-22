@@ -75,7 +75,7 @@ final class SurgeHud {
         if (mc.options.hideGui || mc.player.isSpectator()) {
             return;
         }
-        int y = g.guiHeight() - 12 * ClientSurges.loadout.size() - 4;
+        int y = g.guiHeight() - 12 * ClientSurges.loadout.size() - 42; // clear of the hotbar, the food and the Stormlight bar
         for (int i = 0; i < ClientSurges.loadout.size() && i < SurgeKeys.SURGE.length; i++) {
             ClientSurges.Held h = ClientSurges.loadout.get(i);
             Component line = Component.translatable("surge.stormlight_archive.hud",

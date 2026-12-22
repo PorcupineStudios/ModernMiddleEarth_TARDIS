@@ -54,7 +54,25 @@ final class SurgeRender {
             }
             pose.popPose();
             buffers.endBatch();
-        } else if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL && seeing) {
+        } else if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            pose.pushPose();
+            pose.translate(-cam.x, -cam.y, -cam.z);
+            float pulse = 0.2f + 0.06f * (float) Math.sin(ClientSurges.now() * 0.12);
+            for (SurgeField f : ClientSurges.FIELDS.values()) {
+                if (f.box().distanceToSqr(cam) > 64 * 64) {
+                    continue;
+                }
+                if (f.kind() == SurgeField.Kind.STICK) {
+                    film(pose, buffers, new AABB(f.pos()).inflate(0.004), 0.65f, 0.9f, 1f, pulse);
+                } else if (f.kind() == SurgeField.Kind.SLICK) {
+                    AABB b = f.box();
+                    double y = f.pos().getY();
+                    film(pose, buffers, new AABB(b.minX, y + 0.004, b.minZ, b.maxX, y + 0.02, b.maxZ), 0.55f, 0.85f, 0.95f, pulse);
+                }
+            }
+            buffers.endBatch(RenderType.debugFilledBox());
+            pose.popPose();
+        } else if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_WEATHER && seeing) { // the camera's turn is undone by AFTER_LEVEL
             pose.pushPose();
             pose.translate(-cam.x, -cam.y, -cam.z);
             // over everything: what is shown is hidden behind something
@@ -77,6 +95,12 @@ final class SurgeRender {
             buffers.endBatch(SurgeRenderTypes.THROUGH);
             pose.popPose();
         }
+    }
+
+    /** A thin film of Stormlight over a box. */
+    private static void film(PoseStack pose, MultiBufferSource buffers, AABB b, float red, float green, float blue, float alpha) {
+        LevelRenderer.addChainedFilledBoxVertices(pose, buffers.getBuffer(RenderType.debugFilledBox()), b.minX, b.minY, b.minZ,
+                b.maxX, b.maxY, b.maxZ, red, green, blue, alpha);
     }
 
     private static AABB box(ClientLevel level, SurgeNet.Seen.Mark m, float partial) {

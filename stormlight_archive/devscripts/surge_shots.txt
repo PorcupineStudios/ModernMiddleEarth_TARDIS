@@ -8,7 +8,6 @@ wait 100
 /fill ~-14 ~-1 ~-14 ~14 ~-1 ~14 minecraft:smooth_stone
 /fill ~-14 ~ ~-14 ~14 ~8 ~14 minecraft:air
 /kill @e[type=!player]
-/setworldspawn ~ ~ ~
 /summon minecraft:armor_stand ~ ~ ~ {Invisible:1b,Marker:1b,Tags:["home"]}
 /gamemode survival @s
 /stormlight radiant bond stormlight_archive:windrunner 5
@@ -63,6 +62,16 @@ where
 shot surge_slide
 forward off
 surge stop
+wait 20
+/tp @s @e[tag=home,limit=1]
+/tp @s ~ ~ ~ 0 25
+surge 0 mode
+wait 10
+surge 0 down
+wait 3
+surge 0 up
+wait 20
+shot surge_slick
 /tp @s @e[tag=home,limit=1]
 /stormlight radiant reset
 /stormlight radiant bond stormlight_archive:lightweaver 5
@@ -74,32 +83,20 @@ surge 0 down
 wait 3
 surge 0 up
 wait 5
-/tp @s ~3 ~ ~4 180 5
-wait 5
-surge 0 mode
-surge 0 mode
 surge 0 mode
 wait 10
-shot surge_modes
-surge 0 mode
-wait 5
-surge 0 mode
-wait 5
-/tp @s @e[tag=home,limit=1]
-wait 5
-surge 0 mode
-wait 5
 surge 0 down
 wait 3
 surge 0 up
-/tp @s ~-2 ~ ~-5 -20 5
+/tp @s ~-3 ~ ~-3 -20 5
 wait 20
 shot surge_illusions
+surge stop
 /tp @s @e[tag=home,limit=1]
 /stormlight radiant reset
 /stormlight radiant bond stormlight_archive:truthwatcher 5
 /summon minecraft:pig ~2 ~ ~5 {NoAI:1b,active_effects:[{id:"minecraft:invisibility",duration:9999,show_particles:0b}]}
-/summon stormlight_archive:chasmfiend ~-5 ~ ~9 {NoAI:1b}
+/summon stormlight_archive:chasmfiend ~-9 ~ ~22 {NoAI:1b}
 /setblock ~4 ~ ~8 minecraft:chest{LootTable:"minecraft:chests/simple_dungeon"}
 wait 40
 /tp @s ~ ~ ~ 0 8
@@ -130,5 +127,7 @@ wait 3
 surge 1 up
 wait 25
 shot surge_soulcast_rhythm
+wait 30
+shot surge_soulcast_after
 wait 100
 quit

@@ -101,7 +101,7 @@ public class LightDecoy extends PathfinderMob {
     }
 
     void fade(ServerLevel level) {
-        level.sendParticles(ParticleTypes.END_ROD, getX(), getY(0.5), getZ(), 30, 0.25, 0.5, 0.25, 0.05);
+        level.sendParticles(ParticleTypes.END_ROD, getX(), getY(0.5), getZ(), 12, 0.25, 0.5, 0.25, 0.05);
         playSound(SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.8f, 1.4f);
         discard();
     }
