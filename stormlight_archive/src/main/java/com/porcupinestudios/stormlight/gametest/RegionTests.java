@@ -2997,7 +2997,8 @@ public final class RegionTests {
         var biomes = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
         String[][] want = {{"hexi_highlands", "kurl"}, {"horneater_foothills", "kurl"}, {"horneater_foothills", "mink"},
                 {"reshi_coast", "kurl"}, {"misted_foothills", "mink"}, {"emul_rocklands", "rat"}, {"makabak_plains", "rat"},
-                {"makabak_plains", "chull"}, {"makabak_dropdead_stands", "chull"}};
+                {"makabak_plains", "chull"}, {"makabak_dropdead_stands", "chull"}, {"reshi_isles", "kurl"},
+                {"reshi_frond_jungle", "kurl"}, {"babatharnam_jungle", "kurl"}, {"babatharnam_jungle", "mink"}, {"uncharted_isles", "kurl"}};
         StringBuilder missing = new StringBuilder();
         for (String[] w : want) {
             var biome = biomes.get(com.porcupinestudios.stormlight.StormlightArchive.id(w[0]));

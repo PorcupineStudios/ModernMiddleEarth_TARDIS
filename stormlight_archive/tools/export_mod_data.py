@@ -1016,6 +1016,11 @@ for _b in ("misted_foothills", "horneater_foothills"):
 for _b in ("emul_rocklands", "makabak_plains"):
     CREATURES[_b] = (CREATURES.get(_b) or []) + [(f"{NS}:rat", 2, 1, 3)]
 CREATURES["makabak_plains"] = CREATURES["makabak_plains"] + [CHULL]
+# pass 104: the warm wet isles and Babatharnam's jungle had no creatures at all (placements ours): kurls, amphibious
+# crab-tortoises, on the Reshi isles, the Uncharted isles' shores and in the jungle; minks after the jungle's small prey
+for _b in ("reshi_isles", "babatharnam_jungle", "uncharted_isles"):
+    CREATURES[_b] = (CREATURES.get(_b) or []) + [KURL_SPAWN]
+CREATURES["babatharnam_jungle"] = CREATURES["babatharnam_jungle"] + [MINK_SPAWN]
 # Aaron 2026-12-21: "Optionally add the LOTR boars if lotr is installed." Wild boars (lotr_port:wild_boar) join the pigs
 # in the farm country, through a biome modifier that loads only when the LOTR port is present (stormlight never depends
 # on lotr). Numbers: (weight, min, max)

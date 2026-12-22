@@ -40,3 +40,9 @@ highland, Horneater's warm foothills and the Reshi shore (amphibious); minks in 
 prey); rats about Emul's towns and Makabak's roads; chulls on the Makabak plains. Still cremling-only on purpose: the
 high peaks (Horneater, Misted), Emul's badlands, Hexi's grove hollows, the Reshi isles and the polar ice. GameTest
 sparseBiomesHaveAnimals.
+
+## Pass 104: the warm isles and the jungle
+The Reshi isles, the Uncharted isles and Babatharnam's jungle, with all their sub-biomes, had no creatures at all. The
+placements are ours. Kurls, amphibious crab-tortoises, now live on all three. Minks hunt the jungle's small prey. The
+GameTest sparseBiomesHaveAnimals now covers them. Still creature-free on purpose: the high peaks, the Storm Barrens,
+the Plains' Stormseat and chasms (the chasms' big animals belong to the fauna thread) and the Purelake's open waters.
