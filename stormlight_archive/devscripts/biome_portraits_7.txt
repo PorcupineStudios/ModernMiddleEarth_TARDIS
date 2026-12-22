@@ -108,9 +108,9 @@ wait 520
 /execute positioned -20112 100 21776 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_kharbranth_laits
-/tp @s -66960 220 11280
+/tp @s -67960 220 10530
 wait 520
-/execute positioned -66960 100 11280 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -67960 100 10530 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_longroot_flats
 /tp @s -12944 220 8720
@@ -288,4 +288,9 @@ wait 520
 /execute positioned -14750 100 27500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_thaylen_vine_ledges
+/tp @s -66800 220 15000
+wait 520
+/execute positioned -66800 100 15000 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_steen_town_country
 quit

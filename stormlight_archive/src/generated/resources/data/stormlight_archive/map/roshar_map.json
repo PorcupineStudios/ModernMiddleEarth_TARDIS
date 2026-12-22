@@ -487,6 +487,10 @@
             "weight": 18
           },
           {
+            "biome": "stormlight_archive:steen_town_country",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:steen_winterwort_downs",
             "weight": 20
           }

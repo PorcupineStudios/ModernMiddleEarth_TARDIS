@@ -58,3 +58,11 @@ edge, so it now sits at (-64346, 15927).
 - `steen_longroot_flats` (weight 18 in the Steen coast): stormwater cracks three per chunk instead of one, each with
   longroot, no breachtrees, thicker fourleaf, and dark mud where the water soaks in (ground patch, 20%). Seven per chunk
   read as a snowy marsh, so it was thinned. Portrait: regions/kr_biome_steen_longroot_flats_s.jpg.
+
+## Sub-biome: Steen town country (pass 139, 2026-12-22)
+- Ours. Canon: Steen lies beside Shinovar on the far western coast, where the storms are weakest; open land thick with
+  towns is our guess for what that allows.
+- `steen_town_country` (weight 16): towns five times as often (`steen_towns_often`, chance 14), no breachtrees,
+  trodden dirt paths over 12% of the ground. Portrait: regions/kr_biome_steen_town_country_s.jpg.
+- The breachtree woods', winterwort downs' and longroot flats' portraits had moved out of their biomes; all moved
+  and re-shot.

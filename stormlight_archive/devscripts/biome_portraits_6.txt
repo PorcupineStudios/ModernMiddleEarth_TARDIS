@@ -18,9 +18,9 @@ wait 520
 /execute positioned -67218 100 6348 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shinovar_woodland
-/tp @s -67340 220 10688
+/tp @s -67590 220 11438
 wait 520
-/execute positioned -67340 100 10688 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -67590 100 11438 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_breachtree_woods
 /tp @s -67596 220 12427
@@ -28,9 +28,9 @@ wait 520
 /execute positioned -67596 100 12427 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_coast
-/tp @s -67196 220 16538
+/tp @s -67196 220 11538
 wait 520
-/execute positioned -67196 100 16538 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -67196 100 11538 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_winterwort_downs
 /tp @s 12339 220 -6208

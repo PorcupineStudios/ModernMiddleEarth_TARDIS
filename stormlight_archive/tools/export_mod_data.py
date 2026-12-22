@@ -216,6 +216,11 @@ VARIANTS = {
     # stretch of chalk cut by many such cracks is ours): cracks every few blocks, no breachtrees, more fourleaf
     "steen_longroot_flats": {"parent": "steen_coast", "weight": 18, "tint": (-4, 6, 4),
                              "swap": {"stormwater_cracks": "stormwater_cracks_dense", "breachtree_scattered": None, "fourleaf": "fourleaf_thick"}},
+    # pass 139: Steen's town country (ours; canon: Steen sits beside Shinovar on the far western coast, where the storms
+    # are weakest, so it can afford open towns): towns several times as often, breachtrees thinned to none, fourleaf
+    # kept for the fields
+    "steen_town_country": {"parent": "steen_coast", "weight": 16, "tint": (6, 4, 0),
+                           "swap": {"steen_towns": "steen_towns_often", "breachtree_scattered": None}},
     "steen_winterwort_downs": {"parent": "steen_coast", "weight": 20, "tint": (8, 10, -2),
                                "swap": {"breachtree_scattered": None, "winterwort": "winterwort_thick", "fourleaf": "fourleaf_thick"}},
     # pass 107: Horneater vent fields (canon: in Kaladin's storm vision Unkalaki villages cluster near vents giving off
@@ -600,6 +605,7 @@ VARIANT_PATCH = {
     "iri_hasper_pools": ("mud", 0.25),
     "herdaz_moss_crags": ("granite", 0.35),
     "thaylen_vine_ledges": ("mossy_cobblestone", 0.2),
+    "steen_town_country": ("dirt_path", 0.12),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2704,6 +2710,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "steen_towns_often": retuned("steen_towns_often", "steen_towns", chance=14),
     "vinebuds_ledges": retuned("vinebuds_ledges", "vinebuds_sparse", type="minecraft:count", count=5),
     "granite_moss_thick": retuned("granite_moss_thick", "granite_moss", type="minecraft:count", count=3),
     "iri_ponds_often": retuned("iri_ponds_often", "iri_ponds", chance=2),
