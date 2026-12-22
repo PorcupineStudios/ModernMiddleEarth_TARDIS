@@ -284,7 +284,7 @@ public class Axehound extends TamableAnimal implements RigHost {
 
     /** With no leader in reach, the biggest of those left leads. */
     private void keepPack() {
-        if (isTame() || tickCount % 40 != 0) {
+        if (isTame() || !every(40)) {
             return;
         }
         if (leader == null || leader() == null) {
@@ -321,7 +321,7 @@ public class Axehound extends TamableAnimal implements RigHost {
 
     /** The pack breaks when half of it is gone or its leader is: every wild one near flees and scatters. */
     private void checkMorale() {
-        if (isTame() || getTarget() == null || packAtFight == 0 || tickCount % 10 != 0) {
+        if (isTame() || getTarget() == null || packAtFight == 0 || !every(10)) {
             return;
         }
         int now = pack().size();
@@ -559,7 +559,7 @@ public class Axehound extends TamableAnimal implements RigHost {
             keepPack();
             checkMorale();
         }
-        if (tickCount % 20 == 0) {
+        if (every(20)) {
             boolean storm = StormSense.coming(level(), getX(), getZ(), T.num("storm_sense_ticks", 2400));
             entityData.set(RESTLESS, storm);
         }
@@ -633,7 +633,7 @@ public class Axehound extends TamableAnimal implements RigHost {
                 if (rig.seated()) {
                     rig.setSeated(false, getYRot());
                 }
-                if (navigation.isDone() || tickCount % 20 == 0) {
+                if (navigation.isDone() || every(20)) {
                     navigation.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, T.num("shelter_speed", 1.3));
                 }
             } else {
@@ -770,7 +770,7 @@ public class Axehound extends TamableAnimal implements RigHost {
 
         @Override
         public boolean canUse() {
-            if (getTarget() != null || isOrderedToSit() || tickCount % 10 != 0
+            if (getTarget() != null || isOrderedToSit() || !every(10)
                     || hunger < T.num("hunger_ticks", 12000) * 0.25 && !isTame()) {
                 return false;
             }
@@ -861,7 +861,7 @@ public class Axehound extends TamableAnimal implements RigHost {
 
         @Override
         public void tick() {
-            if (l != null && (navigation.isDone() || tickCount % 15 == 0)) {
+            if (l != null && (navigation.isDone() || every(15))) {
                 Vec3 p = l.position().add(random.nextGaussian() * 3, 0, random.nextGaussian() * 3);
                 navigation.moveTo(p.x, p.y, p.z, distanceToSqr(l) > 256 ? 1.4 : 1.05);
             }
@@ -926,7 +926,7 @@ public class Axehound extends TamableAnimal implements RigHost {
 
         @Override
         public boolean canUse() {
-            if (!isTame() || isOrderedToSit() || tickCount % 10 != 0) {
+            if (!isTame() || isOrderedToSit() || !every(10)) {
                 return false;
             }
             BlockPos centre = guardPost != null ? guardPost : getOwner() != null ? getOwner().blockPosition() : null;
@@ -962,7 +962,7 @@ public class Axehound extends TamableAnimal implements RigHost {
 
         @Override
         public boolean canUse() {
-            if (isTame() || !leads() || routed > 0 || hunger < T.num("hunger_ticks", 12000) || tickCount % 20 != 0) {
+            if (isTame() || !leads() || routed > 0 || hunger < T.num("hunger_ticks", 12000) || !every(20)) {
                 return false;
             }
             double r = T.num("hunt_radius", 28);
@@ -1050,5 +1050,14 @@ public class Axehound extends TamableAnimal implements RigHost {
     @Override
     public float getVoicePitch() {
         return isBaby() ? 1.4f : (float) (1.15 - 0.25 * (getScale() - 1));
+    }
+
+    /**
+     * Once every {@code n} ticks, in step with its goals: a mob checks whether its goals can start only on ticks where
+     * its tick count plus its id is even, so {@code tickCount % n == 0} (n even) never comes true there for a mob with
+     * an odd id, and a goal guarded by it never starts (CI: a chasmfiend that never went for the bait).
+     */
+    private boolean every(int n) {
+        return (tickCount + getId()) % n == 0;
     }
 }
