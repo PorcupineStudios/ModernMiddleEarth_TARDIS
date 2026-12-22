@@ -41,6 +41,9 @@ leaves the better prices and firmness to Lightweavers and Elsecallers.
 - **Spren and other natives** go in the entity tag `stormlight_archive:bead_dwellers`: the beads leave them alone.
 - **Ripples**: a damped wave field, 128 cells of half a block round the camera, stirred by moving bodies; heights are
   stepped and jittered so the beads shuffle. Only stirred cells are drawn, over the sea's still face.
+- **Vanishing patches** (fixed): vanilla could lay a section's old translucent draw order on its new mesh when a shape
+  rose and the camera moved with it, and the nearest faces were left out. `mixin/StaleSortMixin` drops an order of the
+  wrong length.
 
 ## Done when
 `gametest/BeadTests` (run inside `WorldTests.shadesmarHasBeadSeasOverRoshar`): bodies sink and are smothered but can

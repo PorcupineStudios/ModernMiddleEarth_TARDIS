@@ -7,6 +7,9 @@
     "NoiseBasedChunkGeneratorMixin",
     "LevelChunkShelterMixin"
   ],
+  "client": [
+    "StaleSortMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
