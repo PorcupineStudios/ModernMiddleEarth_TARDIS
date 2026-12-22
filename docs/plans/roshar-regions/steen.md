@@ -46,3 +46,8 @@ version had too many pools and too dense groves, which read as snowy ponds, so b
   - Ours: pale polished-diorite houses with breachtree-log corners, spruce wedge roofs and doors. The breakwall is low
     (2, lee 1), since storms are mild this far west. Few houses stand empty or ruined.
   - Shot kr_steen_town_a.jpg (devscripts/steen_town_shots.txt places one by hand).
+
+Pass 71 (2026-12-22): the Steen coast and its breachtree woods looked alike in the portraits. The coast's own breachtrees
+are thinned to a lone tree where the noise peaks (`breachtree_scattered`), so the coast reads as open downs. The woods'
+floor is dark with shed husks and rotted cotton (rooted dirt, our guess). The old coast portrait stood on the woods'
+edge, so it now sits at (-64346, 15927).

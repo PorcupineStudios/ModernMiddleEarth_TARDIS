@@ -22,9 +22,9 @@ wait 520
 /execute positioned -67532 100 10688 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_breachtree_woods
-/tp @s -63692 220 18368
+/tp @s -64346 220 15927
 wait 520
-/execute positioned -63692 100 18368 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -64346 100 15927 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_coast
 /tp @s -67916 220 10304

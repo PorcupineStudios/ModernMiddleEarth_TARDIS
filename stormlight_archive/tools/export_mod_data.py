@@ -158,10 +158,10 @@ VARIANTS = {
     # Herdaz's lavis terraces (lavis is a common, hard-worked grain crop, canon; Herdazian farms are our guess): farm after farm
     "herdaz_lavis_terraces": {"parent": "herdaz_crags", "weight": 20, "tint": (10, 8, -6), "swap": {"lavis_farms": "lavis_farms_dense"}},
     # Steen's breachtree woods (breachtree is canon, a cotton plant; in Steen it is our choice): the squat breachtrees close together
-    "steen_breachtree_woods": {"parent": "steen_coast", "weight": 25, "tint": (-12, -2, -8), "swap": {"breachtree_groves": "breachtree_woods"}},
+    "steen_breachtree_woods": {"parent": "steen_coast", "weight": 25, "tint": (-12, -2, -8), "swap": {"breachtree_scattered": "breachtree_woods"}},
     # Steen's winterwort downs (our guess): open, no trees, winterwort and fourleaf thick
     "steen_winterwort_downs": {"parent": "steen_coast", "weight": 20, "tint": (8, 10, -2),
-                               "swap": {"breachtree_groves": None, "winterwort": "winterwort_thick", "fourleaf": "fourleaf_thick"}},
+                               "swap": {"breachtree_scattered": None, "winterwort": "winterwort_thick", "fourleaf": "fourleaf_thick"}},
     # the Horneater foothills' snowfields (canon: away from the warm crater lakes the slopes are freezing, with ice
     # fields): drifted snow over the slate, no boulders
     "horneater_snowfields": {"parent": "horneater_foothills", "weight": 25, "tint": (8, 10, 14), "swap": {"slate_boulders": None},
@@ -363,6 +363,9 @@ VARIANT_PATCH = {
     # pass 70: Aimia's two variants still read as their parent (dark crem tiles and spires) in the re-shot portraits:
     # bleached shell grit round the graveyard's carcasses, and bare dark basalt among the spires (both ours)
     "aimia_shell_graveyard": ("calcite", 0.3), "aimia_spire_fields": ("smooth_basalt", 0.3),
+    # pass 71: Steen's breachtree woods looked like the open coast round them: the woods' floor is dark with their
+    # shed husks and rotted cotton (ours), and the coast's own groves are thinned (below) so it reads open
+    "steen_breachtree_woods": ("rooted_dirt", 0.3),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2369,6 +2372,7 @@ F.update({
     "frillbloom_thick": retuned("frillbloom_thick", "frillbloom", type="minecraft:count", count=2),
     "granite_boulders_thick": retuned("granite_boulders_thick", "granite_boulders", chance=1),
     "breachtree_woods": retuned("breachtree_woods", "breachtree_groves", noise_level=-0.3, below_noise=2, above_noise=5),
+    "breachtree_scattered": retuned("breachtree_scattered", "breachtree_groves", noise_level=0.55, below_noise=0, above_noise=1),
     "winterwort_thick": retuned("winterwort_thick", "winterwort", chance=1),
     "fourleaf_thick": retuned("fourleaf_thick", "fourleaf", chance=1),
     "tidecups_thick": retuned("tidecups_thick", "tidecups", count=7),
@@ -2424,7 +2428,7 @@ PLAINS_FEATURES = {
     "marat_steppe": steps(local=[F["marat_tors"]], veg=[F["grain_fields"], F["brushgrass_swathes"], F["rockbuds_sparse"], F["rossen_dar"], F["jabom"], F["ja_dran"]]),
     "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"], F["urithiru"]]),
     "northern_highlands": steps(local=[F["north_boulders"]], veg=[F["rockbuds_sparse"], F["knobweed_lee"], F["blackbane"], F["firemoss"], F["ridgebark_scrub"]]),
-    "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
+    "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_scattered"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
                                                                            F["steen_harbours"], F["steen_towns"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
     "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["shell_crystals"], F["shellfood_beds"], F["thaylen_city"], F["kasitor"], F["rossen_dar"], F["jabom"], F["ja_dran"], F["kharbranth"]]),
