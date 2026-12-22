@@ -28,9 +28,9 @@ wait 520
 /execute positioned 4041 100 -8783 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_hills_brushland
-/tp @s -38969 220 15419
+/tp @s -37719 220 11919
 wait 520
-/execute positioned -38969 100 15419 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -37719 100 11919 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_foothills
 /tp @s -37964 220 13760
@@ -38,9 +38,9 @@ wait 520
 /execute positioned -37964 100 13760 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_peaks
-/tp @s -38623 220 13844
+/tp @s -38873 220 15844
 wait 520
-/execute positioned -38623 100 13844 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -38873 100 15844 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_scree
 /tp @s -51996 220 -12484
@@ -193,4 +193,14 @@ wait 520
 /execute positioned 9250 100 -8250 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_storm_barrens_fulgurite_flats
+/tp @s -38469 220 12669
+wait 520
+/execute positioned -38469 100 12669 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_urithiru_glacier_tongues
+/tp @s -35969 220 16669
+wait 520
+/execute positioned -35969 100 16669 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_urithiru_snow_shoulders
 quit

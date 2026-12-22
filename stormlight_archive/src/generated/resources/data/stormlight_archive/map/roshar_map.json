@@ -591,6 +591,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:urithiru_glacier_tongues",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:urithiru_scree",
             "weight": 25
           }

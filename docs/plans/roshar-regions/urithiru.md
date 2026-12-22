@@ -47,3 +47,10 @@ grows on the high peaks (Urithiru's, Thaylenah's and the Misted Mountains). It t
 the snow off, never the snow itself, and pulls its leaves in tight to sit out the storms. The texture is drawn by
 tools/export_mod_data.py. GameTest `rimeknotHoldsToBareRock`. Close-up (the second frame failed to move to the peaks):
 /mnt/project-files/stormlight/regions/kr_rimeknot_close_t.jpg.
+
+## Sub-biome: Urithiru glacier tongues (pass 126, 2026-12-22)
+- Canon: Urithiru stands among ice-capped peaks where it is always cold. The tongues of ice are our guess.
+- `urithiru_glacier_tongues` (weight 18): packed ice over 45% of the ground in long tongues down the slopes; no scree,
+  orange stormlichen or leetails. Portrait: regions/kr_biome_urithiru_glacier_tongues_s.jpg.
+- Adding it moved the foothills' and scree's portraits out of their biomes; both moved back and re-shot. The snow
+  shoulders had no portrait; it has one now.

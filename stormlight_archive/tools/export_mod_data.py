@@ -249,6 +249,10 @@ VARIANTS = {
     # Urithiru's snowy shoulders (canon: the tower stands high in cold mountains, WoR): deep snow, rockbuds sparse
     "urithiru_snow_shoulders": {"parent": "urithiru_foothills", "weight": 20, "tint": (10, 10, 14),
                                 "swap": {"frost_snow": "deep_snow"}},
+    # pass 126: Urithiru's glacier tongues (canon: Urithiru stands among ice-capped peaks where it is always cold, WoR;
+    # the tongues are ours): tongues of packed ice spill down the foothills over bare rock, no scree, lichen or leetails
+    "urithiru_glacier_tongues": {"parent": "urithiru_foothills", "weight": 18, "tint": (12, 14, 20),
+                                 "swap": {"scree_stones": None, "scree_gravel": None, "stormlichen": None, "leetails": None}},
     # pass 111: Babatharnam's snail bogs (canon: Babatharnam's snails are very tasty, TWoK 46; bogs where they breed are
     # ours): standing pools in the mud, snails in every chunk, few hinge trees
     "babatharnam_snail_bogs": {"parent": "babatharnam_jungle", "weight": 18, "tint": (-6, 2, -14),
@@ -538,6 +542,7 @@ VARIANT_PATCH = {
     "hexi_scoured_slopes": ("gravel", 0.3),
     "misted_runoff_rills": ("cobblestone", 0.2),
     "storm_barrens_fulgurite_flats": ("smooth_basalt", 0.2),
+    "urithiru_glacier_tongues": ("packed_ice", 0.45),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
