@@ -143,9 +143,9 @@ wait 520
 /execute positioned -50772 100 -13278 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_rira_ore_hills
-/tp @s -55952 220 20752
+/tp @s -56452 220 21252
 wait 520
-/execute positioned -55952 100 20752 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -56452 100 21252 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_emul_war_marches
 /tp @s -44688 220 7184
@@ -308,4 +308,9 @@ wait 520
 /execute positioned -67250 100 8750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shinovar_farm_vales
+/tp @s -55000 220 22500
+wait 520
+/execute positioned -55000 100 22500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_emul_rustcup_fields
 quit

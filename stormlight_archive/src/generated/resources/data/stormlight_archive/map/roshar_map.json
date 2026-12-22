@@ -715,6 +715,10 @@
             "weight": 16
           },
           {
+            "biome": "stormlight_archive:emul_rustcup_fields",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:emul_runoff_flats",
             "weight": 25
           }

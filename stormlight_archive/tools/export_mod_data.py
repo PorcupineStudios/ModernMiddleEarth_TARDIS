@@ -448,6 +448,10 @@ VARIANTS = {
     # sand-coloured tents round an orange pavilion, scrub trampled away
     "emul_war_marches": {"parent": "emul_rocklands", "weight": 16, "tint": (8, 0, -8),
                          "swap": {"azish_scrub": None}, "add": ["tukari_war_camps"]},
+    # pass 144: Emul's rustcup fields (rustcups are ours, Emul's red-rock storm plant, pass 2): wide fields of the cups
+    # where the red rock holds a little soil, no scrub, boulders few
+    "emul_rustcup_fields": {"parent": "emul_rocklands", "weight": 16, "tint": (14, 4, -4),
+                            "swap": {"rustcups": "rustcups_thick", "azish_scrub": None, "redrock_boulders": None}},
     "emul_runoff_flats": {"parent": "emul_rocklands", "weight": 25, "tint": (-4, -2, 4),
                           "swap": {"drain_cracks": "drain_cracks_thick", "azish_scrub": None}},
     # Makabak's brushgrass seas (brushgrass ours): grass thick, no drop-deads
@@ -621,6 +625,7 @@ VARIANT_PATCH = {
     "steen_town_country": ("dirt_path", 0.12),
     "rira_mine_country": ("gravel", 0.3),
     "reshi_coast_fishing_hamlets": ("sand", 0.25),
+    "emul_rustcup_fields": ("red_sand", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2728,6 +2733,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "rustcups_thick": retuned("rustcups_thick", "rustcups", count=12),
     "shin_farmsteads_often": retuned("shin_farmsteads_often", "shin_farmsteads", chance=8),
     "reshi_villages_coast": retuned("reshi_villages_coast", "reshi_villages", chance=6),
     # the base mines only near Rira's mining district; mine country carries its own mines wherever it lies

@@ -33,14 +33,14 @@ wait 520
 /execute positioned -55428 100 22165 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_emul_redrock_badlands
-/tp @s -57082 220 22108
+/tp @s -56332 220 22108
 wait 520
-/execute positioned -57082 100 22108 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -56332 100 22108 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_emul_rocklands
-/tp @s -56030 220 22824
+/tp @s -55780 220 22824
 wait 520
-/execute positioned -56030 100 22824 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -55780 100 22824 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_emul_runoff_flats
 /tp @s -3647 220 20608
