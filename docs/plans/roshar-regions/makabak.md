@@ -104,3 +104,6 @@ GameTest rustcupsGrowOnRedRock.
 - `emul_war_marches` (weight 16 in Emul): Tukari war camps (`tukari_war_camps`, the Herdaz occupation camp layout with
   white tents, an orange officers' pavilion and orange banners, about 1 chunk in 14), scrub trampled away, coarse dirt
   over 25% of the ground. Portrait: regions/kr_biome_emul_war_marches_s.jpg.
+
+## Fancomb (pass 165, ours)
+A storm-proof plant for the Makabak ridge lanes: a squat knob with a stiff open fan of grey-green blades; before a storm the fan snaps shut and lies flat along the rock, pointing downwind. Patches of 40 tries, four a chunk. Block stormlight_archive:fancomb (RockPlantBlock), drawn texture, GameTest fancombsFanOnRidgeSandstone. Shots: /mnt/project-files/stormlight/regions/kr_fancomb_close_b.jpg, kr_fancomb_field_b.jpg

@@ -134,6 +134,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:clasproot` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:cremwort` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:eyes_of_ishi` | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:fancomb` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:floodwrack` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:foldbell` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:fourleaf` | drawn by tools/export_mod_data.py | this project |

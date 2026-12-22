@@ -346,6 +346,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> FOLDBELL = BLOCKS.registerBlock("foldbell", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Fancomb (ours; docs/plans/roshar-regions/makabak.md): a stiff open fan of grey-green blades on the Makabak ridge
+     *  lanes; before a storm the fan snaps shut and lies flat along the rock, pointing downwind. */
+    public static final DeferredBlock<RockPlantBlock> FANCOMB = BLOCKS.registerBlock("fancomb", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -673,6 +678,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(PIKELEAF);
         ITEMS.registerSimpleBlockItem(GRITWORT);
         ITEMS.registerSimpleBlockItem(FOLDBELL);
+        ITEMS.registerSimpleBlockItem(FANCOMB);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
