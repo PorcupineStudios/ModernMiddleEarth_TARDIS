@@ -44,3 +44,7 @@ Damage type `stormlight_archive:division` is in the tag `divides_carapace`, whic
 
 ## Tests
 `surge/SurgeTests` (GameTests; beside the code because they call package-private methods).
+
+In a running client: `devscripts/surge_shots.txt` uses the Surges and takes pictures. A push that changes it (or running
+the workflow by hand) runs it on GitHub (`.github/workflows/stormlight-screenshots.yml`); the pictures are the run's
+artifact, and small copies are in its log.
