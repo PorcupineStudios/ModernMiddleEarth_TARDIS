@@ -33,3 +33,10 @@ people studying it; carcasses only ever wash ashore rotted.
 Larkin canon check 2026-12-21: canon claims confirmed; fixes applied (spawn only in Aimia, home Akinah, not the
 Reshi Isles; a tame one still drinks its owner's spheres when hurt). Usable later: fed larkins grow (Chiri-Chiri),
 perch high, nap, click and mimic words; aluminum shields from them; a dead larkin in crystal as a trophy.
+
+## Pass 83: animals for the cremling-only biomes
+Thirteen land biomes (with their sub-biomes) spawned nothing but cremlings. Placements are ours: kurls on Hexi's open
+highland, Horneater's warm foothills and the Reshi shore (amphibious); minks in the Misted and Horneater foothills (rain,
+prey); rats about Emul's towns and Makabak's roads; chulls on the Makabak plains. Still cremling-only on purpose: the
+high peaks (Horneater, Misted), Emul's badlands, Hexi's grove hollows, the Reshi isles and the polar ice. GameTest
+sparseBiomesHaveAnimals.

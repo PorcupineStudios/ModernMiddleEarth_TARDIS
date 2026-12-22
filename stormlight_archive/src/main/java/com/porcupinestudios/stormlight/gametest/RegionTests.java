@@ -2991,6 +2991,24 @@ public final class RegionTests {
         });
     }
 
+    /** Pass 83: the biomes that had only cremlings now have animals that fit them. */
+    @GameTest(template = "empty", batch = "regions_more_fauna", timeoutTicks = 20)
+    public static void sparseBiomesHaveAnimals(GameTestHelper helper) {
+        var biomes = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        String[][] want = {{"hexi_highlands", "kurl"}, {"horneater_foothills", "kurl"}, {"horneater_foothills", "mink"},
+                {"reshi_coast", "kurl"}, {"misted_foothills", "mink"}, {"emul_rocklands", "rat"}, {"makabak_plains", "rat"},
+                {"makabak_plains", "chull"}, {"makabak_dropdead_stands", "chull"}};
+        StringBuilder missing = new StringBuilder();
+        for (String[] w : want) {
+            var biome = biomes.get(com.porcupinestudios.stormlight.StormlightArchive.id(w[0]));
+            var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(com.porcupinestudios.stormlight.StormlightArchive.id(w[1]));
+            boolean found = biome != null && biome.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.CREATURE).unwrap()
+                    .stream().anyMatch(d -> d.type == type);
+            if (!found) missing.append(' ').append(w[0]).append('/').append(w[1]);
+        }
+        helper.succeedIf(() -> helper.assertTrue(missing.isEmpty(), "spawns missing:" + missing));
+    }
+
     /** Rimeknot: knots on the peaks' bare rock, none on the snow between. */
     @GameTest(template = "empty", batch = "regions_rimeknot", timeoutTicks = 60)
     public static void rimeknotHoldsToBareRock(GameTestHelper helper) {

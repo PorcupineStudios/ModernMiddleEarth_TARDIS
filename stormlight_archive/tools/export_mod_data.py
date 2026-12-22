@@ -943,6 +943,17 @@ for _v in ("alethkar_farmland", "herdaz_lavis_terraces"):
     VARIANTS[_v]["creatures"] = VARIANTS[_v]["creatures"] + [RAT_SPAWN]
 for _b in ("alethkar", "jah_keved", "kharbranth_cliffs", "shattered_plains", "thaylen_highlands", "azir_scrubland"):
     CREATURES[_b] = (CREATURES.get(_b) or []) + [(f"{NS}:rat", 2, 1, 3)]
+# pass 83: thirteen land biomes (and their sub-biomes) had nothing but cremlings. Each gets animals from the roster that
+# fit (all placements ours): kurls on Hexi's open highland, Horneater's warm foothills and the Reshi shore (they are
+# amphibious); minks in the Misted foothills and Horneater's foothills, where there is rain and prey; rats about Emul's
+# war-torn towns and Makabak's trade roads; chulls, Roshar's draught beasts, on the Makabak plains
+for _b in ("hexi_highlands", "horneater_foothills", "reshi_coast"):
+    CREATURES[_b] = (CREATURES.get(_b) or []) + [KURL_SPAWN]
+for _b in ("misted_foothills", "horneater_foothills"):
+    CREATURES[_b] = (CREATURES.get(_b) or []) + [MINK_SPAWN]
+for _b in ("emul_rocklands", "makabak_plains"):
+    CREATURES[_b] = (CREATURES.get(_b) or []) + [(f"{NS}:rat", 2, 1, 3)]
+CREATURES["makabak_plains"] = CREATURES["makabak_plains"] + [CHULL]
 # Aaron 2026-12-21: "Optionally add the LOTR boars if lotr is installed." Wild boars (lotr_port:wild_boar) join the pigs
 # in the farm country, through a biome modifier that loads only when the LOTR port is present (stormlight never depends
 # on lotr). Numbers: (weight, min, max)

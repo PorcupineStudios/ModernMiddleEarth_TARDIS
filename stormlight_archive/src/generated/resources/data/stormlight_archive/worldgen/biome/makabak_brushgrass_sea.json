@@ -17,6 +17,20 @@
     "foliage_color": 10069338
   },
   "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:rat",
+        "weight": 2,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "stormlight_archive:chull",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
     "ambient": [
       {
         "type": "stormlight_archive:cremling",
