@@ -667,6 +667,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:urithiru_rimeknot_fells",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:urithiru_glacier_tongues",
             "weight": 18
           },

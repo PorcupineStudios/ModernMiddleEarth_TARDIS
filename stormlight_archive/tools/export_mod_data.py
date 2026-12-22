@@ -305,6 +305,10 @@ VARIANTS = {
                                 "swap": {"frost_snow": "deep_snow"}},
     # pass 126: Urithiru's glacier tongues (canon: Urithiru stands among ice-capped peaks where it is always cold, WoR;
     # the tongues are ours): tongues of packed ice spill down the foothills over bare rock, no scree, lichen or leetails
+    # pass 159: Urithiru's rimeknot fells (rimeknot is ours, the peaks' storm plant, pass 82): wind-bared fells below
+    # the snowline where rimeknots creep down from the peaks, no snow or lichen
+    "urithiru_rimeknot_fells": {"parent": "urithiru_foothills", "weight": 16, "tint": (2, -2, 10),
+                                "swap": {"frost_snow": None, "stormlichen": None}, "add": ["rimeknots"]},
     "urithiru_glacier_tongues": {"parent": "urithiru_foothills", "weight": 18, "tint": (12, 14, 20),
                                  "swap": {"scree_stones": None, "scree_gravel": None, "stormlichen": None, "leetails": None}},
     # pass 111: Babatharnam's snail bogs (canon: Babatharnam's snails are very tasty, TWoK 46; bogs where they breed are
@@ -706,6 +710,7 @@ VARIANT_PATCH = {
     "hexi_nomad_backwaters": ("coarse_dirt", 0.25),
     "purelake_rock_shore": ("diorite", 0.2),
     "misted_border_watch": ("coarse_dirt", 0.2),
+    "urithiru_rimeknot_fells": ("tuff", 0.25),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}

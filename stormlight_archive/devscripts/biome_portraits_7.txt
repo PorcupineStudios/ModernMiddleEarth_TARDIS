@@ -28,9 +28,9 @@ wait 520
 /execute positioned 3041 100 -6283 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_hills_brushland
-/tp @s -37719 220 11919
+/tp @s -38469 220 16669
 wait 520
-/execute positioned -37719 100 11919 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -38469 100 16669 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_foothills
 /tp @s -37964 220 13760
@@ -38,9 +38,9 @@ wait 520
 /execute positioned -37964 100 13760 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_peaks
-/tp @s -38873 220 15844
+/tp @s -37623 220 11844
 wait 520
-/execute positioned -38873 100 15844 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -37623 100 11844 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_scree
 /tp @s -51746 220 -12484
@@ -193,14 +193,14 @@ wait 520
 /execute positioned 9250 100 -8250 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_storm_barrens_fulgurite_flats
-/tp @s -38469 220 12669
+/tp @s -32969 220 15669
 wait 520
-/execute positioned -38469 100 12669 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -32969 100 15669 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_glacier_tongues
-/tp @s -35969 220 16669
+/tp @s -37219 220 14419
 wait 520
-/execute positioned -35969 100 16669 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -37219 100 14419 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_snow_shoulders
 /tp @s -53169 220 4290
@@ -383,4 +383,9 @@ wait 520
 /execute positioned -60000 100 6000 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_misted_border_watch
+/tp @s -34250 220 14500
+wait 520
+/execute positioned -34250 100 14500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_urithiru_rimeknot_fells
 quit

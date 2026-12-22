@@ -230,3 +230,6 @@ A fourth Purelake shores sub-biome. Canon: rock breaks the surface more often ne
 
 ## Border watch (pass 158)
 A fourth Misted foothills sub-biome. Canon: Shin archers shoot at anyone who comes near the border (Wind and Truth 19-20). Ours: timber watch posts along the whole Shin-facing side (about one in sixteen chunks; one in four made a forest of towers), not only the northern end, the slopes clear of trees; coarse dirt patches. Only shows within 1600 blocks east of Shinovar, so its portrait sits at -60000 6000.
+
+## Rimeknot fells (pass 159, ours)
+A fourth Urithiru foothills sub-biome: wind-bared fells below the snowline where rimeknots (the peaks' storm plant, pass 82) creep down, no snow or stormlichen; tuff patches.
