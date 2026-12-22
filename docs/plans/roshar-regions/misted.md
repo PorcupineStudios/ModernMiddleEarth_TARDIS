@@ -68,3 +68,6 @@ devscripts/biome_portraits_7.txt: /mnt/project-files/stormlight/regions/kr_biome
   no trees or plain grass, mossy boulders kept, cobblestone over 20% of the ground.
   Portrait: regions/kr_biome_misted_runoff_rills_s.jpg. The three sibling portraits had moved out of their biomes;
   all were moved back and re-shot.
+
+## Dewspire (pass 180, ours)
+A storm-proof plant for the Misted open slopes: a slim dark core with five little silvery cups stacked up it, smaller toward the top, that drink the mountain mist; before a storm the cups telescope down into each other and leave a hard stub. Patches of 40 tries, two a chunk. Block stormlight_archive:dewspire (RockPlantBlock), drawn texture, GameTest dewspiresRiseOnTheMistedSlopes. Shots: /mnt/project-files/stormlight/regions/kr_dewspire_close_b.jpg, kr_dewspire_field_b.jpg

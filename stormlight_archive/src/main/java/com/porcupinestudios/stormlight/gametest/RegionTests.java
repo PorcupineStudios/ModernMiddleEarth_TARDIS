@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Dewspire: spires grow on the Misted slopes' andesite. */
+    @GameTest(template = "empty", batch = "regions_dewspire", timeoutTicks = 60)
+    public static void dewspiresRiseOnTheMistedSlopes(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.ANDESITE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "dewspires", ground.offset(0, 1, -3 + 2 * i), 9955 + i);
+        }
+        Block spire = SAContent.DEWSPIRE.get();
+        int spires = count(level, ground.above(), 9, p -> level.getBlockState(p).is(spire));
+        // clear every spire the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(spire)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(spires >= 5, "dewspire on the Misted slopes (" + spires + ")"));
+    }
+
     /** Spearwort: stems grow in the broken fields' coarse dirt. */
     @GameTest(template = "empty", batch = "regions_spearwort", timeoutTicks = 60)
     public static void spearwortsStandInTheBrokenFields(GameTestHelper helper) {
