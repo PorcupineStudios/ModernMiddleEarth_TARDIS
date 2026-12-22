@@ -93,9 +93,9 @@ wait 520
 /execute positioned -12432 100 -496 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_herdaz_broken_fields
-/tp @s -58000 220 -8176
+/tp @s -55750 220 -10926
 wait 520
-/execute positioned -58000 100 -8176 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -55750 100 -10926 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_iri_frill_gardens
 /tp @s -43580 220 23484
@@ -428,4 +428,9 @@ wait 520
 /execute positioned -26000 100 -1750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_boulder_fells
+/tp @s -56750 220 -10500
+wait 520
+/execute positioned -56750 100 -10500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_iri_sandstone_tors
 quit

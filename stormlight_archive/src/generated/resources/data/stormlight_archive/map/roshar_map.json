@@ -247,6 +247,32 @@
             "weight": 12
           }
         ],
+        "stormlight_archive:iri_plains": [
+          {
+            "biome": "stormlight_archive:iri_plains",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:iri_sandstone_tors",
+            "weight": 14
+          },
+          {
+            "biome": "stormlight_archive:iri_goldgrass_prairie",
+            "weight": 30
+          },
+          {
+            "biome": "stormlight_archive:iri_frill_gardens",
+            "weight": 20
+          },
+          {
+            "biome": "stormlight_archive:iri_hasper_pools",
+            "weight": 16
+          },
+          {
+            "biome": "stormlight_archive:iri_dripgrass_fens",
+            "weight": 20
+          }
+        ],
         "stormlight_archive:northern_highlands": [
           {
             "biome": "stormlight_archive:northern_highlands",
@@ -445,28 +471,6 @@
           {
             "biome": "stormlight_archive:purelake_gnarled_shallows",
             "weight": 30
-          }
-        ],
-        "stormlight_archive:iri_plains": [
-          {
-            "biome": "stormlight_archive:iri_plains",
-            "weight": 50
-          },
-          {
-            "biome": "stormlight_archive:iri_goldgrass_prairie",
-            "weight": 30
-          },
-          {
-            "biome": "stormlight_archive:iri_frill_gardens",
-            "weight": 20
-          },
-          {
-            "biome": "stormlight_archive:iri_hasper_pools",
-            "weight": 16
-          },
-          {
-            "biome": "stormlight_archive:iri_dripgrass_fens",
-            "weight": 20
           }
         ],
         "stormlight_archive:marat_steppe": [

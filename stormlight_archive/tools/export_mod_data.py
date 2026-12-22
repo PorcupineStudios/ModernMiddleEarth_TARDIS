@@ -103,6 +103,10 @@ VARIANTS = {
     "alethkar_stormward_wilds": {"parent": "alethkar", "weight": 12, "ground": ("stone", 0.7, 0.1, None), "tint": (-4, -6, 2),
                                  "swap": {"lavis_farms": None, "alethi_towns": None, "vivim_thickets": None, "markel_trees": None,
                                           "shalebark_sparse": "shalebark_downs", "rockbuds_sparse": "rockbuds_glade"}},
+    # pass 191: Iri's sandstone tors (ours: Iri's inland is barely described past its warmth and gold): squat pale
+    # sandstone tors two a chunk on dry upland, fingermoss and frillbloom on the rock, no goldgrass swathes or ponds
+    "iri_sandstone_tors": {"parent": "iri_plains", "weight": 14, "tint": (12, 6, 2),
+                           "swap": {"iri_boulders": "iri_boulders_tors", "goldgrass_swathes": None, "iri_ponds": None}},
     # pass 190: the northern highlands' boulder fells (ours: the border uplands between Jah Keved and Herdaz are barely
     # described): tuff boulders strewn thick over bare fell, knobweed and blackbane in their lee, no scrub or firemoss
     "northern_boulder_fells": {"parent": "northern_highlands", "weight": 14, "tint": (2, -6, -4),
@@ -767,6 +771,7 @@ VARIANT_PATCH = {
     "natanatan_ruin_country": ("mossy_cobblestone", 0.15),
     "central_vinebud_downs": ("moss_block", 0.15),
     "northern_boulder_fells": ("tuff", 0.15),
+    "iri_sandstone_tors": ("smooth_sandstone", 0.15),
     "urithiru_rimeknot_fells": ("tuff", 0.25),
     "uncharted_vine_isles": (f"{NS}:rock_moss", 0.3),
 }
@@ -2945,6 +2950,10 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    # Iri's tors: short squat sandstone knobs (forest_rock won't sit on Iri's sandstone ground)
+    "iri_boulders_tors": feature("iri_boulders_tors", {"type": f"{NS}:storm_ridge", "config": {
+        "block": state("minecraft:smooth_sandstone"), "min_length": 4, "max_length": 5, "min_height": 2, "max_height": 4,
+        "max_half_width": 1}}, on_surface(2)),
     "north_boulders_fells": retuned("north_boulders_fells", "north_boulders", count=6),
     "vinebuds_downs": retuned("vinebuds_downs", "vinebuds_sparse", type="minecraft:count", count=3),
     "natan_ruins_often": retuned("natan_ruins_often", "natan_ruins", chance=9),

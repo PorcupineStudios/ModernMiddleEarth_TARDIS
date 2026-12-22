@@ -101,3 +101,6 @@ grow thick (`frillbloom_thick`, `fingermoss_thick`, shared with the Thaylen moss
 
 ## Spoolwort (pass 172, ours)
 A storm-proof plant for the goldgrass prairie: a short dark stem with four copper-red ribbon leaves curling loosely out and down; before a storm the ribbons wind round the stem into a tight, hard spool. Red against the gold grass. Patches of 40 tries, three a chunk. Block stormlight_archive:spoolwort (RockPlantBlock), drawn texture, GameTest spoolwortsRibbonThePrairie. Shots: /mnt/project-files/stormlight/regions/kr_spoolwort_close_b.jpg, kr_spoolwort_field_b.jpg
+
+## Sandstone tors (pass 191, fifth Iri sub-biome)
+Ours: Iri's inland is barely described past its warmth and gold. Squat smooth-sandstone tors two a chunk (iri_boulders_tors, a short storm_ridge: forest_rock will not sit on Iri's sandstone ground, so the parent's boulders seldom show), fingermoss and frillbloom kept, no goldgrass swathes or ponds, smooth sandstone patches. Weight 14. Portrait: /mnt/project-files/stormlight/biomes/iri_sandstone_tors.jpg (spot checked in-game); Iri sibling portraits re-centred.

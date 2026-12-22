@@ -48,9 +48,9 @@ wait 520
 /execute positioned -15896 100 3898 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_horneater_snowfields
-/tp @s -57020 220 -9262
+/tp @s -58270 220 -9012
 wait 520
-/execute positioned -57020 100 -9262 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -58270 100 -9012 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_iri_dripgrass_fens
 /tp @s -56700 220 -8896

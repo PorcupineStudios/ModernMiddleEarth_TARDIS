@@ -4,34 +4,19 @@ hud off
 /execute in stormlight_archive:roshar run tp @s -77516 220 2240
 /gamemode spectator
 /gamerule doDaylightCycle false
-/tp @s -25944 220 -2368
+/tp @s -58270 220 -9012
 wait 520
-/execute positioned -25944 100 -2368 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -58270 100 -9012 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_northern_highlands
-/tp @s -25320 220 -3071
+shot kr_biome_iri_dripgrass_fens
+/tp @s -55750 220 -10926
 wait 520
-/execute positioned -25320 100 -3071 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -55750 100 -10926 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_northern_firemoss_flats
-/tp @s -25039 220 -2428
+shot kr_biome_iri_frill_gardens
+/tp @s -56750 220 -10500
 wait 520
-/execute positioned -25039 100 -2428 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -56750 100 -10500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_northern_ridgebark_scrub
-/tp @s -24458 220 -2484
-wait 520
-/execute positioned -24458 100 -2484 positioned over world_surface run tp @s ~ ~22 ~ 35 18
-wait 80
-shot kr_biome_northern_herb_hollows
-/tp @s -19500 220 100
-wait 520
-/execute positioned -19500 100 100 positioned over world_surface run tp @s ~ ~22 ~ 35 18
-wait 80
-shot kr_biome_northern_lichen_moors
-/tp @s -26000 220 -1750
-wait 520
-/execute positioned -26000 100 -1750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
-wait 80
-shot kr_biome_northern_boulder_fells
+shot kr_biome_iri_sandstone_tors
 quit
