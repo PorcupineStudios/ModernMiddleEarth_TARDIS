@@ -3032,6 +3032,22 @@ public final class RegionTests {
         });
     }
 
+    /** Barnaclebud: clumps grow on the Uncharted isles' bare sea rock. */
+    @GameTest(template = "empty", batch = "regions_barnaclebud", timeoutTicks = 60)
+    public static void barnaclebudsClingToSeaRock(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "barnaclebuds", ground.offset(0, 1, -6 + 4 * i), 8500 + i);
+        }
+        Block bud = SAContent.BARNACLEBUD.get();
+        int buds = count(level, ground.above(), 9, p -> level.getBlockState(p).is(bud));
+        helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
+    }
+
     /** Rustcup: cups grow on Emul's red rock. */
     @GameTest(template = "empty", batch = "regions_rustcup", timeoutTicks = 60)
     public static void rustcupsGrowOnRedRock(GameTestHelper helper) {

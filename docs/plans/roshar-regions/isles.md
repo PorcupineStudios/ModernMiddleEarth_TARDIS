@@ -36,3 +36,10 @@ A separate agent checked the design against the Fandom wiki. It found no direct 
 facing the Origin take fresh storms at full force, so the colonies were made squat with thick, braced feet (they were
 4-10 tall, now 3-7). It also suggested framing them as prickletac-like growth, and adding the Uvara caveat and the
 "mostly ocean" limit, which are above.
+
+## Pass 109 (2026-12-22): barnaclebuds
+- Ours (no canon plant is named for these isles): `barnaclebud`, a clump of small ribbed shell cones on the bare sea
+  rock of every Uncharted isles biome (`barnaclebuds`, 36 tries a patch, about 1 in 4 chunks). Each cone opens a fringe
+  of feeding fronds in calm air and clamps its lid shut before a storm, like Roshar's rockbuds pulling in.
+- Texture drawn by the export (`_draw_barnaclebud`), recoloured over Pixel Perfection CE grass (CC BY-SA).
+- GameTest `barnaclebudsClingToSeaRock`. Close-up: regions/kr_barnaclebud_close_b.jpg (devscripts/barnaclebud_shots.txt).
