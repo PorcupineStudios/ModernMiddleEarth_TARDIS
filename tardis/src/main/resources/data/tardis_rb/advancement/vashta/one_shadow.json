@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:sunlamp"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.vashta.one_shadow"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.vashta.one_shadow.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tardis_rb:vashta/count_the_shadows"
+}

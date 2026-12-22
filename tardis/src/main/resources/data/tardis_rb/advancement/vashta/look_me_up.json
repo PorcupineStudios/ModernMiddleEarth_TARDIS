@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:shadow_counter"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.vashta.look_me_up"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.vashta.look_me_up.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tardis_rb:vashta/parley"
+}

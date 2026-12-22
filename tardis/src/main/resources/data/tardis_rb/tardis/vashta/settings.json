@@ -1,0 +1,76 @@
+{
+  "light": {
+    "shade": 4,
+    "burn": 8,
+    "held": 0.5
+  },
+  "swarm": {
+    "mass": 6,
+    "max_mass": 40,
+    "split_mass": 24,
+    "reach": 0.55,
+    "burn_rate": 0.35,
+    "starve_rate": 0.004,
+    "bite": 2,
+    "bite_per_mass": 0.25,
+    "bite_ticks": 8,
+    "feed_gain": 0.12,
+    "meat_gain": 0.4,
+    "full_ticks": 160,
+    "sense": 24,
+    "snuff_mass": 14,
+    "snuff_ticks": 120,
+    "gloom": 0.12
+  },
+  "latch": {
+    "contact": 30,
+    "mass": 4,
+    "patience": 700,
+    "meat_patience": 160,
+    "starve_light": 11,
+    "starve": 1200,
+    "bite": 4,
+    "bite_ticks": 10,
+    "suit_patience": 4,
+    "suit_wear": 6
+  },
+  "suit": {
+    "enabled": true,
+    "health": 40,
+    "reach": 1.8,
+    "speak_ticks": 160,
+    "fade_ticks": 6000,
+    "echo_chat": true
+  },
+  "hive": {
+    "cell": 192,
+    "chance": 0.6,
+    "radius": 72,
+    "shelves": 40,
+    "shelf_range": 8,
+    "every": 300,
+    "most": 4,
+    "near": 12,
+    "far": 28,
+    "anger_fade": 20,
+    "anger_per_log": 0.5
+  },
+  "treaty": {
+    "passage": 24000,
+    "feared": 60,
+    "offering": 16,
+    "offering_calm": 30,
+    "offering_passage": 12000,
+    "pledge_anger": 10,
+    "logs": 4,
+    "company": 24
+  },
+  "gear": {
+    "torch_range": 18,
+    "torch_cone": 0.95,
+    "torch_burn": 5,
+    "torch_charge": 4,
+    "counter_range": 40,
+    "jar_mass": 8
+  }
+}

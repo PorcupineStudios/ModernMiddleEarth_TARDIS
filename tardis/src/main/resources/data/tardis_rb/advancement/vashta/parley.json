@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:neural_relay"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.vashta.parley"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.vashta.parley.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tardis_rb:vashta/who_turned_out_the_lights"
+}

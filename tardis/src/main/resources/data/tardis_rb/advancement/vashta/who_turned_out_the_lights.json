@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:expedition_suit_helmet"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.vashta.who_turned_out_the_lights"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.vashta.who_turned_out_the_lights.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tardis_rb:vashta/count_the_shadows"
+}

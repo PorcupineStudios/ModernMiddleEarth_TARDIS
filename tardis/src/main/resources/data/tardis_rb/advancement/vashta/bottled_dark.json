@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:containment_jar"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.vashta.bottled_dark"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.vashta.bottled_dark.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tardis_rb:vashta/count_the_shadows"
+}
