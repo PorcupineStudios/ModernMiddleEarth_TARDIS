@@ -2133,6 +2133,10 @@ F["stormlichen"] = feature("stormlichen", {"type": "minecraft:random_patch", "co
         {"type": "minecraft:solid", "offset": [0, -1, 0]}]}}]}}},
     [{"type": "minecraft:count", "count": 3}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
      {"type": "minecraft:biome"}])
+FULGURITE = state(f"{NS}:fulgurite")
+F["fulgurites"] = feature("fulgurites", patch(simple(FULGURITE), 10, 3, FULGURITE),
+                          [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"},
+                           {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}])
 STORMLICHEN_BIOMES = ("central_highlands", "unclaimed_hills", "northern_highlands", "urithiru_foothills", "hexi_highlands")
 NOOKWORT_BIOMES = ("northern_highlands", "horneater_foothills", "herdaz_crags", "kharbranth_cliffs")
 MISTCUP_BIOMES = ("misted_foothills", "misted_mountains")
@@ -2394,7 +2398,7 @@ PLAINS_FEATURES = {
     "ocean": steps(local=[F["shell_beds_deep"]], veg=[F["shell_crystals_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"], F["urithiru"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"], F["urithiru"]]),
-    "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"], F["crumbling_cliffs_barrens"]], veg=[F["stonebiters"], F["storm_ports"]]),
+    "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"], F["crumbling_cliffs_barrens"]], veg=[F["stonebiters"], F["fulgurites"], F["storm_ports"]]),
     "natanatan": steps(local=[F["natan_boulders"], F["crumbling_coast"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"],
                             F["stormbent_undergrowth"], F["stormbent_creepers"], F["natan_ruins"], F["new_natanan"]]),
@@ -2894,6 +2898,7 @@ RAMPS = {
     "mistcup": [(70, 84, 88), (122, 140, 138), (184, 200, 194)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
+    "fulgurite": [(70, 76, 96), (150, 168, 196), (226, 236, 250)],
     "hingetree": [(66, 54, 40), (118, 98, 70), (170, 148, 108)],
     "hinge_frond": [(28, 72, 34), (54, 118, 50), (110, 168, 76)],
     "snail": [(70, 52, 40), (150, 110, 70), (214, 180, 120)],
@@ -3120,6 +3125,7 @@ THIRD_PARTY = {
     "mistcup": (PPCE, "grass", dict(ramp="mistcup", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
+    "fulgurite": (PPCE, "grass", dict(ramp="fulgurite", contrast=1.1), "cross"),
     "hingetree_log": (PPCE, "stripped_jungle_log", dict(ramp="hingetree", contrast=1.2), "log"),
     "hingetree_log_top": (PPCE, "stripped_jungle_log_top", dict(ramp="hingetree"), "texture"),
     "hingetree_fronds": (PPCE, "jungle_leaves", dict(ramp="hinge_frond", contrast=1.2), "leaves"),
@@ -3633,6 +3639,26 @@ def _draw_nookwort(r):
     for x in range(6, 10):
         _pp(im, r, x, 15, 0.05)
     return im
+def _draw_fulgurite(r):
+    """Fulgurite: a hollow glass tube rising crooked from the ground and forking, dark rims, pale glassy sides."""
+    im = _plant_canvas()
+    rng = np.random.default_rng(4242)
+    def branch(x, y, dx, n, t0):
+        for k in range(n):
+            x += dx + rng.uniform(-0.6, 0.6)
+            y -= 1
+            if y < 1:
+                return
+            _pp(im, r, x - 1, y, 0.2)
+            _pp(im, r, x, y, t0 + 0.5 * (k / n))
+            _pp(im, r, x + 1, y, 0.35)
+            if k == n // 2 and rng.random() < 0.8:
+                branch(x, y, -dx * 1.5 or 0.6, n - k - 1, t0 + 0.2)
+    branch(7.5, 16, 0.15, 13, 0.55)
+    branch(10.5, 16, 0.4, 7, 0.5)
+    for x in range(5, 12):
+        _pp(im, r, x, 15, 0.1)
+    return im
 def _draw_stormlichen(r):
     """Stormlichen: round rosettes of crust, dark in the middle and bright at the rim, overlapping, with bare gaps."""
     im = _plant_canvas()
@@ -3760,7 +3786,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

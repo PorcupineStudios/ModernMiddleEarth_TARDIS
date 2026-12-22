@@ -1,0 +1,19 @@
+# Pass 65: fulgurites in the Storm Barrens.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 12339 220 -6208
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s 12339 220 -6208
+wait 500
+/execute positioned 12339 100 -6208 positioned over world_surface run tp @s ~ ~4 ~ -60 30
+wait 100
+shot kr_fulgurites
+/execute positioned 12339 100 -6208 positioned over world_surface run setblock ~ ~ ~ stormlight_archive:fulgurite
+/execute positioned 12339 100 -6210 positioned over world_surface run tp @s ~ ~1 ~ 0 20
+wait 60
+shot kr_fulgurite_close
+quit

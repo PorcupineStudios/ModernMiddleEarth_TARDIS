@@ -279,6 +279,12 @@ public final class SAContent {
             net.minecraft.world.level.block.CarpetBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.1f).noOcclusion().replaceable()
                     .sound(SoundType.MOSS_CARPET).pushReaction(PushReaction.DESTROY));
+    /** Fulgurite (ours; docs/plans/roshar-regions/stormbarrens.md): glassy tubes of fused rock where the storms'
+     *  lightning struck, branching up out of the ground; the Storm Barrens take more strikes than anywhere. */
+    public static final DeferredBlock<RockPlantBlock> FULGURITE = BLOCKS.registerBlock("fulgurite", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(0.3f).noCollission().noOcclusion()
+                    .sound(SoundType.GLASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY)
+                    .lightLevel(s -> 2));
     public static final DeferredBlock<RockPlantBlock> NOOKWORT = BLOCKS.registerBlock("nookwort", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY));
@@ -596,6 +602,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(MISTCUP);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
         ITEMS.registerSimpleBlockItem(STORMLICHEN);
+        ITEMS.registerSimpleBlockItem(FULGURITE);
         ITEMS.registerSimpleBlockItem(DRIPGRASS);
         ITEMS.registerSimpleBlockItem(STORMBENT_LOG);
         ITEMS.registerSimpleBlockItem(STORMBENT_LEAVES);

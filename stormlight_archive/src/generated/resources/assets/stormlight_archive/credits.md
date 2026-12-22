@@ -133,6 +133,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:frillbloom` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:frostleaf` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:frostleaf_fallen` | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:fulgurite` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:glassfern` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:glassfern_amber` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:glassfern_black` | drawn by tools/export_mod_data.py | this project |

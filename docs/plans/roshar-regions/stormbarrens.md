@@ -47,3 +47,10 @@ question), and canon names granite for Natanatan; a granite try looked garish, s
   banded with blackstone, with a broken shelf and smooth-basalt rubble. The Barrens' coast mostly faces north, so the
   feature gained the config `any_side`, which takes the nearest sea in any direction. GameTest
   stormBarrensCliffsCrumbleAnySide. Shot kr_barrens_cliffs_a.jpg (devscripts/barrens_cliffs_shots.txt, near 7850, -9700).
+
+- Pass 65 (claude/roshar-pass65-fulgurites): fulgurites (block `fulgurite`, feature `fulgurites`, two patches a chunk).
+  - Ours: glassy tubes of rock fused where lightning struck, branching up from the ground. They glow faintly (light 2)
+    and break like glass.
+  - The guess: the Storm Barrens, nearest the Origin, take more of the storms' lightning than anywhere.
+  - The texture is drawn: a crooked forking tube with dark rims and pale glassy sides.
+  - Shots kr_fulgurites_a.jpg and kr_fulgurite_close_a.jpg (devscripts/fulgurite_shots.txt).
