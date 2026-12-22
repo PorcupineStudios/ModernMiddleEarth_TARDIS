@@ -1,0 +1,28 @@
+# Pass 50: the three new sub-biomes. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -54860 220 3968
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 200
+/tp @s -54860 220 3968
+/weather clear
+wait 500
+/execute positioned -54860 100 3968 positioned over world_surface run tp @s ~ ~10 ~ 35 22
+wait 80
+shot kr_babatharnam_vine_tangles
+/tp @s -35084 220 -16576
+/weather clear
+wait 500
+/execute positioned -35084 100 -16576 positioned over world_surface run tp @s ~ ~10 ~ 35 22
+wait 80
+shot kr_reshi_shell_ridges
+/tp @s 2644 220 -6208
+/weather clear
+wait 500
+/execute positioned 2644 100 -6208 positioned over world_surface run tp @s ~ ~10 ~ 35 22
+wait 80
+shot kr_unclaimed_hills_rockbud_slopes
+quit

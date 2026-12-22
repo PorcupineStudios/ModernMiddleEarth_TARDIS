@@ -1,0 +1,52 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.95,
+  "downfall": 0.9,
+  "effects": {
+    "fog_color": 12898006,
+    "sky_color": 8038614,
+    "water_color": 4244686,
+    "water_fog_color": 1334382,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 5215568,
+    "foliage_color": 5215568
+  },
+  "spawners": {
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:carapace_spines_thick"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stonegrass_lush",
+      "stormlight_archive:rockbuds_field",
+      "stormlight_archive:tidecups",
+      "stormlight_archive:vinebuds_sparse",
+      "stormlight_archive:reshi_villages"
+    ],
+    []
+  ]
+}

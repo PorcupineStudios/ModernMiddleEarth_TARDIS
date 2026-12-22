@@ -170,6 +170,19 @@ VARIANTS = {
     "reshi_tidecup_flats": {"parent": "reshi_isles", "weight": 25, "tint": (6, 8, -4), "swap": {"tidecups": "tidecups_thick", "frondtrees": None}},
     # Babatharnam's hinge thickets (canon: Babatharnam's trees lie down on hinges for a highstorm; "hingetree" and the
     # thickets are ours)
+    # --- pass 50 (2026-12-22): second variants for parents that had one
+    # the Unclaimed Hills' rockbud slopes (canon, TWoK 2: the hills are covered in rockbuds with their vines out,
+    # pulling in at a touch): rockbuds thick, little scrub
+    "unclaimed_hills_rockbud_slopes": {"parent": "unclaimed_hills", "weight": 25, "tint": (4, 10, -2),
+                                       "swap": {"rockbuds_sparse": "rockbuds_field", "snarlbrush_scrub": None}},
+    # Babatharnam's vine tangles (canon: a hot, wet jungle land, TWoK 46; the tangles are ours): vinebuds everywhere
+    # over mud, the hinge trees few
+    "babatharnam_vine_tangles": {"parent": "babatharnam_jungle", "weight": 22, "tint": (-14, 8, -10),
+                                 "swap": {"vinebuds": "vinebuds_tangle", "hinge_trees": "hinge_trees_few"}},
+    # the Reshi isles' shell ridges (canon: the isles are the backs of living greatshells, WoR; the ridges of bare shell
+    # are ours): carapace spines close set, no frondtrees
+    "reshi_shell_ridges": {"parent": "reshi_isles", "weight": 22, "tint": (10, 6, 0),
+                           "swap": {"carapace_spines": "carapace_spines_thick", "frondtrees": None}},
     "babatharnam_hinge_thickets": {"parent": "babatharnam_jungle", "weight": 30, "tint": (-10, 4, -8), "swap": {"hinge_trees": "hinge_thickets"}},
     # Aimia's spire fields (the dark spires are our guess for scoured Aimia): spire after spire on the crem
     "aimia_spire_fields": {"parent": "aimia", "weight": 25, "tint": (-8, -8, -4), "swap": {"dark_spires": "dark_spire_fields"}},
@@ -323,6 +336,8 @@ VARIANT_PATCH = {
     "emul_redrock_badlands": ("red_terracotta", 0.35), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
+    "unclaimed_hills_rockbud_slopes": ("moss_block", 0.15), "babatharnam_vine_tangles": ("mud", 0.3),
+    "reshi_shell_ridges": (f"{NS}:dead_carapace", 0.3),
     "herdaz_boulder_fields": ("cobblestone", 0.25), "herdaz_lavis_terraces": ("packed_mud", 0.3),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
@@ -2133,6 +2148,8 @@ def retuned(name, base, **change):
     return placed(name, base, pl)
 F.update({
     "stumpweight_thick": retuned("stumpweight_thick", "stumpweight_groves", noise_level=-0.3, below_noise=3, above_noise=9),
+    "vinebuds_tangle": retuned("vinebuds_tangle", "vinebuds", type="minecraft:count", count=4),
+    "carapace_spines_thick": retuned("carapace_spines_thick", "carapace_spines", type="minecraft:count", count=2),
     "dendrolith_fields": retuned("dendrolith_fields", "dendroliths", type="minecraft:count", count=2),
     "ridgebark_thick": retuned("ridgebark_thick", "ridgebark_scrub", count=4),
     "firemoss_thick": retuned("firemoss_thick", "firemoss", type="minecraft:count", count=3),
@@ -2168,6 +2185,7 @@ F.update({
     "fourleaf_thick": retuned("fourleaf_thick", "fourleaf", chance=1),
     "tidecups_thick": retuned("tidecups_thick", "tidecups", count=7),
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
+    "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "lavis_farms_dense": placed("lavis_farms_dense", "lavis_farms", [{"type": "minecraft:rarity_filter", "chance": 5},
         {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),

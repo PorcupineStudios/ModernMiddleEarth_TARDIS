@@ -251,6 +251,10 @@
           {
             "biome": "stormlight_archive:unclaimed_hills_brushland",
             "weight": 30
+          },
+          {
+            "biome": "stormlight_archive:unclaimed_hills_rockbud_slopes",
+            "weight": 25
           }
         ],
         "stormlight_archive:frostlands": [
@@ -425,12 +429,20 @@
           {
             "biome": "stormlight_archive:reshi_tidecup_flats",
             "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:reshi_shell_ridges",
+            "weight": 22
           }
         ],
         "stormlight_archive:babatharnam_jungle": [
           {
             "biome": "stormlight_archive:babatharnam_jungle",
             "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:babatharnam_vine_tangles",
+            "weight": 22
           },
           {
             "biome": "stormlight_archive:babatharnam_hinge_thickets",

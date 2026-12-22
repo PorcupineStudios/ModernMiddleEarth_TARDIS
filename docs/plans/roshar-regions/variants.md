@@ -118,3 +118,11 @@ the parent's colour. Some examples: moss in Marat's grain sea, red terracotta on
 dripgrass fens, blackstone among the storm pillars, dark red in Emul's badlands. Before and after for 8 of them:
 /mnt/project-files/stormlight/biomes/_variant_ground_before_after.jpg. The Plains shalebark patches (light grey) and
 the Marat tors (granite) were too faint; I changed them to grey terracotta and andesite, but haven't retaken those shots.
+
+## Pass 50: three more sub-biomes (claude/roshar-pass50-variants-7)
+Second variants for parents that had only one:
+- `unclaimed_hills_rockbud_slopes`: rockbuds thick with little scrub (canon, TWoK 2), on a mossy patch ground.
+- `babatharnam_vine_tangles`: vinebuds everywhere over mud, with few hinge trees.
+- `reshi_shell_ridges`: carapace spines close set on dead shell, with no frondtrees.
+
+Shots kr_<name>_a.jpg (devscripts/variants_7_shots.txt).
