@@ -406,6 +406,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> BEADWORT = BLOCKS.registerBlock("beadwort", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PINK).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Plateleaf (ours; docs/plans/roshar-regions/aimia.md): wine-red leaf plates tiered up a short stem among the dead
+     *  greatshells of Aimia; before a storm the plates stack down flat into a hard column, like a shell's plates. */
+    public static final DeferredBlock<RockPlantBlock> PLATELEAF = BLOCKS.registerBlock("plateleaf", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_STEM).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -745,6 +750,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(TUFTHORN);
         ITEMS.registerSimpleBlockItem(FUNNELWORT);
         ITEMS.registerSimpleBlockItem(BEADWORT);
+        ITEMS.registerSimpleBlockItem(PLATELEAF);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

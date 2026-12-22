@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Plateleaf: tiers grow on the shell-graveyard calcite. */
+    @GameTest(template = "empty", batch = "regions_plateleaf", timeoutTicks = 60)
+    public static void plateleavesTierTheShellGraveyard(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.CALCITE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "plateleaves", ground.offset(0, 1, -3 + 2 * i), 9995 + i);
+        }
+        Block plate = SAContent.PLATELEAF.get();
+        int plates = count(level, ground.above(), 9, p -> level.getBlockState(p).is(plate));
+        // clear every tier the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(plate)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(plates >= 5, "plateleaf in the shell graveyard (" + plates + ")"));
+    }
+
     /** Beadwort: bead sprays grow on the Hexi ripples. */
     @GameTest(template = "empty", batch = "regions_beadwort", timeoutTicks = 60)
     public static void beadwortsBeadTheRipples(GameTestHelper helper) {

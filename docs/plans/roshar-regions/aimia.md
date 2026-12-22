@@ -87,3 +87,6 @@ basalt among the spires (both ours). The basalt is close to the crem's colour an
 
 ## Rimebulb (pass 168, ours)
 A storm-proof plant for Aimia's frozen scour: a glassy blue-green bulb with a crown of fine whiskers; before a storm the whiskers draw in and the bulb sits sealed like a pebble of ice. Patches of 40 tries, two a chunk. Block stormlight_archive:rimebulb (RockPlantBlock), drawn texture, GameTest rimebulbsSitOnTheScour. Shots: /mnt/project-files/stormlight/regions/kr_rimebulb_close_b.jpg, kr_rimebulb_field_b.jpg
+
+## Plateleaf (pass 177, ours)
+A storm-proof plant for the shell graveyard: a short dark stem with four flat wine-red leaf plates tiered up it, widest at the bottom; before a storm the plates stack down flat into a hard column, like the plates of the dead shells around them. Patches of 40 tries, two a chunk. Block stormlight_archive:plateleaf (RockPlantBlock), drawn texture, GameTest plateleavesTierTheShellGraveyard. Shots: /mnt/project-files/stormlight/regions/kr_plateleaf_close_b.jpg, kr_plateleaf_field_b.jpg
