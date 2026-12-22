@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "tardis_rb:block/silurian_pillar"
+    },
+    "axis=z": {
+      "model": "tardis_rb:block/silurian_pillar",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "tardis_rb:block/silurian_pillar",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "cost": {
+    "id": "minecraft:glowstone",
+    "count": 2
+  },
+  "result": {
+    "id": "tardis_rb:silurian_lamp",
+    "count": 2
+  },
+  "uses": 12,
+  "standing": 10
+}

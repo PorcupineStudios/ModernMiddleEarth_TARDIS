@@ -1,0 +1,12 @@
+{
+  "cost": {
+    "id": "minecraft:netherite_scrap",
+    "count": 1
+  },
+  "result": {
+    "id": "tardis_rb:hibernation_pod",
+    "count": 1
+  },
+  "uses": 1,
+  "standing": 60
+}

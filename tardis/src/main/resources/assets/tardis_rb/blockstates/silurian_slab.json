@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "tardis_rb:block/silurian_slab"
+    },
+    "type=top": {
+      "model": "tardis_rb:block/silurian_slab_top"
+    },
+    "type=double": {
+      "model": "tardis_rb:block/silurian_stone"
+    }
+  }
+}

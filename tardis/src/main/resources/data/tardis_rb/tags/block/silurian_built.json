@@ -1,0 +1,15 @@
+{
+  "values": [
+    "tardis_rb:silurian_stone",
+    "tardis_rb:silurian_tiles",
+    "tardis_rb:silurian_pillar",
+    "tardis_rb:silurian_stairs",
+    "tardis_rb:silurian_slab",
+    "tardis_rb:silurian_lamp",
+    "tardis_rb:shelter_core",
+    "tardis_rb:hibernation_pod",
+    "tardis_rb:restraint_slab",
+    "tardis_rb:energy_barricade",
+    "tardis_rb:gravity_lift"
+  ]
+}

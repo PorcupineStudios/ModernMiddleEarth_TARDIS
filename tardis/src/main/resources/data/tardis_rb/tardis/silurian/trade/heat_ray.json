@@ -1,0 +1,12 @@
+{
+  "cost": {
+    "id": "minecraft:diamond",
+    "count": 12
+  },
+  "result": {
+    "id": "tardis_rb:heat_ray",
+    "count": 1
+  },
+  "uses": 1,
+  "standing": 70
+}

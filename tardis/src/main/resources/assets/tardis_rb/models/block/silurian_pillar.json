@@ -1,0 +1,7 @@
+{
+  "parent": "block/cube_column",
+  "textures": {
+    "end": "tardis_rb:block/silurian/pillar_top",
+    "side": "tardis_rb:block/silurian/pillar"
+  }
+}

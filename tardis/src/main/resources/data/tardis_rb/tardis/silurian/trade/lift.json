@@ -1,0 +1,12 @@
+{
+  "cost": {
+    "id": "minecraft:ender_pearl",
+    "count": 4
+  },
+  "result": {
+    "id": "tardis_rb:gravity_lift",
+    "count": 1
+  },
+  "uses": 4,
+  "standing": 30
+}

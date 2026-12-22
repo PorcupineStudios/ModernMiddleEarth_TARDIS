@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=north,half=lower,occupied=true": {
+      "model": "tardis_rb:block/hibernation_pod_full_lower",
+      "y": 0
+    },
+    "facing=north,half=lower,occupied=false": {
+      "model": "tardis_rb:block/hibernation_pod_empty_lower",
+      "y": 0
+    },
+    "facing=north,half=upper,occupied=true": {
+      "model": "tardis_rb:block/hibernation_pod_full_upper",
+      "y": 0
+    },
+    "facing=north,half=upper,occupied=false": {
+      "model": "tardis_rb:block/hibernation_pod_empty_upper",
+      "y": 0
+    },
+    "facing=east,half=lower,occupied=true": {
+      "model": "tardis_rb:block/hibernation_pod_full_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,occupied=false": {
+      "model": "tardis_rb:block/hibernation_pod_empty_lower",
+      "y": 90
+    },
+    "facing=east,half=upper,occupied=true": {
+      "model": "tardis_rb:block/hibernation_pod_full_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,occupied=false": {
+      "model": "tardis_rb:block/hibernation_pod_empty_upper",
+      "y": 90
+    },
+    "facing=south,half=lower,occupied=true": {
+      "model": "tardis_rb:block/hibernation_pod_full_lower",
+      "y": 180
+    },
+    "facing=south,half=lower,occupied=false": {
+      "model": "tardis_rb:block/hibernation_pod_empty_lower",
+      "y": 180
+    },
+    "facing=south,half=upper,occupied=true": {
+      "model": "tardis_rb:block/hibernation_pod_full_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,occupied=false": {
+      "model": "tardis_rb:block/hibernation_pod_empty_upper",
+      "y": 180
+    },
+    "facing=west,half=lower,occupied=true": {
+      "model": "tardis_rb:block/hibernation_pod_full_lower",
+      "y": 270
+    },
+    "facing=west,half=lower,occupied=false": {
+      "model": "tardis_rb:block/hibernation_pod_empty_lower",
+      "y": 270
+    },
+    "facing=west,half=upper,occupied=true": {
+      "model": "tardis_rb:block/hibernation_pod_full_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,occupied=false": {
+      "model": "tardis_rb:block/hibernation_pod_empty_upper",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "tardis_rb:silurian_shelter",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 16,
+    "salt": 418820253
+  }
+}

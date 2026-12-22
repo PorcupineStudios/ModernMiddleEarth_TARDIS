@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "tardis_rb:block/blue_grass",
+        "y": 0
+      },
+      {
+        "model": "tardis_rb:block/blue_grass",
+        "y": 90
+      },
+      {
+        "model": "tardis_rb:block/blue_grass",
+        "y": 180
+      },
+      {
+        "model": "tardis_rb:block/blue_grass",
+        "y": 270
+      }
+    ]
+  }
+}

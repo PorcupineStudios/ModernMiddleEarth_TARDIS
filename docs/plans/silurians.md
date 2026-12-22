@@ -55,7 +55,7 @@ be pulled out by a friend, or wake up in the cells.
 Standing per player and shelter, -100 to 100. Killing costs a lot, hitting some. Gifts, bringing torpid prisoners home and time help.
 Hold a parley item (white banner) with no blood on your hands and warriors hold fire. The elder's screen: give a gift,
 trade, ask for the sleep, make a treaty. A treaty opens barriers and the lift; at high standing a warrior will swear to
-guard you. Kill one and it is over. Creative mode passes every requirement (Kayla, 2026-12-17).
+guard you. Kill one and it is over. Creative mode passes every requirement.
 
 ## Raptors
 Shelter raptors guard the hatchery. An egg kept warm hatches, and the hatchling follows whoever hatched it.

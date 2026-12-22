@@ -1,0 +1,12 @@
+{
+  "cost": {
+    "id": "minecraft:amethyst_shard",
+    "count": 8
+  },
+  "result": {
+    "id": "tardis_rb:energy_barricade",
+    "count": 2
+  },
+  "uses": 8,
+  "standing": 30
+}
