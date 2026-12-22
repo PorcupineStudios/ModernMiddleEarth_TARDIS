@@ -38,6 +38,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -60,6 +61,8 @@ public final class Dreams extends SavedData {
     /** Dreamers wake together within this many blocks of each other. */
     private static final double HANDS = 6;
     private static final int WARY = 12_000;
+    /** In an entity's own data: the dream it is part of. */
+    private static final String MARK = "tardis_rb:dream";
 
     private final Map<Integer, Dream> dreams = new LinkedHashMap<>();
     private final Map<UUID, Dreamer> dreamers = new LinkedHashMap<>();
@@ -114,6 +117,26 @@ public final class Dreams extends SavedData {
     /** Whether a body left lying about still has its player asleep elsewhere. */
     public boolean bodyWanted(Sleeper body) {
         return body.owner().map(dreamers::get).filter(d -> body.getUUID().equals(d.body)).isPresent();
+    }
+
+    // ---------------------------------------------------------------- what is in a dream
+
+    /**
+     * Whether something about to be in the dream dimension belongs there. It is marked with its dream's id: a chunk may
+     * be unloaded, creatures and all, before its dream is cleared, and they must not turn up in the next one there.
+     */
+    boolean belongs(Entity e, boolean fromDisk) {
+        var kept = e.getPersistentData();
+        if (kept.contains(MARK)) {
+            int id = kept.getInt(MARK);
+            return dreams.containsKey(id) && !clearing.contains(id);
+        }
+        if (fromDisk) {
+            return false;
+        }
+        dreams.values().stream().filter(d -> d.bounds(8).contains(e.position())).findFirst()
+                .ifPresent(d -> kept.putInt(MARK, d.id()));
+        return true;
     }
 
     // ---------------------------------------------------------------- falling asleep
@@ -666,6 +689,13 @@ public final class Dreams extends SavedData {
 
     /** Clears away dreams nobody is in, and moves a past along that somebody's body is lying in. */
     private void tidy(MinecraftServer server, ServerLevel level) {
+        List<Entity> strays = new ArrayList<>();
+        level.getAllEntities().forEach(e -> {
+            if (!(e instanceof Player) && !belongs(e, false)) {
+                strays.add(e);
+            }
+        });
+        strays.forEach(Entity::discard);
         Set<Integer> wanted = new HashSet<>();
         for (Dreamer d : falling.values()) {
             wanted.add(d.entering);

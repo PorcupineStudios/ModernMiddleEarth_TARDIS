@@ -1,7 +1,7 @@
 {
   "type": "swap",
   "lucidity": 0.45,
-  "chance": 0.5,
+  "chance": 0.6,
   "swaps": {
     "minecraft:poppy": "minecraft:cornflower",
     "minecraft:dandelion": "minecraft:azure_bluet",
@@ -15,5 +15,6 @@
     "minecraft:birch_log": "minecraft:oak_log",
     "minecraft:spruce_log": "minecraft:dark_oak_log",
     "minecraft:dark_oak_log": "minecraft:spruce_log"
-  }
+  },
+  "min_layer": 1
 }

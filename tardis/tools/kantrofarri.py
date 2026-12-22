@@ -360,35 +360,53 @@ def items():
 
 
 def grip():
-    """What a gripped player sees: the underside of the crab over their eyes, fingers closing in from the edges."""
+    """What a gripped player sees: the crab's fingers over their eyes, three jointed bones and a claw each, unlit."""
     W, H = 512, 288
     yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    top = np.full((H, W), -1.0)     # how near the eye: what is in front wins
     light = np.zeros((H, W))
-    depth = np.full((H, W), -1.0)
-    for i in range(6):  # fingers, thick at the edge of the view, thin at the claws
-        a = math.pi * (0.13 + 0.348 * i) + 0.1 * math.sin(i * 9)
-        ox, oy = W / 2 + math.cos(a) * W * 0.62, H / 2 + math.sin(a) * H * 0.78
-        tx, ty = W / 2 + math.cos(a + 0.5) * 34, H / 2 + math.sin(a + 0.5) * 30
-        mx, my = (ox + tx) / 2 - math.sin(a) * 44, (oy + ty) / 2 + math.cos(a) * 44
-        for t in np.linspace(0, 1, 140):
-            x = (1 - t) ** 2 * ox + 2 * t * (1 - t) * mx + t * t * tx
-            y = (1 - t) ** 2 * oy + 2 * t * (1 - t) * my + t * t * ty
-            r = (1 - t) * 46 + 7 * (t < 0.93) + (4 if abs(t - 0.4) < 0.03 or abs(t - 0.72) < 0.03 else 0)
-            y0, y1, x0, x1 = int(max(0, y - r)), int(min(H, y + r + 1)), int(max(0, x - r)), int(min(W, x + r + 1))
-            if y0 >= y1 or x0 >= x1:
-                continue
-            q = 1 - ((yy[y0:y1, x0:x1] - y) ** 2 + (xx[y0:y1, x0:x1] - x) ** 2) / max(r * r, 1)
-            k = q > np.maximum(depth[y0:y1, x0:x1], 0)
-            depth[y0:y1, x0:x1][k] = q[k]
-            light[y0:y1, x0:x1][k] = 0.12 + 0.42 * np.sqrt(q[k]) - 0.12 * (int(t * 34) % 3 == 0)
-    v = light + (noise(H, W, 9) - 0.5) * 0.25 + (noise(H, W, 3) - 0.5) * 0.15
+    horn = np.zeros((H, W), bool)
+
+    def bone(ax, ay, bx, by, ra, rb, near, claw=False):
+        """A tapering round limb between two points."""
+        dx, dy = bx - ax, by - ay
+        n2 = dx * dx + dy * dy
+        t = np.clip(((xx - ax) * dx + (yy - ay) * dy) / n2, 0, 1)
+        r = ra + (rb - ra) * t
+        q = 1 - ((xx - ax - t * dx) ** 2 + (yy - ay - t * dy) ** 2) / np.maximum(r * r, 0.25)
+        side = ((xx - ax) * dy - (yy - ay) * dx) / math.sqrt(n2)
+        k = (q > 0) & (near + q * 0.2 > top)
+        top[k] = near + q[k] * 0.2
+        along = t * math.sqrt(n2)
+        v = 0.06 + 0.34 * np.sqrt(np.maximum(q, 0)) + 0.05 * np.sin(side * 0.8)   # tendons down its length
+        v -= 0.07 * (np.sin(along * 0.42 + side * 0.05) > 0.93)                     # creases across it
+        light[k] = v[k] + (0.12 if claw else 0)
+        horn[k] = claw
+
+    for i in range(6):
+        a = math.pi * (0.10 + 0.348 * i) + 0.12 * math.sin(i * 9)
+        c, s = math.cos(a), math.sin(a)
+        turn = 0.34 * (1 if i % 2 else -1)
+        x, y = W / 2 + c * W * 0.6, H / 2 + s * H * 0.86
+        size = 1 + 0.12 * math.sin(i * 5)
+        near, head = 0.0, a + math.pi - turn * 0.8
+        for length, r0, r1 in ((112, 40, 27), (86, 27, 19), (52, 19, 12)):
+            nx, ny = x + math.cos(head) * length * size, y + math.sin(head) * length * size
+            bone(x, y, nx, ny, r0 * size, r1 * size, near)
+            bone(nx - 1, ny, nx + 1, ny, r1 * size * 1.28, r1 * size * 1.28, near + 0.12)   # the knuckle
+            x, y, near, head = nx, ny, near + 0.2, head + turn
+        bone(x, y, x + math.cos(head) * 42, y + math.sin(head) * 42, 10 * size, 1, near, True)
+    grain = (noise(H, W, 9) - 0.5) * 0.16 + (noise(H, W, 3) - 0.5) * 0.12
+    hide = np.repeat(np.repeat((light + grain)[::2, ::2], 2, 0), 2, 1)   # pixels as big as the crab's own
+    on = np.repeat(np.repeat((top >= 0)[::2, ::2], 2, 0), 2, 1)
+    nail = np.repeat(np.repeat(horn[::2, ::2], 2, 0), 2, 1)
+    dark = np.clip(((xx / W - .5) ** 2 + (yy / H - .5) ** 2) * 3.4, 0, 1)
     img = np.zeros((H, W, 4), np.uint8)
-    img[..., :3] = np.clip(ramp('flesh', v), 0, 255)
-    img[..., 3] = np.where(depth >= 0, 255, 0)
-    dark = np.clip(((xx / W - .5) ** 2 + (yy / H - .5) ** 2) * 3.2, 0, 1)
-    gap = depth < 0
-    img[gap] = 0
-    img[..., 3][gap] = (60 + 190 * dark[gap]).astype(np.uint8)
+    img[..., :3] = np.clip(np.where(nail[..., None], ramp('claw', hide), ramp('flesh', hide))
+                           * (1 - 0.6 * dark[..., None]), 0, 255)
+    img[..., 3] = 255
+    img[~on] = 0
+    img[..., 3][~on] = (90 + 165 * dark[~on]).astype(np.uint8)
     os.makedirs(ASSETS + 'textures/gui/kantrofarri', exist_ok=True)
     Image.fromarray(img).save(ASSETS + 'textures/gui/kantrofarri/grip.png')
 

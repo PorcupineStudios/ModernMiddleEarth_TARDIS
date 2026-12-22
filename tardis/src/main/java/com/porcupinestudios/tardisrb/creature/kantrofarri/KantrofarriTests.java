@@ -193,6 +193,35 @@ public final class KantrofarriTests {
         });
     }
 
+    /** Whatever an old dream left behind (on disk, perhaps) isn't in the next one made there. */
+    @GameTest(template = PLATFORM, batch = "kantrofarri_leftovers", timeoutTicks = 800)
+    public static void anOldDreamLeavesNothing(GameTestHelper helper) {
+        ServerPlayer p = player(helper, new BlockPos(1, 2, 1));
+        Dreams dreams = Dreams.get(p.server);
+        dreams.fallAsleep(p, true, null);
+        Sleeper[] twin = {null};
+        helper.succeedWhen(() -> {
+            helper.assertTrue(inDream(p), "not dreaming yet");
+            if (twin[0] == null) {
+                twin[0] = Sleeper.twin(p, p.position().add(1, 0, 0));
+                helper.assertTrue(twin[0].isAlive() && twin[0].level() == p.level(), "the double didn't come");
+                net.minecraft.nbt.CompoundTag kept = new net.minecraft.nbt.CompoundTag();
+                helper.assertTrue(twin[0].save(kept), "the double can't be saved");
+                kept.remove("UUID");
+                dreams.rescue(p);
+                dreams.fallAsleep(p, true, null);
+                twin[0] = (Sleeper) EntityType.create(kept, p.server.getLevel(Dreams.DIMENSION)).orElseThrow();
+            }
+            helper.assertTrue(inDream(p), "not dreaming again yet");
+            helper.assertTrue(dreams.dreamOf(p.getUUID()).orElseThrow().id()
+                    != twin[0].getPersistentData().getInt("tardis_rb:dream"), "the same dream again");
+            // its dream may still be on its way out: then it does no harm there
+            boolean came = p.level().addFreshEntity(twin[0]);
+            helper.assertFalse(came, "the old double is in the new dream");
+            leave(p);
+        });
+    }
+
     /** With nothing left to eat, the player really dies, where their body lay. */
     @GameTest(template = PLATFORM, batch = "kantrofarri_eaten", timeoutTicks = 800)
     public static void anEatenBrainIsDeath(GameTestHelper helper) {

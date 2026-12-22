@@ -11,12 +11,14 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.CommandEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -57,6 +59,13 @@ public final class DreamEvents {
                 }
             }
         });
+        bus.addListener((EntityJoinLevelEvent e) -> {
+            if (e.getLevel() instanceof ServerLevel l && l.dimension().equals(Dreams.DIMENSION)
+                    && !(e.getEntity() instanceof Player)
+                    && !Dreams.get(l.getServer()).belongs(e.getEntity(), e.loadedFromDisk())) {
+                e.setCanceled(true);
+            }
+        });
         bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p && e.getFrom().equals(Dreams.DIMENSION)) {
                 Dreams dreams = Dreams.get(p.server);
@@ -86,7 +95,7 @@ public final class DreamEvents {
         bus.addListener(EventPriority.HIGHEST, DreamEvents::entity);
     }
 
-    private static boolean dreaming(net.minecraft.world.entity.player.Player player) {
+    private static boolean dreaming(Player player) {
         return player instanceof ServerPlayer p && p.level().dimension().equals(Dreams.DIMENSION)
                 && Dreams.get(p.server).dreamer(p.getUUID()).isPresent();
     }

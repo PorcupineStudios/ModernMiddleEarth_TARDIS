@@ -6,9 +6,11 @@ import com.porcupinestudios.tardisrb.creature.kantrofarri.DreamNet;
 import com.porcupinestudios.tardisrb.creature.kantrofarri.Kantrofarri;
 import com.porcupinestudios.tardisrb.creature.kantrofarri.dream.Dreams;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.player.Input;
 import net.minecraft.resources.ResourceLocation;
@@ -25,6 +27,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -64,6 +67,11 @@ public final class DreamClient {
         });
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(TardisRB.id("dream"),
                 DreamClient::render));
+        // no loading screen on the way in or out: only the dark behind the eyelids
+        modBus.addListener((RegisterDimensionTransitionScreenEvent e) -> {
+            e.registerIncomingEffect(Dreams.DIMENSION, Dark::new);
+            e.registerOutgoingEffect(Dreams.DIMENSION, Dark::new);
+        });
         DreamNet.clientHandler = DreamClient::accept;
         var bus = NeoForge.EVENT_BUS;
         bus.addListener((ClientTickEvent.Post e) -> tick());
@@ -71,6 +79,22 @@ public final class DreamClient {
         bus.addListener(DreamClient::input);
         bus.addListener(DreamClient::use);
         bus.addListener(DreamClient::fog);
+    }
+
+    /** Nothing at all, until the world is there. */
+    private static final class Dark extends ReceivingLevelScreen {
+        Dark(BooleanSupplier received, Reason reason) {
+            super(received, reason);
+        }
+
+        @Override
+        public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+            g.fill(0, 0, width, height, 0xFF000000);
+            since = Math.min(since, 0); // the eyes open once there is something to see
+        }
+
+        @Override
+        public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {}
     }
 
     private static void accept(DreamNet.State s) {

@@ -91,8 +91,8 @@ final class CrabModel extends HierarchicalModel<DreamCrab> {
         float squeeze = Mth.sin(age * 0.16F) * 0.05F;
         proboscis.yScale = 1.3F;
         for (int i = 0; i < FINGERS; i++) {
-            fingers[i][0].xRot = -0.05F + squeeze;
-            fingers[i][1].xRot = 1.15F + squeeze + (i >= 4 ? 0.1F : 0);
+            fingers[i][0].xRot = 0.22F + squeeze;
+            fingers[i][1].xRot = 1.0F + squeeze + (i >= 4 ? 0.1F : 0);
             fingers[i][2].xRot = 0.6F + squeeze * 2;
         }
         for (int i = 0; i < trails.length; i++) {
