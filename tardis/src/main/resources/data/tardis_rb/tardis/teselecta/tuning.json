@@ -114,8 +114,8 @@
     ],
     "antibodies": 3,
     "antibody_every": 300,
-    "warning_ticks": 100,
-    "antibody_damage": 4,
+    "warning_ticks": 200,
+    "antibody_damage": 3,
     "eyes": {
       "windows": [
         [
@@ -144,7 +144,7 @@
     "patrol_chance": 0.15,
     "forget_per_day": 4,
     "watch_ticks": 900,
-    "capture_after": 160,
+    "capture_after": 40,
     "give_up_ticks": 6000,
     "spawn_distance": 32,
     "shapes": [

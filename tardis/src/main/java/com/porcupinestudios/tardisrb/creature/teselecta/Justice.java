@@ -142,7 +142,7 @@ public final class Justice {
             }
             target = criminal.getUUID();
         }
-        Vec3 at = spot(level, player);
+        Vec3 at = spot(level, player, TeselectaTuning.get().law().spawnDistance());
         Teselecta m = at == null ? null : TeselectaContent.TESELECTA.get().create(level);
         if (m == null) {
             return null;
@@ -180,10 +180,9 @@ public final class Justice {
         return Disguises.of(type).withStyle(Teselecta.TILES);
     }
 
-    /** Somewhere to stand about {@code spawn_distance} away, out of the player's sight if it can be. */
+    /** Somewhere to stand at most {@code far} away, out of {@code player}'s sight if it can be. */
     @Nullable
-    private static Vec3 spot(ServerLevel level, ServerPlayer player) {
-        double far = TeselectaTuning.get().law().spawnDistance();
+    static Vec3 spot(ServerLevel level, LivingEntity player, double far) {
         RandomSource r = player.getRandom();
         boolean open = level.canSeeSky(player.blockPosition());
         Vec3 seen = null;

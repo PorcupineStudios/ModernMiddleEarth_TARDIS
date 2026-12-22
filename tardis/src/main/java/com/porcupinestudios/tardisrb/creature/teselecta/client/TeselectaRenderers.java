@@ -11,7 +11,6 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -19,6 +18,7 @@ import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import qouteall.imm_ptl.core.render.context_management.PortalRendering;
@@ -29,6 +29,18 @@ final class TeselectaRenderers {
 
     private static ResourceLocation entity(String name) {
         return TardisRB.id("textures/entity/teselecta/" + name + ".png");
+    }
+
+    /** Whether this view is from inside {@code e}'s head: its pilot's, or the one through its bridge's windows. */
+    static boolean inItsHead(LivingEntity e) {
+        if (!(e instanceof Teselecta m)) {
+            return false;
+        }
+        if (PortalRendering.isRendering()) {
+            return m.getBoundingBox().inflate(0.5).contains(PortalRendering.getRenderingPortal().getDestPos());
+        }
+        var mc = Minecraft.getInstance();
+        return mc.player != null && mc.player.getVehicle() == m && mc.options.getCameraType().isFirstPerson();
     }
 
     static final class Machine extends HumanoidMobRenderer<Teselecta, TeselectaModels.Machine> {
@@ -56,21 +68,6 @@ final class TeselectaRenderers {
         @Override
         public ResourceLocation getTextureLocation(Teselecta m) {
             return SKIN;
-        }
-
-        /** Not seen from its own eyes: by its pilot, or through its bridge's windows. */
-        @Override
-        public boolean shouldRender(Teselecta m, Frustum frustum, double x, double y, double z) {
-            if (PortalRendering.isRendering() && m.getBoundingBox().inflate(0.5)
-                    .contains(PortalRendering.getRenderingPortal().getDestPos())) {
-                return false;
-            }
-            var mc = Minecraft.getInstance();
-            if (mc.player != null && mc.player.getVehicle() == m && mc.options.getCameraType().isFirstPerson()
-                    && !PortalRendering.isRendering()) {
-                return false;
-            }
-            return super.shouldRender(m, frustum, x, y, z);
         }
     }
 
@@ -115,7 +112,7 @@ final class TeselectaRenderers {
      * more the further it goes.
      */
     static void beam(PoseStack pose, MultiBufferSource buffers, Vec3 from, Vec3 to, float age, int colour,
-            float width) {
+            float width, double sway) {
         VertexConsumer out = buffers.getBuffer(RenderType.lightning());
         Vec3 along = to.subtract(from);
         Vec3 dir = along.normalize();
@@ -124,7 +121,7 @@ final class TeselectaRenderers {
         int parts = Mth.clamp((int) (along.length() * 3), 4, 40);
         for (int layer = 0; layer < 3; layer++) {
             float w = width * (layer == 0 ? 0.35F : layer == 1 ? 0.8F : 1.7F);
-            int alpha = layer == 0 ? 230 : layer == 1 ? 90 : 35;
+            int alpha = layer == 0 ? 220 : layer == 1 ? 80 : 28;
             int c = layer == 0 ? 0xFFFFFF : colour;
             for (int face = 0; face < 3; face++) {
                 double a = face * Math.PI / 3 + age * 0.09;
@@ -132,13 +129,18 @@ final class TeselectaRenderers {
                 Vec3 last = from;
                 for (int i = 1; i <= parts; i++) {
                     float t = (float) i / parts;
-                    double sway = Math.sin(t * 9 - age * 0.9) * 0.05 * Math.sin(t * Math.PI);
-                    Vec3 p = from.add(along.scale(t)).add(up.scale(sway))
-                            .add(side.scale(Math.cos(t * 7 - age * 0.7) * 0.05 * Math.sin(t * Math.PI)));
+                    double bow = sway * Math.sin(t * Math.PI);
+                    Vec3 p = from.add(along.scale(t)).add(up.scale(Math.sin(t * 9 - age * 0.9) * bow))
+                            .add(side.scale(Math.cos(t * 7 - age * 0.7) * bow));
                     vertex(out, pose, last.subtract(n), c, alpha);
                     vertex(out, pose, last.add(n), c, alpha);
                     vertex(out, pose, p.add(n), c, alpha);
                     vertex(out, pose, p.subtract(n), c, alpha);
+                    // and the back of it: this render type draws only the side that faces you
+                    vertex(out, pose, p.subtract(n), c, alpha);
+                    vertex(out, pose, p.add(n), c, alpha);
+                    vertex(out, pose, last.add(n), c, alpha);
+                    vertex(out, pose, last.subtract(n), c, alpha);
                     last = p;
                 }
             }

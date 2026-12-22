@@ -41,6 +41,8 @@ public final class Mission {
     private int inPhase;
     private int age;
     private int missing;
+    /** Ticks it has had someone to sentence and no way to reach them. */
+    private int blocked;
 
     public Mission(Kind kind, UUID target) {
         this.kind = kind;
@@ -152,6 +154,8 @@ public final class Mission {
                 }
                 if (machine.distanceTo(t) < 5 && machine.hasLineOfSight(t)) {
                     enter(Phase.REVEAL);
+                } else if (inPhase % 240 == 239) {
+                    closeIn(machine, t);
                 }
             }
             case REVEAL -> reveal(machine, t);
@@ -178,7 +182,11 @@ public final class Mission {
                 p.displayClientMessage(Component.translatable(
                         kind == Kind.INVITE ? "teselecta.say.commended" : "teselecta.say.guilty"), false);
                 if (kind == Kind.ARREST) {
-                    Justice.charges(p).forEach(c -> p.displayClientMessage(c, false));
+                    var charges = Justice.charges(p);
+                    charges.forEach(c -> p.displayClientMessage(c, false));
+                    if (charges.isEmpty()) {
+                        p.displayClientMessage(Component.translatable("teselecta.say.sealed"), false);
+                    }
                 }
             }
         }
@@ -202,12 +210,29 @@ public final class Mission {
             return;
         }
         if (machine.canBeam(t)) {
+            blocked = 0;
             machine.beam(t);
             if (machine.distanceTo(t) < 7) {
                 machine.getNavigation().stop();
             }
-        } else if (inPhase % 5 == 0) {
-            machine.getNavigation().moveTo(t, 1.35);
+        } else {
+            if (inPhase % 5 == 0) {
+                machine.getNavigation().moveTo(t, 1.35);
+            }
+            if (++blocked >= 160) {
+                blocked = 0;
+                closeIn(machine, t);
+            }
+        }
+    }
+
+    /** It can't find a way there on foot (walls, water, a box in the way): its ship's receiver sets it down nearer. */
+    private static void closeIn(Teselecta machine, LivingEntity t) {
+        Vec3 at = Justice.spot((ServerLevel) machine.level(), t, 9);
+        if (at != null) {
+            machine.playSound(SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.6F, 0.7F);
+            machine.getNavigation().stop();
+            machine.teleportTo(at.x, at.y, at.z);
         }
     }
 

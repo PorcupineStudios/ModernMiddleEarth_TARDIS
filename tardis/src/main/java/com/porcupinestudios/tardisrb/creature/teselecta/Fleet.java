@@ -245,6 +245,14 @@ public final class Fleet extends SavedData {
         }
         who.stopRiding();
         Vec3 p = inside(v, TeselectaTuning.get().inside().receiver());
+        for (Vec3 step : List.of(Vec3.ZERO, new Vec3(2, 0, 0), new Vec3(-2, 0, 0), new Vec3(0, 0, -2))) {
+            // beside whoever is still on the plate, not face to face inside them
+            if (level.get().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(p.add(step),
+                    p.add(step).add(0, 1, 0)).inflate(0.5, 0, 0.5)).isEmpty()) {
+                p = p.add(step);
+                break;
+            }
+        }
         LivingEntity there = move(who, level.get(), p, 180);
         level.get().playSound(null, p.x, p.y, p.z, SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.BLOCKS, 1, 0.7F);
         if (there instanceof ServerPlayer player) {

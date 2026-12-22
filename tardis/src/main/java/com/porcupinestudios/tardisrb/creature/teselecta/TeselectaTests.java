@@ -19,6 +19,7 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -218,6 +219,45 @@ public final class TeselectaTests {
                     + ", power " + m.power() + ", can " + m.canBeam(criminal));
             helper.assertTrue(face[0], "wearing its face");
             helper.assertTrue(mission.phase() == Mission.Phase.DEPART, "and leaving");
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 900)
+    public static void officersAreSetDownNearerWhenStuck(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // on a floor of its own, over the other tests' heads
+        BlockPos floor = helper.absolutePos(new BlockPos(1, 30, 1));
+        List<BlockPos> built = new java.util.ArrayList<>();
+        BlockPos.betweenClosed(floor.offset(-12, 0, -12), floor.offset(12, 0, 12)).forEach(p -> built.add(p.immutable()));
+        // a ring round the criminal, too high to climb and open at the top
+        for (BlockPos p : BlockPos.betweenClosed(floor.offset(-1, 1, -1), floor.offset(1, 3, 1))) {
+            if (p.getX() != floor.getX() || p.getZ() != floor.getZ()) {
+                built.add(p.immutable());
+            }
+        }
+        built.forEach(p -> level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState()));
+        keepGoing(level, floor);
+        Pillager criminal = EntityType.PILLAGER.create(level);
+        criminal.setNoAi(true);
+        criminal.moveTo(Vec3.atBottomCenterOf(floor.above()));
+        level.addFreshEntity(criminal);
+        Teselecta m = machine(helper, 1, 1);
+        m.moveTo(Vec3.atBottomCenterOf(floor.offset(11, 1, 0)));
+        m.setCrew(Teselecta.Crew.JUSTICE);
+        m.setMission(new Mission(Mission.Kind.PATROL, criminal.getUUID()));
+        Vec3[] last = {m.position()};
+        boolean[] setDown = new boolean[1];
+        helper.onEachTick(() -> {
+            // further than it can walk in a tick
+            setDown[0] |= m.position().distanceTo(last[0]) > 1.5 && m.distanceTo(criminal) < 10;
+            last[0] = m.position();
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(setDown[0], "still stuck: " + (m.mission() == null ? "no mission" : m.mission().phase())
+                    + " at " + m.position().subtract(criminal.position()) + ", criminal alive " + criminal.isAlive());
+            criminal.discard();
+            m.discard();
+            built.forEach(p -> level.removeBlock(p, false));
         });
     }
 

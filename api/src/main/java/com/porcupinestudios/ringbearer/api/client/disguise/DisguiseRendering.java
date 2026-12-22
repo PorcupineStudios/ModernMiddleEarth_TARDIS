@@ -6,11 +6,14 @@ import com.porcupinestudios.ringbearer.api.disguise.Disguise;
 import com.porcupinestudios.ringbearer.api.disguise.DisguiseVoice;
 import com.porcupinestudios.ringbearer.api.disguise.Disguises;
 import com.porcupinestudios.ringbearer.api.disguise.Puppets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -38,6 +41,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class DisguiseRendering {
     private static final Map<ResourceLocation, DisguiseStyle> STYLES = new HashMap<>();
     private static final Map<LivingEntity, Change> SEEN = new WeakHashMap<>();
+    private static final List<Predicate<LivingEntity>> HIDDEN = new ArrayList<>();
     /** The wearer whose own body is being drawn on purpose, so the mixin lets it through. */
     @Nullable
     private static LivingEntity bare;
@@ -64,6 +68,14 @@ public final class DisguiseRendering {
     /** Adds a way of drawing a change of disguise. */
     public static void style(ResourceLocation id, DisguiseStyle style) {
         STYLES.put(id, style);
+    }
+
+    /**
+     * Leaves out, in whatever shape, the living things {@code test} says yes to while drawing this view. For bodies the
+     * camera is inside: the game draws what the player rides even when its renderer says not to.
+     */
+    public static void hide(Predicate<LivingEntity> test) {
+        HIDDEN.add(test);
     }
 
     private static boolean unmasked(LivingEntity wearer) {
@@ -95,7 +107,11 @@ public final class DisguiseRendering {
         Disguise now = Disguises.get(wearer);
         Change c = SEEN.get(wearer);
         if (c == null) {
-            c = new Change(); // already disguised when it came into view: nothing to watch
+            c = new Change();
+            if (wearer.tickCount > 3) {
+                c.style = STYLES.get(now.style());
+                c.began = wearer.tickCount;
+            } // else it was disguised when it came into view: nothing to watch
             c.now = now;
             SEEN.put(wearer, c);
             wearer.refreshDimensions();
@@ -131,6 +147,11 @@ public final class DisguiseRendering {
             float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         if (wearer == bare) {
             return false;
+        }
+        for (Predicate<LivingEntity> hidden : HIDDEN) {
+            if (hidden.test(wearer)) {
+                return true;
+            }
         }
         Disguise d = Disguises.get(wearer);
         Change c = SEEN.get(wearer);

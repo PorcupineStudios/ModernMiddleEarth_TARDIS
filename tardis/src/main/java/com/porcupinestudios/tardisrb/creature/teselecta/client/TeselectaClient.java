@@ -77,6 +77,7 @@ public final class TeselectaClient {
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerBelow(VanillaGuiLayers.CROSSHAIR,
                 TardisRB.id("teselecta_visor"), VisorHud::render));
         DisguiseRendering.style(Teselecta.TILES, new TileFlip());
+        DisguiseRendering.hide(TeselectaRenderers::inItsHead);
         TeselectaNet.onReadout = VisorHud::show;
         TeselectaNet.onWardrobe = WardrobeScreen::show;
 
@@ -158,10 +159,14 @@ public final class TeselectaClient {
             if (entity instanceof Teselecta m) {
                 Vec3 mouth = m.getEyePosition(partial).add(m.getViewVector(partial).scale(m.getBbWidth() * 0.55))
                         .add(0, -0.12, 0).subtract(camera);
+                if (TeselectaRenderers.inItsHead(m)) {
+                    // from in here it comes up from under the visor, not out of the pilot's nose
+                    mouth = mouth.add(m.getViewVector(partial).scale(0.7)).add(0, -0.45, 0);
+                }
                 Entity burnt = m.beamTarget();
                 if (burnt != null) {
                     TeselectaRenderers.beam(pose, buffers, mouth,
-                            TeselectaRenderers.middle(burnt, partial).subtract(camera), age, 0xFF9A2E, 0.07F);
+                            TeselectaRenderers.middle(burnt, partial).subtract(camera), age, 0xFF9A2E, 0.07F, 0.05);
                     any = true;
                 }
                 Entity scanned = m.scanTarget();
@@ -172,7 +177,7 @@ public final class TeselectaClient {
             } else if (entity instanceof Antibody a && a.intruder() != null && a.distanceTo(a.intruder()) < 9) {
                 Vec3 eye = a.getEyePosition(partial).subtract(camera);
                 TeselectaRenderers.beam(pose, buffers, eye, TeselectaRenderers.middle(a.intruder(), partial)
-                        .subtract(camera), age, a.killing() ? 0xFF3A3A : 0x45E8D2, a.killing() ? 0.05F : 0.012F);
+                        .subtract(camera), age, a.killing() ? 0xFF3A3A : 0x45E8D2, a.killing() ? 0.05F : 0.012F, 0.03);
                 any = true;
             }
         }
@@ -190,7 +195,7 @@ public final class TeselectaClient {
                 .scale(target.getBbWidth() * 0.6);
         Vec3 line = feet.add(0, target.getBbHeight() * at, 0);
         for (int i = -1; i <= 1; i++) {
-            TeselectaRenderers.beam(pose, buffers, eye, line.add(side.scale(i)), age, 0x45E8D2, 0.012F);
+            TeselectaRenderers.beam(pose, buffers, eye, line.add(side.scale(i)), age, 0x45E8D2, 0.012F, 0);
         }
     }
 

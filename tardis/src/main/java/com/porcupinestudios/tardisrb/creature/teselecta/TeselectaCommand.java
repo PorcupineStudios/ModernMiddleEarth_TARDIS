@@ -71,8 +71,11 @@ final class TeselectaCommand {
         if (m == null) {
             return 0;
         }
-        Vec3 at = s.getPosition();
-        m.moveTo(at.x, at.y, at.z, s.getRotation().y, 0);
+        // in front of whoever asked, facing them
+        Vec3 at = s.getPosition().add(Vec3.directionFromRotation(0, s.getRotation().y).scale(2));
+        m.moveTo(at.x, at.y, at.z, s.getRotation().y + 180, 0);
+        m.setYHeadRot(m.getYRot());
+        m.setYBodyRot(m.getYRot());
         m.tune();
         m.setHealth(m.getMaxHealth());
         s.getLevel().addFreshEntity(m);

@@ -93,8 +93,8 @@ public record TeselectaTuning(Hull hull, Power power, Shape shape, Weapons weapo
                 BlockPos.CODEC.listOf().optionalFieldOf("docks", List.of()).forGetter(Inside::docks),
                 Codec.INT.optionalFieldOf("antibodies", 3).forGetter(Inside::antibodies),
                 Codec.INT.optionalFieldOf("antibody_every", 300).forGetter(Inside::antibodyEvery),
-                Codec.INT.optionalFieldOf("warning_ticks", 100).forGetter(Inside::warningTicks),
-                Codec.DOUBLE.optionalFieldOf("antibody_damage", 4.0).forGetter(Inside::antibodyDamage),
+                Codec.INT.optionalFieldOf("warning_ticks", 200).forGetter(Inside::warningTicks),
+                Codec.DOUBLE.optionalFieldOf("antibody_damage", 3.0).forGetter(Inside::antibodyDamage),
                 Eyes.CODEC.optionalFieldOf("eyes", Eyes.DEFAULT).forGetter(Inside::eyes))
                 .apply(i, Inside::new));
     }
@@ -130,7 +130,7 @@ public record TeselectaTuning(Hull hull, Power power, Shape shape, Weapons weapo
                 Codec.DOUBLE.optionalFieldOf("patrol_chance", 0.15).forGetter(Law::patrolChance),
                 Codec.DOUBLE.optionalFieldOf("forget_per_day", 4.0).forGetter(Law::forgetPerDay),
                 Codec.INT.optionalFieldOf("watch_ticks", 900).forGetter(Law::watchTicks),
-                Codec.INT.optionalFieldOf("capture_after", 160).forGetter(Law::captureAfter),
+                Codec.INT.optionalFieldOf("capture_after", 40).forGetter(Law::captureAfter),
                 Codec.INT.optionalFieldOf("give_up_ticks", 6000).forGetter(Law::giveUpTicks),
                 Codec.DOUBLE.optionalFieldOf("spawn_distance", 32.0).forGetter(Law::spawnDistance),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("shapes",
