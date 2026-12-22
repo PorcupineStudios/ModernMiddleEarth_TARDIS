@@ -339,7 +339,7 @@ hud off
 /summon stormlight_archive:shalebuck 7 200 13 {Coat:1,NoAI:1b,Rotation:[170f,0f]}
 /summon stormlight_archive:shalebuck 11 200 13 {Coat:2,NoAI:1b,Rotation:[200f,0f]}
 /summon stormlight_archive:shalebuck 5 200 10.5 {Age:-24000,NoAI:1b,Rotation:[165f,0f]}
-/tp @s 7 202.2 7.4 0 14
+/tp @s 7 203.2 5.5 0 22
 wait 60
 shot sb_coats
 /tp @s -0.5 201.5 13 -95 6
@@ -361,33 +361,33 @@ shot sb_side
 wait 500
 shot sb_grazing
 /execute positioned 41 200 14 run roshar_weather highstorm send 900
-wait 30
+/gamerule sendCommandFeedback true
+wait 1150
 /stormlight herd
-wait 330
-/stormlight herd
-/execute at @e[type=stormlight_archive:shalebuck,limit=1,sort=nearest] run tp @s ~11 ~5.5 ~7 125 24
-wait 20
-shot sb_mound_front
-/execute at @e[type=stormlight_archive:shalebuck,limit=1,sort=nearest] run tp @s ~-9 ~6 ~8 -140 30
-wait 20
-shot sb_mound_back
-/execute at @e[type=stormlight_archive:shalebuck,limit=1,sort=nearest] run tp @s ~-2 ~12 ~ -90 80
-wait 20
-shot sb_mound_top
+film sb_mound_front 4 follow stormlight_archive:shalebuck 8 3 3
+film sb_mound_back 4 follow stormlight_archive:shalebuck -7 3 3
+film sb_mound_top 4 follow stormlight_archive:shalebuck -1 9 0.5
+film sb_hems 4 follow stormlight_archive:shalebuck 4.5 3.5 1
 /time set 13200
-/execute at @e[type=stormlight_archive:shalebuck,limit=1,sort=nearest] run tp @s ~8 ~3 ~5 125 16
-wait 40
-shot sb_mound_dusk
+wait 30
+film sb_mound_dusk 4 follow stormlight_archive:shalebuck 7 2.5 4
+/time set 18000
+wait 30
+film sb_mound_night 4 follow stormlight_archive:shalebuck 6 3.5 3
 /time set 3500
-/execute at @e[type=stormlight_archive:shalebuck,limit=1,sort=nearest] run tp @s ~-10 ~4 ~7 -135 16
-wait 60
-shot sb_storm_coming
-wait 200
-shot sb_storm_1
-wait 200
-shot sb_storm_2
+wait 30
+film sb_storm_coming 4 follow stormlight_archive:shalebuck -9 2.5 4
 /stormlight herd
-wait 200
+wait 420
+film sb_storm_1 4 follow stormlight_archive:shalebuck -8 3 4
 /stormlight herd
-shot sb_storm_3
+wait 420
+film sb_storm_2 4 follow stormlight_archive:shalebuck -8 3 4
+/stormlight herd
+wait 420
+film sb_storm_3 4 follow stormlight_archive:shalebuck -8 3 4
+/stormlight herd
+wait 420
+film sb_storm_4 4 follow stormlight_archive:shalebuck -8 3 4
+/stormlight herd
 quit
