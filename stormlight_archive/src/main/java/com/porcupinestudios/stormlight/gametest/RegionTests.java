@@ -2928,4 +2928,44 @@ public final class RegionTests {
             helper.assertTrue(fd == 0, "none on dry ground (" + fd + ")");
         });
     }
+
+    /** A Shin pasture: a timber-fenced paddock with a gate, a trough of water and grazing animals, and no stone. */
+    @GameTest(template = "empty", batch = "regions_shin_pasture", timeoutTicks = 60)
+    public static void shinPastureFencesItsHerd(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        int cx = (ground.getX() >> 4) * 16 + 8, cz = (ground.getZ() >> 4) * 16 + 8;
+        for (int dx = -18; dx <= 18; dx++) {
+            for (int dz = -18; dz <= 18; dz++) {
+                for (int dy = -3; dy <= 6; dy++) {
+                    level.setBlock(new BlockPos(cx + dx, ground.getY() + dy, cz + dz),
+                            dy < 0 ? Blocks.DIRT.defaultBlockState() : dy == 0 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+        boolean placed = place(level, "shin_pastures", ground.above(), 5901);
+        int fences = 0, gates = 0, water = 0, stone = 0;
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(cx - 18, ground.getY() - 2, cz - 18), new BlockPos(cx + 18, ground.getY() + 3, cz + 18))) {
+            net.minecraft.world.level.block.state.BlockState s = level.getBlockState(p);
+            fences += s.is(Blocks.SPRUCE_FENCE) ? 1 : 0;
+            gates += s.is(Blocks.SPRUCE_FENCE_GATE) ? 1 : 0;
+            water += s.is(Blocks.WATER) ? 1 : 0;
+            stone += s.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) ? 1 : 0;
+        }
+        var box = new net.minecraft.world.phys.AABB(cx - 18, ground.getY() - 2, cz - 18, cx + 18, ground.getY() + 6, cz + 18);
+        int animals = level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, box).size();
+        level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, box).forEach(e -> e.discard());
+        int f = fences, g = gates, w = water, st = stone;
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(cx - 18, ground.getY() - 3, cz - 18), new BlockPos(cx + 18, ground.getY() + 6, cz + 18))) {
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> {
+            helper.assertTrue(placed, "the pasture was laid out");
+            helper.assertTrue(f >= 60, "a fence ring (" + f + ")");
+            helper.assertTrue(g == 1, "one gate (" + g + ")");
+            helper.assertTrue(w == 3, "a trough of three water (" + w + ")");
+            helper.assertTrue(animals >= 3, "animals grazing (" + animals + ")");
+            helper.assertTrue(st == 0, "no stone (" + st + ")");
+        });
+    }
 }

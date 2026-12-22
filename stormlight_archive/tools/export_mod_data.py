@@ -1453,6 +1453,19 @@ F.update({
         "hay": state("minecraft:hay_block", {"axis": "y"}), "footing": state("minecraft:dirt"), "sheep": 3}},
         [{"type": "minecraft:rarity_filter", "chance": 40}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Shin pastures (canon: the Shin keep horses and sheep, and heavier horse-like beasts pull their wagons, TWoK I-4,
+    # RoW I-7; no stone): a big timber-fenced paddock, trough and hay, grazing animals, sometimes a wagon by the gate (ours)
+    "shin_pastures": feature("shin_pastures", {"type": f"{NS}:shin_pasture", "config": {
+        "fence": state("minecraft:spruce_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "gate": state("minecraft:spruce_fence_gate", {"facing": "east", "in_wall": "false", "open": "false", "powered": "false"}),
+        "trough": state("minecraft:stripped_spruce_log", {"axis": "y"}), "hay": state("minecraft:hay_block", {"axis": "y"}),
+        "bed": state("minecraft:spruce_slab", {"type": "top", "waterlogged": "false"}),
+        "wheel": state("minecraft:stripped_dark_oak_log", {"axis": "x"}),
+        "cargo": state("minecraft:barrel", {"facing": "up", "open": "false"}),
+        "min_radius": 8, "max_radius": 12, "animals": ["minecraft:horse", "minecraft:sheep", "minecraft:sheep", "minecraft:cow"],
+        "min_animals": 3, "max_animals": 6, "wagon_chance": 0.5}},
+        [{"type": "minecraft:rarity_filter", "chance": 30}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     # Yeddaw, Tashikk's trench city (canon, Edgedancer: trenches cut by Shardblades, a maze in a rough spiral to the
     # mound of the Grand Indicium, sloping down from it to drain; homes bored into the walls, painted in colour columns,
     # doors up steps; farms between the trenches; vines on lee walls). At the map's label (1747.4, 1690.5 px).
@@ -2351,7 +2364,7 @@ PLAINS_FEATURES = {
                            F["purelake_villages"], F["purelake_grottos"], F["obsidian_ruins"]]),
     "shinovar": steps(local=[F["shin_boulders"], F["shin_monasteries"]],
                       veg=[F["shin_trees"], F["shin_forest"], F["shin_forest_ferns"], "minecraft:patch_grass_plain", "minecraft:patch_tall_grass_2", "minecraft:flower_plains",
-                           F["wild_strawberries"], F["shin_farmsteads"]]),
+                           F["wild_strawberries"], F["shin_farmsteads"], F["shin_pastures"]]),
     "horneater_peaks": steps(lakes=[F["emerald_pools"]], local=[F["slate_boulders"], F["steam_vents"], F["ice_fields"]],
                              veg=[F["pool_moss"], F["lakefruit_trees"], F["warm_ring_grass"], F["powder_drifts"],
                                   F["unkalaki_towns"]]),

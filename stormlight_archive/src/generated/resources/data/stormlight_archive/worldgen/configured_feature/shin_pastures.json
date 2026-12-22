@@ -1,0 +1,67 @@
+{
+  "type": "stormlight_archive:shin_pasture",
+  "config": {
+    "fence": {
+      "Name": "minecraft:spruce_fence",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "gate": {
+      "Name": "minecraft:spruce_fence_gate",
+      "Properties": {
+        "facing": "east",
+        "in_wall": "false",
+        "open": "false",
+        "powered": "false"
+      }
+    },
+    "trough": {
+      "Name": "minecraft:stripped_spruce_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "hay": {
+      "Name": "minecraft:hay_block",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "bed": {
+      "Name": "minecraft:spruce_slab",
+      "Properties": {
+        "type": "top",
+        "waterlogged": "false"
+      }
+    },
+    "wheel": {
+      "Name": "minecraft:stripped_dark_oak_log",
+      "Properties": {
+        "axis": "x"
+      }
+    },
+    "cargo": {
+      "Name": "minecraft:barrel",
+      "Properties": {
+        "facing": "up",
+        "open": "false"
+      }
+    },
+    "min_radius": 8,
+    "max_radius": 12,
+    "animals": [
+      "minecraft:horse",
+      "minecraft:sheep",
+      "minecraft:sheep",
+      "minecraft:cow"
+    ],
+    "min_animals": 3,
+    "max_animals": 6,
+    "wagon_chance": 0.5
+  }
+}

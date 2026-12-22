@@ -1,0 +1,17 @@
+# Pass 60: a Shin pasture (placed by hand) with its herd and a wagon by the gate.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -63304 220 8392
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -63304 220 8392
+wait 500
+/execute positioned -63304 100 8392 positioned over world_surface run place feature stormlight_archive:shin_pastures ~ ~ ~
+wait 80
+/execute positioned -63304 100 8392 positioned ~-24 ~ ~18 positioned over world_surface run tp @s ~ ~10 ~ -130 28
+wait 100
+shot kr_shin_pasture
+quit
