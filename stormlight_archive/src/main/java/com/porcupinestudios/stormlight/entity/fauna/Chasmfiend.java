@@ -747,14 +747,6 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
     // ---------------------------------------------------------------- goals
 
-    /**
-     * Once every {@code ticks} (even) for a goal. The game asks goals only on every other tick, which one by the entity's
-     * id: with {@code tickCount} alone, half of all creatures would never be asked on the right one.
-     */
-    private boolean goalBeat(int ticks) {
-        return (tickCount + getId()) % ticks == 0;
-    }
-
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new LifeGoal());
@@ -901,7 +893,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
         @Override
         public boolean canUse() {
-            if (life != Life.PROWL || toppled > 0 || !goalBeat(10)) {
+            if (life != Life.PROWL || toppled > 0 || tickCount % 10 != 0) {
                 return false;
             }
             List<ItemEntity> baits = level().getEntitiesOfClass(ItemEntity.class,
@@ -947,7 +939,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             getLookControl().setLookAt(food.x, food.y, food.z);
             if (jaws().distanceToSqr(food) > sq(3 * scaleK()) && eating == 0) {
                 seeking = food;
-                if (navigation.isDone() || goalBeat(20)) {
+                if (navigation.isDone() || tickCount % 20 == 0) {
                     navigation.moveTo(food.x, food.y, food.z, 1.0);
                 }
                 return;
@@ -988,7 +980,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
         @Override
         public boolean canUse() {
-            return life == Life.PROWL && getTarget() == null && goalBeat(20)
+            return life == Life.PROWL && getTarget() == null && tickCount % 20 == 0
                     && StormSense.storming(level(), getX(), getZ());
         }
 
@@ -1028,7 +1020,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 return true;
             }
             if (!grownUp() || grown < T.num("mature_ticks", 48000) || getTarget() != null || toppled > 0
-                    || !goalBeat(100)) {
+                    || tickCount % 100 != 0) {
                 return false;
             }
             if (!StormSense.coming(level(), getX(), getZ(), T.num("pupate_lead_ticks", 9000))
