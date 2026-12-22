@@ -28,17 +28,19 @@ public record CampaignPlan(boolean enabled, List<ResourceLocation> dimensions, i
      * @param spheres a list of ranks for each sphere
      * @param beamed squads that teleport in round the first sphere once it is open
      * @param vat soldiers the first sphere's clone vat is good for (0 = it brings none)
+     * @param rutans Rutans that come down after the first sphere to fight its crew, and anyone else
      * @param emitter whether the first sphere sets up a cordolaine emitter
      */
     public record Stage(String name, int delay, int report, List<List<ResourceLocation>> spheres,
-            List<List<ResourceLocation>> beamed, boolean emitter, int vat) {
+            List<List<ResourceLocation>> beamed, boolean emitter, int vat, int rutans) {
         static final Codec<Stage> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("name").forGetter(Stage::name), Codec.INT.fieldOf("delay").forGetter(Stage::delay),
                 Codec.INT.fieldOf("report").forGetter(Stage::report),
                 ResourceLocation.CODEC.listOf().listOf().fieldOf("spheres").forGetter(Stage::spheres),
                 ResourceLocation.CODEC.listOf().listOf().optionalFieldOf("beamed", List.of()).forGetter(Stage::beamed),
                 Codec.BOOL.optionalFieldOf("emitter", false).forGetter(Stage::emitter),
-                Codec.INT.optionalFieldOf("vat", 0).forGetter(Stage::vat)).apply(i, Stage::new));
+                Codec.INT.optionalFieldOf("vat", 0).forGetter(Stage::vat),
+                Codec.INT.optionalFieldOf("rutans", 0).forGetter(Stage::rutans)).apply(i, Stage::new));
     }
 
     public static final Codec<CampaignPlan> CODEC = RecordCodecBuilder.create(i -> i.group(

@@ -75,7 +75,8 @@
         ]
       ],
       "emitter": true,
-      "vat": 8
+      "vat": 8,
+      "rutans": 3
     },
     {
       "name": "general",
@@ -116,7 +117,8 @@
         ]
       ],
       "emitter": true,
-      "vat": 6
+      "vat": 6,
+      "rutans": 2
     }
   ]
 }

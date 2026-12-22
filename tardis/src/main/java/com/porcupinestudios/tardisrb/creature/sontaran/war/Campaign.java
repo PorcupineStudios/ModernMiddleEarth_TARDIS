@@ -1,6 +1,7 @@
 package com.porcupinestudios.tardisrb.creature.sontaran.war;
 
 import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.creature.rutan.Rutans;
 import com.porcupinestudios.tardisrb.creature.sontaran.Honour;
 import com.porcupinestudios.tardisrb.creature.sontaran.SontaranData;
 import java.util.List;
@@ -34,6 +35,9 @@ public final class Campaign extends SavedData {
     /** Ticks into the day when a night's scout is decided. */
     private static final int NIGHTFALL = 13500;
     private static final int NONE = -1;
+    /** How far from the sphere the Rutans of a stage come down. */
+    private static final int RUTANS_NEAR = 12;
+    private static final int RUTANS_FAR = 24;
 
     private int stage = NONE;
     private long landsAt;
@@ -139,6 +143,9 @@ public final class Campaign extends SavedData {
             sphere.enlist(now.report(), down == 0 ? now.beamed() : List.of(), down == 0 && now.emitter(),
                     down == 0 ? now.vat() : 0,
                     now.report() == 0 && down == 0);
+            if (down == 0 && now.rutans() > 0) {
+                Rutans.land(level, spot.get(), RUTANS_NEAR, RUTANS_FAR, now.rutans());
+            }
             down++;
         }
         if (down == 0) {

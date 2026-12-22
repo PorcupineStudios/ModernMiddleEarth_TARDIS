@@ -1,6 +1,7 @@
 package com.porcupinestudios.tardisrb.creature.sontaran;
 
 import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.creature.rutan.Rutans;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.BatonItem;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.BlasterBolt;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.BlasterItem;
@@ -163,7 +164,10 @@ public final class Sontarans {
     static {
         TABS.register("sontarans", () -> CreativeModeTab.builder().title(Component.translatable(
                 "itemGroup.tardis_rb.sontarans")).icon(() -> BLASTER.get().getDefaultInstance())
-                .displayItems((params, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get()))).build());
+                .displayItems((params, out) -> {
+                    ITEMS.getEntries().forEach(i -> out.accept(i.get()));
+                    out.accept(Rutans.EGG.get());
+                }).build());
     }
 
     private Sontarans() {}

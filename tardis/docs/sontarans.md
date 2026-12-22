@@ -31,12 +31,22 @@ A new rank needs `rank/`, a skin `textures/entity/sontaran/<look>.png` and the l
   in `sontaran/suit.json`, named `<vanilla part>_<slot>`; the item models are the same boxes. It drops from soldiers
   killed by players and lies in spheres; there is no recipe.
 
+## Rutans (`creature/rutan/`, data `tardis/rutan/settings.json`)
+- Natural shape only so far. It glows for `shock.charge` ticks, then `Discharge` leaps from the target to whoever is
+  near, less each time; water and metal armour (tag `rutan_metal_armour`) make it worse, and a block of the tag
+  `rutan_grounds` (lightning rods) near the target takes it all. Fire hurts it more, cold and falls don't, lightning heals.
+- The arc's points go to clients in one synced tag; `RutanRenderer` draws everything from the time, with no model file.
+- They come alone in thunderstorms (`arrival`) and after the first sphere of a campaign stage with `rutans`.
+- Attributes are set from the settings each time one enters a world, so changed numbers reach old ones.
+- **Shapeshifting** is to use the shared `api/disguise` once that is in main. Don't write another.
+
 ## Pitfalls
 - GameTests that care who is near use their own batch (`sontarans_vats`): neighbouring tests stand 12 blocks apart.
   Run them all with `-Dringbearer.gametest.only=sontarans.*` (the pattern must match the whole batch name).
 - `tools/sontaran.py` rewrites every `.ogg` with new bytes even when nothing changed; pass `--no-sounds` for art only.
+- A fight in the shared batch `sontarans` draws in the neighbouring tests' mobs: give it its own batch.
 - The client can't be told to stop drawing a jammed bow, so the emitter also puts it on a short cooldown.
 
 ## Not built
-Rutan Host, osmic projector. Sontaran colonists have the race file, but nothing brings one
+Rutan shapeshifting, osmic projector. Sontaran colonists have the race file, but nothing brings one
 to a colony yet, and they would wear ordinary skins.

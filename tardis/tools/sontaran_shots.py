@@ -53,6 +53,15 @@ SCENES = {
     "emitter": ([], 10, (5.5, 100.8, 5.6, 180, 20)),
     "falling": (CLEAR + ["execute positioned 0 101 0 run sontaran sphere"], 50, (0.5, 101.0, 14.0, 180, -40)),
     "vats": (CLEAR + ["kill @e[type=tardis_rb:sontaran_scout_sphere]"] + VATS, 40, (0.5, 101.3, 4.6, 180, 6)),
+    "rutan": (CLEAR + ["summon tardis_rb:rutan 0.5 101 0.5 {NoAI:1b,PersistenceRequired:1b}"], 60,
+              (0.5, 100.6, 3.2, 180, 12)),
+    "rutan_war": (CLEAR + ["execute positioned 5 101 0 run sontaran squad 4"]
+                  + [f"summon tardis_rb:rutan {x} 101 {z} {{PersistenceRequired:1b}}" for x, z in ((-3, 0), (-4, 3))],
+                  34, (0.5, 103.5, 9.5, 180, 22)),
+    # the datapack makes this one discharge without pause (quick_rutans), so the picture falls on an arc
+    "rutan_arc": (CLEAR + ["summon tardis_rb:rutan -2 101 0.5 {PersistenceRequired:1b}",
+                           one("trooper", 2.5, 0.5, 90), one("trooper", 4.5, 2, 90),
+                           "effect give @e[type=tardis_rb:sontaran] resistance infinite 4 true"], 60, (1.0, 101.4, 6.5, 180, 10)),
     # their armour on a person's body, front and back, beside the four pieces as items
     "suit": (CLEAR + ["summon armor_stand -0.7 101 0.5 {ShowArms:1b,NoBasePlate:1b,Rotation:[10f,0f]," + SUIT + "}",
                       "summon armor_stand 0.9 101 0.5 {ShowArms:1b,NoBasePlate:1b,Rotation:[200f,0f]," + SUIT + "}"]
@@ -65,6 +74,17 @@ SCENES = {
 }
 
 
+def quick_rutans(base):
+    src = os.path.join(room_shots.ROOT, "tardis/src/main/resources/data/tardis_rb/tardis/rutan/settings.json")
+    with open(src) as f:
+        settings = json.load(f)
+    settings["shock"].update(charge=6, cooldown=1)
+    out = os.path.join(base, "data", "tardis_rb", "tardis", "rutan")
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, "settings.json"), "w") as f:
+        json.dump(settings, f)
+
+
 def datapack(names):
     base = os.path.join(room_shots.SAVE, "datapacks", "shots")
     fn = os.path.join(base, "data", "shots", "function")
@@ -75,6 +95,8 @@ def datapack(names):
         f.write('{"pack":{"pack_format":48,"description":"sontaran shots"}}')
     with open(os.path.join(tags, "load.json"), "w") as f:
         json.dump({"values": ["shots:load"]}, f)
+    if "rutan_arc" in names:
+        quick_rutans(base)
     lines = {"load": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false",
                       "gamerule doMobLoot false", "gamerule sendCommandFeedback false", "time set 4000",
                       "weather clear 1000000", "schedule function shots:stage 160t"],

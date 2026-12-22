@@ -638,6 +638,22 @@ def vat_fluid():
     return Image.fromarray(img)
 
 
+def rutan_jelly():
+    """The Rutan's skin, 64x64 and tiling: pale green jelly, brighter in a net of veins (RutanRenderer tints it)."""
+    rng = np.random.default_rng(11)
+    yy, xx = np.mgrid[0:64, 0:64]
+    seeds = rng.uniform(0, 64, (26, 2))
+    d = np.stack([np.hypot((yy - a + 32) % 64 - 32, (xx - b + 32) % 64 - 32) for a, b in seeds])
+    d.sort(axis=0)
+    vein = np.clip(1 - (d[1] - d[0]) / 2.6, 0, 1)                       # where two cells meet
+    body = 0.5 + 0.22 * np.cos(d[0] / 5) + rng.uniform(-0.04, 0.04, (64, 64))
+    v = np.clip(body + 0.6 * vein, 0, 1)
+    img = np.zeros((64, 64, 4), np.uint8)
+    img[..., 0], img[..., 1], img[..., 2] = 40 + 190 * v ** 2, 95 + 160 * v, 40 + 130 * v ** 2
+    img[..., 3] = 150 + 105 * vein
+    return Image.fromarray(img)
+
+
 def paste_icon():
     """A squat jar of green paste, 16x16."""
     rng = np.random.default_rng(3)
@@ -938,6 +954,7 @@ def main():
               NS, "models", "item", "sontaran_clone_vat.json")
     save_png(vat_glass(), NS, "textures", "block", "sontaran_vat_glass.png")
     save_png(vat_fluid(), NS, "textures", "entity", "sontaran", "vat_fluid.png")
+    save_png(rutan_jelly(), NS, "textures", "entity", "rutan", "jelly.png")
     save_png(paste_icon(), NS, "textures", "item", "sontaran_clone_paste.png")
     save_json({"parent": "minecraft:item/generated", "textures": {"layer0": NS + ":item/sontaran_clone_paste"}},
               NS, "models", "item", "sontaran_clone_paste.json")

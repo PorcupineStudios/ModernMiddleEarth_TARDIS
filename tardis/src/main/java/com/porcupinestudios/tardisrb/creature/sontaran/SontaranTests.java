@@ -137,8 +137,9 @@ public final class SontaranTests {
         helper.succeed();
     }
 
-    /** A squad reports in as one, the commander leads, and it brings down a golem between them. */
-    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 900)
+    /** A squad reports in as one, the commander leads, and it brings down a golem between them. In a batch of its own:
+     * the golem goes for the neighbouring tests' soldiers otherwise. */
+    @GameTest(template = EMPTY, batch = "sontarans_squad", timeoutTicks = 900)
     public static void aSquadFightsTogether(GameTestHelper helper) {
         BlockPos a = new BlockPos(-12, 0, -12);
         BlockPos b = new BlockPos(12, 0, 12);

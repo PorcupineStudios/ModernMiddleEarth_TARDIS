@@ -36,5 +36,5 @@ duels, orders, clone vats) makes that one fact more interesting.
 3. **Built**: clone vats and loyal Sontarans.
 4. **Started**: a colonist race for Ring Realms. The race, subrace and relation files are in; how they come to live
    in a colony, their willingness by honour, and their heads wait for the shared colonist hook.
-5. Later: the Rutan Host (their enemy, shapeshifting), osmic projector (soldiers stealing people from other times,
+5. **Built**: the Rutans in their own shape. Later: their shapeshifting (on the shared disguises), osmic projector (soldiers stealing people from other times,
    on our time travel). **Built**: Sontaran armour for players.

@@ -1,0 +1,30 @@
+{
+  "health": 30,
+  "armour": 2,
+  "touch": 4,
+  "fire": 2.0,
+  "honour": 15,
+  "shock": {
+    "damage": 6,
+    "range": 11,
+    "charge": 24,
+    "cooldown": 70,
+    "jumps": 3,
+    "jump_range": 4.5,
+    "fade": 0.7,
+    "wet": 1.6,
+    "metal": 0.12,
+    "ground": 5
+  },
+  "arrival": {
+    "dimensions": [
+      "minecraft:overworld",
+      "lotr_port:middle_earth"
+    ],
+    "every": 1200,
+    "chance": 0.12,
+    "near": 24,
+    "far": 48,
+    "most": 2
+  }
+}
