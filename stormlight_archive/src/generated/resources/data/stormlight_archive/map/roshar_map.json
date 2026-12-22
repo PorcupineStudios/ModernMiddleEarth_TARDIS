@@ -247,6 +247,32 @@
             "weight": 12
           }
         ],
+        "stormlight_archive:natanatan": [
+          {
+            "biome": "stormlight_archive:natanatan",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:natanatan_ruin_country",
+            "weight": 14
+          },
+          {
+            "biome": "stormlight_archive:natanatan_stormbent_thickets",
+            "weight": 30
+          },
+          {
+            "biome": "stormlight_archive:natanatan_desolate_plains",
+            "weight": 20
+          },
+          {
+            "biome": "stormlight_archive:natanatan_prickletac_scrub",
+            "weight": 18
+          },
+          {
+            "biome": "stormlight_archive:natanatan_hunting_grounds",
+            "weight": 20
+          }
+        ],
         "stormlight_archive:frostlands": [
           {
             "biome": "stormlight_archive:frostlands",
@@ -323,28 +349,6 @@
           {
             "biome": "stormlight_archive:unclaimed_hills_rockbud_slopes",
             "weight": 25
-          }
-        ],
-        "stormlight_archive:natanatan": [
-          {
-            "biome": "stormlight_archive:natanatan",
-            "weight": 50
-          },
-          {
-            "biome": "stormlight_archive:natanatan_stormbent_thickets",
-            "weight": 30
-          },
-          {
-            "biome": "stormlight_archive:natanatan_desolate_plains",
-            "weight": 20
-          },
-          {
-            "biome": "stormlight_archive:natanatan_prickletac_scrub",
-            "weight": 18
-          },
-          {
-            "biome": "stormlight_archive:natanatan_hunting_grounds",
-            "weight": 20
           }
         ],
         "stormlight_archive:shinovar": [

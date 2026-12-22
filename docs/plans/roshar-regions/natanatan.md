@@ -83,3 +83,6 @@ Portrait at (16912, 7008), added to devscripts/biome_portraits_7.txt:
   of the ground), no stormbent stands, undergrowth or creepers; lone stormbents, ruins and greatshells kept.
   Portrait: regions/kr_biome_natanatan_prickletac_scrub_s.jpg.
 - The other three sub-biomes' portraits had moved out of their biomes; all moved back and re-shot.
+
+## Ruin country (pass 188, fifth Natanatan sub-biome)
+Canon: the fallen Granite Kingdom's land is mostly uninhabited and overgrown (TWoK 36). Ours: a stretch where its old towns crowd together. Granite ruins about every 9 chunks (natan_ruins_often, against 45 in the parent), dense stormbent stands and prickletac dropped, lone stormbents kept, mossy cobblestone patches. Weight 14. Portrait: /mnt/project-files/stormlight/biomes/natanatan_ruin_country.jpg (spot checked in-game); Natanatan sibling portraits re-centred.

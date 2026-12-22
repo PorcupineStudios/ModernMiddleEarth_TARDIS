@@ -103,6 +103,11 @@ VARIANTS = {
     "alethkar_stormward_wilds": {"parent": "alethkar", "weight": 12, "ground": ("stone", 0.7, 0.1, None), "tint": (-4, -6, 2),
                                  "swap": {"lavis_farms": None, "alethi_towns": None, "vivim_thickets": None, "markel_trees": None,
                                           "shalebark_sparse": "shalebark_downs", "rockbuds_sparse": "rockbuds_glade"}},
+    # pass 188: Natanatan's ruin country (canon: the fallen Granite Kingdom's land is mostly uninhabited and overgrown,
+    # TWoK 36; where its old towns crowd is ours): the old ruins five times as often among lone stormbent trees,
+    # no dense stands
+    "natanatan_ruin_country": {"parent": "natanatan", "weight": 14, "tint": (4, 0, -6),
+                               "swap": {"natan_ruins": "natan_ruins_often", "stormbent_forest": None, "prickletac_tuff": None}},
     # pass 187: the Frostlands' lait country (canon: a lait is a sheltered pocket where plants and people can thrive out of
     # the storms, and the Frostlands hold a few, Defiance's among them, RoW; a stretch where they cluster is ours): lait
     # hollows several times as often, less snow and rime between them
@@ -750,6 +755,7 @@ VARIANT_PATCH = {
     "unclaimed_hills_windswept_tops": ("smooth_basalt", 0.15),
     "jah_keved_estate_country": ("polished_andesite", 0.1),
     "frostlands_lait_country": (f"{NS}:rock_moss", 0.2),
+    "natanatan_ruin_country": ("mossy_cobblestone", 0.15),
     "urithiru_rimeknot_fells": ("tuff", 0.25),
     "uncharted_vine_isles": (f"{NS}:rock_moss", 0.3),
 }
@@ -2928,6 +2934,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "natan_ruins_often": retuned("natan_ruins_often", "natan_ruins", chance=9),
     "lait_hollows_often": retuned("lait_hollows_often", "lait_hollows", chance=4),
     "veden_estates_often": retuned("veden_estates_often", "veden_estates", chance=24),
     "shin_watch_posts_border": placed("shin_watch_posts_border", "shin_watch_posts", rare_surface(16)[:-1] + [{"type": "minecraft:biome"}, SHIN_SIDE]),

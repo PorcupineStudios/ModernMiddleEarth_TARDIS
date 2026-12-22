@@ -4,29 +4,29 @@ hud off
 /execute in stormlight_archive:roshar run tp @s -77516 220 2240
 /gamemode spectator
 /gamerule doDaylightCycle false
-/tp @s -2976 220 20540
+/tp @s 16947 220 6732
 wait 520
-/execute positioned -2976 100 20540 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 16947 100 6732 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_frostlands_crustspine_brakes
-/tp @s -739 220 18404
+shot kr_biome_natanatan
+/tp @s 17861 220 8402
 wait 520
-/execute positioned -739 100 18404 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 17861 100 8402 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_frostlands_rime_flats
-/tp @s -2258 220 20522
+shot kr_biome_natanatan_stormbent_thickets
+/tp @s 17662 220 6008
 wait 520
-/execute positioned -2258 100 20522 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 17662 100 6008 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_frostlands_ice_pans
-/tp @s -3897 220 20608
+shot kr_biome_natanatan_desolate_plains
+/tp @s 17947 220 6482
 wait 520
-/execute positioned -3897 100 20608 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 17947 100 6482 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_frostlands_frostleaf_drifts
-/tp @s -500 220 25250
+shot kr_biome_natanatan_prickletac_scrub
+/tp @s 18550 220 6500
 wait 520
-/execute positioned -500 100 25250 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 18550 100 6500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_frostlands_lait_country
+shot kr_biome_natanatan_ruin_country
 quit
