@@ -23,6 +23,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class SprenCompanions {
     private static final String KEY = "stormlight_archive:spren";
     private static final int EVERY = 10;
+    /** Not kept: one killed (/kill, the void) comes back whole, not to die again each time. */
+    private static final String[] WOUNDS = {"Health", "DeathTime", "HurtTime", "HurtByTimestamp", "Fire", "Air", "FallDistance"};
     private static final Map<UUID, RadiantSpren> LIVE = new HashMap<>(); // server thread
 
     private SprenCompanions() {
@@ -71,6 +73,9 @@ public final class SprenCompanions {
         record.putString("id", EntityType.getKey(spren.getType()).toString());
         record.remove("Pos");
         record.remove("Motion");
+        for (String wound : WOUNDS) {
+            record.remove(wound);
+        }
         put(player, spren.getUUID(), record);
         LIVE.put(spren.getUUID(), spren);
     }

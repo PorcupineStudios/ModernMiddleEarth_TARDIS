@@ -141,6 +141,28 @@ public final class SprenTests {
         helper.succeed();
     }
 
+    /** Killed by a command or the void, and changed while it dies (a bond made just then): it is back, alive. */
+    @GameTest(template = "empty")
+    public static void aKilledCompanionComesBackWhole(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var at = helper.absolutePos(new BlockPos(4, 2, 4)).getBottomCenter();
+        player.moveTo(at.x, at.y, at.z);
+        RadiantSpren spren = helper.spawn(RadiantSprens.type(SprenKind.HONORSPREN), new BlockPos(5, 2, 4));
+        spren.setCompanion(player);
+        spren.kill();
+        helper.assertTrue(spren.isDeadOrDying(), "not killed");
+        spren.setPrivateToCompanion(true);
+        spren.discard();
+        SprenCompanions.tick(player);
+        var back = SprenCompanions.of(player);
+        helper.assertTrue(back.size() == 1 && back.get(0).getHealth() == back.get(0).getMaxHealth()
+                && back.get(0).getUUID().equals(spren.getUUID()), "came back as " + back);
+        back.get(0).setCompanion(null);
+        back.get(0).discard();
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void aDeadeyeKeepsToShadesmar(GameTestHelper helper) {
         floor(helper);
