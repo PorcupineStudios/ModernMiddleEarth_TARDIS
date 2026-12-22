@@ -420,6 +420,11 @@ VARIANTS = {
     "thaylen_moss_downs": {"parent": "thaylen_highlands", "weight": 20, "tint": (4, 10, 2),
                            "swap": {"mastwood_groves": None, "fingermoss": "fingermoss_thick", "frillbloom": "frillbloom_thick"}},
     # the Hexi ripples (our guess): open ripple country with no trees
+    # pass 123: Hexi's scoured slopes (canon: the mountainsides near Hexi are bare and scoured, Oathbringer 114): bare rock
+    # stripped by the storms, no ripples, grass, trees or lichen, gravel and loose boulders
+    "hexi_scoured_slopes": {"parent": "hexi_highlands", "weight": 16, "tint": (-4, -6, 2),
+                            "swap": {"hexi_ripples": None, "hexi_trees": None, "stormlichen": None, "leetails": None, "nomad_camps": None},
+                            "add": ["hexi_scour_boulders"]},
     "hexi_open_ripples": {"parent": "hexi_highlands", "weight": 25, "tint": (10, 6, 0), "swap": {"hexi_trees": None, "hexi_ripples": "hexi_ripples_open"}},
 }
 VARIANT_PARENT = {v: d["parent"] for v, d in VARIANTS.items()}
@@ -519,6 +524,7 @@ VARIANT_PATCH = {
     "unclaimed_granite_ruins": ("granite", 0.25),
     "northern_herb_hollows": ("rooted_dirt", 0.25),
     "uncharted_rock_pools": ("smooth_basalt", 0.25),
+    "hexi_scoured_slopes": ("gravel", 0.3),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2614,6 +2620,9 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "hexi_scour_boulders": feature("hexi_scour_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:andesite")}},
+        [{"type": "minecraft:count", "count": 1}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+         {"type": "minecraft:biome"}]),
     "barnaclebuds_thick": retuned("barnaclebuds_thick", "barnaclebuds", count=12),
     "uncharted_tide_pools": retuned("uncharted_tide_pools", "iri_ponds", chance=1),
     "knobweed_lee_thick": retuned("knobweed_lee_thick", "knobweed_lee", count=12),

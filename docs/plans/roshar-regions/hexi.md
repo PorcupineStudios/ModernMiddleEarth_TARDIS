@@ -54,3 +54,9 @@ the same depth. It suggested Marat's burrowing grain as a signature plant, which
 - Pass 45 (claude/roshar-pass45-marat-lanes): the Marat cities' lanes jog. A new config `stagger` slides each row of
   house cells along by its own amount (up to 4 in Rossen Dar, 6 in Jabom, 8 in Ja Dran), so lanes meet in T-junctions
   instead of crossing the town in straight lines. The two avenues stay straight. Shot kr_ja_dran_c.jpg.
+
+## Sub-biome: Hexi scoured slopes (pass 123, 2026-12-22)
+- Canon: the mountainsides near Hexi are bare and scoured (Oathbringer 114).
+- `hexi_scoured_slopes` (weight 16): no ripples, trees, lichen, leetails or nomad camps; one loose andesite boulder a
+  chunk (`hexi_scour_boulders`), gravel over 30% of the ground. Portrait: regions/kr_biome_hexi_scoured_slopes_s.jpg.
+  Adding it moved the grove hollows' and open ripples' portraits out of their biomes; both were moved back and re-shot.

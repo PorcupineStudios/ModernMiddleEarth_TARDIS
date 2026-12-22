@@ -178,4 +178,9 @@ wait 520
 /tp @s -170000 118 -41120 35 18
 wait 120
 shot kr_biome_uncharted_rock_pools
+/tp @s -22000 220 22500
+wait 520
+/execute positioned -22000 100 22500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_hexi_scoured_slopes
 quit

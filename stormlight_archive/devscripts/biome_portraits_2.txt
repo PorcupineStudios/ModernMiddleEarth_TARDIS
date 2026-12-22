@@ -13,9 +13,9 @@ wait 520
 /execute positioned -13192 100 -4380 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_herdaz_lavis_terraces
-/tp @s -37196 220 18368
+/tp @s -36946 220 18368
 wait 520
-/execute positioned -37196 100 18368 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -36946 100 18368 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_hexi_grove_hollows
 /tp @s -25292 220 14912
@@ -23,9 +23,9 @@ wait 520
 /execute positioned -25292 100 14912 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_hexi_highlands
-/tp @s -35716 220 18662
+/tp @s -36966 220 18662
 wait 520
-/execute positioned -35716 100 18662 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -36966 100 18662 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_hexi_open_ripples
 /tp @s -15989 220 1496
