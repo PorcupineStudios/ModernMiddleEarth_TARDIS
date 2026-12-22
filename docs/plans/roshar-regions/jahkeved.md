@@ -105,3 +105,6 @@ emberblooms. Portrait at (-25584, 11616), added to devscripts/biome_portraits_7.
   stone in every chunk (`veden_quarry_stone_thick`), no jella, markels, snarlbrush or lavis farms; calcite over 20%.
   Portrait: regions/kr_biome_jah_keved_quarry_hills_s.jpg.
 - All four other Jah Keved portraits (the parent's included) had moved out of their biomes; all moved and re-shot.
+
+## Shellcoil (pass 169, ours)
+A storm-proof plant for the jella woods: one olive frond arched over the wood floor from a short dark stalk, its tip still half curled; before a storm it rolls up from the tip into a hard spiral like a snail's shell. Patches of 40 tries, three a chunk. Block stormlight_archive:shellcoil (RockPlantBlock), drawn texture, GameTest shellcoilsUncurlInTheJellaWoods. Shots: /mnt/project-files/stormlight/regions/kr_shellcoil_close_b.jpg, kr_shellcoil_field_b.jpg (the fronds sit low under the tall growth there)

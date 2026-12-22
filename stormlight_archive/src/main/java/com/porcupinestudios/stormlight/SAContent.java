@@ -366,6 +366,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> RIMEBULB = BLOCKS.registerBlock("rimebulb", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Shellcoil (ours; docs/plans/roshar-regions/jahkeved.md): a single olive frond uncurled over the floor of Jah Keved's
+     *  jella woods; before a storm it rolls up from the tip into a hard spiral like a snail's shell. */
+    public static final DeferredBlock<RockPlantBlock> SHELLCOIL = BLOCKS.registerBlock("shellcoil", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -697,6 +702,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(CRESTWORT);
         ITEMS.registerSimpleBlockItem(KNUCKLEWORT);
         ITEMS.registerSimpleBlockItem(RIMEBULB);
+        ITEMS.registerSimpleBlockItem(SHELLCOIL);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

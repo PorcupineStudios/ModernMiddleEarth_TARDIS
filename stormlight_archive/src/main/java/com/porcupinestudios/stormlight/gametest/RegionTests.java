@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Shellcoil: fronds grow on the jella-wood andesite. */
+    @GameTest(template = "empty", batch = "regions_shellcoil", timeoutTicks = 60)
+    public static void shellcoilsUncurlInTheJellaWoods(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.ANDESITE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "shellcoils", ground.offset(0, 1, -3 + 2 * i), 9700 + i);
+        }
+        Block coil = SAContent.SHELLCOIL.get();
+        int coils = count(level, ground.above(), 9, p -> level.getBlockState(p).is(coil));
+        // clear every frond the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(coil)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(coils >= 5, "shellcoil in the jella woods (" + coils + ")"));
+    }
+
     /** Rimebulb: bulbs grow on Aimia's packed ice. */
     @GameTest(template = "empty", batch = "regions_rimebulb", timeoutTicks = 60)
     public static void rimebulbsSitOnTheScour(GameTestHelper helper) {
