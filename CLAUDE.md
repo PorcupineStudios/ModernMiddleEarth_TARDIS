@@ -39,6 +39,8 @@ session couldn't open them; the index says how to bring them in):
   `ringbearer/ages`; no mod ships an age yet). How: `api/docs/ages.md`.
 - **variant**: mob variants, a version of every mob (Cyber first): a mark on any living entity that changes its
   look (skin painted at runtime from its own model and texture), name and behaviour. How: `api/docs/mob-variants.md`.
+- **disguise**: any living thing, players included, looking, sounding and being hunted like another creature (the
+  Teselecta, Zygons); change styles, seers. How: `api/docs/disguises.md`.
 - **rig** and **navigation**: big creatures for every mod. Rigs (`rig/RigDriver`, `RigHost`, `client/rig/RigRenderer`,
   data `<ns>/rig/*.json`): procedural bodies with IK legs on the real ground, springy chains, keyframed actions, part
   hitboxes, hiding as blocks, sitting (`api/docs/rigs.md`). Navigation (`navigation/LargeNavigation`, data

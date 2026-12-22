@@ -16,6 +16,7 @@ referenced from common code.
 | `map` | The map key's network side (the ink map is coming: open PR "ink map, first slice") | root `CLAUDE.md` |
 | `rig`, `navigation` | Big creatures: rigs and large navigation | `rigs.md`, `large-navigation.md` |
 | `variant` | Mob variants and runtime skins | `mob-variants.md` |
+| `disguise` | Any living thing looking, sounding and hunted like another; how the change is drawn | `disguises.md` |
 | `condition` | One registry of condition types (unlocks, quests, story, research) | root `CLAUDE.md` |
 | `provider` | Things a mod answers for the others (wind, temperature, seasons, roads, maps, planets, crash sites, ...) | root `CLAUDE.md` |
 | `data` | Loaders: `CodecJsonLoader` (a folder of entries by codec), `MergedJsonLoader` (one settings file every mod adds to) | below |

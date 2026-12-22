@@ -1,0 +1,14 @@
+{
+  "max_bytes": 8192,
+  "perception_ticks": 20,
+  "perception_range": 16.0,
+  "witness_range": 6.0,
+  "strip": [
+    "Pos", "Motion", "Rotation", "UUID", "Passengers", "id", "Air", "Fire", "FallDistance", "OnGround", "PortalCooldown",
+    "Brain", "Inventory", "EnderItems", "Items", "Offers", "Gossips", "Xp", "FoodLevel", "LastRestock", "LastGossipDecay",
+    "RestocksToday", "attributes", "active_effects", "Health", "HurtTime", "HurtByTimestamp", "DeathTime",
+    "AbsorptionAmount", "leash", "Tags", "ArmorDropChances", "HandDropChances", "DeathLootTable", "DeathLootTableSeed",
+    "PersistenceRequired", "Owner", "Trusted", "AngryAt", "AngerTime", "LoveCause", "NeoForgeData", "recipeBook",
+    "warden_spawn_tracker", "SleepingX", "SleepingY", "SleepingZ", "RaidId", "HomePosX", "HomePosY", "HomePosZ"
+  ]
+}

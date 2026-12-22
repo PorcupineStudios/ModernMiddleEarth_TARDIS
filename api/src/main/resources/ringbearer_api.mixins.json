@@ -11,7 +11,13 @@
     "PlayerRespawnMixin",
     "NetherReturnMixin",
     "EntityVariantNameMixin",
-    "GameTestPartsMixin"
+    "GameTestPartsMixin",
+    "EntityDisguiseMixin",
+    "LivingVoiceInvoker",
+    "LivingVoiceMixin",
+    "MobVoiceMixin",
+    "NearestTargetGoalAccessor",
+    "TargetGoalInvoker"
   ],
   "client": [
     "SkyLayersMixin"
@@ -22,6 +28,7 @@
   "client": [
     "client.LivingEntityRendererVariantMixin",
     "client.RenderLayerVariantMixin",
-    "client.HumanoidArmorLayerVariantMixin"
+    "client.HumanoidArmorLayerVariantMixin",
+    "client.EntityRenderDispatcherDisguiseMixin"
   ]
 }
