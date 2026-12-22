@@ -34,6 +34,9 @@ wait 5
 /execute in stormlight_archive:shadesmar run tp @s 0 140 1.9 0 2
 wait 120
 shot spren_shadesmar_3
+/execute in stormlight_archive:shadesmar run tp @s 1.5 140 3.1 0 5
+wait 40
+shot spren_shadesmar_mist
 /kill @e[type=#stormlight_archive:radiant_spren]
 wait 5
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:inkspren 2.25 140 5 {NoAI:1b,Rotation:[180f,0f],Look:0}

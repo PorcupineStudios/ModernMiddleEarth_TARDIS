@@ -102,6 +102,7 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
                 int fogLight = lit(light, 13);
                 float drift = dead ? 0 : age * 0.006f;
                 for (int i = 0; i < 3; i++) { // skins of fog, drifting apart, the outer ones thin wisps
+                    inner.showTrunk(i == 0); // the wisps go round what is bare, not over its clothes
                     pose.pushPose();
                     float grow = 0.985f + i * 0.1f;
                     pose.scale(grow, 0.995f + i * 0.012f, grow);

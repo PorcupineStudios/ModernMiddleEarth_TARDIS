@@ -90,6 +90,11 @@ public class SprenModel extends EntityModel<RadiantSpren> {
         root.render(pose, buffer, light, overlay, color);
     }
 
+    /** Whether the trunk is drawn, or only the head and limbs. */
+    void showTrunk(boolean show) {
+        root.getChild("body").visible = show;
+    }
+
     /** Moves to where the head turns, for what is drawn in its place. */
     void toHead(PoseStack pose) {
         head.translateAndRotate(pose);
