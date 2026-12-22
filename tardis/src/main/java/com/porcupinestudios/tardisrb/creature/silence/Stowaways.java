@@ -179,6 +179,18 @@ public final class Stowaways {
         return false;
     }
 
+    /** Shows {@code n} to a player aboard, putting them there first if need be. Gives how many found a place. */
+    static int come(ServerPlayer p, TardisRecord tardis, int n) {
+        int out = 0;
+        for (int i = 0; i < n; i++) {
+            if (allOut(p.serverLevel(), tardis)) {
+                set(tardis, count(tardis) + 1);
+            }
+            out += show(p, tardis) ? 1 : 0;
+        }
+        return out;
+    }
+
     static void tick(MinecraftServer server) {
         if (server.getTickCount() % 100 != 0) {
             return;

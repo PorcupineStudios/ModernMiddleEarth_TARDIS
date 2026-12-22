@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * the last one a pack adds). Reloads with {@code /reload}; anything left out keeps its default.
  */
 public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, Stalk stalk, Haunt haunt, Nest nest,
-        Gear gear, Aboard aboard) {
+        Gear gear, Aboard aboard, Order order, Leader confessor) {
     /**
      * Seeing and forgetting.
      *
@@ -274,8 +274,96 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
                         .forGetter(Aboard::nestChance)).apply(i, Aboard::new));
     }
 
+    /**
+     * The people who serve the Silence.
+     *
+     * @param attention attention from which a squad may come
+     * @param chance chance per check that one does, for a player with evidence
+     * @param squad how many come
+     * @param marks tally marks that count as evidence by themselves (a recording always does)
+     * @param minDistance nearest they arrive
+     * @param maxDistance furthest they arrive
+     * @param guards how many guard a nest
+     * @param guardRange blocks from the core inside which guards go for anyone
+     * @param range blocks they fire from
+     * @param aimTicks the warning before a shot
+     * @param cooldown ticks between two shots, a player's too
+     * @param damage of a shot
+     * @param burnHealth share of health below which a Silent near burns out an agent's drive
+     * @param searchHealth share of a player's health at which they search instead of shoot
+     * @param driveChance chance that a killed agent's drive is worth keeping
+     */
+    public record Order(float attention, double chance, int squad, int marks, double minDistance,
+            double maxDistance, int guards, double guardRange, double range, int aimTicks, int cooldown,
+            float damage, float burnHealth, float searchHealth, float driveChance) {
+        static final Order DEFAULT = new Order(30, 0.2, 3, 10, 18, 34, 2, 14, 14, 22, 26, 3, 0.4F, 0.35F, 0.35F);
+        static final Codec<Order> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.floatRange(0, 100).optionalFieldOf("attention", DEFAULT.attention)
+                        .forGetter(Order::attention),
+                Codec.doubleRange(0, 1).optionalFieldOf("chance", DEFAULT.chance)
+                        .forGetter(Order::chance),
+                Codec.intRange(1, 16).optionalFieldOf("squad", DEFAULT.squad)
+                        .forGetter(Order::squad),
+                Codec.intRange(0, 1000).optionalFieldOf("marks", DEFAULT.marks)
+                        .forGetter(Order::marks),
+                Codec.doubleRange(1, 128).optionalFieldOf("min_distance", DEFAULT.minDistance)
+                        .forGetter(Order::minDistance),
+                Codec.doubleRange(1, 128).optionalFieldOf("max_distance", DEFAULT.maxDistance)
+                        .forGetter(Order::maxDistance),
+                Codec.intRange(0, 32).optionalFieldOf("guards", DEFAULT.guards)
+                        .forGetter(Order::guards),
+                Codec.doubleRange(1, 64).optionalFieldOf("guard_range", DEFAULT.guardRange)
+                        .forGetter(Order::guardRange),
+                Codec.doubleRange(1, 64).optionalFieldOf("range", DEFAULT.range)
+                        .forGetter(Order::range),
+                Codec.intRange(1, 1200).optionalFieldOf("aim_ticks", DEFAULT.aimTicks)
+                        .forGetter(Order::aimTicks),
+                Codec.intRange(0, 12000).optionalFieldOf("cooldown", DEFAULT.cooldown)
+                        .forGetter(Order::cooldown),
+                Codec.floatRange(0, 1000).optionalFieldOf("damage", DEFAULT.damage)
+                        .forGetter(Order::damage),
+                Codec.floatRange(0, 1).optionalFieldOf("burn_health", DEFAULT.burnHealth)
+                        .forGetter(Order::burnHealth),
+                Codec.floatRange(0, 1).optionalFieldOf("search_health", DEFAULT.searchHealth)
+                        .forGetter(Order::searchHealth),
+                Codec.floatRange(0, 1).optionalFieldOf("drive_chance", DEFAULT.driveChance)
+                        .forGetter(Order::driveChance)).apply(i, Order::new));
+    }
+
+    /**
+     * The Confessor.
+     *
+     * @param callRange blocks from a filter core inside which a broadcast calls it
+     * @param stepTicks ticks unseen until it steps up behind its target
+     * @param stepCooldown ticks between two such steps
+     * @param calls how many Silents it wants beside it when it calls
+     * @param commandRange blocks its command reaches
+     * @param commandTicks how long it speaks: look away before it is done
+     * @param commandCooldown ticks between two commands
+     */
+    public record Leader(double callRange, int stepTicks, int stepCooldown, int calls, double commandRange,
+            int commandTicks, int commandCooldown) {
+        static final Leader DEFAULT = new Leader(24, 30, 80, 3, 24, 40, 240);
+        static final Codec<Leader> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(1, 128).optionalFieldOf("call_range", DEFAULT.callRange)
+                        .forGetter(Leader::callRange),
+                Codec.intRange(1, 12000).optionalFieldOf("step_ticks", DEFAULT.stepTicks)
+                        .forGetter(Leader::stepTicks),
+                Codec.intRange(0, 12000).optionalFieldOf("step_cooldown", DEFAULT.stepCooldown)
+                        .forGetter(Leader::stepCooldown),
+                Codec.intRange(0, 16).optionalFieldOf("calls", DEFAULT.calls)
+                        .forGetter(Leader::calls),
+                Codec.doubleRange(1, 64).optionalFieldOf("command_range", DEFAULT.commandRange)
+                        .forGetter(Leader::commandRange),
+                Codec.intRange(1, 1200).optionalFieldOf("command_ticks", DEFAULT.commandTicks)
+                        .forGetter(Leader::commandTicks),
+                Codec.intRange(0, 72000).optionalFieldOf("command_cooldown", DEFAULT.commandCooldown)
+                        .forGetter(Leader::commandCooldown)).apply(i, Leader::new));
+    }
+
     public static final SilenceTuning DEFAULT = new SilenceTuning(Sight.DEFAULT, Whisper.DEFAULT, Discharge.DEFAULT,
-            Stalk.DEFAULT, Haunt.DEFAULT, Nest.DEFAULT, Gear.DEFAULT, Aboard.DEFAULT);
+            Stalk.DEFAULT, Haunt.DEFAULT, Nest.DEFAULT, Gear.DEFAULT, Aboard.DEFAULT, Order.DEFAULT,
+            Leader.DEFAULT);
 
     public static final Codec<SilenceTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sight.CODEC.optionalFieldOf("sight", Sight.DEFAULT).forGetter(SilenceTuning::sight),
@@ -285,7 +373,9 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
             Haunt.CODEC.optionalFieldOf("haunt", Haunt.DEFAULT).forGetter(SilenceTuning::haunt),
             Nest.CODEC.optionalFieldOf("nest", Nest.DEFAULT).forGetter(SilenceTuning::nest),
             Gear.CODEC.optionalFieldOf("gear", Gear.DEFAULT).forGetter(SilenceTuning::gear),
-            Aboard.CODEC.optionalFieldOf("aboard", Aboard.DEFAULT).forGetter(SilenceTuning::aboard))
+            Aboard.CODEC.optionalFieldOf("aboard", Aboard.DEFAULT).forGetter(SilenceTuning::aboard),
+            Order.CODEC.optionalFieldOf("order", Order.DEFAULT).forGetter(SilenceTuning::order),
+            Leader.CODEC.optionalFieldOf("confessor", Leader.DEFAULT).forGetter(SilenceTuning::confessor))
             .apply(i, SilenceTuning::new));
 
     private static final CodecJsonLoader<SilenceTuning> LOADER = new CodecJsonLoader<>("tardis/silence", CODEC);

@@ -269,7 +269,8 @@ final class SilentGoals {
         }
 
         private boolean free() {
-            return mob.getTarget() == null && !mob.observed() && mob.nest() == null && mob.tardis() == null;
+            return mob.getTarget() == null && !mob.observed() && mob.nest() == null && mob.tardis() == null
+                    && mob.roams();
         }
 
         @Override

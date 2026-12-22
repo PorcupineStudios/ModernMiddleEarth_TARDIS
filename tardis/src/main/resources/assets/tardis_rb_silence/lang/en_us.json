@@ -83,5 +83,19 @@
   "silence.tardis_rb.astray": "This isn't where you set the controls for. Is it?",
   "block.tardis_rb.tally_wall": "Tally Marks",
   "commands.tardis_rb.silence.aboard": "%s Silents hide aboard %s",
-  "commands.tardis_rb.silence.no_tardis": "%s is in no TARDIS and owns none"
+  "commands.tardis_rb.silence.no_tardis": "%s is in no TARDIS and owns none",
+  "entity.tardis_rb.confessor": "The Confessor",
+  "entity.tardis_rb.order_agent": "Order Agent",
+  "item.tardis_rb.confessor_spawn_egg": "Confessor Spawn Egg",
+  "item.tardis_rb.order_agent_spawn_egg": "Order Agent Spawn Egg",
+  "item.tardis_rb.confessor_drive": "The Confessor's Eye Drive",
+  "item.tardis_rb.confessor_drive.tip": "Remembers for you. They will take you for one of their own.",
+  "item.tardis_rb.order_sidearm": "Order Sidearm",
+  "item.tardis_rb.order_sidearm.tip": "Hurts little, slows a lot. Copper mends it.",
+  "silence.tardis_rb.searched": "You wake on your knees. Your pockets have been gone through.",
+  "silence.tardis_rb.command": "Put it down. Be still.",
+  "subtitles.tardis_rb_silence.sidearm": "Sidearm discharges",
+  "commands.tardis_rb.silence.agents": "%s agents of the Order came for %s",
+  "commands.tardis_rb.silence.confessor": "The Confessor came for %s",
+  "commands.tardis_rb.silence.no_room": "There is no room near %s that nobody is looking at"
 }

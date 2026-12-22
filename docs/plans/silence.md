@@ -1,6 +1,6 @@
 # The Silence (2026-12-22)
 
-The memory-proof Silents: creatures you forget the moment you look away. Slices 1 and 2 (all of "What is built") are in
+The memory-proof Silents: creatures you forget the moment you look away. Slices 1 to 3 (all of "What is built") are in
 `tardis/`, package `creature/silence`. Everything is ours: code, model, textures and sounds.
 
 ## The idea in one line
@@ -16,6 +16,7 @@ you leaves the screen when it leaves your sight, and only evidence you prepared 
 4. **The nest.** Break its perception filter core and the haunting round it ends.
 5. **The broadcast.** Record a wounded one's own words, play them on a transmitter, and everyone in reach kills them on
    sight.
+6. **Their leader.** Put that transmitter on the air *inside* a nest, and the Confessor comes to stop it.
 
 ## What is built
 | System | Rules | Code |
@@ -37,7 +38,10 @@ you leaves the screen when it leaves your sight, and only evidence you prepared 
 | Life signs | The monitor's ship side counts everyone aboard, stowaways too, and says nothing about it | `Stowaways.lifeSigns` |
 | Clearing them out | Kill the ones that show themselves, or put a transmitter on the air aboard: every one comes out of hiding, one each 5 s | `Stowaways.tick` |
 | Tally wall | A tally marker draws on walls too, up to 20 a block. Doesn't wash off. Whoever carries a marker adds one to the nearest (5 blocks) at each encounter. Comparators read it, observers see each new mark: an alarm for something nobody remembers | `block/TallyWallBlock` |
-| `/silence` | `status`, `attention`, `haunt`, `aboard`, `tally`, `suggest`, `free`; skips every requirement | `SilenceCommand` |
+| The Order | People who serve them, remembering by their own eye drives. Two guard each nest. With enough attention, a squad of three comes for whoever carries a recording or ten tally marks. They take aim, then fire a weak bolt that slows; at 35% health you are searched instead of killed: recordings wiped, arms washed, and they leave. An agent badly hurt near a Silent has its drive burnt out from afar, so good drives come from agents fought alone. A broadcast turns them on their masters | `OrderAgent`, `Order`, `item/SidearmItem` |
+| The Confessor | 180 health, once per nest, called by a broadcast within 24 blocks of the core. Its boss bar is only there while you look at it. Unseen for 1.5 s, it steps up behind you. Watched, it speaks for 2 s, and whoever still looks at the end drops what they hold and can hardly move (an eye drive protects). At two thirds and one third health it calls others | `Confessor` |
+| The Confessor's eye drive | Its drop: never wears, no lightning finds it, and Silents don't mind you wearing it | `EyeDriveItem.unnoticed` |
+| `/silence` | `status`, `attention`, `haunt`, `agents`, `confessor`, `aboard`, `tally`, `suggest`, `free`; skips every requirement | `SilenceCommand` |
 
 Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reload` applies them).
 
@@ -62,12 +66,13 @@ Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reloa
 - **Stowaways are a number on the TARDIS record**, not hidden entities: one is made when it shows itself.
 - **The nest's hatch needs open, fairly level ground** (`max_slope` in the structure file, at or above sea level): the
   first one found in a real world had opened at the bottom of a sinkhole.
+- **The Order robs, it doesn't kill**: the threat to a player who has learnt something is losing what they know.
 - They never go for the player's things: a dropped item lies at your feet, lights drawn dark come back.
 
 ## Next
 - Aboard: stowaways that turn knobs on the console while nobody looks, a hiding place to find in service ducts.
 - Ring Realms: colonists who forget too, tally marks on walls, a colony quietly governed (policies nobody voted for).
 - Their own time ship: the nest's rotor as salvage for the repair tree.
-- The Order: human agents with eye drives who serve them; a Silent leader as a boss.
+- The Order inside towns: agents who pass for townsfolk until you carry evidence past them.
 - Eye drive in a Curios slot; a playback screen instead of chat lines.
 - History: ask the recorder who opened that door.

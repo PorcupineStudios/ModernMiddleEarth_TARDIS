@@ -18,7 +18,12 @@ import room_shots as rs  # noqa: E402
 
 S = "tardis_rb:silent"
 STILL = "NoAI:1b,PersistenceRequired:1b"
-CLEAN = [f"kill @e[type={S}]", "kill @e[type=item]", "fill -12 100 -12 12 112 12 air", "fill -12 99 -12 12 99 12 smooth_stone",
+drive = '{id:"tardis_rb:eye_drive",count:1}'
+A, C = "tardis_rb:order_agent", "tardis_rb:confessor"
+GUN = "HandItems:[{id:\"tardis_rb:order_sidearm\",count:1},{}]"
+# the last digits of an agent's id choose its face
+WHO = lambda n: f"UUID:[I;0,0,0,{n}]"
+CLEAN = [*(f"kill @e[type={t}]" for t in (S, A, C)), "kill @e[type=item]", "fill -12 100 -12 12 112 12 air", "fill -12 99 -12 12 99 12 smooth_stone",
          "effect clear @a", "silence tally @p 0", "clear @a",
          "silence free @p"]
 FIGHT = (["time set 18000", "fill -8 100 -8 8 106 9 deepslate_bricks hollow", "setblock 4 101 6 campfire",
@@ -47,6 +52,32 @@ SCENES = {
               "fill 3 100 4 5 105 4 white_concrete"]
              + [f"setblock {-4 + i} 102 3 tardis_rb:tally_wall[facing=north,marks={k}]"
                 for i, k in enumerate((1, 4, 5, 9, 12, 15, 17, 19, 20))], "0.5 100 0.3 0 -8", "adventure", [], 5),
+    # aboard a TARDIS of the player's own: the monitor's life signs (one player, two stowaways), then one of them
+    "signs": (["gamemode creative @a", "execute as @p at @s run tardis create Shots",
+               "execute as @p at @s run tardis enter", "execute as @p at @s run silence aboard @s 2"], "@p", "creative",
+              ["execute as @p at @s run data merge block ~ ~ ~-6 {monitor_angle:150f}",
+               "execute as @p at @s run tp @s ~-2.6 ~ ~-4.5 -120 0"], 4),
+    "stowaway": (["execute as @p at @s run tardis enter"], "@p", "adventure",
+                 ["execute as @p at @s run tp @s ~ ~ ~-1", f"execute as @p at @s run summon {S} ~2 ~ ~-3"], 2.5),
+    "agents": (["time set 6000", *(f"summon {A} {x} 100 {z} {{{STILL},{WHO(n)},{GUN if n != 3 else 'Tags:[a]'},"
+                                   f"ArmorItems:[{{}},{{}},{{}},{'{}' if n % 2 else drive}],Rotation:[{r}f,0f]}}"
+                                   for n, (x, z, r) in enumerate(((-1.6, 3.6, 190), (-0.2, 3.2, 180), (1.2, 3.4, 172),
+                                                                  (2.7, 3.7, 20))))], "0.5 100 0.5 0 4", "spectator", [], 6),
+    "squad": (["time set 6000"], "0.5 100 3.5 0 0", "survival",
+              ["give @p tardis_rb:nano_recorder", f"summon {A} -2.5 100 7.5", f"summon {A} 0.5 100 8.5",
+               f"summon {A} 3 100 7", "schedule function shots:hit 5t",
+               "effect give @a resistance 60 4 true"], 1.6),
+    "confessor": (["time set 18000", "fill -8 100 -8 8 106 9 deepslate_bricks hollow", "setblock 4 101 6 soul_campfire",
+                   "setblock -4 101 5 campfire", *(f"setblock {x} 104 {z} light[level=9]" for x, z in
+                                                    ((-3, 3), (4, 3), (0, 1))),
+                   "effect give @a resistance 60 4 true"], "0.5 101 0.5 0 -4", "survival",
+                  ["give @p iron_sword", f"summon {C} 0.5 101 6", f"summon {S} 3.5 101 7.5 {{{STILL},Rotation:[160f,0f]}}"], 1.8),
+    "confessor_front": (["time set 6000", f"summon {C} 0.5 100 5 {{{STILL},Rotation:[180f,0f]}}",
+                         f"summon {S} 3 100 5.5 {{{STILL},Rotation:[160f,0f]}}",
+                         f"summon {C} -2.2 100 6 {{{STILL},Rotation:[60f,0f]}}"], "0.5 100 0.5 0 0", "spectator", [], 6),
+    "gear": (["time set 6000", "give @a tardis_rb:order_sidearm", "give @a tardis_rb:confessor_drive",
+              "give @a tardis_rb:order_agent_spawn_egg", "give @a tardis_rb:confessor_spawn_egg"], "0.5 100 1.3 0 0",
+             "adventure", [], 5),
     "blocks": (["time set 6000", "setblock 0 100 4 tardis_rb:perception_filter_core",
                 "setblock 2 100 4 tardis_rb:transmitter[facing=north,lit=true,loaded=true]",
                 "setblock -2 100 4 tardis_rb:scratched_deepslate", "setblock -2 101 4 tardis_rb:scratched_deepslate",
@@ -68,7 +99,8 @@ def datapack(names):
     fns = {"load": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false",
                     "gamerule sendCommandFeedback false", "difficulty normal", "forceload add -32 -32 32 32",
                     "schedule function shots:s0 100t"],
-           "hit": [f"execute as @a run damage @e[type={S},limit=1] 1 minecraft:player_attack by @s"]}
+           "hit": [f"execute as @a run damage @e[type={S},limit=1] 1 minecraft:player_attack by @s",
+                   f"execute as @a at @s as @e[type={A}] run damage @s 1 minecraft:player_attack by @p"]}
     for i, n in enumerate(names):
         setup, camera, mode, then, wait = SCENES[n]
         fns[f"s{i}"] = CLEAN + setup + [f"gamemode {mode} @a", f"tp @a {camera}", f"schedule function shots:t{i} 60t"]

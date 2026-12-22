@@ -9,6 +9,7 @@ import com.porcupinestudios.tardisrb.creature.silence.block.TransmitterBlock;
 import com.porcupinestudios.tardisrb.creature.silence.block.TransmitterBlockEntity;
 import com.porcupinestudios.tardisrb.creature.silence.item.EyeDriveItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
+import com.porcupinestudios.tardisrb.creature.silence.item.SidearmItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.TallyMarkerItem;
 import com.porcupinestudios.tardisrb.creature.silence.world.NestStructure;
 import java.util.List;
@@ -34,6 +35,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -92,6 +94,13 @@ public final class Silence {
             () -> EntityType.Builder.of(SilentEntity::new, MobCategory.MONSTER).sized(0.7F, 2.45F).eyeHeight(2.15F)
                     .clientTrackingRange(8).build("silent"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Confessor>> CONFESSOR = ENTITIES.register("confessor",
+            () -> EntityType.Builder.of(Confessor::new, MobCategory.MONSTER).sized(0.84F, 2.94F).eyeHeight(2.58F)
+                    .clientTrackingRange(10).fireImmune().build("confessor"));
+    public static final DeferredHolder<EntityType<?>, EntityType<OrderAgent>> ORDER_AGENT = ENTITIES.register(
+            "order_agent", () -> EntityType.Builder.of(OrderAgent::new, MobCategory.MONSTER).sized(0.6F, 1.8F)
+                    .eyeHeight(1.62F).clientTrackingRange(8).build("order_agent"));
+
     public static final DeferredBlock<FilterCoreBlock> FILTER_CORE = BLOCKS.register("perception_filter_core",
             () -> new FilterCoreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(8, 12)
                     .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).noOcclusion()
@@ -124,7 +133,13 @@ public final class Silence {
     public static final DeferredItem<NanoRecorderItem> NANO_RECORDER = ITEMS.register("nano_recorder",
             () -> new NanoRecorderItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<EyeDriveItem> EYE_DRIVE = ITEMS.register("eye_drive",
-            () -> new EyeDriveItem(EYE_DRIVE_MATERIAL, new Item.Properties().durability(600)));
+            () -> new EyeDriveItem(EYE_DRIVE_MATERIAL, false, new Item.Properties().durability(600)));
+    /** The Confessor's own: see {@link EyeDriveItem#unnoticed}. */
+    public static final DeferredItem<EyeDriveItem> CONFESSOR_DRIVE = ITEMS.register("confessor_drive",
+            () -> new EyeDriveItem(EYE_DRIVE_MATERIAL, true, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)
+                    .fireResistant()));
+    public static final DeferredItem<SidearmItem> SIDEARM = ITEMS.register("order_sidearm",
+            () -> new SidearmItem(new Item.Properties().durability(180)));
     public static final DeferredItem<Item> FILTER_SHARD = ITEMS.registerSimpleItem("filter_shard");
     public static final DeferredItem<BlockItem> TRANSMITTER_ITEM = ITEMS.registerSimpleBlockItem(TRANSMITTER);
     public static final DeferredItem<BlockItem> FILTER_CORE_ITEM = ITEMS.registerSimpleBlockItem(FILTER_CORE);
@@ -132,6 +147,12 @@ public final class Silence {
     public static final DeferredItem<Item> EGG = ITEMS.register("silent_spawn_egg", () -> new DeferredSpawnEggItem(
             SILENT, 0x17171C, 0xCDB9AC, new Item.Properties()));
 
+    public static final DeferredItem<Item> AGENT_EGG = ITEMS.register("order_agent_spawn_egg",
+            () -> new DeferredSpawnEggItem(ORDER_AGENT, 0x1B1C22, 0x8E939F, new Item.Properties()));
+    public static final DeferredItem<Item> CONFESSOR_EGG = ITEMS.register("confessor_spawn_egg",
+            () -> new DeferredSpawnEggItem(CONFESSOR, 0x0B0B0E, 0xE4DED2, new Item.Properties()));
+
+    public static final Supplier<SoundEvent> SIDEARM_SHOT = sound("sidearm");
     public static final Supplier<SoundEvent> BREATH = sound("breath");
     public static final Supplier<SoundEvent> VOICE = sound("voice");
     public static final Supplier<SoundEvent> HURT = sound("hurt");
@@ -173,7 +194,11 @@ public final class Silence {
                 COMPONENTS, STRUCTURES, PIECES)) {
             r.register(modBus);
         }
-        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(SILENT.get(), SilentEntity.attributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> {
+            e.put(SILENT.get(), SilentEntity.attributes().build());
+            e.put(CONFESSOR.get(), Confessor.attributes().build());
+            e.put(ORDER_AGENT.get(), OrderAgent.attributes().build());
+        });
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey().equals(ResourceKey.create(Registries.CREATIVE_MODE_TAB, TardisRB.id("tardis")))) {
                 ITEMS.getEntries().forEach(i -> e.accept(i.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));

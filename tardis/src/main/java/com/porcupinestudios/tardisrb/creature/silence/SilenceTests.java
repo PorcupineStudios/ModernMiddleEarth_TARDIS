@@ -12,6 +12,7 @@ import com.porcupinestudios.tardisrb.creature.silence.item.EyeDriveItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
 import com.porcupinestudios.tardisrb.event.JumpEvent;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -68,11 +69,18 @@ public final class SilenceTests {
         }
     }
 
+    /** Nothing of ours stays behind: it would be saved with its chunk and turn up in a later test near by. */
+    private static void clear(GameTestHelper h) {
+        for (SilentEntity s : java.util.Set.copyOf(SilentEntity.in(h.getLevel()))) {
+            s.discard();
+        }
+        h.getLevel().getEntitiesOfClass(OrderAgent.class, new net.minecraft.world.phys.AABB(h.absolutePos(
+                BlockPos.ZERO)).inflate(64)).forEach(OrderAgent::discard);
+    }
+
     private static void run(GameTestHelper h, int height, Runnable body) {
         TestArea.whenLoaded(h, new BlockPos(-6, 0, -6), new BlockPos(6, 12, 6), 1, () -> {
-            for (SilentEntity s : java.util.Set.copyOf(SilentEntity.in(h.getLevel()))) {
-                s.discard();
-            }
+            clear(h);
             room(h, height);
             body.run();
         });
@@ -112,6 +120,7 @@ public final class SilenceTests {
     }
 
     private static void done(GameTestHelper h, ServerPlayer p) {
+        clear(h);
         h.getLevel().getServer().getPlayerList().remove(p);
         h.succeed();
     }
@@ -424,17 +433,19 @@ public final class SilenceTests {
                     .thenWaitUntil(() -> h.assertTrue(Nests.count(h.getLevel(), abs) >= 3, "sleepers: "
                             + Nests.count(h.getLevel(), abs)))
                     .thenExecute(() -> {
-                        for (SilentEntity s : SilentEntity.in(h.getLevel())) {
+                        List<SilentEntity> sleepers = SilentEntity.in(h.getLevel()).stream()
+                                .filter(s -> abs.equals(s.nest())).toList();
+                        for (SilentEntity s : sleepers) {
                             h.assertTrue(s.mode() == SilentEntity.Mode.ROOST, "asleep: " + s.mode());
                             h.assertTrue(s.getY() > abs.getY() + 2, "up by the ceiling");
                         }
                         h.assertTrue(Nests.near(h.getLevel(), Vec3.atCenterOf(abs)), "a nest is here");
                         h.setBlock(core, Blocks.AIR);
                         h.assertFalse(Nests.near(h.getLevel(), Vec3.atCenterOf(abs)), "and gone");
-                        for (SilentEntity s : java.util.Set.copyOf(SilentEntity.in(h.getLevel()))) {
+                        for (SilentEntity s : sleepers) {
                             h.assertTrue(s.mode() != SilentEntity.Mode.ROOST && s.nest() == null, "awake, homeless");
-                            s.discard();
                         }
+                        clear(h);
                     }).thenSucceed();
         });
     }
@@ -592,6 +603,193 @@ public final class SilenceTests {
                         s.discard();
                         level.setBlockAndUpdate(wall, Blocks.AIR.defaultBlockState());
                         h.assertTrue(level.getBlockState(at).isAir(), "gone with its wall");
+                        done(h, p);
+                    });
+        });
+    }
+
+    // ------------------------------------------------------------------ the Order
+
+    private static ItemStack recording() {
+        ItemStack rec = new ItemStack(Silence.NANO_RECORDER.get());
+        rec.set(Silence.RECORDINGS.get(), Recordings.EMPTY.with(new Recordings.Entry(0, 1, 4, 3, 0, Optional.empty(),
+                false), 8));
+        return rec;
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_agents", timeoutTicks = 600)
+    public static void agentsTakeRecordingsNotLives(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Dorium");
+            p.setItemInHand(InteractionHand.MAIN_HAND, recording());
+            Silence.setTally(p, 6);
+            h.assertTrue(OrderAgent.hasRecordings(p), "carries evidence");
+            look(p, 180);
+            h.assertTrue(Order.come(p, 2) >= 0, "asked for");
+            h.getLevel().getEntitiesOfClass(OrderAgent.class, p.getBoundingBox().inflate(64)).forEach(
+                    OrderAgent::discard);
+            OrderAgent a = h.spawn(Silence.ORDER_AGENT.get(), new BlockPos(0, 2, 5));
+            a.send(p);
+            boolean[] shot = {false};
+            h.startSequence()
+                    .thenWaitUntil(() -> {
+                        shot[0] |= p.getHealth() < p.getMaxHealth();
+                        h.assertFalse(OrderAgent.hasRecordings(p), "searched; health " + p.getHealth());
+                    })
+                    .thenExecute(() -> {
+                        h.assertTrue(shot[0] && p.isAlive() && p.getHealth() >= 4, "beaten, not killed: "
+                                + p.getHealth());
+                        h.assertTrue(Silence.tally(p) == 0, "arms washed");
+                        h.assertTrue(p.getMainHandItem().is(Silence.NANO_RECORDER.get()), "the recorder itself is left");
+                    })
+                    .thenIdle(60)
+                    .thenExecute(() -> {
+                        h.assertTrue(a.getTarget() == null, "and leaves them be: " + a.getTarget());
+                        a.discard();
+                        done(h, p);
+                    });
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_burn", timeoutTicks = 200)
+    public static void agentsAreNotTakenAlive(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Strax");
+            OrderAgent far = h.spawn(Silence.ORDER_AGENT.get(), new BlockPos(3, 2, 3));
+            far.setNoAi(true);
+            far.hurt(p.damageSources().playerAttack(p), 19);
+            h.assertTrue(far.isAlive() && !far.burnt(), "alone, a wounded agent lives: " + far.getHealth());
+            far.discard();
+            SilentEntity s = silent(h, -3, 4);
+            OrderAgent a = h.spawn(Silence.ORDER_AGENT.get(), new BlockPos(3, 2, 3));
+            a.setNoAi(true);
+            a.hurt(p.damageSources().playerAttack(p), 19);
+            h.assertTrue(!a.isAlive() && a.burnt(), "near a Silent its drive burns");
+            s.discard();
+            done(h, p);
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_turned", timeoutTicks = 400)
+    public static void theBroadcastTurnsAgents(GameTestHelper h) {
+        run(h, 4, () -> {
+            OrderAgent a = h.spawn(Silence.ORDER_AGENT.get(), new BlockPos(0, 2, -3));
+            SilentEntity s = silent(h, 0, 4);
+            h.assertTrue(a.isAlliedTo(s), "they serve them");
+            BlockPos set = h.absolutePos(new BlockPos(5, 2, 5));
+            Broadcasts.set(h.getLevel(), set, true);
+            h.startSequence()
+                    .thenWaitUntil(() -> h.assertTrue(s.getHealth() < s.getMaxHealth(), "until told otherwise"))
+                    .thenExecute(() -> {
+                        Broadcasts.set(h.getLevel(), set, false);
+                        a.discard();
+                        s.discard();
+                    }).thenSucceed();
+        });
+    }
+
+    // ------------------------------------------------------------------ the Confessor
+
+    @GameTest(template = EMPTY, batch = "silence_confessor", timeoutTicks = 600)
+    public static void theConfessorIsCalled(GameTestHelper h) {
+        run(h, 5, () -> {
+            ServerPlayer p = player(h, "Tasha");
+            p.setInvulnerable(true);
+            look(p, 180);
+            BlockPos core = h.absolutePos(new BlockPos(3, 2, 3));
+            h.assertFalse(Confessor.called(h.getLevel(), core), "nothing on the air");
+            Broadcasts.set(h.getLevel(), core.above(), true);
+            h.setBlock(new BlockPos(3, 2, 3), Silence.FILTER_CORE.get());
+            Confessor[] c = {null};
+            h.startSequence()
+                    .thenWaitUntil(() -> {
+                        for (SilentEntity s : SilentEntity.in(h.getLevel())) {
+                            if (s instanceof Confessor x) {
+                                c[0] = x;
+                            }
+                        }
+                        h.assertTrue(c[0] != null, "it answers");
+                    })
+                    .thenExecute(() -> {
+                        Broadcasts.set(h.getLevel(), core.above(), false);
+                        h.setBlock(new BlockPos(3, 2, 3), Blocks.AIR);
+                        for (SilentEntity s : java.util.Set.copyOf(SilentEntity.in(h.getLevel()))) {
+                            if (s != c[0]) {
+                                s.discard();
+                            }
+                        }
+                        h.getLevel().getEntitiesOfClass(OrderAgent.class, p.getBoundingBox().inflate(32))
+                                .forEach(OrderAgent::discard);
+                        // unseen, it steps behind them
+                        c[0].setNoAi(true);
+                        Vec3 far = h.absoluteVec(new Vec3(4.5, 2, 4.5));
+                        c[0].moveTo(far.x, far.y, far.z);
+                        h.assertTrue(c[0].stepBehind(h.getLevel(), p), "room behind them");
+                        Vec3 off = c[0].position().subtract(p.position());
+                        h.assertTrue(off.length() < 4 && off.dot(p.getViewVector(1)) < 0, "behind: " + off);
+                        // seen, it commands
+                        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+                        h.assertTrue(c[0].command(h.getLevel()) == 0 && !p.getMainHandItem().isEmpty(),
+                                "not without being looked at");
+                        look(p, 0);
+                    })
+                    .thenWaitUntil(() -> h.assertTrue(c[0].observed(), "seen"))
+                    .thenExecute(() -> {
+                        h.assertTrue(c[0].command(h.getLevel()) == 1 && p.getMainHandItem().isEmpty(), "obeyed");
+                        // two thirds down it calls others
+                        c[0].setTarget(p);
+                        c[0].hurt(p.damageSources().genericKill(), c[0].getMaxHealth() * 0.4F);
+                        h.assertTrue(c[0].isAlive(), "still standing");
+                        for (SilentEntity s : java.util.Set.copyOf(SilentEntity.in(h.getLevel()))) {
+                            s.discard();
+                        }
+                        done(h, p);
+                    });
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_master", timeoutTicks = 200)
+    public static void theConfessorsDriveIsUnnoticed(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Madame");
+            ItemStack drive = new ItemStack(Silence.CONFESSOR_DRIVE.get());
+            p.setItemSlot(EquipmentSlot.HEAD, drive);
+            SilentEntity s = h.spawn(Silence.SILENT.get(), new BlockPos(0, 2, 4));
+            h.assertTrue(Perception.remembers(p) && EyeDriveItem.unnoticed(p), "remembers, unnoticed");
+            float before = p.getHealth();
+            EyeDriveItem.overload(p, s);
+            h.assertTrue(p.getHealth() == before && drive.getDamageValue() == 0, "no lightning finds it");
+            h.startSequence().thenIdle(60).thenExecute(() -> {
+                h.assertTrue(Perception.witnessing(p), "it is looked at");
+                h.assertTrue(s.getTarget() == null, "and does not mind");
+                s.discard();
+                done(h, p);
+            });
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_spared", timeoutTicks = 700)
+    public static void aTurnedBackIsSpared(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Clara");
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 2000, 4));
+            SilentEntity s = h.spawn(Silence.SILENT.get(), new BlockPos(0, 2, 4));
+            h.startSequence().thenIdle(5)
+                    .thenExecute(() -> {
+                        s.hurt(p.damageSources().playerAttack(p), 1);
+                        look(p, 180);
+                    })
+                    .thenWaitUntil(() -> h.assertTrue(s.getTarget() == p, "it fights back"))
+                    .thenWaitUntil(() -> {
+                        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                                p.getEyePosition().scale(2).subtract(s.getEyePosition()));
+                        h.assertTrue(s.isRemoved() || s.getTarget() == null, "it lets them go");
+                    })
+                    .thenIdle(20)
+                    .thenExecute(() -> {
+                        h.assertTrue(s.isRemoved() || s.getTarget() == null, "for good");
+                        s.discard();
                         done(h, p);
                     });
         });

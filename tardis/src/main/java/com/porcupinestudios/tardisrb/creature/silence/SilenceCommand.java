@@ -20,8 +20,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * {@code /silence}: status, attention, free, haunt, aboard, suggest and tally, for operators. Commands skip every requirement
- * (grace time, cooldowns, how many suggestions a player can carry).
+ * {@code /silence}: status, attention, free, haunt, agents, confessor, aboard, suggest and tally, for operators. Commands skip
+ * every requirement (grace time, cooldowns, how many suggestions a player can carry).
  */
 final class SilenceCommand {
     private SilenceCommand() {}
@@ -78,11 +78,34 @@ final class SilenceCommand {
                 .then(Commands.literal("haunt").then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 16)).executes(c -> {
                             ServerPlayer p = EntityArgument.getPlayer(c, "player");
-                            int n = Haunting.come(p, IntegerArgumentType.getInteger(c, "count"));
+                            int count = IntegerArgumentType.getInteger(c, "count");
+                            // aboard a TARDIS they step out of hiding: if there were none, there are now
+                            int n = Interiors.at(p.serverLevel(), p.blockPosition())
+                                    .map(t -> Stowaways.come(p, t, count)).orElseGet(() -> Haunting.come(p, count));
                             c.getSource().sendSuccess(() -> Component.translatable("commands.tardis_rb.silence.haunt",
                                     n, p.getDisplayName()), true);
                             return n;
                         }))))
+                .then(Commands.literal("agents").then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("count", IntegerArgumentType.integer(1, 16)).executes(c -> {
+                            ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                            int n = Order.come(p, IntegerArgumentType.getInteger(c, "count"));
+                            c.getSource().sendSuccess(() -> Component.translatable("commands.tardis_rb.silence.agents",
+                                    n, p.getDisplayName()), true);
+                            return n;
+                        }))))
+                .then(Commands.literal("confessor").then(Commands.argument("player", EntityArgument.player())
+                        .executes(c -> {
+                            ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                            if (Confessor.answer(p.serverLevel(), p.blockPosition()) == null) {
+                                c.getSource().sendFailure(Component.translatable(
+                                        "commands.tardis_rb.silence.no_room", p.getDisplayName()));
+                                return 0;
+                            }
+                            c.getSource().sendSuccess(() -> Component.translatable(
+                                    "commands.tardis_rb.silence.confessor", p.getDisplayName()), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("aboard").then(Commands.argument("player", EntityArgument.player())
                         .executes(c -> aboard(c, -1))
                         .then(Commands.argument("count", IntegerArgumentType.integer(0, 64))

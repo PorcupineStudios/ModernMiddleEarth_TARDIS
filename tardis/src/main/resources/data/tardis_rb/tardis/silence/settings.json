@@ -100,5 +100,31 @@
     "tamper_chance": 0.15,
     "tamper_blocks": 160,
     "nest_chance": 0.3
+  },
+  "order": {
+    "attention": 30,
+    "chance": 0.2,
+    "squad": 3,
+    "marks": 10,
+    "min_distance": 18,
+    "max_distance": 34,
+    "guards": 2,
+    "guard_range": 14,
+    "range": 14,
+    "aim_ticks": 22,
+    "cooldown": 26,
+    "damage": 3,
+    "burn_health": 0.4,
+    "search_health": 0.35,
+    "drive_chance": 0.35
+  },
+  "confessor": {
+    "call_range": 24,
+    "step_ticks": 30,
+    "step_cooldown": 80,
+    "calls": 3,
+    "command_range": 24,
+    "command_ticks": 40,
+    "command_cooldown": 240
   }
 }

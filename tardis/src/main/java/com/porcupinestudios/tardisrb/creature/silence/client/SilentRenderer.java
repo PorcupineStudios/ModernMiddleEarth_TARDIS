@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.creature.silence.Confessor;
 import com.porcupinestudios.tardisrb.creature.silence.SilentEntity;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -25,6 +26,7 @@ import org.joml.Vector3f;
 /** Draws a Silent: right way up or hanging, the glint in its sockets, and the lightning at its fingers. */
 final class SilentRenderer extends MobRenderer<SilentEntity, SilentModel> {
     private static final ResourceLocation SKIN = TardisRB.id("textures/entity/silent/silent.png");
+    private static final ResourceLocation CONFESSOR = TardisRB.id("textures/entity/silent/confessor.png");
     private static final RenderType EYES = RenderType.eyes(TardisRB.id("textures/entity/silent/silent_eyes.png"));
     private static final RenderType HANDS = RenderType.eyes(TardisRB.id("textures/entity/silent/silent_hands.png"));
 
@@ -35,7 +37,7 @@ final class SilentRenderer extends MobRenderer<SilentEntity, SilentModel> {
 
     @Override
     public ResourceLocation getTextureLocation(SilentEntity e) {
-        return SKIN;
+        return e instanceof Confessor ? CONFESSOR : SKIN;
     }
 
     @Override
@@ -55,6 +57,9 @@ final class SilentRenderer extends MobRenderer<SilentEntity, SilentModel> {
 
     @Override
     protected void scale(SilentEntity e, PoseStack pose, float partial) {
+        if (e instanceof Confessor) {
+            pose.scale(1.2F, 1.2F, 1.2F);
+        }
         if (e.deathTime > 0) {
             float t = Mth.clamp((e.deathTime + partial) / 20F, 0, 1);
             pose.scale(1 + 0.15F * t, 1 - 0.8F * t * t, 1 + 0.15F * t);

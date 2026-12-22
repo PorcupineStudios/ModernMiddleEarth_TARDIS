@@ -49,5 +49,11 @@
     "sounds": [
       "tardis_rb_silence:broadcast"
     ]
+  },
+  "sidearm": {
+    "subtitle": "subtitles.tardis_rb_silence.sidearm",
+    "sounds": [
+      "tardis_rb_silence:sidearm"
+    ]
   }
 }

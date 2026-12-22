@@ -1,6 +1,7 @@
 package com.porcupinestudios.tardisrb.creature.silence.client;
 
 import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.creature.silence.Confessor;
 import com.porcupinestudios.tardisrb.creature.silence.SilentEntity;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -14,6 +15,7 @@ final class SilentModel extends HierarchicalModel<SilentEntity> {
     private final ModelPart root;
     private final ModelPart body;
     private final ModelPart skirt;
+    private final ModelPart robe;
     private final ModelPart head;
     private final ModelPart jaw;
     private final ModelPart maw;
@@ -26,6 +28,7 @@ final class SilentModel extends HierarchicalModel<SilentEntity> {
         this.root = root;
         body = root.getChild("body");
         skirt = body.getChild("skirt");
+        robe = body.getChild("robe");
         head = body.getChild("head");
         jaw = head.getChild("jaw");
         maw = head.getChild("maw");
@@ -54,9 +57,14 @@ final class SilentModel extends HierarchicalModel<SilentEntity> {
         head.yRot = yaw * Mth.DEG_TO_RAD;
         head.xRot = pitch * Mth.DEG_TO_RAD + 0.10F;
         // a long stride with hardly any arm in it
-        amount = Math.min(amount, 1);
+        boolean robed = e instanceof Confessor;
+        skirt.visible = !robed;
+        robe.visible = robed;
+        // the cassock hides a short, gliding step
+        amount = Math.min(amount, 1) * (robed ? 0.07F : 1);
         leg[0].xRot = Mth.cos(swing * 0.5F) * 0.9F * amount;
         leg[1].xRot = -leg[0].xRot;
+        robe.xRot = 0.03F * Mth.sin(swing * 0.5F) * amount * 12;
         skirt.xRot = Math.abs(leg[0].xRot) * 0.12F;
         float breath = Mth.sin(age * 0.05F);
         body.xRot = 0.03F + 0.05F * amount;

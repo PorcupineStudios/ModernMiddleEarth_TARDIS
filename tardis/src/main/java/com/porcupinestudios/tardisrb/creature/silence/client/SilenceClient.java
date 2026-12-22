@@ -26,6 +26,8 @@ public final class SilenceClient {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Silence.SILENT.get(), SilentRenderer::new);
+        event.registerEntityRenderer(Silence.CONFESSOR.get(), SilentRenderer::new);
+        event.registerEntityRenderer(Silence.ORDER_AGENT.get(), OrderAgentRenderer::new);
     }
 
     @SubscribeEvent

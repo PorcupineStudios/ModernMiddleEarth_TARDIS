@@ -21,14 +21,23 @@ import net.minecraft.world.item.TooltipFlag;
  * lightning goes through the drive into you.
  */
 public class EyeDriveItem extends ArmorItem {
-    public EyeDriveItem(Holder<ArmorMaterial> material, Properties properties) {
+    private final boolean masters;
+
+    /** @param masters the Confessor's own kind: it never wears, no lightning finds it, and no Silent minds it */
+    public EyeDriveItem(Holder<ArmorMaterial> material, boolean masters, Properties properties) {
         super(material, Type.HELMET, properties);
+        this.masters = masters;
+    }
+
+    /** Whether a player remembers without the Silents knowing. */
+    public static boolean unnoticed(ServerPlayer p) {
+        return p.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof EyeDriveItem d && d.masters;
     }
 
     /** The working drive a player wears, or an empty stack. One point of durability short of breaking it is dead. */
     public static ItemStack worn(ServerPlayer p) {
         ItemStack s = p.getItemBySlot(EquipmentSlot.HEAD);
-        return s.getItem() instanceof EyeDriveItem && s.getDamageValue() < s.getMaxDamage() - 1 ? s : ItemStack.EMPTY;
+        return s.getItem() instanceof EyeDriveItem d && (d.masters || s.getDamageValue() < s.getMaxDamage() - 1) ? s : ItemStack.EMPTY;
     }
 
     public static boolean working(ServerPlayer p) {
@@ -45,7 +54,7 @@ public class EyeDriveItem extends ArmorItem {
     /** A Silent's lightning finds the drive. */
     public static void overload(ServerPlayer p, SilentEntity by) {
         SilenceTuning.Gear g = SilenceTuning.get().gear();
-        if (!working(p)) {
+        if (!working(p) || unnoticed(p)) {
             return;
         }
         drain(p, g.overloadWear());
@@ -55,7 +64,7 @@ public class EyeDriveItem extends ArmorItem {
 
     private static void drain(ServerPlayer p, int by) {
         ItemStack s = worn(p);
-        if (s.isEmpty() || p.isCreative()) {
+        if (s.isEmpty() || p.isCreative() || unnoticed(p)) {
             return;
         }
         // it dies, it doesn't break: copper mends it
@@ -67,8 +76,8 @@ public class EyeDriveItem extends ArmorItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable("item.tardis_rb.eye_drive.tip").withStyle(ChatFormatting.GRAY));
-        if (stack.getDamageValue() >= stack.getMaxDamage() - 1) {
+        lines.add(Component.translatable(getDescriptionId() + ".tip").withStyle(ChatFormatting.GRAY));
+        if (!masters && stack.getDamageValue() >= stack.getMaxDamage() - 1) {
             lines.add(Component.translatable("item.tardis_rb.eye_drive.dead").withStyle(ChatFormatting.RED));
         }
     }

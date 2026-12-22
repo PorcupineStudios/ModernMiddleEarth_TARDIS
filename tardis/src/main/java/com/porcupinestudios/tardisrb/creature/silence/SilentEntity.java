@@ -1,5 +1,6 @@
 package com.porcupinestudios.tardisrb.creature.silence;
 
+import com.porcupinestudios.tardisrb.creature.silence.item.EyeDriveItem;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -66,6 +67,9 @@ public class SilentEntity extends Monster {
     private int unseenTicks = 1000;
     private BlockPos nest;
     private boolean leaving;
+    /** Whom it let go last: not taken up again unless they strike or it is set on them anew. */
+    private UUID spared;
+    private int targetAt;
     /** The TARDIS it hides aboard, or null. */
     private UUID tardis;
     private int dischargeCooldown;
@@ -105,11 +109,11 @@ public class SilentEntity extends Monster {
         goalSelector.addGoal(5, new SilentGoals.SlipAway(this));
         goalSelector.addGoal(6, new SilentGoals.Loom(this));
         goalSelector.addGoal(7, new OpenDoorGoal(this, false));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this, SilentEntity.class).setAlertOthers());
+        targetSelector.addGoal(1, new HurtByTargetGoal(this, SilentEntity.class, OrderAgent.class).setAlertOthers());
         // somebody who will remember it can't be left alone
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 e -> e instanceof ServerPlayer p && !p.isCreative() && Perception.remembers(p)
-                        && seenRecently(p, 10)));
+                        && !EyeDriveItem.unnoticed(p) && seenRecently(p, 10)));
     }
 
     // ------------------------------------------------------------------ being loaded
@@ -204,7 +208,9 @@ public class SilentEntity extends Monster {
                 entityData.set(STRUCK, 0);
             }
             if (tickCount % 10 == 0) {
-                letGo();
+                if (roams()) {
+                    letGo();
+                }
                 Stowaways.track(this, sl);
                 slipOthersMinds(sl);
                 Broadcasts.rouse(sl, this);
@@ -212,16 +218,46 @@ public class SilentEntity extends Monster {
         }
     }
 
+    /** Whether it comes and goes, forgives and is carried off: every Silent but their Confessor. */
+    protected boolean roams() {
+        return true;
+    }
+
     /** It wants secrecy, not blood: a victim whose back stays turned long enough has forgotten, and is let go. */
     private void letGo() {
         LivingEntity t = getTarget();
         if (t instanceof ServerPlayer p && !Perception.remembers(p)
                 && !seenRecently(p, SilenceTuning.get().discharge().giveUpTicks())
-                && tickCount - getLastHurtByMobTimestamp() > SilenceTuning.get().discharge().giveUpTicks()) {
+                && tickCount - Math.max(targetAt, getLastHurtByMobTimestamp())
+                        > SilenceTuning.get().discharge().giveUpTicks()) {
             setTarget(null);
+            spared = p.getUUID();
             setLastHurtByMob(null);
             leaving = true;
         }
+    }
+
+    @Override
+    public void setTarget(LivingEntity t) {
+        if (t != null && t != getTarget()) {
+            targetAt = tickCount;
+            spared = null;
+        }
+        super.setTarget(t);
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity e) {
+        // a target goal takes a dropped target up again unless it may not be attacked
+        return super.canAttack(e) && !(e instanceof ServerPlayer p && p.getUUID().equals(spared)
+                && !Perception.remembers(p));
+    }
+
+    /** Its own kind and those who serve it, as long as no broadcast tells them otherwise. */
+    @Override
+    public boolean isAlliedTo(net.minecraft.world.entity.Entity e) {
+        return super.isAlliedTo(e) || e instanceof SilentEntity
+                || e instanceof OrderAgent && !Broadcasts.reaches(level(), e.position());
     }
 
     /** Animals, golems and villagers forget as well: a mob that can't see it doesn't hunt it. */
@@ -352,7 +388,7 @@ public class SilentEntity extends Monster {
                 at.push(push.x * 0.6, 0.25, push.z * 0.6);
                 at.hurtMarked = true;
                 if (at instanceof ServerPlayer p) {
-                    com.porcupinestudios.tardisrb.creature.silence.item.EyeDriveItem.overload(p, this);
+                    EyeDriveItem.overload(p, this);
                 }
             }
             sl.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, at.getX(), at.getY(0.6),
@@ -360,7 +396,7 @@ public class SilentEntity extends Monster {
             damage *= t.chainShare();
             LivingEntity from = at;
             at = hit.size() > t.chain() ? null : sl.getEntitiesOfClass(LivingEntity.class,
-                    from.getBoundingBox().inflate(t.chainRange()), e -> e.isAlive() && !(e instanceof SilentEntity)
+                    from.getBoundingBox().inflate(t.chainRange()), e -> e.isAlive() && !isAlliedTo(e)
                             && !hit.contains(e) && !(e instanceof Player q && (q.isCreative() || q.isSpectator()))
                             && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
                             && from.hasLineOfSight(e)).stream()
@@ -384,6 +420,7 @@ public class SilentEntity extends Monster {
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide) {
             leaving = false;
+            spared = null;
             wake();
             if (isAlive() && !orderSaid && getHealth() <= getMaxHealth() * SilenceTuning.get().gear().orderHealth()) {
                 sayOrder();

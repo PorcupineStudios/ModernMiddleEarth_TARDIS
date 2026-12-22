@@ -46,7 +46,9 @@ public final class Haunting {
         float gain = t.perCheck() * (TimeTravel.timeOf(p).isPresent() ? t.pastFactor() : 1);
         m.addAttention(gain + (Nests.near(level, p.position()) ? t.nestPerCheck() : 0));
         int count = t.count(m.attention);
-        if (count > 0 && p.getRandom().nextDouble() < t.chance() * m.attention / 100) {
+        if (Order.roll(p, m.attention)) {
+            m.addAttention(-t.encounterCost());
+        } else if (count > 0 && p.getRandom().nextDouble() < t.chance() * m.attention / 100) {
             // no way into a TARDIS but its doors
             Interiors.at(level, p.blockPosition()).ifPresentOrElse(in -> Stowaways.haunt(p, in), () -> come(p, count));
         }

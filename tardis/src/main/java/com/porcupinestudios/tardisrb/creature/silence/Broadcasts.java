@@ -46,8 +46,12 @@ public final class Broadcasts {
         if (set == null || set.isEmpty()) {
             return false;
         }
-        double r = SilenceTuning.get().gear().broadcastRadius();
-        for (BlockPos p : set) {
+        return within(level, at, SilenceTuning.get().gear().broadcastRadius());
+    }
+
+    /** Whether a transmitter on the air stands within {@code r} blocks of a place. */
+    static boolean within(Level level, Vec3 at, double r) {
+        for (BlockPos p : ON.getOrDefault(level, Set.of())) {
             if (p.closerToCenterThan(at, r)) {
                 return true;
             }

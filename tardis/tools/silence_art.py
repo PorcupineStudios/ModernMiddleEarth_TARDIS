@@ -7,7 +7,7 @@ the skin painted to fit it, so the two can't drift apart. Every pixel is painted
 (noise, wrinkles, shading), so patterns run on across the edges between faces and boxes. Change numbers here and run
 it again; don't edit SilentShape.java.
 
-Run from the repo root: python3 tardis/tools/silence_art.py [skin|tally|items|blocks|sounds ...]  (default: all)
+Run from the repo root: python3 tardis/tools/silence_art.py [skin|agents|tally|items|blocks|sounds ...]  (default: all)
 Needs numpy, Pillow and ffmpeg (with libvorbis).
 """
 import json
@@ -35,6 +35,8 @@ PARTS = {
                                   ("suit", -5.25, 0.5, -1.75, 1.25, 3, 3.5), ("suit", 4, 0.5, -1.75, 1.25, 3, 3.5),
                                   ("shirt", -2, -0.75, -2, 4, 1, 4)]),
     "skirt": ("body", (0, 14, 0), [("suit", -4.5, -0.5, -2.5, 9, 4, 5)]),
+    # the Confessor's cassock, in place of the skirt
+    "robe": ("body", (0, 14, 0), [("suit", -4.75, -0.5, -2.75, 9.5, 7, 5.5), ("suit", -5.25, 6.5, -3.25, 10.5, 9, 6.5)]),
     "neck": ("body", (0, 0, 0), [("skin", -1.5, -2.5, -1.25, 3, 3, 3)]),
     # the great dome in steps, widest above the temples, so it swells instead of being a crate
     "head": ("body", (0, -2, 0), [("skin", -4, -8.5, -4.25, 8, 4, 8.5), ("skin", -4.5, -7.75, -3.5, 9, 2.5, 7),
@@ -270,10 +272,39 @@ def cloth(p, colour, seed, stripe=0.0):
     return c
 
 
+ROBED = False      # set while the Confessor's sheet is painted
 SUIT, TROUSER, SHIRT, TIE = (38, 38, 45), (33, 33, 39), (190, 188, 184), (16, 15, 18)
 
 
+def cassock(part, face, p, st):
+    """The Confessor's: black to the ground, a white band at the throat, a row of small buttons, a worn hem."""
+    c = cloth(p, (24, 23, 27), 300)
+    x, y = p[..., 0], p[..., 1] + (14 if part == "robe" else 0)
+    if part in ("body", "robe"):
+        fold = np.abs(np.sin((x + p[..., 2]) * 1.15 + fbm(p * np.array([1, 0.15, 1]), 0.5, 310) * 3))
+        c = c * (0.72 + 0.5 * fold * step(6, 22, y) + 0.28 * (1 - step(6, 22, y)))[..., None]
+        if face == "front" and st[2] > 5:
+            c = mix(c, (8, 8, 10), 1 - step(0.03, 0.18, np.abs(x + 0.35)))
+            b = np.hypot(x, (y - 0.9) % 1.5 - 0.75)
+            c = mix(c, (126, 104, 66), 1 - step(0.16, 0.30, b))
+            # a stole of dull violet down both sides, its ends stitched with the marks others make of them
+            stole = (np.abs(np.abs(x) - 2.7) < 0.8) & (y < 24)
+            v = base(x.shape, (66, 46, 74)) * (0.7 + 0.6 * fbm(p, 0.8, 320))[..., None]
+            c = np.where(stole[..., None], v, c)
+            c = mix(c, (146, 122, 76), (1 - step(0.05, 0.16, np.abs(np.abs(np.abs(x) - 2.7) - 0.72))) * (y < 24))
+            k = (np.abs(x) - 2.05) / 0.32
+            tally = (np.abs(k - np.round(k)) < 0.24) & (np.round(k) >= 0) & (np.round(k) <= 3) & (np.abs(y - 21.5) < 1)
+            tally |= np.abs((np.abs(x) - 2.5) * 0.9 + (y - 21.5)) < 0.13
+            c = np.where((tally & stole)[..., None], np.array([176., 150, 98]), c)
+        c = mix(c, (62, 56, 50), step(27.2, 29.6, y + noise(p, 1.4, 330)) * 0.6)
+    if part.endswith("forearm"):
+        c = mix(c, (112, 92, 60), 1 - step(0.1, 0.28, np.abs(y - 7.2)))
+    return c
+
+
 def suit(part, face, p, st):
+    if ROBED:
+        return cassock(part, face, p, st)
     c = cloth(p, SUIT, 100, 5)
     x, y = p[..., 0], p[..., 1]
     if part == "body" and face == "front" and st[2] > 5:
@@ -327,9 +358,17 @@ def paint(material, part, face, p, st):
 
 
 def do_skin():
+    global ROBED
     parts = mirrored()
     at = layout(parts)
     write_java(parts, at)
+    paint_skin(parts, at, "silent", True)
+    ROBED = True
+    paint_skin(parts, at, "confessor", False)
+    ROBED = False
+
+
+def paint_skin(parts, at, name_out, extras):
     side = SHEET * PX
     img = np.zeros((side, side, 4), np.uint8)
     glow = np.zeros((side, side, 4), np.uint8)
@@ -339,6 +378,8 @@ def do_skin():
             for face, (x0, y0, x1, y1), p, st in faces(box, at[name, i]):
                 # the left limbs are the right's mirror, but no two hands have the same creases
                 c = paint(material, name.replace("left", "right"), face, p, st) * edge_shade(st)[..., None]
+                if ROBED and material in ("skin", "face"):
+                    c = np.asarray(c) * np.array([1.05, 1.02, 1.0]) * (0.94 + 0.12 * fbm(p, 0.6, 340))[..., None] + 8
                 c = c * LIGHT[face]
                 img[y0:y1, x0:x1, :3] = np.clip(c, 0, 255).astype(np.uint8)
                 img[y0:y1, x0:x1, 3] = 255
@@ -354,9 +395,123 @@ def do_skin():
                     hands[y0:y1, x0:x1, 3] = (a > 0.02) * 255
     d = os.path.join(ASSETS, "textures", "entity", "silent")
     os.makedirs(d, exist_ok=True)
-    Image.fromarray(img).save(os.path.join(d, "silent.png"))
+    Image.fromarray(img).save(os.path.join(d, name_out + ".png"))
+    if not extras:
+        return
     Image.fromarray(glow).save(os.path.join(d, "silent_eyes.png"))
     Image.fromarray(hands).save(os.path.join(d, "silent_hands.png"))
+
+
+# ---------------------------------------------------------------- the Order's agents
+
+# (skin, hair, how the hair sits)
+AGENTS = [((198, 156, 130), (46, 34, 28), "short"), ((112, 78, 58), (22, 18, 18), "cropped"),
+          ((214, 176, 152), (120, 82, 46), "bun"), ((168, 124, 92), (58, 56, 58), "swept")]
+UNIFORM, TRIM, GLOVE, STEEL = (34, 36, 44), (74, 78, 90), (20, 20, 23), (146, 150, 162)
+
+
+def agent_face(p, skin_c, hair_c):
+    x, y = p[..., 0], p[..., 1]
+    ax = np.abs(x)
+    c = base(x.shape, skin_c) * (0.92 + 0.16 * fbm(p, 0.8, 400))[..., None]
+    c = mix(c, np.asarray(skin_c) * 0.72, (1 - step(0.4, 1.3, np.hypot((ax - 1.9) / 1.3, (y + 4) / 0.9))) * 0.7)
+    white = (np.abs(ax - 1.9) < 0.75) & (np.abs(y + 4.0) < 0.34)
+    c = np.where(white[..., None], np.array([206., 202, 196]), c)
+    c = np.where(((np.abs(ax - 1.8) < 0.33) & (np.abs(y + 4.0) < 0.36))[..., None], np.array([46., 40, 38]), c)
+    c = mix(c, np.asarray(hair_c) * 0.8, (np.abs(ax - 1.95) < 0.95) * (1 - step(0.1, 0.3, np.abs(y + 4.95))))
+    c = mix(c, np.asarray(skin_c) * 0.78, (1 - step(0.45, 0.7, ax)) * step(-3.4, -2.4, y) * (y < -2.2))
+    c = mix(c, np.asarray(skin_c) * 1.1, (1 - step(0.1, 0.4, ax)) * (np.abs(y + 3.3) < 0.8) * 0.6)
+    c = mix(c, np.asarray(skin_c) * np.array([0.68, 0.5, 0.48]), (ax < 1.25) * (1 - step(0.12, 0.3, np.abs(y + 1.35))))
+    return mix(c, np.asarray(skin_c) * 0.8, step(2.6, 4.0, ax) * 0.5)
+
+
+def hairline(p, style):
+    """How far each place on the head is inside the hair (above 0 is hair)."""
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]
+    front = {"short": -6.6, "cropped": -7.0, "bun": -6.9, "swept": -6.3}[style]
+    nape = {"short": -2.6, "cropped": -3.4, "bun": -2.2, "swept": -2.0}[style]
+    line = front + (nape - front) * step(-2.6, 1.0, z) + (x * 0.16 if style == "swept" else 0)
+    return line - y + (noise(p, 2.6, 410) - 0.5) * 0.7
+
+
+def agent_uniform(part, face, p):
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]
+    c = cloth(p, UNIFORM, 420)
+    if part == "body":
+        if face in ("front", "back"):
+            yoke = 2.6 + 0.25 * np.abs(x)
+            c = np.where((y < yoke)[..., None], c * 1.25 + 4, c)
+            c = mix(c, (12, 12, 15), 1 - step(0.05, 0.2, np.abs(y - yoke)))
+        if face == "front":
+            seam = x - 1.1 + 0.05 * y                      # fastened to one side
+            c = mix(c, (12, 12, 15), 1 - step(0.05, 0.2, np.abs(seam)))
+            for by in (3.6, 5.6, 7.6):
+                c = mix(c, STEEL, 1 - step(0.18, 0.34, np.hypot(x - 1.55 + 0.05 * y, y - by)))
+            # the badge: a tall head in a ring, no mouth
+            r = np.hypot(x + 2.3, y - 1.6)
+            c = mix(c, STEEL, 1 - step(0.10, 0.22, np.abs(r - 0.75)))
+            c = mix(c, STEEL, 1 - step(0.30, 0.42, np.hypot((x + 2.3) * 1.4, y - 1.6)))
+        c = np.where((np.abs(y - 9.9) < 0.75)[..., None], np.asarray(GLOVE) * (0.9 + 0.5 * noise(p, 2, 9))[..., None], c)
+        if face == "front":
+            b = np.maximum(np.abs(x), np.abs(y - 9.9) * 1.3)
+            c = mix(c, STEEL, (1 - step(0.75, 0.9, b)) * step(0.4, 0.55, b))
+            c = np.where(((np.abs(np.abs(x) - 2.7) < 0.75) & (np.abs(y - 10.3) < 0.9))[..., None],
+                         base(x.shape, (30, 30, 34)), c)
+        c = mix(c, TRIM, (y < 0.7) * 0.9)
+    elif part == "arm":
+        c = mix(c, TRIM, 1 - step(0.15, 0.3, np.abs(y + 0.6)))
+        c = np.where((y > 6.6)[..., None], base(y.shape, GLOVE) * (0.85 + 0.5 * noise(p, 1.8, 430))[..., None], c)
+        c = mix(c, (64, 64, 70), 1 - step(0.1, 0.3, np.abs(y - 6.7)))
+        patch = (np.abs(y - 1.8) < 0.9) & (np.abs(z) < 0.9) & (face in ("west", "east"))
+        c = np.where(patch[..., None], np.asarray(TRIM) * 1.3 * (0.7 + 0.5 * (np.abs(y - 1.8) < 0.3))[..., None], c)
+    elif part == "leg":
+        c = c * 0.85
+        c = mix(c, (12, 12, 15), (1 - step(0.05, 0.2, np.abs(z))) * (face in ("west", "east")))
+        c = np.where((np.abs(y - 5) < 1.1)[..., None] & (face == "front"), c * 1.4 + 6, c)
+        c = np.where((y > 7.4)[..., None], base(y.shape, (24, 22, 22)) * (0.8 + 0.6 * noise(p, 1.5, 440))[..., None], c)
+        c = mix(c, (60, 56, 54), 1 - step(0.1, 0.25, np.abs(y - 7.5)))
+        c = mix(c, (10, 9, 9), step(11.2, 11.6, y))
+    return c
+
+
+def do_agents():
+    d = os.path.join(ASSETS, "textures", "entity", "silent")
+    os.makedirs(d, exist_ok=True)
+    # name: (box in the part's own space, where a player's sheet has it, where the sheet has its outer layer)
+    boxes = {"head": ((-4, -8, -4, 8, 8, 8), (0, 0), (32, 0)), "body": ((-4, 0, -2, 8, 12, 4), (16, 16), None),
+             "arm": ((-3, -2, -2, 4, 12, 4), (40, 16), None), "arm2": ((-1, -2, -2, 4, 12, 4), (32, 48), None),
+             "leg": ((-2, 0, -2, 4, 12, 4), (0, 16), None), "leg2": ((-2, 0, -2, 4, 12, 4), (16, 48), None)}
+    for n, (skin_c, hair_c, style) in enumerate(AGENTS):
+        img = np.zeros((64 * PX, 64 * PX, 4), np.uint8)
+        for part, (box, uv, outer) in boxes.items():
+            for face, (x0, y0, x1, y1), p, st in faces(box, uv):
+                shade = (edge_shade(st) * LIGHT[face])[..., None]
+                if part == "head":
+                    if face == "front":
+                        c = agent_face(p, skin_c, hair_c)
+                    else:
+                        c = base(p.shape[:2], skin_c) * (0.86 + 0.16 * fbm(p, 0.8, 400))[..., None]
+                        ear = np.hypot((p[..., 2] + 0.2) / 0.9, (p[..., 1] + 3.9) / 1.2)
+                        if face in ("west", "east"):
+                            c = mix(c, np.asarray(skin_c) * 0.66, (1 - step(0.08, 0.3, np.abs(ear - 0.85))))
+                    strand = np.abs(np.sin((p[..., 0] + p[..., 2]) * 3.1 + fbm(p, 0.6, 450) * 5))
+                    h = base(p.shape[:2], hair_c) * (0.65 + 0.6 * strand * noise(p, 1.4, 451) + 0.15)[..., None]
+                    inside = hairline(p, style)
+                    c = mix(c, h, step(-0.1, 0.12, inside))
+                    c = mix(c, np.asarray(skin_c) * 0.62, (1 - step(0, 0.7, -inside)) * (inside < -0.1) * 0.5)
+                    # the outer layer gives the hair a thickness of its own
+                    ox, oy = (outer[0] - uv[0]) * PX, (outer[1] - uv[1]) * PX
+                    keep = inside > (0.25 if style != "cropped" else 99)
+                    if style == "bun" and face == "back":
+                        bun = np.hypot(p[..., 0], p[..., 1] + 4.4)
+                        h = h * np.where(bun < 1.9, 1.35 - bun * 0.25, 0.9)[..., None]
+                    img[y0 + oy:y1 + oy, x0 + ox:x1 + ox, :3] = np.clip(h * shade * 1.08, 0, 255)
+                    img[y0 + oy:y1 + oy, x0 + ox:x1 + ox, 3] = keep * 255
+                else:
+                    c = agent_uniform(part.rstrip("2"), face, p)
+                img[y0:y1, x0:x1, :3] = np.clip(c * shade, 0, 255)
+                img[y0:y1, x0:x1, 3] = 255
+        Image.fromarray(img).save(os.path.join(d, f"agent_{n}.png"))
 
 
 # ---------------------------------------------------------------- tally marks on a player's skin
@@ -507,6 +662,26 @@ def do_items():
     outline(eye)
     save_item(eye, "eye_drive")
 
+    # the Confessor's own: the same thing in violet and gold
+    gold = eye.copy()
+    lum = gold[..., :3].mean(-1, keepdims=True) / 255
+    gold[..., :3] = np.where(lum > 0.32, lum * np.array([270, 214, 128]), lum * np.array([300, 210, 340]))
+    gold[lens < 1.8, :3] = (232, 70, 60)
+    gold[..., 3] = eye[..., 3]
+    save_item(gold, "confessor_drive")
+
+    # the Order's sidearm is a small 3D model; its texture is a sheet of metals: steel, dark grip, copper, glow
+    metal = np.zeros((16, 16, 4))
+    mx, my = grid(16)
+    mp = np.stack([mx, my, mx * 0], -1)
+    for (cx, cy, col) in ((0, 0, (104, 108, 120)), (8, 0, (34, 34, 40)), (0, 8, (176, 104, 66)), (8, 8, (120, 200, 255))):
+        m = (mx >= cx) & (mx < cx + 8) & (my >= cy) & (my < cy + 8)
+        k = 0.72 + 0.5 * fbm(mp, 0.7, 60 + cx + cy)
+        k = k * np.where((mx - cx < 1) | (my - cy < 1), 1.22, np.where((mx - cx > 7) | (my - cy > 7), 0.68, 1))
+        metal[m, :3] = (np.asarray(col) * k[..., None])[m]
+        metal[m, 3] = 255
+    save_item(metal, "order_sidearm")
+
     shard = np.zeros((n, n, 4))
     poly = [(16, 3), (22, 11), (20, 24), (14, 29), (9, 20), (10, 9)]
     inside = np.ones(x.shape, bool)
@@ -525,11 +700,40 @@ def do_items():
 
     models = os.path.join(ASSETS, "models", "item")
     flat = lambda t: {"parent": "minecraft:item/generated", "textures": {"layer0": f"tardis_rb:item/{t}"}}
-    for i in ("tally_marker", "eye_drive", "filter_shard", "nano_recorder_unheard"):
+    for i in ("tally_marker", "eye_drive", "confessor_drive", "filter_shard", "nano_recorder_unheard"):
         write_json(os.path.join(models, i + ".json"), flat(i))
     write_json(os.path.join(models, "nano_recorder.json"), dict(flat("nano_recorder"), overrides=[
         {"predicate": {"tardis_rb:unheard": 1}, "model": "tardis_rb:item/nano_recorder_unheard"}]))
-    write_json(os.path.join(models, "silent_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+    for i in ("silent", "confessor", "order_agent"):
+        write_json(os.path.join(models, i + "_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+
+    def part(a, b, u, v, tilt=None):
+        """One box of the gun, on the 8 x 8 patch of the sheet at (u, v)."""
+        w, h, l = (min(8, b[k] - a[k]) for k in range(3))
+        size = {"north": (w, h), "south": (w, h), "east": (l, h), "west": (l, h), "up": (w, l), "down": (w, l)}
+        e = {"from": list(a), "to": list(b), "faces": {
+            f: {"uv": [u, v, u + s, v + t], "texture": "#t"} for f, (s, t) in size.items()}}
+        if tilt:
+            e["rotation"] = {"origin": [8, 6, 10], "axis": "x", "angle": tilt}
+        return e
+    hold = lambda r, t, k: {"rotation": r, "translation": t, "scale": [k, k, k]}
+    write_json(os.path.join(models, "order_sidearm.json"), {
+        "textures": {"t": "tardis_rb:item/order_sidearm", "particle": "tardis_rb:item/order_sidearm"},
+        "elements": [
+            part((7, 1.5, 9.5), (9, 7, 12), 8, 0, 22.5),                                                # grip
+            part((6.75, 6.5, 4), (9.25, 9, 12.5), 0, 0),                                                # body
+            part((7.25, 7, -1), (8.75, 8.5, 4), 0, 0), part((7.5, 5.75, 0), (8.5, 6.5, 4), 8, 0),       # barrel
+            *[part((7, 6.75, z), (9, 8.75, z + 0.75), 0, 8) for z in (-0.25, 1.25, 2.75)],              # coils
+            part((7.6, 7.35, -1.25), (8.4, 8.15, -1), 8, 8),                                            # muzzle
+            part((7.5, 9, 5.5), (8.5, 9.4, 9.5), 8, 8),                                                 # charge strip
+            part((7.6, 9, 11.4), (8.4, 9.8, 12), 8, 0), part((7.75, 5, 7.75), (8.25, 5.4, 9.5), 0, 0),  # sight, guard
+            part((7.75, 5, 7.25), (8.25, 6.5, 7.75), 0, 0)],
+        "display": {"thirdperson_righthand": hold([0, 0, 0], [0, 2.5, 0.5], 0.8),
+                    "thirdperson_lefthand": hold([0, 0, 0], [0, 2.5, 0.5], 0.8),
+                    "firstperson_righthand": hold([0, 0, 0], [1.5, 3.5, 0], 0.8),
+                    "firstperson_lefthand": hold([0, 0, 0], [1.5, 3.5, 0], 0.8),
+                    "ground": hold([0, 0, 0], [0, 3, 0], 0.6), "gui": hold([20, 235, 0], [-0.5, 2, 0], 1.1),
+                    "fixed": hold([0, 90, 0], [0, 1, 0], 1)}})
 
     # worn: the helmet sheet is 64 x 32 units; only the front of the head box has anything on it
     k = 4
@@ -842,10 +1046,15 @@ def do_sounds():
     hiss = band(rng.normal(0, 1, n), 1200, 5200)
     v = band(np.tanh(v / np.abs(v).max() * 4), 420, 2900)
     save_sound("broadcast", v / np.abs(v).max() + hiss / np.abs(hiss).max() * 0.16, 0.7)
+    n = int(RATE * 0.38)
+    t = np.arange(n) / RATE
+    f = 240 + 1500 * np.exp(-t * 26)
+    s = np.sin(math.tau * np.cumsum(f) / RATE) * np.exp(-t * 14) + band(rng.normal(0, 1, n), 1500, 8000) * np.exp(-t * 40)
+    save_sound("sidearm", room(s, 0.25, 0.2, rng), 0.6)
 
 
 if __name__ == "__main__":
-    kinds = {"skin": do_skin, "tally": do_tally, "items": do_items, "blocks": do_blocks, "sounds": do_sounds}
+    kinds = {"skin": do_skin, "agents": do_agents, "tally": do_tally, "items": do_items, "blocks": do_blocks, "sounds": do_sounds}
     for k in sys.argv[1:] or kinds:
         kinds[k]()
         print(k)

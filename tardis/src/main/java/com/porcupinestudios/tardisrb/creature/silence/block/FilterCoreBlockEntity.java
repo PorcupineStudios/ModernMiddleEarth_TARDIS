@@ -1,6 +1,8 @@
 package com.porcupinestudios.tardisrb.creature.silence.block;
 
+import com.porcupinestudios.tardisrb.creature.silence.Confessor;
 import com.porcupinestudios.tardisrb.creature.silence.Nests;
+import com.porcupinestudios.tardisrb.creature.silence.Order;
 import com.porcupinestudios.tardisrb.creature.silence.Silence;
 import com.porcupinestudios.tardisrb.creature.silence.SilenceTuning;
 import net.minecraft.core.BlockPos;
@@ -17,6 +19,9 @@ public class FilterCoreBlockEntity extends BlockEntity {
     /** Game time it may add the next sleeper. */
     private long nextAt;
     private int ticks;
+    private int guards;
+    /** Whether the Confessor has answered a broadcast here. It comes once. */
+    private boolean answered;
 
     public FilterCoreBlockEntity(BlockPos pos, BlockState state) {
         super(Silence.FILTER_CORE_BE.get(), pos, state);
@@ -42,6 +47,14 @@ public class FilterCoreBlockEntity extends BlockEntity {
         if (++ticks % 20 != 0 || !(level instanceof ServerLevel sl) || sl.getDifficulty() == Difficulty.PEACEFUL) {
             return;
         }
+        if (guards < SilenceTuning.get().order().guards() && Order.guard(sl, worldPosition) != null) {
+            guards++;
+            setChanged();
+        }
+        if (!answered && Confessor.called(sl, worldPosition)) {
+            answered = Confessor.answer(sl, worldPosition) != null;
+            setChanged();
+        }
         SilenceTuning.Nest t = SilenceTuning.get().nest();
         boolean filling = sent < t.size();
         if (!filling && sl.getGameTime() < nextAt) {
@@ -63,6 +76,8 @@ public class FilterCoreBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         tag.putInt("sent", sent);
         tag.putLong("next_at", nextAt);
+        tag.putInt("guards", guards);
+        tag.putBoolean("answered", answered);
     }
 
     @Override
@@ -70,5 +85,7 @@ public class FilterCoreBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         sent = tag.getInt("sent");
         nextAt = tag.getLong("next_at");
+        guards = tag.getInt("guards");
+        answered = tag.getBoolean("answered");
     }
 }
