@@ -38,9 +38,9 @@ wait 520
 /execute positioned 12339 100 -6208 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_storm_barrens
-/tp @s 7731 220 -9280
+/tp @s 10231 220 -7030
 wait 520
-/execute positioned 7731 100 -9280 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 10231 100 -7030 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_storm_barrens_pillar_fields
 /tp @s 7731 220 -9664

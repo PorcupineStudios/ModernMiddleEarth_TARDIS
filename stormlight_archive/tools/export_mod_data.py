@@ -414,6 +414,12 @@ VARIANTS = {
     # the Storm Barrens' ridge fields (our guess for the land nearest the Origin): storm ridge after storm ridge, no pillars
     "storm_barrens_ridge_fields": {"parent": "storm_barrens", "weight": 25, "tint": (-2, -4, 0),
                                    "swap": {"storm_ridges": "storm_ridges_thick", "storm_pillars": None}},
+    # pass 125: the Storm Barrens' fulgurite flats (our guess: highstorm lightning strikes hardest nearest the Origin;
+    # fulgurites are ours): low flats with no ridges, pillars or stonebiters, glassy fulgurites four times as thick,
+    # scorched basalt patches
+    "storm_barrens_fulgurite_flats": {"parent": "storm_barrens", "weight": 18, "tint": (-8, -8, -4),
+                                      "swap": {"storm_ridges": None, "storm_pillars": None, "stonebiters": None,
+                                               "fulgurites": "fulgurites_thick"}},
     # the Thaylen moss downs (fingermoss and frillbloom canon rockbud kinds; the downs ours): no mastwood groves,
     # fingermoss and frillbloom thick
     # pass 97: the Thaylen rime heath (canon: Thaylenah is cold, frigid to outsiders; the heath is ours): no mastwood,
@@ -531,6 +537,7 @@ VARIANT_PATCH = {
     "uncharted_rock_pools": ("smooth_basalt", 0.25),
     "hexi_scoured_slopes": ("gravel", 0.3),
     "misted_runoff_rills": ("cobblestone", 0.2),
+    "storm_barrens_fulgurite_flats": ("smooth_basalt", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2627,6 +2634,7 @@ F.update({
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
+    "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
     "hexi_scour_boulders": feature("hexi_scour_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:andesite")}},
         [{"type": "minecraft:count", "count": 1}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
          {"type": "minecraft:biome"}]),

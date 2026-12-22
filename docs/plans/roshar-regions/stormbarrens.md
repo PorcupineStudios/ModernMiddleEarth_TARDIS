@@ -59,3 +59,10 @@ question), and canon names granite for Natanatan; a granite try looked garish, s
 The Barrens had only stonebiters and fulgurites. Stonefist (ours) is a low, shut bulb of shell plates with pale seams.
 It grows only hard in the lee of rock, with solid rock 1-2 blocks east, the side the storms come from. It never grows
 on the open flats. It is in all three Barrens biomes (feature `stonefists`, appended last). GameTest stonefistsHideInTheLee.
+
+## Sub-biome: Storm Barrens fulgurite flats (pass 125, 2026-12-22)
+- Our guess: highstorm lightning strikes hardest on the low land nearest the Origin. The fulgurites are ours.
+- `storm_barrens_fulgurite_flats` (weight 18): no ridges, pillars or stonebiters; fulgurites four times as thick
+  (`fulgurites_thick`, count 8); scorched smooth basalt over 20% of the ground.
+  Portrait: regions/kr_biome_storm_barrens_fulgurite_flats_s.jpg. The pillar fields' portrait had moved out of its
+  biome; it was moved back and re-shot.

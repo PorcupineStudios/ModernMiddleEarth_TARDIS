@@ -697,6 +697,10 @@
           {
             "biome": "stormlight_archive:storm_barrens_ridge_fields",
             "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:storm_barrens_fulgurite_flats",
+            "weight": 18
           }
         ],
         "stormlight_archive:rira_woods": [

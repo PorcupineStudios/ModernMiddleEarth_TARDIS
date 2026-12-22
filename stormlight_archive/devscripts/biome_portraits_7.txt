@@ -188,4 +188,9 @@ wait 520
 /execute positioned -60500 100 6750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_misted_runoff_rills
+/tp @s 9250 220 -8250
+wait 520
+/execute positioned 9250 100 -8250 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_storm_barrens_fulgurite_flats
 quit
