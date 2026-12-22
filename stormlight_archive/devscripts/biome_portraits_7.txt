@@ -113,4 +113,9 @@ wait 520
 /execute positioned -66960 100 11280 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_longroot_flats
+/tp @s -12944 220 8720
+wait 520
+/execute positioned -12944 100 8720 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_horneater_vent_fields
 quit

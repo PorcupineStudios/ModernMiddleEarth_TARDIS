@@ -186,6 +186,10 @@ VARIANTS = {
                              "swap": {"stormwater_cracks": "stormwater_cracks_dense", "breachtree_scattered": None, "fourleaf": "fourleaf_thick"}},
     "steen_winterwort_downs": {"parent": "steen_coast", "weight": 20, "tint": (8, 10, -2),
                                "swap": {"breachtree_scattered": None, "winterwort": "winterwort_thick", "fourleaf": "fourleaf_thick"}},
+    # pass 107: Horneater vent fields (canon: in Kaladin's storm vision Unkalaki villages cluster near vents giving off
+    # steam or lava, TWoK 46; vents out on the foothills, away from the lakes, are ours): clusters of glowing vents in
+    # scorched tuff, the snow melted round them
+    "horneater_vent_fields": {"parent": "horneater_foothills", "weight": 18, "tint": (6, -2, -6), "add": ["foothill_vents"]},
     # the Horneater foothills' snowfields (canon: away from the warm crater lakes the slopes are freezing, with ice
     # fields): drifted snow over the slate, no boulders
     "horneater_snowfields": {"parent": "horneater_foothills", "weight": 25, "tint": (8, 10, 14), "swap": {"slate_boulders": None},
@@ -445,6 +449,7 @@ VARIANT_PATCH = {
     # shed husks and rotted cotton (ours), and the coast's own groves are thinned (below) so it reads open
     "steen_breachtree_woods": ("rooted_dirt", 0.3),
     "steen_longroot_flats": ("mud", 0.2),
+    "horneater_vent_fields": ("tuff", 0.3),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2532,6 +2537,13 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "foothill_vents": feature("foothill_vents", {"type": "minecraft:random_patch", "config": {"tries": 14, "xz_spread": 3, "y_spread": 2, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state("minecraft:magma_block"))}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": [SLATE, "minecraft:tuff", "minecraft:snow_block"]},
+            {"type": "minecraft:matching_blocks", "offset": [0, 1, 0], "blocks": ["minecraft:air", "minecraft:snow"]}]}}]}}},
+        [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
     "stormwater_cracks_dense": retuned("stormwater_cracks_dense", "stormwater_cracks", count=3),
     "kharbranth_lait_hollows": feature("kharbranth_lait_hollows", {"type": f"{NS}:lait_hollow", "config": {
         "rock": state("minecraft:andesite"), "rime": state("minecraft:air"),

@@ -453,6 +453,10 @@
             "weight": 50
           },
           {
+            "biome": "stormlight_archive:horneater_vent_fields",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:horneater_snowfields",
             "weight": 25
           },

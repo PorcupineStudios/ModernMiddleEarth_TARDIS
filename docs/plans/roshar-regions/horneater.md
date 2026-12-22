@@ -49,3 +49,10 @@ canon's ice fields beyond the warmth are added. "Shardpool" is a fan term; the p
 - Second pass (claude/roshar-pass2-unkalaki): Unkalaki hamlets (feature `unkalaki_towns`, `UnkalakiTownFeature`, in about 1 in 3 peak chunks that have a warm pool within 12 blocks of their middle). Canon: the peaks are thickly settled at the top, with villages by the vents (TWoK 46) and towns round the warm crater lakes (WoR 46); the rock is untainted dark slate (Word of Brandon). Canon says "towns": ours are the small ones. The pools are holy to the Unkalaki (WoR 46). Our guesses: three to five low domed huts of piled horneater slate, corbelled shut against the cold, ring the pool with their doors toward the water. Each has a cook pot (a water cauldron) and a lantern by the door, for the Horneaters' cooking. Shot: pass2_unkalaki_huts.jpg (the dark domes by the pools).
 
 - Heat rising (pass 23, claude/roshar-pass23-water-spren): steam puffs rise off the water in every Horneater biome (biome tag `warm_water`; spren/NatureSpren STEAM, drawn by client/NatureSprenFx; chance `warm_steam_chance` in assets/stormlight_archive/spren/nature.json).
+
+## Sub-biome: Horneater vent fields (pass 107, 2026-12-22)
+- Canon: in Kaladin's storm vision, Unkalaki villages cluster near vents giving off steam or lava (TWoK 46). Vents out
+  on the foothills, away from the crater lakes, are our guess.
+- `horneater_vent_fields` (weight 18 in the foothills): `foothill_vents`, two clusters a chunk of magma vents set into
+  the slate, and scorched tuff over 30% of the ground. Being a foothills variant it is tagged `warm_water`, so its pools
+  steam. Portrait: regions/kr_biome_horneater_vent_fields_s.jpg.
