@@ -91,3 +91,10 @@ them as gardens in Iri is ours, for a warm land. There is no goldgrass. Orange f
 grow thick (`frillbloom_thick`, `fingermoss_thick`, shared with the Thaylen moss downs). Pale smooth sandstone covers
 35% of the ground. Portrait at (-58000, -8176), added to devscripts/biome_portraits_7.txt:
 /mnt/project-files/stormlight/regions/kr_biome_iri_frill_gardens_s.jpg.
+
+## Sub-biome: Iri hasper pools (pass 135, 2026-12-22)
+- Canon: haspers are two-shelled creatures eaten steamed (TWoK). Iri as a warm, wet land with pools is our reading.
+- `iri_hasper_pools` (weight 16): rain pools three times as often (`iri_ponds_often`, chance 2), hasper clusters in
+  every chunk (`hasper_clusters_thick`, count 3), no goldgrass swathes or frillbloom, mud over 25%.
+  Portrait: regions/kr_biome_iri_hasper_pools_s.jpg.
+- The plains', goldgrass prairie's and dripgrass fens' portraits had moved out of their biomes; all moved and re-shot.

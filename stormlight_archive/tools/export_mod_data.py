@@ -164,6 +164,11 @@ VARIANTS = {
     # in Iri are ours, for a warm land): no goldgrass, frillbloom fans and fingermoss thick on pale stone
     "iri_frill_gardens": {"parent": "iri_plains", "weight": 20, "tint": (10, -2, 8),
                           "swap": {"goldgrass_swathes": None, "fingermoss": "fingermoss_thick", "frillbloom": "frillbloom_thick"}},
+    # pass 135: Iri's hasper pools (canon: haspers are two-shelled creatures eaten steamed, TWoK; Iri as a warm, wet
+    # land is our reading): rain pools in most chunks ringed with hasper clusters, no goldgrass swathes or frillbloom
+    "iri_hasper_pools": {"parent": "iri_plains", "weight": 16, "tint": (-10, 4, 6),
+                         "swap": {"iri_ponds": "iri_ponds_often", "hasper_clusters": "hasper_clusters_thick",
+                                  "goldgrass_swathes": None, "frillbloom": None}},
     "iri_dripgrass_fens": {"parent": "iri_plains", "weight": 20, "tint": (-16, 0, 8), "swap": {"iri_ponds": "iri_fens"}},
     # Marat's grain sea (the grain and the steppe are both our guesses: canon says little of Marat): grain field after grain field
     "marat_grain_sea": {"parent": "marat_steppe", "weight": 30, "tint": (14, 10, -6), "swap": {"grain_fields": "grain_sea"}},
@@ -583,6 +588,7 @@ VARIANT_PATCH = {
     "jah_keved_quarry_hills": ("calcite", 0.2),
     "marat_crem_pans": ("clay", 0.35),
     "azir_walled_farms": ("coarse_dirt", 0.2),
+    "iri_hasper_pools": ("mud", 0.25),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2684,6 +2690,8 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "iri_ponds_often": retuned("iri_ponds_often", "iri_ponds", chance=2),
+    "hasper_clusters_thick": retuned("hasper_clusters_thick", "hasper_clusters", type="minecraft:count", count=3),
     "crem_drifts_marat": retuned("crem_drifts_marat", "crem_drifts_thick", count=10),
     "davar_quarries_often": retuned("davar_quarries_often", "davar_quarries", chance=4),
     "veden_quarry_stone_thick": retuned("veden_quarry_stone_thick", "veden_quarry_stone", type="minecraft:count", count=1),

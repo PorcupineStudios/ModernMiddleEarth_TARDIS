@@ -355,6 +355,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:iri_hasper_pools",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:iri_dripgrass_fens",
             "weight": 20
           }

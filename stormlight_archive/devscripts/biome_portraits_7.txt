@@ -273,4 +273,9 @@ wait 520
 /execute positioned -53750 100 13750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_azir_walled_farms
+/tp @s -57550 220 -9350
+wait 520
+/execute positioned -57550 100 -9350 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_iri_hasper_pools
 quit

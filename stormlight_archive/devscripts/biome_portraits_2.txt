@@ -48,19 +48,19 @@ wait 520
 /execute positioned -16396 100 2898 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_horneater_snowfields
-/tp @s -58270 220 -9012
+/tp @s -57020 220 -9262
 wait 520
-/execute positioned -58270 100 -9012 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -57020 100 -9262 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_iri_dripgrass_fens
-/tp @s -58200 220 -8646
+/tp @s -56700 220 -8896
 wait 520
-/execute positioned -58200 100 -8646 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -56700 100 -8896 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_iri_goldgrass_prairie
-/tp @s -58628 220 -8548
+/tp @s -58378 220 -8298
 wait 520
-/execute positioned -58628 100 -8548 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -58378 100 -8298 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_iri_plains
 /tp @s -27550 220 12500
