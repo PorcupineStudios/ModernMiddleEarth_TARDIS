@@ -172,6 +172,11 @@ VARIANTS = {
     # patches of grain for the discs, trampled earth between
     "marat_brush_flats": {"parent": "marat_steppe", "weight": 20, "tint": (6, 12, -8),
                           "swap": {"brushgrass_swathes": "brushgrass_sea", "marat_tors": None, "grain_fields": "grain_fields_sparse"}},
+    # pass 133: Marat's crem pans (ours; canon: highstorm rainwater carries crem, which settles and hardens where the
+    # water stands): broad shallow hollows where the storm water dries off and leaves crem over clay; no grain or tors,
+    # brushgrass only at the edges
+    "marat_crem_pans": {"parent": "marat_steppe", "weight": 16, "tint": (10, 6, 4),
+                        "swap": {"grain_fields": None, "marat_tors": None, "brushgrass_swathes": None}, "add": ["crem_drifts_marat"]},
     "marat_tor_fields": {"parent": "marat_steppe", "weight": 20, "ground": ("tuff", 0.3, 0.1, None), "tint": (-12, -10, -6),
                          "swap": {"marat_tors": "marat_tor_clusters", "grain_fields": None}},
     # Thaylen mastwood forest (mastwood is ours, for the Thaylen shipwrights; Thaylenah's woods are our guess)
@@ -571,6 +576,7 @@ VARIANT_PATCH = {
     "frostlands_frostleaf_drifts": ("coarse_dirt", 0.2),
     "natanatan_prickletac_scrub": ("tuff", 0.35),
     "jah_keved_quarry_hills": ("calcite", 0.2),
+    "marat_crem_pans": ("clay", 0.35),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2672,6 +2678,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "crem_drifts_marat": retuned("crem_drifts_marat", "crem_drifts_thick", count=10),
     "davar_quarries_often": retuned("davar_quarries_often", "davar_quarries", chance=4),
     "veden_quarry_stone_thick": retuned("veden_quarry_stone_thick", "veden_quarry_stone", type="minecraft:count", count=1),
     "prickletac_scrub": retuned("prickletac_scrub", "prickletac_tuff", type="minecraft:count", count=3),

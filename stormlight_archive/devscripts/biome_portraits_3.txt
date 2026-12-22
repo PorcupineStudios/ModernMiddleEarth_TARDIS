@@ -43,9 +43,9 @@ wait 520
 /execute positioned -60620 100 14528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_makabak_plains
-/tp @s -43928 220 24063
+/tp @s -42928 220 23563
 wait 520
-/execute positioned -43928 100 24063 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -42928 100 23563 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_marat_grain_sea
 /tp @s -41420 220 24896
@@ -53,9 +53,9 @@ wait 520
 /execute positioned -41420 100 24896 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_marat_steppe
-/tp @s -42724 220 24244
+/tp @s -42974 220 24744
 wait 520
-/execute positioned -42724 100 24244 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -42974 100 24744 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_marat_tor_fields
 /tp @s -63826 220 11590

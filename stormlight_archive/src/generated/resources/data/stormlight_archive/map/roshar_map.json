@@ -373,6 +373,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:marat_crem_pans",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:marat_tor_fields",
             "weight": 20
           }
