@@ -116,3 +116,10 @@ ground. Portrait at (-40080, 19984), added to devscripts/biome_portraits_7.txt:
 - `northern_herb_hollows` (weight 18 in the northern highlands): knobweed in every lee (`knobweed_lee_thick`, 12 a
   chunk), blackbane in every chunk (`blackbane_thick`), no ridgebark, firemoss or stormlichen (the lichen's orange
   hid the herbs), rooted dirt over 25% of the ground. Portrait: regions/kr_biome_northern_herb_hollows_s.jpg.
+
+## Sub-biome: Marat crem pans (pass 133, 2026-12-22)
+- Ours. Canon: highstorm rainwater carries crem, which settles and hardens where the water stands.
+- `marat_crem_pans` (weight 16): shallow hollows where storm water dries off, crusted with crem (`crem_drifts_marat`,
+  ten drifts a chunk) over clay (35% of the ground); no grain, tors or brushgrass swathes.
+  Portrait: regions/kr_biome_marat_crem_pans_s.jpg.
+- The grain sea's, tor fields' and brush flats' portraits had moved out of their biomes; all moved back and re-shot.
