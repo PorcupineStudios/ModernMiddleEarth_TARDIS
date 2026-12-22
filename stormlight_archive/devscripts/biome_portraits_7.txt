@@ -63,9 +63,9 @@ wait 520
 /execute positioned -52208 100 14176 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_azir_wind_pavement
-/tp @s -1008 220 18272
+/tp @s -2508 220 19772
 wait 520
-/execute positioned -1008 100 18272 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -2508 100 19772 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_frostlands_ice_pans
 /tp @s -25584 220 11616
@@ -248,4 +248,9 @@ wait 520
 /execute positioned -40464 100 5392 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_village_waters
+/tp @s -1647 220 20108
+wait 520
+/execute positioned -1647 100 20108 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_frostlands_frostleaf_drifts
 quit

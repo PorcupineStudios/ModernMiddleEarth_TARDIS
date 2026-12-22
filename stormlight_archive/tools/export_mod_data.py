@@ -111,6 +111,12 @@ VARIANTS = {
     # storm water left in the flat hollows freezes into pans of ice; no frostleaf stands or crustspine, a little snow
     "frostlands_ice_pans": {"parent": "frostlands", "weight": 20, "tint": (8, 12, 18),
                             "swap": {"frostleaf_stands": None, "crustspine": None, "rockbuds_sparse": "rockbuds_off_ice"}},
+    # pass 130: the Frostlands' frostleaf drifts (canon: Frostland plants shed leaves easily and the fallen leaves take
+    # root, WoR 17 as read in frostlands.md): where the storms pile shed leaves, stands and litter four times as thick,
+    # no crustspine or rime
+    "frostlands_frostleaf_drifts": {"parent": "frostlands", "weight": 18, "tint": (-6, 4, -2),
+                                    "swap": {"frostleaf_stands": "frostleaf_drift_beds", "frostleaf_litter": "frostleaf_litter_thick",
+                                             "crustspine": None, "rimefrost": None}},
     # crustspine brakes (canon: crustspine seen on the Frostlands caravan route, WoR 15; brakes are our guess)
     "frostlands_crustspine_brakes": {"parent": "frostlands", "weight": 20, "ground": (f"{NS}:frostland_shale", 0.05, 0.25, None), "tint": (-4, -8, -12),
                                      "swap": {"crustspine": "crustspine_brakes", "frostleaf_stands": None}},
@@ -549,6 +555,7 @@ VARIANT_PATCH = {
     "misted_runoff_rills": ("cobblestone", 0.2),
     "storm_barrens_fulgurite_flats": ("smooth_basalt", 0.2),
     "urithiru_glacier_tongues": ("packed_ice", 0.45),
+    "frostlands_frostleaf_drifts": ("coarse_dirt", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2588,6 +2595,7 @@ def retuned(name, base, **change):
     with open(os.path.join(DATA, "worldgen", "placed_feature", f"{base}.json")) as fh:
         pl = json.load(fh)["placement"]
     pl[0] = change if "type" in change else {**pl[0], **change}     # a new type replaces the step whole
+    assert not (pl[0]["type"] == "minecraft:rarity_filter" and "count" in pl[0]), f"{name}: a rarity filter has no count; pass type=\"minecraft:count\""
     return placed(name, base, pl)
 F.update({
     "stumpweight_thick": retuned("stumpweight_thick", "stumpweight_groves", noise_level=-0.3, below_noise=3, above_noise=9),
@@ -2649,7 +2657,9 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
-    "ribbonfrond_meadow": retuned("ribbonfrond_meadow", "ribbonfrond", count=4),
+    "frostleaf_drift_beds": feature("frostleaf_drift_beds", patch(simple(state(f"{NS}:frostleaf")), 64, 7, state(f"{NS}:frostleaf")), on_surface(3)),
+    "frostleaf_litter_thick": retuned("frostleaf_litter_thick", "frostleaf_litter", type="minecraft:count", count=1),
+    "ribbonfrond_meadow": retuned("ribbonfrond_meadow", "ribbonfrond", type="minecraft:count", count=2),
     "lakebed_pebbles_thick": retuned("lakebed_pebbles_thick", "lakebed_pebbles", count=5),
     "purelake_villages_often": retuned("purelake_villages_often", "purelake_villages", chance=30),
     "hexi_scour_boulders": feature("hexi_scour_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:andesite")}},

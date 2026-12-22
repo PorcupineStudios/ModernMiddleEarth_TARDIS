@@ -64,3 +64,14 @@ and has some of the strongest storms. Storm water left in the flat hollows freez
 of the ground. There are no frostleaf stands or crustspine. Portrait at (-1008, 18272), added to
 devscripts/biome_portraits_7.txt: /mnt/project-files/stormlight/regions/kr_biome_frostlands_ice_pans_s.jpg. Open
 issue fixed in pass 94: there the rockbuds keep off the ice (`rockbuds_off_ice`, GameTest rockbudsKeepOffTheIce).
+
+## Sub-biome: Frostlands frostleaf drifts (pass 130, 2026-12-22)
+- Canon, as read above: Frostland plants shed their leaves easily and the fallen leaves take root. The drifts are ours:
+  where the storms pile the shed leaves, they root into wide beds.
+- `frostlands_frostleaf_drifts` (weight 18): frostleaf in wide beds (`frostleaf_drift_beds`, 64 tries over 7 blocks,
+  3 a chunk) and fallen leaves in every chunk (`frostleaf_litter_thick`); no crustspine or rime; coarse dirt over 20%.
+  Portrait: regions/kr_biome_frostlands_frostleaf_drifts_s.jpg.
+- The other three sub-biomes' portraits had moved out of their biomes; all moved back and re-shot.
+- Bug found here: `retuned(..., count=N)` on a feature whose first step is a rarity filter only added an ignored
+  "count" key, so the "thick" copy was no thicker. Only pass 129's `ribbonfrond_meadow` was affected besides this one;
+  fixed, and the export now refuses it (pass `type="minecraft:count"`).

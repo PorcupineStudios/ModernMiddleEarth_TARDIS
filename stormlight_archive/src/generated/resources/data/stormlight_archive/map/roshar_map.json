@@ -275,6 +275,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:frostlands_frostleaf_drifts",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:frostlands_crustspine_brakes",
             "weight": 20
           }
