@@ -298,6 +298,10 @@ VARIANTS = {
     "uncharted_rock_pools": {"parent": "uncharted_isles", "weight": 18, "tint": (-6, 4, 10),
                              "swap": {"spirebud_colonies": None, "spirebud_ochre": None, "barnaclebuds": "barnaclebuds_thick"},
                              "add": ["uncharted_tide_pools"]},
+    # pass 160: the Uncharted isles' vine isles (ours: canon says nothing of these isles): low isles smothered in vinebuds
+    # and rockbuds where the sea spray keeps them wet, no ochre spirebuds
+    "uncharted_vine_isles": {"parent": "uncharted_isles", "weight": 16, "tint": (-10, 10, -2),
+                             "swap": {"vinebuds": "vinebuds_tangle", "rockbuds_field": "rockbuds_glade", "spirebud_ochre": None}},
     "uncharted_spirebud_thickets": {"parent": "uncharted_isles", "weight": 22, "tint": (8, 8, 10),
                                     "swap": {"spirebud_colonies": "spirebud_thickets", "spirebud_ochre": None}},
     # Urithiru's snowy shoulders (canon: the tower stands high in cold mountains, WoR): deep snow, rockbuds sparse
@@ -711,6 +715,7 @@ VARIANT_PATCH = {
     "purelake_rock_shore": ("diorite", 0.2),
     "misted_border_watch": ("coarse_dirt", 0.2),
     "urithiru_rimeknot_fells": ("tuff", 0.25),
+    "uncharted_vine_isles": (f"{NS}:rock_moss", 0.3),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}

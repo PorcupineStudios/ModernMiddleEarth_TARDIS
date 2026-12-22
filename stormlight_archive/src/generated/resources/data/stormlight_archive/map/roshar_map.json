@@ -649,6 +649,10 @@
             "weight": 18
           },
           {
+            "biome": "stormlight_archive:uncharted_vine_isles",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:uncharted_spirebud_thickets",
             "weight": 22
           },

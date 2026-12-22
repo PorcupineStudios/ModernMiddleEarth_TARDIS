@@ -8,9 +8,9 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -180844 220 -42100
+/tp @s -199094 220 -32600
 wait 520
-/tp @s -180844 110 -42100 35 18
+/tp @s -199094 110 -32600 35 18
 wait 120
 shot kr_biome_uncharted_isles
 /tp @s -210040 220 -23274
@@ -173,9 +173,9 @@ wait 520
 /execute positioned -25458 100 -2234 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_herb_hollows
-/tp @s -170000 220 -41120
+/tp @s -190000 220 -38620
 wait 520
-/tp @s -170000 118 -41120 35 18
+/tp @s -190000 118 -38620 35 18
 wait 120
 shot kr_biome_uncharted_rock_pools
 /tp @s -22000 220 22500
@@ -388,4 +388,9 @@ wait 520
 /execute positioned -34250 100 14500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_rimeknot_fells
+/tp @s -207250 220 -22500
+wait 520
+/tp @s -207250 118 -22500 35 18
+wait 120
+shot kr_biome_uncharted_vine_isles
 quit

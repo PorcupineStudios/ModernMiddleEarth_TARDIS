@@ -233,3 +233,6 @@ A fourth Misted foothills sub-biome. Canon: Shin archers shoot at anyone who com
 
 ## Rimeknot fells (pass 159, ours)
 A fourth Urithiru foothills sub-biome: wind-bared fells below the snowline where rimeknots (the peaks' storm plant, pass 82) creep down, no snow or stormlichen; tuff patches.
+
+## Vine isles (pass 160, ours)
+A fourth Uncharted Isles sub-biome (canon says nothing of these isles): low isles smothered in vinebuds (four a chunk) and rockbuds (nine) where the sea spray keeps them wet, the pale spirebuds kept, no ochre ones; rock moss patches. With this every land parent has at least four sub-biomes.
