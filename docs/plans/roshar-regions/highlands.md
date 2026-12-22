@@ -75,3 +75,8 @@ labelled as a guess.
 - Pass 68 (claude/roshar-pass68-leetail-thinning): leetails were too thick on terraced ground, where every step gives
   them rock to the east. They now grow in two patches a chunk (was five) with 40 tries (was 64).
   Shot kr_urithiru_scree_b.jpg (compare _a).
+
+Pass 69 (2026-12-22): re-shot the grey highland portraits after passes 52-68. Stormlichen's orange had covered all five
+lichen biomes alike, so it now carpets only the north, Urithiru and Hexi; on the central and Unclaimed hills it is a
+stray patch in about one chunk in three (`stormlichen_sparse`), and the stumpweight groves, the brushland and the
+firemoss flats have none. Sheet: /mnt/project-files/stormlight/biomes/_stormlichen_thinning.jpg.

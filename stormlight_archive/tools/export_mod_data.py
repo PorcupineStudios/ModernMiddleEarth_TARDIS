@@ -100,7 +100,7 @@ VARIANTS = {
     # the Unclaimed Hills' brushlands (canon: rocky hills of retracting grass, spiny plants and scrub, TWoK 2; thick
     # brush is our guess, and prickletac is canon on the Plains next door, TWoK 17): snarlbrush scrub and prickletac in thickets
     "unclaimed_hills_brushland": {"parent": "unclaimed_hills", "weight": 30, "ground": ("tuff", 0.3, 0.2, None), "tint": (-8, 6, -6),
-                                  "swap": {"snarlbrush_scrub": "snarlbrush_brush", "prickletac_tuff": "prickletac_tuff_thick"}},
+                                  "swap": {"snarlbrush_scrub": "snarlbrush_brush", "prickletac_tuff": "prickletac_tuff_thick", "stormlichen_sparse": None}},
     # the Frostlands' rime flats (canon: cold, barren land; the flats, the rime and frostleaf are our guess, and
     # the snow stays light: canon never mentions much): bare shale
     # crusted with rime, drifted snow, no frostleaf
@@ -207,7 +207,7 @@ VARIANTS = {
     # --- pass 4 (2026-12-21): the rest of the mainland
     # central highlands' stumpweight groves (stumpweight is canon; groves here ours): stumpweights close, no scalespray
     "central_stumpweight_groves": {"parent": "central_highlands", "weight": 25, "tint": (-10, 2, -8),
-                                   "swap": {"stumpweight_groves": "stumpweight_thick", "scalespray_trees": None}},
+                                   "swap": {"stumpweight_groves": "stumpweight_thick", "scalespray_trees": None, "stormlichen_sparse": None}},
     # central highlands' dendrolith fields (dendrolith is canon; fields ours)
     "central_dendrolith_fields": {"parent": "central_highlands", "weight": 20, "tint": (6, 4, 8),
                                   "swap": {"dendroliths": "dendrolith_fields", "stumpweight_groves": None}},
@@ -216,7 +216,7 @@ VARIANTS = {
                                  "swap": {"ridgebark_scrub": "ridgebark_thick", "blackbane": None}},
     # northern highlands' firemoss flats (firemoss is canon; flats ours): firemoss thick on bare rock, no boulders
     "northern_firemoss_flats": {"parent": "northern_highlands", "weight": 20, "tint": (14, 4, -6),
-                                "swap": {"firemoss": "firemoss_thick", "north_boulders": None}},
+                                "swap": {"firemoss": "firemoss_thick", "north_boulders": None, "stormlichen": None}},
     # Emul's redrock badlands (our guess): boulders and drain cracks, no scrub
     "emul_redrock_badlands": {"parent": "emul_rocklands", "weight": 25, "tint": (12, 0, -6),
                               "swap": {"redrock_boulders": "redrock_boulders_thick", "azish_scrub": None}},
@@ -2328,6 +2328,9 @@ F.update({
     "shalebark_terraces": retuned("shalebark_terraces", "shalebark_wilds", count=20),
     "scree_gravel_thick": retuned("scree_gravel_thick", "scree_gravel", count=6),
     "scree_stones_thick": retuned("scree_stones_thick", "scree_stones", type="minecraft:count", count=5),
+    # pass 69: the lichen's orange had spread over every grey highland alike; it stays a carpet only where the land
+    # is highest and coldest (north, Urithiru, Hexi) and is a stray patch now and then on the central and Unclaimed hills
+    "stormlichen_sparse": retuned("stormlichen_sparse", "stormlichen", type="minecraft:rarity_filter", chance=3),
     "frondtrees_coast_groves": retuned("frondtrees_coast_groves", "frondtrees_coast", type="minecraft:count", count=3),
     "spirebud_thickets": retuned("spirebud_thickets", "spirebud_colonies", count=4),
     "vinebuds_tangle": retuned("vinebuds_tangle", "vinebuds", type="minecraft:count", count=4),
@@ -2489,7 +2492,7 @@ for _b in MISTCUP_BIOMES:        # last
 for _b in NOOKWORT_BIOMES:       # last
     PLAINS_FEATURES[_b][9].append(F["nookworts"])
 for _b in STORMLICHEN_BIOMES:    # last
-    PLAINS_FEATURES[_b][9].append(F["stormlichen"])
+    PLAINS_FEATURES[_b][9].append(F["stormlichen_sparse" if _b in ("central_highlands", "unclaimed_hills") else "stormlichen"])
 def variant_features(d):
     """A variant's features: its parent's, with features swapped in place (so the order across biomes holds) or dropped,
     and any additions put before the parent's settlements."""
