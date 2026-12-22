@@ -72,4 +72,9 @@ wait 520
 /execute positioned -25584 100 11616 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_jah_keved_vine_highlands
+/tp @s 16912 220 7008
+wait 520
+/execute positioned 16912 100 7008 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_natanatan_desolate_plains
 quit

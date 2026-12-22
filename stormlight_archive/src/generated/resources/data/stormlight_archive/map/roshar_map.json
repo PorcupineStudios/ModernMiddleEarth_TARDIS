@@ -285,6 +285,10 @@
             "weight": 30
           },
           {
+            "biome": "stormlight_archive:natanatan_desolate_plains",
+            "weight": 20
+          },
+          {
             "biome": "stormlight_archive:natanatan_hunting_grounds",
             "weight": 20
           }

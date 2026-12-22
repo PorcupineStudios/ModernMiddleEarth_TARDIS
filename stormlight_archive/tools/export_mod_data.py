@@ -305,6 +305,12 @@ VARIANTS = {
     # Natanatan's hunting grounds (canon: greatshells were hunted in Natanatan; the open grounds are ours): more bones,
     # no closed stormbent forest (pass 79: and no lone trees either, the true portrait still read as wooded Natanatan:
     # open ground where a hunter can see a greatshell coming)
+    # pass 96: Natanatan's desolate plains (canon: Natanatan has desolate plains as well as overgrown forests, TWoK 58;
+    # the crem and the look are ours): no stormbent or undergrowth, no greatshells, crem drifted over bare tuff
+    "natanatan_desolate_plains": {"parent": "natanatan", "weight": 20, "tint": (12, 4, 2),
+                                  "swap": {"stormbent_forest": None, "stormbent_lone": None, "stormbent_undergrowth": None,
+                                           "stormbent_creepers": None, "shalebark_sparse": None, "hunted_greatshells": None},
+                                  "add": ["crem_drifts_natan"]},
     "natanatan_hunting_grounds": {"parent": "natanatan", "weight": 20, "tint": (6, 2, -4),
                                   "swap": {"hunted_greatshells": "hunted_greatshells_thick", "stormbent_forest": None, "stormbent_lone": None}},
     # Hexi's grove hollows (ours): the squat Hexi trees close together between the ripples
@@ -385,6 +391,7 @@ VARIANT_PATCH = {
     "alethkar_farmland": ("packed_mud", 0.4), "alethkar_vivim_vale": (f"{NS}:rock_moss", 0.25),
     "emul_redrock_badlands": ("red_terracotta", 0.35), "rira_lavis_fields": ("coarse_dirt", 0.3), "azir_wind_pavement": ("smooth_sandstone", 0.3),
     "frostlands_ice_pans": ("packed_ice", 0.3), "jah_keved_vine_highlands": (f"{NS}:rock_moss", 0.35),
+    "natanatan_desolate_plains": (f"{NS}:hardened_crem", 0.35),
     "misted_mist_dells": (f"{NS}:rock_moss", 0.4), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
@@ -2486,6 +2493,7 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "crem_drifts_natan": retuned("crem_drifts_natan", "crem_drifts", count=2),   # its own id: added last
     "azish_boulders_thick": retuned("azish_boulders_thick", "azish_boulders", chance=2),
     "mistcups_dells": retuned("mistcups_dells", "mistcups", count=7),
     "lavis_farms_rira": retuned("lavis_farms_rira", "lavis_farms", chance=5),   # its own id: added after the haspers

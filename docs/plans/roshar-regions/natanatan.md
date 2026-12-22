@@ -68,3 +68,10 @@ guess. Feverstone Keep is in Iri, so nothing was taken from it.
 Pass 79 (2026-12-22): the hunting grounds lose their lone stormbent trees as well as the forest. They are open ground,
 where a hunter sees a greatshell coming, with bleached carcasses and granite boulders. In the true portraits they now
 read apart from wooded Natanatan. Sheet: /mnt/project-files/stormlight/biomes/_natan_hunting.jpg.
+
+## Desolate plains (pass 96, 2026-12-22)
+`natanatan_desolate_plains` is Natanatan's third sub-biome. Canon (TWoK 58) gives Natanatan desolate plains as well as
+overgrown forests. The crem and the look are ours. There is no stormbent, undergrowth, shalebark or greatshell. Hardened
+crem covers 35% of the bare tuff, with crem drifts on top (`crem_drifts_natan`). The old Natan ruins still stand there.
+Portrait at (16912, 7008), added to devscripts/biome_portraits_7.txt:
+/mnt/project-files/stormlight/regions/kr_biome_natanatan_desolate_plains_s.jpg.
