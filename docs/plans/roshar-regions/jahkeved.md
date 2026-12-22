@@ -90,3 +90,10 @@ the marble boulders are gone. Rain shadow, Bavland and axehounds noted for later
     Half are worked out (rubble, moss); the rest have cut blocks stacked on the rim.
   - GameTest davarQuarriesCutSteppedMarblePits. Shots kr_davar_estate_*.jpg and kr_davar_quarries_top_b/_d.jpg
     (devscripts/davar_shots.txt).
+
+## Vine highlands (pass 95, 2026-12-22)
+`jah_keved_vine_highlands` is Jah Keved's third sub-biome. Canon (Coppermind: Jah Keved) says the Veden highlands are
+often overgrown with vines. Here vinebuds grow in tangles (`vinebuds_tangle`, shared with Babatharnam's vine tangles)
+over rock moss covering 35% of the ground. The markels keep their snarlbrush. There are no jella, lavis fields or
+emberblooms. Portrait at (-25584, 11616), added to devscripts/biome_portraits_7.txt:
+/mnt/project-files/stormlight/regions/kr_biome_jah_keved_vine_highlands_s.jpg.

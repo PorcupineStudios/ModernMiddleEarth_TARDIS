@@ -273,6 +273,10 @@ VARIANTS = {
     "urithiru_scree": {"parent": "urithiru_foothills", "weight": 25, "tint": (4, 0, 6),
                        "swap": {"frost_snow": "frost_snow_patches", "rockbuds_sparse": "rockbuds_scree",
                                 "scree_gravel": "scree_gravel_thick", "scree_stones": "scree_stones_thick"}},
+    # pass 95: Jah Keved's vine highlands (canon: Veden highlands are often overgrown with vines; Coppermind: Jah Keved):
+    # vinebuds in tangles over mossy rock, markels with their snarlbrush, no jella, fields or emberblooms
+    "jah_keved_vine_highlands": {"parent": "jah_keved", "weight": 20, "tint": (-6, 10, -8),
+                                 "swap": {"vinebuds": "vinebuds_tangle", "jella_trees": None, "lavis_farms": None, "emberblooms": None}},
     # Jah Keved's emberbloom meadows (emberblooms ours, see jahkeved.md): open, emberblooms and valaplumes thick
     "jah_keved_emberbloom_meadows": {"parent": "jah_keved", "weight": 20, "tint": (12, 2, -6),
                                      "swap": {"emberblooms": "emberblooms_thick", "jella_trees": None, "markel_trees_common": None}},
@@ -380,7 +384,7 @@ VARIANT_PATCH = {
     "natanatan_hunting_grounds": ("dripstone_block", 0.25), "natanatan_stormbent_thickets": (f"{NS}:rock_moss", 0.3),
     "alethkar_farmland": ("packed_mud", 0.4), "alethkar_vivim_vale": (f"{NS}:rock_moss", 0.25),
     "emul_redrock_badlands": ("red_terracotta", 0.35), "rira_lavis_fields": ("coarse_dirt", 0.3), "azir_wind_pavement": ("smooth_sandstone", 0.3),
-    "frostlands_ice_pans": ("packed_ice", 0.3),
+    "frostlands_ice_pans": ("packed_ice", 0.3), "jah_keved_vine_highlands": (f"{NS}:rock_moss", 0.35),
     "misted_mist_dells": (f"{NS}:rock_moss", 0.4), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
