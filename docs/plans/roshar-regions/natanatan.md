@@ -64,3 +64,7 @@ guess. Feverstone Keep is in Iri, so nothing was taken from it.
   - Also fixed: greatshell remains could write past a chunk's neighbours ("setBlock in a far chunk"); blocks now stay
     within 22 of the chunk's middle.
   - Shots kr_new_natanan_a.jpg and kr_new_natanan_street_a.jpg (devscripts/new_natanan_shots.txt).
+
+Pass 79 (2026-12-22): the hunting grounds lose their lone stormbent trees as well as the forest. They are open ground,
+where a hunter sees a greatshell coming, with bleached carcasses and granite boulders. In the true portraits they now
+read apart from wooded Natanatan. Sheet: /mnt/project-files/stormlight/biomes/_natan_hunting.jpg.

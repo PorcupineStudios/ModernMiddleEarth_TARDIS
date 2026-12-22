@@ -278,9 +278,10 @@ VARIANTS = {
     "makabak_brushgrass_sea": {"parent": "makabak_plains", "weight": 20, "tint": (6, 12, -4),
                                "swap": {"brushgrass_swathes": "brushgrass_sea", "dropdeads": None}},
     # Natanatan's hunting grounds (canon: greatshells were hunted in Natanatan; the open grounds are ours): more bones,
-    # no closed stormbent forest
+    # no closed stormbent forest (pass 79: and no lone trees either, the true portrait still read as wooded Natanatan:
+    # open ground where a hunter can see a greatshell coming)
     "natanatan_hunting_grounds": {"parent": "natanatan", "weight": 20, "tint": (6, 2, -4),
-                                  "swap": {"hunted_greatshells": "hunted_greatshells_thick", "stormbent_forest": None}},
+                                  "swap": {"hunted_greatshells": "hunted_greatshells_thick", "stormbent_forest": None, "stormbent_lone": None}},
     # Hexi's grove hollows (ours): the squat Hexi trees close together between the ripples
     "hexi_grove_hollows": {"parent": "hexi_highlands", "weight": 20, "tint": (-8, 4, -6), "swap": {"hexi_trees": "hexi_groves"}},
     # the Horneater foothills' slate ridges (ours): broken slate boulders thick
