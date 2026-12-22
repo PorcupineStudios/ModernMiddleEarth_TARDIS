@@ -285,7 +285,7 @@ public class Skyeel extends PathfinderMob implements RigHost {
         rollNow += (wantRoll - rollNow) * 0.15f;
         rig.tick();
         if (level().isClientSide) {
-            if (isAlive() && tickCount % 4 == 0) {
+            if (isAlive() && every(4)) {
                 RigBits.luckspren.accept(this);
             }
             return;
@@ -372,7 +372,7 @@ public class Skyeel extends PathfinderMob implements RigHost {
                 crawlTicks = 0;
                 return;
             }
-            if (hunger > T.num("hunger_ticks", 3600) && tickCount % 10 == 0) {
+            if (hunger > T.num("hunger_ticks", 3600) && every(10)) {
                 prey = findPrey();
                 if (prey != null) {
                     vent();
@@ -555,11 +555,11 @@ public class Skyeel extends PathfinderMob implements RigHost {
             float g = gas();
             if (g < 1) {
                 entityData.set(GAS, Math.min(1f, g + 1f / T.ticks("refill_ticks", 1500)));
-                if (tickCount % 200 == 0) {
+                if (every(200)) {
                     RigBits.sound(Skyeel.this, Fauna.SKYEEL_FILL.get(), 0.6f, 1f);
                 }
             }
-            if (tickCount % 60 == 0) {
+            if (every(60)) {
                 rig.playAction("curl", getYRot());
             }
             boolean storm = StormSense.coming(level(), getX(), getZ(), T.num("storm_sense_ticks", 1800));
@@ -636,5 +636,14 @@ public class Skyeel extends PathfinderMob implements RigHost {
     @Override
     public float getVoicePitch() {
         return (float) (1.2 - 0.3 * (getScale() - 1));
+    }
+
+    /**
+     * Once every {@code n} ticks, in step with its goals: a mob checks whether its goals can start only on ticks where
+     * its tick count plus its id is even, so {@code tickCount % n == 0} (n even) never comes true there for a mob with
+     * an odd id, and a goal guarded by it never starts (CI: a chasmfiend that never went for the bait).
+     */
+    private boolean every(int n) {
+        return (tickCount + getId()) % n == 0;
     }
 }
