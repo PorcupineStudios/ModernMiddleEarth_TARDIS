@@ -269,6 +269,10 @@ VARIANTS = {
                               "swap": {"redrock_boulders": "redrock_boulders_thick", "azish_scrub": None}},
     # Makabak dropdead stands (drop-deads are canon in Tashikk, a Makabaki land (Edgedancer 1); they grow in small patches,
     # each plant apart: a small loose patch in every chunk, never a thicket; the stands are ours), little scrub
+    # pass 112: Makabak rockbud farmland (canon: round Yeddaw the Tashikki farm rockbuds on the flat, Edgedancer; walled
+    # rockbud fields out on the open plain are ours): low sandstone walls round rows of rockbuds, little scrub, no drop-deads
+    "makabak_rockbud_farmland": {"parent": "makabak_plains", "weight": 18, "tint": (10, 4, -6),
+                                 "swap": {"dropdeads": None, "azish_scrub": None}, "add": ["rockbud_farms_makabak"]},
     "makabak_dropdead_stands": {"parent": "makabak_plains", "weight": 25, "tint": (-8, -6, -4),
                                 "swap": {"dropdeads": "dropdeads_thick", "brushgrass_swathes": None}},
     # the Storm Barrens' pillar fields (our guess: the land nearest the Origin, scoured to bare pillars)
@@ -467,6 +471,7 @@ VARIANT_PATCH = {
     "horneater_vent_fields": ("tuff", 0.3),
     "aimia_frozen_scour": ("packed_ice", 0.25),
     "babatharnam_snail_bogs": ("mud", 0.35),
+    "makabak_rockbud_farmland": ("coarse_dirt", 0.3),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2558,6 +2563,12 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "rockbud_farms_makabak": feature("rockbud_farms_makabak", {"type": f"{NS}:lavis_farm", "config": {
+        "polyp": state(f"{NS}:rockbud"), "bed": state(f"{NS}:dried_crem"),
+        "wall": state("minecraft:sandstone"), "min_width": 11, "max_width": 17, "min_length": 16, "max_length": 26,
+        "row_spacing": 2, "harvested": 0.25}},
+        [{"type": "minecraft:rarity_filter", "chance": 4}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     "babath_snails_thick": retuned("babath_snails_thick", "babath_snails", chance=1),
     "babath_bog_pools": retuned("babath_bog_pools", "iri_ponds", chance=1),
     "wild_strawberries_thick": retuned("wild_strawberries_thick", "wild_strawberries", chance=3),

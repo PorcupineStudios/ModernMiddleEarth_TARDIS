@@ -645,6 +645,10 @@
             "weight": 50
           },
           {
+            "biome": "stormlight_archive:makabak_rockbud_farmland",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:makabak_dropdead_stands",
             "weight": 25
           },

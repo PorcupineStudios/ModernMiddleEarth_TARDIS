@@ -133,4 +133,9 @@ wait 520
 /execute positioned -54416 100 3600 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_babatharnam_snail_bogs
+/tp @s -61328 220 12304
+wait 520
+/execute positioned -61328 100 12304 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_makabak_rockbud_farmland
 quit

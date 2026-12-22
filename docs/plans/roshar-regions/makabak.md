@@ -90,3 +90,10 @@ Emul's red rock country had the fewest plants of any Makabak land. Rustcup (ours
 use) is a squat cup of thick rust-red leaves splayed from one stubby base: it catches storm water in the cup and shuts
 into a hard knot while the storm passes. Patches of it grow in all three Emul biomes (feature `rustcups`, appended last).
 GameTest rustcupsGrowOnRedRock.
+
+## Sub-biome: Makabak rockbud farmland (pass 112, 2026-12-22)
+- Canon: round Yeddaw, the Tashikki farm rockbuds on the flat between the trenches (Fandom: Yeddaw). Walled rockbud
+  fields out on the open plain are our guess.
+- `makabak_rockbud_farmland` (weight 18): `rockbud_farms_makabak` (the lavis farm feature with rockbuds on crem beds
+  inside low sandstone walls, about 1 chunk in 4, a quarter of the rows harvested), no drop-deads or scrub, coarse dirt
+  over 30% of the ground. Portrait: regions/kr_biome_makabak_rockbud_farmland_s.jpg.
