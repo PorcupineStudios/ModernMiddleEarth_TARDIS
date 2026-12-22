@@ -2483,8 +2483,8 @@ PLAINS_FEATURES = {
                                                           F["vinebuds_sparse"], F["prickletac_crem"]]),
     "shattered_plains_rockbud_fields": steps(veg=[F["rockbuds_field"], F["crem_drifts"], F["vinebuds"]]),
     "shattered_plains_crem_crust": steps(veg=[F["crem_drifts_thick"], F["rockbuds_sparse"]]),
-    "shattered_plains_shalebark": steps(local=[F["boulders"]], veg=[F["shalebark_clusters"], F["rockbuds_sparse"]]),
-    "shattered_plains_stormseat": steps(local=[F["stormseat_rubble"]], veg=[F["crem_drifts"]]),
+    "shattered_plains_shalebark": steps(local=[F["boulders"]], veg=[F["rockbuds_plains"], F["shalebark_clusters"]]),  # pass 87: the Plains rockbuds
+    "shattered_plains_stormseat": steps(local=[F["stormseat_rubble"]], veg=[F["rockbuds_plains"], F["crem_drifts"]]),  # pass 87: rockbuds (Aaron: the Plains have lots)
     "shattered_plains_chasm": steps(lakes=[F["chasm_pools"]], veg=[F["chasm_moss"], F["chasm_vines"], F["chasm_lichen"], F["chasmvine"]]),
     # the rest of Roshar, region by region (keep each step's features in one order everywhere: Minecraft refuses a cycle)
     "alethkar": steps(local=[F["boulders"]], veg=[F["lurg_cocoons"], F["rockbuds_sparse"], F["shalebark_sparse"], F["vinebuds_sparse"], F["prickletac_stone"],

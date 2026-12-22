@@ -151,3 +151,8 @@ is its own biome; the Shattered Plains chasm's best spot is 68%. All 91 were re-
 Pass 78 (2026-12-22): the Unclaimed Hills brushland read as its parent in the true portrait. Its floor is now dun where
 dust and dead stems gather among the brush (coarse dirt, 35%; ours). The Uncharted ochre reefs portrait moved onto
 land, at (-161353, -60871). Sheet: /mnt/project-files/stormlight/biomes/_brushland_reefs.jpg.
+
+## Pass 87: rockbuds back on the Plains' variants
+Aaron's rule for the Shattered Plains is little grass and lots of rockbuds. The Stormseat (the Plains' core) had no
+rockbuds at all, and the shalebark variant had only the sparse kind. Both now carry the Plains' own `rockbuds_plains`.
+The crem crust keeps its sparse ones, because the thick crem buries them.
