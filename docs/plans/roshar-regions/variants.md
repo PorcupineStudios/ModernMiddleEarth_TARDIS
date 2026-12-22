@@ -147,3 +147,7 @@ partly came from the camera. Each moved to a spot where 97-100% of its view (yaw
 is its own biome; the Shattered Plains chasm's best spot is 68%. All 91 were re-shot:
 /mnt/project-files/stormlight/biomes/_all_biomes.jpg. Of the features, only the Hexi ripple field named a single biome
 (fixed in pass 75).
+
+Pass 78 (2026-12-22): the Unclaimed Hills brushland read as its parent in the true portrait. Its floor is now dun where
+dust and dead stems gather among the brush (coarse dirt, 35%; ours). The Uncharted ochre reefs portrait moved onto
+land, at (-161353, -60871). Sheet: /mnt/project-files/stormlight/biomes/_brushland_reefs.jpg.

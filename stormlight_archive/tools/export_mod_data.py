@@ -362,6 +362,9 @@ VARIANT_PATCH = {
     "unclaimed_hills_rockbud_slopes": (f"{NS}:rock_moss", 0.15), "babatharnam_vine_tangles": ("mud", 0.3),
     "reshi_shell_ridges": (f"{NS}:dead_carapace", 0.3),
     "herdaz_boulder_fields": ("cobblestone", 0.25), "herdaz_lavis_terraces": ("packed_mud", 0.3),
+    # pass 78: the brushland read as plain Unclaimed Hills in its true portrait: dust and dead stems gather among the
+    # brush into a dun floor (coarse dirt; ours)
+    "unclaimed_hills_brushland": ("coarse_dirt", 0.35),
     # pass 70: Aimia's two variants still read as their parent (dark crem tiles and spires) in the re-shot portraits:
     # bleached shell grit round the graveyard's carcasses, and bare dark basalt among the spires (both ours)
     "aimia_shell_graveyard": ("calcite", 0.3), "aimia_spire_fields": ("smooth_basalt", 0.3),

@@ -12,9 +12,9 @@ wait 520
 /execute positioned -160844 100 -49600 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_uncharted_isles
-/tp @s -161375 220 -60997
+/tp @s -161353 220 -60871
 wait 520
-/execute positioned -161375 100 -60997 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -161353 100 -60871 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_uncharted_ochre_reefs
 /tp @s 5688 220 -4051

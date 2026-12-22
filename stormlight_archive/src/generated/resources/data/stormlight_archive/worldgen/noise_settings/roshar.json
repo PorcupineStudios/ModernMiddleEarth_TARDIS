@@ -3724,7 +3724,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:dripstone_block"
+                              "Name": "minecraft:coarse_dirt"
                             }
                           }
                         },
