@@ -1,0 +1,26 @@
+{
+  "feature": "stormlight_archive:rira_mines",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 14
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING"
+    },
+    {
+      "type": "stormlight_archive:near_point",
+      "x": -41800,
+      "z": -10400,
+      "radius": 2400,
+      "fade": 1400
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

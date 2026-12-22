@@ -1,0 +1,59 @@
+{
+  "type": "stormlight_archive:mine_head",
+  "config": {
+    "post": {
+      "Name": "minecraft:dark_oak_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "lining": {
+      "Name": "minecraft:dark_oak_planks"
+    },
+    "fence": {
+      "Name": "minecraft:dark_oak_fence",
+      "Properties": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "west": "false",
+        "waterlogged": "false"
+      }
+    },
+    "ladder": {
+      "Name": "minecraft:ladder",
+      "Properties": {
+        "facing": "south",
+        "waterlogged": "false"
+      }
+    },
+    "spoil": [
+      {
+        "Name": "minecraft:cobbled_deepslate"
+      },
+      {
+        "Name": "minecraft:gravel"
+      },
+      {
+        "Name": "minecraft:tuff"
+      },
+      {
+        "Name": "minecraft:mud"
+      }
+    ],
+    "ore": [
+      {
+        "Name": "minecraft:copper_ore"
+      },
+      {
+        "Name": "minecraft:gold_ore"
+      },
+      {
+        "Name": "minecraft:iron_ore"
+      }
+    ],
+    "min_depth": 8,
+    "max_depth": 14,
+    "ore_chance": 0.12
+  }
+}

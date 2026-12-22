@@ -1102,6 +1102,16 @@ F.update({
         "ore": [state("minecraft:iron_ore"), state("minecraft:copper_ore"), state("minecraft:coal_ore")],
         "min_depth": 8, "max_depth": 14, "ore_chance": 0.12}},
         rare_surface(4)[:-1] + [{"type": f"{NS}:near_point", "x": -15300, "z": 9400, "radius": 2200, "fade": 1500}, {"type": "minecraft:biome"}]),
+    # Rira's mines (canon, Fandom/Coppermind: Rira farms, fishes and mines, with mountains in the north-east): Bavland's
+    # mine heads in dark wood among the north-eastern woods, spoil of dark stone, copper and gold in it (ours)
+    "rira_mines": feature("rira_mines", {"type": f"{NS}:mine_head", "config": {
+        "post": state("minecraft:dark_oak_log", {"axis": "y"}), "lining": state("minecraft:dark_oak_planks"),
+        "fence": state("minecraft:dark_oak_fence", {"east": "false", "north": "false", "south": "false", "west": "false", "waterlogged": "false"}),
+        "ladder": state("minecraft:ladder", {"facing": "south", "waterlogged": "false"}),
+        "spoil": [state("minecraft:cobbled_deepslate"), state("minecraft:gravel"), state("minecraft:tuff"), state("minecraft:mud")],
+        "ore": [state("minecraft:copper_ore"), state("minecraft:gold_ore"), state("minecraft:iron_ore")],
+        "min_depth": 8, "max_depth": 14, "ore_chance": 0.12}},
+        rare_surface(14)[:-1] + [{"type": f"{NS}:near_point", "x": -41800, "z": -10400, "radius": 2400, "fade": 1400}, {"type": "minecraft:biome"}]),
     "vivim_thickets": feature("vivim_thickets", {"type": f"{NS}:vivim_thicket", "config": {
         "branch": state(f"{NS}:vivim"), "leaves": state(f"{NS}:vivim_leaves", {"persistent": "true", "distance": "7", "waterlogged": "false"}),
         "min_length": 6, "max_length": 14, "min_height": 2, "max_height": 3, "max_thickness": 3, "fill": 0.6, "leaf_chance": 0.25}},
@@ -2429,7 +2439,7 @@ PLAINS_FEATURES = {
     "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"], F["kasitor"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"], F["panatham"]]),
     "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],
-                                                           F["vinebuds"]]),
+                                                           F["vinebuds"], F["rira_mines"]]),
     "kharbranth_cliffs": steps(local=[F["kharbranth_boulders"]], veg=[F["shalebark_wilds"], F["rockbuds_sparse"], F["vinebuds_sparse"],
                                                                      F["bellblooms"], F["shalebark_snails"], F["kharbranth"]]),
     "herdaz_crags": steps(local=[F["granite_boulders"]], veg=[F["rockbuds_field"], F["vinebuds"], F["lavis_clusters"], F["granite_moss"], F["lavis_farms"],

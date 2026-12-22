@@ -26,7 +26,7 @@ Biome: `rira_woods`. Before this pass it was bare stone with stonegrass.
 Sunken groves (a waterlogged patch whose vegetation is the sinkwood); dry sinkwoods; lily pads; rockbuds, vinebuds.
 
 ## Not built yet
-The sea coasts and the great lake, the north-eastern mountains and mines (map and terrain); Kurth; Babatharnam's
+The sea coasts and the great lake, the north-eastern mountains (map and terrain); (mines: pass 66 below); Kurth; Babatharnam's
 hinged trees that lie down for storms (TWoK 46), for that region.
 
 ## Canon review (2026-12-15)
@@ -34,3 +34,11 @@ Checked against the Fandom wiki (Rira, Iri, Evi Kholin, Toh, Reshi Isles, Babath
 conflict: the sunken forests are never described, so the flooded groves are a fair guess, labelled as such. Coast,
 lake, mountains and mines are map work for later; Tidereaders belong to Iri, not Rira.
 - Squat sinkwood (claude/roshar-pass19-squat-trees, 2026-12-21; Aaron: no tall trees outside Shinovar, sturdy short wood). Sinkwood is now a `storm_tree`: a thick pale bole two or three high on a splay of prop roots, with low wide limbs ending in flat dark crowns that lean to the lee. It stands in the flooded hollows again (storm_tree may now start in shallow water). The hollows are 4 to 7 across so a tree at the edge stays in its chunks. The same pass lowered dendrolith (central highlands), lakefruit (Horneater pools) and scalespray, which grew 7 to 9 high. Shots: devscripts/squat_tree_shots.txt.
+
+- Pass 66 (claude/roshar-pass66-rira-mines): mines (feature `rira_mines`, Bavland's `mine_head` type).
+  - Canon (Fandom/Coppermind: Rira): the country farms, fishes and mines, with mountains in the north-east.
+  - Ours: dark-oak mine heads, about 1 woods chunk in 14, round the centre of Rira's north-eastern land
+    (-41800, -10400), radius 2400, fading out over 1400. Their spoil is cobbled deepslate, gravel, tuff and mud, with
+    copper, gold and iron ore in it.
+  - Shot kr_rira_mine_c.jpg (devscripts/rira_mines_shots.txt; the one placed by hand landed in a sunken grove).
+  - The GameTest bigChullCrossesBouldersAndCrushesAHedge is flaky: it failed once and passed on the rerun.

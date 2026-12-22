@@ -1,0 +1,17 @@
+# Pass 66: a Riran mine head (placed by hand) in the north-eastern woods.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -41848 220 -10408
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -41848 220 -10408
+wait 500
+/execute positioned -41848 100 -10408 positioned over world_surface run place feature stormlight_archive:rira_mines ~ ~ ~
+wait 60
+/execute positioned -41848 100 -10408 positioned ~-10 ~ ~9 positioned over world_surface run tp @s ~ ~7 ~ -135 30
+wait 100
+shot kr_rira_mine
+quit
