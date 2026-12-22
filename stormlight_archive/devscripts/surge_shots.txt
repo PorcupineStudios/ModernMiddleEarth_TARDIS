@@ -44,6 +44,29 @@ where
 surge stop
 wait 60
 where
+# up onto a ceiling, and a walk along it
+/tp @s @e[tag=home,limit=1]
+/fill ~-6 ~8 ~-6 ~6 ~8 ~14 minecraft:smooth_stone
+/stormlight radiant fill
+/tp @s ~ ~ ~ 0 -90
+wait 10
+surge 1 down
+wait 3
+surge 1 up
+wait 40
+where
+/tp @s ~ ~ ~ 0 0
+wait 5
+forward on
+wait 20
+where
+shot surge_ceiling
+forward off
+surge stop
+wait 40
+where
+/tp @s @e[tag=home,limit=1]
+/fill ~-6 ~8 ~-6 ~6 ~8 ~14 minecraft:air
 /gamemode creative @s
 /tp @s @e[tag=home,limit=1]
 /stormlight radiant reset
