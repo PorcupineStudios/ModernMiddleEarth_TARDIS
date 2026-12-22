@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:translator_sphere"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.ood.root.title"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.ood.root.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "background": "minecraft:textures/block/packed_ice.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -41,6 +41,11 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
         builder.roads.add(provider);
     }
 
+    /** How willing a mod's people are to settle in a colony ({@link Providers#colonistWilling}). */
+    public void colonistRace(ColonistRaceProvider provider) {
+        builder.colonistRaces.add(provider);
+    }
+
     /** The air temperature at a place, for colonists, crops and the like ({@link Providers#temperature}). */
     public void temperature(TemperatureProvider provider) {
         builder.temperatures.add(provider);

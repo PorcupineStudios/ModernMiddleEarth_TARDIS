@@ -1,0 +1,8 @@
+{
+  "weight": 18,
+  "looks": {
+    "wild": "tardis_rb:textures/entity/ood/wild.png",
+    "captive": "tardis_rb:textures/entity/ood/captive.png",
+    "free": "tardis_rb:textures/entity/ood/free.png"
+  }
+}

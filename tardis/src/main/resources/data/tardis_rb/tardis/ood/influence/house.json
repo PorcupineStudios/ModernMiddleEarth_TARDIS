@@ -1,0 +1,14 @@
+{
+  "_comment": "House, in its pocket at the edge of everything: any Ood brought to the End.",
+  "eyes": "#38ff5a",
+  "reach": {
+    "dimension": "minecraft:the_end",
+    "chance": 0.01
+  },
+  "spreads": 0.08,
+  "lines": [
+    "ood.tardis_rb.influence.house.1",
+    "ood.tardis_rb.influence.house.2",
+    "ood.tardis_rb.influence.house.3"
+  ]
+}

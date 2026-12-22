@@ -41,6 +41,9 @@ public class ColonistEntity extends PathfinderMob {
     /** Sitting on a seat off work ({@link OffWork}): drawn with legs forward, a little lower. */
     private static final EntityDataAccessor<Boolean> SITTING =
             SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.BOOLEAN);
+    /** The race's id, for a head of its own (API {@code client/ColonistHeads}). */
+    private static final EntityDataAccessor<String> RACE =
+            SynchedEntityData.defineId(ColonistEntity.class, EntityDataSerializers.STRING);
     private UUID colonyId;
     private ActivityGoal activity;
     private UUID colonistId;
@@ -81,6 +84,11 @@ public class ColonistEntity extends PathfinderMob {
         builder.define(SLIM, false);
         builder.define(ANIM, "");
         builder.define(SITTING, false);
+        builder.define(RACE, "");
+    }
+
+    public String race() {
+        return entityData.get(RACE);
     }
 
     public boolean sitting() {
@@ -107,6 +115,7 @@ public class ColonistEntity extends PathfinderMob {
         this.colonyId = colony;
         this.colonistId = c.id();
         entityData.set(SKIN, skin);
+        entityData.set(RACE, c.who.race().toString());
         entityData.set(SLIM, slim);
         var attr = getAttribute(Attributes.SCALE);
         if (attr != null) {

@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:ood_brain"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.ood.brain.title"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.ood.brain.description"
+    },
+    "frame": "challenge",
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tardis_rb:ood/freed"
+}

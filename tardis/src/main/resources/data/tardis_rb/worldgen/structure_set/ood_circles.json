@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "tardis_rb:ood_circle",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 700134001,
+    "spacing": 14,
+    "separation": 5
+  }
+}

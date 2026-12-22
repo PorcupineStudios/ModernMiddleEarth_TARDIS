@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "tardis_rb:ood_compound",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 700134002,
+    "spacing": 26,
+    "separation": 10,
+    "exclusion_zone": {
+      "other_set": "tardis_rb:ood_circles",
+      "chunk_count": 3
+    }
+  }
+}

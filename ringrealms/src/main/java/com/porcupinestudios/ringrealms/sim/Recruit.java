@@ -54,7 +54,9 @@ public final class Recruit {
         races.sort(Map.Entry.comparingByKey(Comparator.comparing(ResourceLocation::toString)));
         Map<ResourceLocation, Double> near = nearness(colony);
         var pick = WeightedRoll.raceThenSubrace(races, e -> {
-                    double w = e.getValue().weight() * raceNearness(e.getKey(), near);
+                    double w = e.getValue().weight() * raceNearness(e.getKey(), near)
+                            * com.porcupinestudios.ringbearer.api.provider.Providers.colonistWilling(level,
+                                    colony.charter.owner(), e.getKey());
                     for (Bias b : BIASES) {
                         w *= Math.max(0, b.factor(level, colony, e.getKey()));
                     }

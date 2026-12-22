@@ -1,0 +1,8 @@
+{
+  "sort": 10,
+  "standing": "friend",
+  "grief": 0.5,
+  "type": "tardis_rb:follow",
+  "near": 3,
+  "pace": 1.1
+}

@@ -1,0 +1,12 @@
+{
+  "_comment": "The Ood's own grief (OodSong). Captives turn at field.red_eye, free ones at field.psychic.",
+  "eyes": "#ff2a18",
+  "grief": true,
+  "spreads": 0.2,
+  "spares_kin": true,
+  "lines": [
+    "ood.tardis_rb.influence.red_eye.1",
+    "ood.tardis_rb.influence.red_eye.2",
+    "ood.tardis_rb.influence.red_eye.3"
+  ]
+}

@@ -76,3 +76,4 @@ session and ask for it to be saved).
 
 When one is copied in, move its row to the table above and point the CLAUDE.md or doc that links it at the file.
 | The Cyberman Mod as our base (2026-12-11, proposal): private dependency, what its TARDIS opens to addons, our systems mapped onto it, the `TardisHost` bridge, phases and risks | `docs/plans/cyberman-addon.md` |
+| The Ood (2026-12-22, built): one shared song, grief and red eyes, dampers, captive or free, communion, orders, dreams, the Ood Sphere; what is left for colonies | `docs/plans/ood.md` |

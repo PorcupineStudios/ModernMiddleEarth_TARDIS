@@ -16,6 +16,7 @@ public class ColonistRenderer extends HumanoidMobRenderer<ColonistEntity, Player
             ResourceLocation.withDefaultNamespace("textures/entity/player/wide/steve.png");
     private final PlayerModel<ColonistEntity> wide;
     private final PlayerModel<ColonistEntity> slim;
+    private final RaceHeadLayer heads;
 
     public ColonistRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new ColonistModel(ctx.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
@@ -26,12 +27,17 @@ public class ColonistRenderer extends HumanoidMobRenderer<ColonistEntity, Player
                 new net.minecraft.client.model.HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
                 new net.minecraft.client.model.HumanoidArmorModel<>(ctx.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),
                 ctx.getModelManager()));
+        this.heads = new RaceHeadLayer(this, ctx);
+        addLayer(heads);
     }
 
     @Override
     public void render(ColonistEntity entity, float yaw, float partialTicks, PoseStack pose, MultiBufferSource buffers,
             int light) {
         this.model = entity.slim() ? slim : wide;
+        boolean ownHead = heads.replaces(entity.race());
+        model.head.skipDraw = ownHead;
+        model.hat.skipDraw = ownHead;
         super.render(entity, yaw, partialTicks, pose, buffers, light);
         // what the colonist is saying (sim/Barks), above the name
         net.minecraft.network.chat.Component said = portrait ? null : BarkBubbles.of(entity.getId());

@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:telepathic_damper"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.ood.freed.title"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.ood.freed.description"
+    },
+    "frame": "goal",
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tardis_rb:ood/communion"
+}

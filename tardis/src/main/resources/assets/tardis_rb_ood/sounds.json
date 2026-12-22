@@ -1,0 +1,55 @@
+{
+  "song": {
+    "subtitle": "subtitles.tardis_rb.ood.song",
+    "sounds": [
+      "tardis_rb_ood:song1",
+      "tardis_rb_ood:song2"
+    ]
+  },
+  "freedom": {
+    "subtitle": "subtitles.tardis_rb.ood.freedom",
+    "sounds": [
+      "tardis_rb_ood:freedom"
+    ]
+  },
+  "murmur": {
+    "subtitle": "subtitles.tardis_rb.ood.murmur",
+    "sounds": [
+      "tardis_rb_ood:murmur1",
+      "tardis_rb_ood:murmur2",
+      "tardis_rb_ood:murmur3"
+    ]
+  },
+  "hurt": {
+    "subtitle": "subtitles.tardis_rb.ood.hurt",
+    "sounds": [
+      "tardis_rb_ood:hurt1",
+      "tardis_rb_ood:hurt2"
+    ]
+  },
+  "red_eye": {
+    "subtitle": "subtitles.tardis_rb.ood.red_eye",
+    "sounds": [
+      "tardis_rb_ood:red_eye"
+    ]
+  },
+  "zap": {
+    "subtitle": "subtitles.tardis_rb.ood.zap",
+    "sounds": [
+      "tardis_rb_ood:zap1",
+      "tardis_rb_ood:zap2"
+    ]
+  },
+  "damper_off": {
+    "subtitle": "subtitles.tardis_rb.ood.damper_off",
+    "sounds": [
+      "tardis_rb_ood:damper_off"
+    ]
+  },
+  "damper_on": {
+    "subtitle": "subtitles.tardis_rb.ood.damper_on",
+    "sounds": [
+      "tardis_rb_ood:damper_on"
+    ]
+  }
+}

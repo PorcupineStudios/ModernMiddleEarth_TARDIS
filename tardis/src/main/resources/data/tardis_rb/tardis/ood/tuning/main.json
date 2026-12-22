@@ -1,0 +1,66 @@
+{
+  "_comment": "What each number does: creature/ood/OodTuning. A number left out keeps its default.",
+  "field": {
+    "resting": 5,
+    "half_life": 6000,
+    "radius": 48,
+    "merge": 12,
+    "forget": 0.5,
+    "max": 150,
+    "calm": 14,
+    "uneasy": 18,
+    "red_eye": 30,
+    "psychic": 70,
+    "psychic_damage": 2
+  },
+  "grief": {
+    "hurt": 4,
+    "death": 25,
+    "order": 2,
+    "brain": 40,
+    "communion": 60
+  },
+  "regard": {
+    "feared": -20,
+    "friend": 15,
+    "kin": 60,
+    "limit": 100,
+    "hurt": -4,
+    "death": -30,
+    "order": -1,
+    "brain": -60,
+    "fed": 3,
+    "sphere": 5,
+    "freed": 6,
+    "communion": 2,
+    "self_defence": 0.2
+  },
+  "rage": {
+    "spread": 12,
+    "shock": 6,
+    "reach": 3,
+    "stun": 40,
+    "pace": 1.0,
+    "bite": 3
+  },
+  "damper": {
+    "radius": 24
+  },
+  "choir": {
+    "singers": 3,
+    "most": 12,
+    "gather": 20,
+    "ring": 3,
+    "duration": 200,
+    "patience": 400,
+    "frees": 24,
+    "brain": 16,
+    "sight": 6000
+  },
+  "life": {
+    "meal_heals": 6,
+    "sphere_drop": 0.25,
+    "sight": 40,
+    "dream_wait": 24000
+  }
+}
