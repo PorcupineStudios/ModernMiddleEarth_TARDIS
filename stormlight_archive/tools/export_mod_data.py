@@ -2102,6 +2102,15 @@ F["nookworts"] = feature("nookworts", {"type": "minecraft:random_patch", "config
         {"type": "minecraft:any_of", "predicates": [{"type": "minecraft:all_of", "predicates": [
             {"type": "minecraft:solid", "offset": list(a)}, {"type": "minecraft:solid", "offset": list(b)}]} for a, b in _NOOKS]}]}}]}}},
     on_surface(6))
+STORMLICHEN = state(f"{NS}:stormlichen")
+F["stormlichen"] = feature("stormlichen", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 5, "y_spread": 1, "feature": {
+    "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(STORMLICHEN)}},
+    "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+        {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"},
+        {"type": "minecraft:solid", "offset": [0, -1, 0]}]}}]}}},
+    [{"type": "minecraft:count", "count": 3}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+     {"type": "minecraft:biome"}])
+STORMLICHEN_BIOMES = ("central_highlands", "unclaimed_hills", "northern_highlands", "urithiru_foothills", "hexi_highlands")
 NOOKWORT_BIOMES = ("northern_highlands", "horneater_foothills", "herdaz_crags", "kharbranth_cliffs")
 MISTCUP_BIOMES = ("misted_foothills", "misted_mountains")
 LEETAIL_BIOMES = ("hexi_highlands", "horneater_foothills", "northern_highlands", "unclaimed_hills", "central_highlands", "urithiru_foothills")
@@ -2425,6 +2434,8 @@ for _b in MISTCUP_BIOMES:        # last
     PLAINS_FEATURES[_b][9].append(F["mistcups"])
 for _b in NOOKWORT_BIOMES:       # last
     PLAINS_FEATURES[_b][9].append(F["nookworts"])
+for _b in STORMLICHEN_BIOMES:    # last
+    PLAINS_FEATURES[_b][9].append(F["stormlichen"])
 def variant_features(d):
     """A variant's features: its parent's, with features swapped in place (so the order across biomes holds) or dropped,
     and any additions put before the parent's settlements."""
@@ -2859,6 +2870,7 @@ RAMPS = {
     "leetail": [(84, 96, 80), (148, 160, 126), (214, 220, 186)],
     "mistcup": [(70, 84, 88), (122, 140, 138), (184, 200, 194)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
+    "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
     "hingetree": [(66, 54, 40), (118, 98, 70), (170, 148, 108)],
     "hinge_frond": [(28, 72, 34), (54, 118, 50), (110, 168, 76)],
     "snail": [(70, 52, 40), (150, 110, 70), (214, 180, 120)],
@@ -3084,6 +3096,7 @@ THIRD_PARTY = {
     "leetail": (PPCE, "grass", dict(ramp="leetail", contrast=1.1), "cross"),
     "mistcup": (PPCE, "grass", dict(ramp="mistcup", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
+    "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
     "hingetree_log": (PPCE, "stripped_jungle_log", dict(ramp="hingetree", contrast=1.2), "log"),
     "hingetree_log_top": (PPCE, "stripped_jungle_log_top", dict(ramp="hingetree"), "texture"),
     "hingetree_fronds": (PPCE, "jungle_leaves", dict(ramp="hinge_frond", contrast=1.2), "leaves"),
@@ -3597,6 +3610,19 @@ def _draw_nookwort(r):
     for x in range(6, 10):
         _pp(im, r, x, 15, 0.05)
     return im
+def _draw_stormlichen(r):
+    """Stormlichen: round rosettes of crust, dark in the middle and bright at the rim, overlapping, with bare gaps."""
+    im = _plant_canvas()
+    rng = np.random.default_rng(1729)
+    for _ in range(9):
+        cx, cy, rad = rng.uniform(0, 16), rng.uniform(0, 16), rng.uniform(2.0, 4.2)
+        for y in range(16):
+            for x in range(16):
+                dx = min(abs(x - cx), 16 - abs(x - cx)); dy = min(abs(y - cy), 16 - abs(y - cy))   # tiles seamlessly
+                d = (dx * dx + dy * dy) ** 0.5 / rad
+                if d <= 1.0 and rng.random() < 0.92:
+                    _pp(im, r, x, y, 0.15 + 0.8 * d)
+    return im
 def _draw_mistcup(r):
     """Mistcup: three squat stalks of stony skin, each opening into a wide cup with water bright in its mouth."""
     im = _plant_canvas()
@@ -3711,7 +3737,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "nookwort": _draw_nookwort,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))
@@ -4180,6 +4206,14 @@ for name, (src, file, recolour, kind) in THIRD_PARTY.items():
         write(os.path.join(ASSETS, "models", "item", f"{name}.json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/{name}"}})
     state(name, {"": {"model": f"{NS}:block/{name}"}})
+# stormlichen: a crust one pixel thick on the ground, turned four ways
+model("stormlichen", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "ambientocclusion": False,
+      "textures": {"particle": f"{NS}:block/stormlichen", "c": f"{NS}:block/stormlichen"},
+      "elements": [{"from": [0, 0, 0], "to": [16, 0.5, 16], "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#c"},
+                                                                    "down": {"uv": [0, 0, 16, 16], "texture": "#c", "cullface": "down"}}}]})
+write(os.path.join(ASSETS, "models", "item", "stormlichen.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/stormlichen"}})
+state("stormlichen", {"": [{"model": f"{NS}:block/stormlichen", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]})
+lang[f"block.{NS}.stormlichen"] = "Stormlichen"
 # fake gemhearts: a faceted lump with a smaller crown on top, see-through coloured glass
 model("fake_gemheart", {"parent": "minecraft:block/block", "render_type": "minecraft:translucent", "ambientocclusion": False,
       "textures": {"particle": f"{NS}:block/fake_gemheart", "g": f"{NS}:block/fake_gemheart"},
@@ -4406,7 +4440,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overwo
       {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone",
                                     f"{NS}:horneater_slate", f"{NS}:greatshell_carapace", f"{NS}:thaylen_marble", f"{NS}:veden_marble", f"{NS}:dead_carapace"] + [f"{NS}:strata_{c}" for c in STRATA]})
 # the original blocks drop themselves too
-for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines", "hexi_ripple"):
+for name in ("crem", "dried_crem", "hardened_crem", "rockbud", "prickletac_stem", "prickletac_spines", "hexi_ripple", "stormlichen"):
     write(os.path.join(DATA, "loot_table", "blocks", f"{name}.json"), {"type": "minecraft:block", "pools": [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:{name}"}],
          "conditions": [{"condition": "minecraft:survives_explosion"}]}]})

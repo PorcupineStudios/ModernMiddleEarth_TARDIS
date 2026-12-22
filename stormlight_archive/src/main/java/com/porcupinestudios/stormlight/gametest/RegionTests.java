@@ -2968,4 +2968,21 @@ public final class RegionTests {
             helper.assertTrue(st == 0, "no stone (" + st + ")");
         });
     }
+
+    /** Stormlichen crusts bare ground in patches, flat on top of it. */
+    @GameTest(template = "empty", batch = "regions_stormlichen", timeoutTicks = 60)
+    public static void stormlichenCrustsTheGround(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (int i = 0; i < 3; i++) {
+            place(level, "stormlichen", ground.above(), 6200 + i);
+        }
+        Block lichen = SAContent.STORMLICHEN.get();
+        int flat = count(level, ground, 9, p -> level.getBlockState(p).is(lichen) && level.getBlockState(p.below()).isSolid());
+        int floating = count(level, ground, 9, p -> level.getBlockState(p).is(lichen) && !level.getBlockState(p.below()).isSolid());
+        helper.succeedIf(() -> {
+            helper.assertTrue(flat > 8, "a crust of stormlichen (" + flat + ")");
+            helper.assertTrue(floating == 0, "none hanging in the air (" + floating + ")");
+        });
+    }
 }

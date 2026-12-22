@@ -66,3 +66,9 @@ labelled as a guess.
   - Found in the northern highlands, the Horneater foothills, the Herdaz crags and the Kharbranth cliffs.
   - GameTest nookwortHidesInCorners (an L wall: nookwort only in its corners).
   - Shots kr_nookwort_a.jpg and kr_nookwort_close_a.jpg (devscripts/nookwort_shots.txt).
+- Pass 62 (claude/roshar-pass62-stormlichen): stormlichen (block `stormlichen`, a carpet; feature `stormlichen`).
+  - Our invention: a crust of rust and gold rosettes pressed flat to the ground, with nothing for the wind to catch.
+  - It brings colour to the grey highlands: central, Unclaimed Hills, northern, Urithiru foothills and Hexi, three
+    patches a chunk, last in their vegetation.
+  - The texture is drawn: overlapping rosettes, dark at the heart and bright at the rim, and it tiles.
+  - GameTest stormlichenCrustsTheGround. Shot kr_stormlichen_a.jpg (devscripts/stormlichen_shots.txt).

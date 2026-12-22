@@ -144,6 +144,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:marat_grain` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:mistcup` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:nookwort` | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:stormlichen` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:truthberry_bush` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:winterwort` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:fake_gemheart` | drawn by tools/export_mod_data.py | this project |

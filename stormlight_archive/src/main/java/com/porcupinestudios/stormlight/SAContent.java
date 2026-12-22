@@ -273,6 +273,12 @@ public final class SAContent {
      *  Misted Mountains' mist and hold the water, low enough to sit out the storms. */
     /** Nookwort (ours; docs/plans/roshar-regions/highlands.md): a squat fleshy rosette that only takes hold in a nook,
      *  where rock shelters it on two sides at once, so storms from any quarter pass over it. */
+    /** Stormlichen (ours; docs/plans/roshar-regions/highlands.md): a crust of rust and gold rosettes pressed flat to the
+     *  rock, with nothing for the wind to catch; it colours the grey highlands. */
+    public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> STORMLICHEN = BLOCKS.registerBlock("stormlichen",
+            net.minecraft.world.level.block.CarpetBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.1f).noOcclusion().replaceable()
+                    .sound(SoundType.MOSS_CARPET).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<RockPlantBlock> NOOKWORT = BLOCKS.registerBlock("nookwort", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY));
@@ -589,6 +595,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(LEETAIL);
         ITEMS.registerSimpleBlockItem(MISTCUP);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
+        ITEMS.registerSimpleBlockItem(STORMLICHEN);
         ITEMS.registerSimpleBlockItem(DRIPGRASS);
         ITEMS.registerSimpleBlockItem(STORMBENT_LOG);
         ITEMS.registerSimpleBlockItem(STORMBENT_LEAVES);

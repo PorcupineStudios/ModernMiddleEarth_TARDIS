@@ -1,0 +1,15 @@
+# Pass 62: stormlichen crusting the grey central highlands.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -25676 220 4160
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -25676 220 4160
+wait 500
+/execute positioned -25676 100 4160 positioned over world_surface run tp @s ~ ~6 ~ -60 30
+wait 100
+shot kr_stormlichen
+quit
