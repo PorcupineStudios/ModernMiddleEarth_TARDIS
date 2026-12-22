@@ -98,4 +98,9 @@ wait 520
 /execute positioned -58000 100 -8176 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_iri_frill_gardens
+/tp @s -40080 220 19984
+wait 520
+/execute positioned -40080 100 19984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_marat_brush_flats
 quit

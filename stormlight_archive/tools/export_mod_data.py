@@ -150,6 +150,10 @@ VARIANTS = {
     # Marat's grain sea (the grain and the steppe are both our guesses: canon says little of Marat): grain field after grain field
     "marat_grain_sea": {"parent": "marat_steppe", "weight": 30, "tint": (14, 10, -6), "swap": {"grain_fields": "grain_sea"}},
     # Marat's tor fields (our guess): bare tuff tors on short brushgrass, no grain
+    # pass 103: Marat's brush flats (ours; canon says little of Marat): open brushgrass country, no tors, only a few
+    # patches of grain for the discs, trampled earth between
+    "marat_brush_flats": {"parent": "marat_steppe", "weight": 20, "tint": (6, 12, -8),
+                          "swap": {"brushgrass_swathes": "brushgrass_sea", "marat_tors": None, "grain_fields": "grain_fields_sparse"}},
     "marat_tor_fields": {"parent": "marat_steppe", "weight": 20, "ground": ("tuff", 0.3, 0.1, None), "tint": (-12, -10, -6),
                          "swap": {"marat_tors": "marat_tor_clusters", "grain_fields": None}},
     # Thaylen mastwood forest (mastwood is ours, for the Thaylen shipwrights; Thaylenah's woods are our guess)
@@ -412,6 +416,7 @@ VARIANT_PATCH = {
     "natanatan_desolate_plains": (f"{NS}:hardened_crem", 0.35),
     "thaylen_rime_heath": ("calcite", 0.3), "reshi_frond_jungle": (f"{NS}:rock_moss", 0.3),
     "herdaz_broken_fields": ("coarse_dirt", 0.35), "iri_frill_gardens": ("smooth_sandstone", 0.35),
+    "marat_brush_flats": ("packed_mud", 0.3),
     "misted_mist_dells": (f"{NS}:rock_moss", 0.4), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
@@ -2513,6 +2518,7 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "grain_fields_sparse": retuned("grain_fields_sparse", "grain_fields", chance=9),
     "herdaz_ruins_thick": retuned("herdaz_ruins_thick", "herdaz_ruins", chance=8),
     "lavis_clusters_wild": retuned("lavis_clusters_wild", "lavis_clusters", chance=1),
     "frondtrees_jungle": retuned("frondtrees_jungle", "frondtrees", count=6),

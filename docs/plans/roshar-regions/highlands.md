@@ -97,3 +97,9 @@ Pass 88 (2026-12-22): Hexi's grove hollows are shaded and sheltered. The orange 
 kind, so the thick carpet stays on Hexi's open rock. A few vinebuds grow under the trees (`vinebuds_hollows`, its own id
 so it can follow the leetails). The ripple rows that never formed there are dropped from the list on purpose. Shot:
 /mnt/project-files/stormlight/regions/kr_biome_hexi_grove_hollows_t.jpg.
+
+Pass 103 (2026-12-22): Marat's brush flats (`marat_brush_flats`) are Marat's third sub-biome. They are ours; canon says
+little of Marat. This is open country thick with brushgrass (`brushgrass_sea`, shared with Makabak), with no tors.
+Grain grows only in a few patches (`grain_fields_sparse`, one chunk in 9) for the discs. Packed mud covers 30% of the
+ground. Portrait at (-40080, 19984), added to devscripts/biome_portraits_7.txt:
+/mnt/project-files/stormlight/regions/kr_biome_marat_brush_flats_s.jpg.
