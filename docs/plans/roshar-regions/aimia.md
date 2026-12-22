@@ -72,3 +72,8 @@ near a fixed point on the main island's northern shore (the map has no separate 
     10-block radius, a last patch of moss, grass, rockbuds and frillbloom stays green, bright against the dark crem.
     The crem layers give way to it.
   - GameTest brokenFabrialKeepsAPatchGreen. Shot kr_broken_fabrial_b.jpg (devscripts/broken_fabrial_shots.txt).
+
+Pass 70 (2026-12-22): in the re-shot portraits Aimia's shell graveyard and spire fields still looked like plain Aimia.
+Each now has its own second ground: bleached shell grit (calcite) round the graveyard's carcasses, and bare dark
+basalt among the spires (both ours). The basalt is close to the crem's colour and reads only up close. Sheet:
+/mnt/project-files/stormlight/biomes/_aimia_variants.jpg.
