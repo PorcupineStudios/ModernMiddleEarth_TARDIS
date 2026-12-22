@@ -609,6 +609,10 @@
             "weight": 50
           },
           {
+            "biome": "stormlight_archive:rira_lavis_fields",
+            "weight": 20
+          },
+          {
             "biome": "stormlight_archive:rira_lily_fens",
             "weight": 25
           }

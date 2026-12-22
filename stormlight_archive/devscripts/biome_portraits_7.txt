@@ -42,4 +42,9 @@ wait 520
 /execute positioned -38623 100 13844 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_scree
+/tp @s -48496 220 -12984
+wait 520
+/execute positioned -48496 100 -12984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_rira_lavis_fields
 quit

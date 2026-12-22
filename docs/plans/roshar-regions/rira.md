@@ -42,3 +42,9 @@ lake, mountains and mines are map work for later; Tidereaders belong to Iri, not
     copper, gold and iron ore in it.
   - Shot kr_rira_mine_c.jpg (devscripts/rira_mines_shots.txt; the one placed by hand landed in a sunken grove).
   - The GameTest bigChullCrossesBouldersAndCrushesAHedge is flaky: it failed once and passed on the rerun.
+
+- Pass 89 (2026-12-22): Rira's lavis fields, a second sub-biome (`rira_lavis_fields`). Canon says Rira farms; where the
+  fields lie and how they look are ours. The flooded hollows are drained and no sinkwood stands on the dry ground. Lavis
+  fields walled in cobble (`lavis_farms_rira`, at Alethkar's farmland density) sit on coarse soil. Pigs, gumfrem and rats
+  live there, as on the other farm variants. Portrait at (-48496, -12984), added to devscripts/biome_portraits_7.txt:
+  /mnt/project-files/stormlight/regions/kr_biome_rira_lavis_fields_s.jpg.

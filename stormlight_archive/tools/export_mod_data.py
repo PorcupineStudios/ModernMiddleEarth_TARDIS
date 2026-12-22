@@ -234,6 +234,10 @@ VARIANTS = {
     # --- pass 5 (2026-12-21): biomes that had no variants yet, and second ones for Jah Keved
     # Rira's lily fens (canon names Rira's "sunken forests", OB 66; the fens are ours): the flooded hollows, lily pads
     # thick, no sinkwood on the dry ground (more hollows made a closed canopy: more tall trees, which we avoid)
+    # pass 89: Rira's lavis fields (canon: Rira farms, fishes and mines; the fields' place and look are ours): the hollows
+    # drained, no sinkwood on the dry ground, lavis fields walled in cobble as in Alethkar's farm country
+    "rira_lavis_fields": {"parent": "rira_woods", "weight": 20, "tint": (8, 6, -6),
+                          "swap": {"sinkwood_dry": None, "sunken_groves": None}, "add": ["lavis_farms_rira"]},
     "rira_lily_fens": {"parent": "rira_woods", "weight": 25, "tint": (-8, 6, -4),
                        "swap": {"sinkwood_dry": None, "minecraft:patch_waterlily": "lilies_thick"}},
     # the Kharbranth coast's bellbloom ledges (bellblooms are ours, named for the City of Bells): bellblooms and garden
@@ -358,7 +362,7 @@ VARIANT_PATCH = {
     "northern_firemoss_flats": ("red_terracotta", 0.25), "northern_ridgebark_scrub": ("mud", 0.25),
     "natanatan_hunting_grounds": ("dripstone_block", 0.25), "natanatan_stormbent_thickets": (f"{NS}:rock_moss", 0.3),
     "alethkar_farmland": ("packed_mud", 0.4), "alethkar_vivim_vale": (f"{NS}:rock_moss", 0.25),
-    "emul_redrock_badlands": ("red_terracotta", 0.35), "emul_runoff_flats": ("clay", 0.3),
+    "emul_redrock_badlands": ("red_terracotta", 0.35), "rira_lavis_fields": ("coarse_dirt", 0.3), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
     "purelake_gnarl_banks": ("mud", 0.3), "kharbranth_shalebark_terraces": (f"{NS}:rock_moss", 0.2),
@@ -935,14 +939,14 @@ CREATURES["aimia"] = (CREATURES.get("aimia") or []) + [(f"{NS}:larkin", 1, 1, 1)
 # livestock in farm country: gumfrem (canon, OB 10: a chull-like pasture animal kept for its small gemheart; our herds) and
 # pigs (canon: Roshar has pigs, hogshide is common leather) on the farmland variants, a few gumfrem wild in Jah Keved
 GUMFREM_SPAWN = (f"{NS}:gumfrem", 6, 2, 4)
-for _v in ("alethkar_farmland", "herdaz_lavis_terraces"):
+for _v in ("alethkar_farmland", "herdaz_lavis_terraces", "rira_lavis_fields"):
     VARIANTS[_v]["creatures"] = (VARIANTS[_v].get("creatures") or CREATURES.get(VARIANTS[_v]["parent"]) or []) + [
         GUMFREM_SPAWN, ("minecraft:pig", 5, 2, 4)]
 CREATURES["jah_keved"] = CREATURES["jah_keved"] + [(f"{NS}:gumfrem", 2, 2, 3)]
 # rats (canon: among the Earth-like animals that came with people): about the farms, a few in settled country and the
 # warcamps' plains (where is our guess)
 RAT_SPAWN = (f"{NS}:rat", 4, 2, 4)
-for _v in ("alethkar_farmland", "herdaz_lavis_terraces"):
+for _v in ("alethkar_farmland", "herdaz_lavis_terraces", "rira_lavis_fields"):
     VARIANTS[_v]["creatures"] = VARIANTS[_v]["creatures"] + [RAT_SPAWN]
 for _b in ("alethkar", "jah_keved", "kharbranth_cliffs", "shattered_plains", "thaylen_highlands", "azir_scrubland"):
     CREATURES[_b] = (CREATURES.get(_b) or []) + [(f"{NS}:rat", 2, 1, 3)]
@@ -2453,6 +2457,7 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "lavis_farms_rira": retuned("lavis_farms_rira", "lavis_farms", chance=5),   # its own id: added after the haspers
     "lavis_farms_dense": placed("lavis_farms_dense", "lavis_farms", [{"type": "minecraft:rarity_filter", "chance": 5},
         {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),
     "markel_trees_scattered": placed("markel_trees_scattered", "markel_trees", rare_surface(9)[:-1] + [SOLID_BELOW, {"type": "minecraft:biome"}]),
