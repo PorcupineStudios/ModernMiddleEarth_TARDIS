@@ -1,0 +1,32 @@
+# biome portraits batch 0
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -77516 220 2240
+/gamemode spectator
+/gamerule doDaylightCycle false
+/tp @s -7780 220 2240
+wait 520
+/execute positioned -7780 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_alethkar
+/tp @s -8618 220 2476
+wait 520
+/execute positioned -8618 100 2476 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_alethkar_farmland
+/tp @s -7012 220 2014
+wait 520
+/execute positioned -7012 100 2014 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_alethkar_markel_groves
+/tp @s -7396 220 3258
+wait 520
+/execute positioned -7396 100 3258 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_alethkar_stonegrass_downs
+/tp @s -6500 220 5750
+wait 520
+/execute positioned -6500 100 5750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_alethkar_stormward_wilds
+quit

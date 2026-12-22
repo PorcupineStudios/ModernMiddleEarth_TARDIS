@@ -241,6 +241,10 @@
           {
             "biome": "stormlight_archive:alethkar_vivim_vale",
             "weight": 12
+          },
+          {
+            "biome": "stormlight_archive:alethkar_stormward_wilds",
+            "weight": 12
           }
         ],
         "stormlight_archive:unclaimed_hills": [

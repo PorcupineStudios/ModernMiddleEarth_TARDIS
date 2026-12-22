@@ -97,6 +97,12 @@ VARIANTS = {
     # hedge after hedge, a few markel, no farms
     "alethkar_vivim_vale": {"parent": "alethkar", "weight": 12, "ground": ("stone", 0.45, 0.15, None), "tint": (-8, 4, -10),
                             "swap": {"vivim_thickets": "vivim_vale", "markel_trees": "markel_trees_scattered", "lavis_farms": None}},
+    # pass 184: Alethkar's stormward wilds (canon: the highstorms blow from the east and hit hardest on the eastward faces,
+    # and rockbuds and shalebark grow wild across eastern Roshar, TWoK 1-2; a strip of Alethkar left unfarmed is ours):
+    # no farms, towns or hedges, rockbuds and shalebark thick on bare stone
+    "alethkar_stormward_wilds": {"parent": "alethkar", "weight": 12, "ground": ("stone", 0.7, 0.1, None), "tint": (-4, -6, 2),
+                                 "swap": {"lavis_farms": None, "alethi_towns": None, "vivim_thickets": None, "markel_trees": None,
+                                          "shalebark_sparse": "shalebark_downs", "rockbuds_sparse": "rockbuds_glade"}},
     # the Unclaimed Hills' brushlands (canon: rocky hills of retracting grass, spiny plants and scrub, TWoK 2; thick
     # brush is our guess, and prickletac is canon on the Plains next door, TWoK 17): snarlbrush scrub and prickletac in thickets
     "unclaimed_hills_brushland": {"parent": "unclaimed_hills", "weight": 30, "ground": ("tuff", 0.3, 0.2, None), "tint": (-8, 6, -6),
@@ -723,6 +729,7 @@ VARIANT_PATCH = {
     "hexi_nomad_backwaters": ("coarse_dirt", 0.25),
     "purelake_rock_shore": ("diorite", 0.2),
     "misted_border_watch": ("coarse_dirt", 0.2),
+    "alethkar_stormward_wilds": ("cobblestone", 0.2),
     "urithiru_rimeknot_fells": ("tuff", 0.25),
     "uncharted_vine_isles": (f"{NS}:rock_moss", 0.3),
 }

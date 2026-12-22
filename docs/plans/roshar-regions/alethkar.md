@@ -120,3 +120,6 @@ each chunk builds its own columns from one pure plan, so the city is whole howev
 
 ## Clampleaf (pass 173, ours)
 A storm-proof plant for the Alethi farmland margins: two thick blue-grey leaves opened out either side of a short dark hinge, like a book lying open; before a storm each pair snaps shut into a hard clamshell. Patches of 40 tries, two a chunk (three crowded the fields). Block stormlight_archive:clampleaf (RockPlantBlock), drawn texture, GameTest clampleavesEdgeTheAlethiFields. Shots: /mnt/project-files/stormlight/regions/kr_clampleaf_close_b.jpg, kr_clampleaf_field_b.jpg
+
+## Stormward wilds (pass 184, fifth sub-biome)
+Canon: the highstorms blow from the east and hit hardest on eastward faces, and rockbuds and shalebark grow wild across eastern Roshar (TWoK 1-2). Ours: a strip of Alethkar left unfarmed. No lavis farms, towns, vivim hedges or markel; rockbuds and shalebark thick on bare grey stone, cobble patches. Weight 12. Portrait: /mnt/project-files/stormlight/biomes/alethkar_stormward_wilds.jpg (spot checked in-game). Adding it moved the variant cells, so the Alethkar sibling portraits were re-centred.
