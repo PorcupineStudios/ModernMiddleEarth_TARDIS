@@ -12,6 +12,7 @@ on:
   push:
     paths:
       - 'stormlight_archive/devscripts/**'
+      - '.github/workflows/stormlight-screenshots.yml'
 
 permissions:
   contents: read
@@ -45,7 +46,7 @@ jobs:
       - name: Virtual screen
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q xvfb x11-xserver-utils libgl1-mesa-dri libglu1-mesa
-          pip install -q nbtlib
+          pip install -q nbtlib pillow
       - name: A Roshar world
         timeout-minutes: 20
         run: |
@@ -88,8 +89,24 @@ jobs:
           export JAVA_TOOL_OPTIONS="-Dstormlight_archive.devscript=../devscripts/$SCRIPT"
           xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +extension RANDR" \
             ./gradlew :stormlight_archive:runClient -PquickPlay=shots -PwindowSize=1280x720 --stacktrace > client.log 2>&1 || true
-          grep -E 'devscript|/ERROR\]|/FATAL\]|Exception' client.log | tail -80
+          grep -E 'devscript|/ERROR\]|/FATAL\]|Exception' client.log | grep -v '\] wait ' | tail -200
           grep -q '\[devscript\] quit' client.log
+      # Small copies in the log (base64 JPEG between BEGIN and END), for whoever can read logs but not download artifacts.
+      - name: Small copies of the pictures
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import base64, io, pathlib
+          from PIL import Image
+          for f in sorted(pathlib.Path('stormlight_archive/run/screenshots').glob('*.png')):
+              out = io.BytesIO()
+              Image.open(f).convert('RGB').resize((960, 540)).save(out, 'JPEG', quality=70)
+              print('BEGIN', f.stem)
+              text = base64.b64encode(out.getvalue()).decode()
+              for i in range(0, len(text), 2000):
+                  print(text[i:i + 2000])
+              print('END', f.stem)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
