@@ -6,6 +6,7 @@ import com.porcupinestudios.ringbearer.api.weather.StormWalls;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
@@ -91,6 +92,9 @@ public final class ShalebuckHerd {
     private final Deque<Vec3> route = new ArrayDeque<>();
     /** On its way where it was sent, not on a walk of its own. */
     private boolean sent;
+    /** Those it waited for too long (down a chasm, say) and walks on without, till they catch up. */
+    private final Set<UUID> leftBehind = new HashSet<>();
+    private int waited;
     /** The leader's footsteps, oldest first, and how far along them each is. */
     private final List<Vec3> trail = new ArrayList<>();
     private final List<Double> along = new ArrayList<>();
@@ -586,6 +590,8 @@ public final class ShalebuckHerd {
     private void depart(Vec3 to) {
         become(State.TRAVEL);
         sent = false;
+        leftBehind.clear();
+        waited = 0;
         goal = to;
         stuck = 0;
         Vec3 c = middle();
@@ -667,6 +673,9 @@ public final class ShalebuckHerd {
         if (trail.isEmpty() || trail.get(trail.size() - 1).distanceToSqr(l.position()) > 0.36) {
             step(l.position());
         }
+        if (stateTicks % 10 == 0) {
+            reorder();
+        }
         if (state == State.STAMPEDE) {
             boolean safe = threat == null || !threat.isAlive() || threat.distanceToSqr(middle()) > sq(num("safe_distance", 34));
             if (stateTicks > ticks("stampede_ticks", 160) || safe && stateTicks > 40) {
@@ -702,6 +711,29 @@ public final class ShalebuckHerd {
         }
     }
 
+    /**
+     * Whoever is clearly further along has the place further forward: otherwise one held up behind the rest would keep
+     * a place in front of them while they stand in theirs, in its way, and the leader waits for it.
+     */
+    private void reorder() {
+        List<UUID> file = new ArrayList<>(rank.keySet());
+        file.removeIf(id -> !members.containsKey(id));
+        file.sort(Comparator.comparingInt(rank::get));
+        double slack = num("reorder_slack", 2.5);
+        for (int i = 0; i < file.size(); i++) {
+            for (int j = i + 1; j < file.size(); j++) {
+                Double front = progress.get(file.get(i));
+                Double back = progress.get(file.get(j));
+                if (front != null && back != null && front < back - slack) {
+                    Collections.swap(file, i, j);
+                }
+            }
+        }
+        for (int k = 0; k < file.size(); k++) {
+            rank.put(file.get(k), k);
+        }
+    }
+
     /** One too far behind its place to go on without, or null. */
     @Nullable
     private Shalebuck straggler(Shalebuck l, double slack) {
@@ -711,9 +743,15 @@ public final class ShalebuckHerd {
             if (s == l || k == null) {
                 continue;
             }
-            double behind = end - progress.getOrDefault(s.getUUID(), end) - row(k) * num("row_spacing", 2.0);
+            // in a narrow place they are strung out one by one: that isn't falling behind
+            double place = Math.max(row(k) * num("row_spacing", 2.0), (k + 1) * num("file_gap", 1.8));
+            double behind = end - progress.getOrDefault(s.getUUID(), end) - place;
             if (behind > slack || s.distanceToSqr(l) > sq(num("wait_spread", 20))) {
-                return s;
+                if (!leftBehind.contains(s.getUUID())) {
+                    return s;
+                }
+            } else {
+                leftBehind.remove(s.getUUID());
             }
         }
         return null;
@@ -838,7 +876,14 @@ public final class ShalebuckHerd {
         // abreast where there is room; where there isn't, in toward the leader's own footsteps
         for (double share : new double[] {1, 0.6, 0.3, 0}) {
             Vec3 to = at.add(right.scale(side * share));
-            if (share == 0 || s.clearWay(to)) {
+            // and not along the very edge of a drop or a wall, where a shoulder from a neighbour sends it over
+            boolean room = share == 0 || s.clearWay(to)
+                    && s.clearWay(to.add(right.scale(Math.signum(side) * num("edge_room", 1.0))));
+            if (room) {
+                if (share < 0.6 && !run && side != 0 && crowded(s, mine)) {
+                    s.halt(); // one after another through a narrow place
+                    return;
+                }
                 if (share == 0 && s.position().subtract(at).horizontalDistance() > 7) {
                     to = pointAt(Math.max(along.get(0), mine)); // cut off: back to the trail first
                 }
@@ -846,6 +891,26 @@ public final class ShalebuckHerd {
                 return;
             }
         }
+    }
+
+    /** Whether another goes just ahead of it along the trail (which then has the place in front too). */
+    private boolean crowded(Shalebuck s, double mine) {
+        double gap = num("file_gap", 1.8);
+        for (Shalebuck o : members.values()) {
+            Double theirs = progress.get(o.getUUID());
+            if (o != s && theirs != null && theirs - mine < gap && o.distanceToSqr(s) < sq(gap + 0.6)
+                    && (theirs > mine + 0.05 || theirs > mine - 0.05 && rank.getOrDefault(o.getUUID(), 0)
+                            < rank.getOrDefault(s.getUUID(), 0))) {
+                Integer mineNow = rank.get(s.getUUID());
+                Integer theirsNow = rank.get(o.getUUID());
+                if (mineNow != null && theirsNow != null && mineNow < theirsNow) {
+                    rank.put(s.getUUID(), theirsNow); // it got ahead: they swap places, or each would wait for the other
+                    rank.put(o.getUUID(), mineNow);
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     private void lead(Shalebuck l, double base, boolean run) {
@@ -857,8 +922,13 @@ public final class ShalebuckHerd {
                 && l.position().subtract(goal).horizontalDistance() < num("follow_stop", 3.0)) {
             l.halt();
             l.getLookControl().setLookAt(late != null ? late : following != null ? following : l);
+            if (late != null && ++waited > ticks("wait_ticks", 300)) {
+                leftBehind.add(late.getUUID());
+                waited = 0;
+            }
             return;
         }
+        waited = 0;
         var nav = l.getNavigation();
         if (nav.isDone() || (l.tickCount + l.getId()) % 20 == 0) {
             nav.moveTo(goal.x, goal.y, goal.z, base);

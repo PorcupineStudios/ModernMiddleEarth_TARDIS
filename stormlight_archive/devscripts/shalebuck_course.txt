@@ -591,22 +591,22 @@ hud off
 wait 100
 /stormlight herd
 /stormlight herd tame
-/tick rate 6
+/tick rate 7
 /stormlight herd go 32 200 13
 /stormlight herd go 62 204 14
 /stormlight herd go 92 200 18
 /stormlight herd go 106 200 12
 /stormlight herd go 115 200 14
 /stormlight herd go 128 200 20
-film course_1 420 follow stormlight_archive:shalebuck 9 7 14 4 8 15
+film course_1 420 follow stormlight_archive:shalebuck 5 4 9 3 4.5 9
 /stormlight herd
-film course_2 420 follow stormlight_archive:shalebuck 4 8 15 7 8 14
+film course_2 420 follow stormlight_archive:shalebuck 3 4.5 9 6 5 8
 /stormlight herd
-film course_3 420 follow stormlight_archive:shalebuck 7 8 14 3 8 15
+film course_3 420 follow stormlight_archive:shalebuck 6 5 8 9 5 6
 /stormlight herd
-film course_4 420 follow stormlight_archive:shalebuck 3 8 15 8 8 14
+film course_4 420 follow stormlight_archive:shalebuck 9 5 6 4 5 10
 /stormlight herd
-film course_5 620 follow stormlight_archive:shalebuck 8 8 14 11 8 11
+film course_5 480 follow stormlight_archive:shalebuck 4 5 10 9 5 7
 /stormlight herd
 /tick rate 20
 wait 20

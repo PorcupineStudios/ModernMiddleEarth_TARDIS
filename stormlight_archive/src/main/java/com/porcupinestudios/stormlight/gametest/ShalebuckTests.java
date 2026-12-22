@@ -167,6 +167,7 @@ public final class ShalebuckTests {
         double[] widest = {0};
         helper.runAtTickTime(5, () -> {
             clear(of).setTame(true);
+            of.get(0).herd().tune("wait_ticks", 1e6); // nobody may be left behind to get on
             of.get(0).herd().drive(List.of(end));
         });
         helper.onEachTick(() -> {
@@ -185,6 +186,74 @@ public final class ShalebuckTests {
             }
             helper.assertTrue(far < 9.5, "still to come (" + of.get(0).herd().state() + "):" + where);
             helper.assertTrue(widest[0] < 16, "it strung out " + widest[0] + " blocks from its middle");
+        });
+    }
+
+    /** A bridge three wide over a drop: they go over in file, nobody is shouldered off, and all come out the far side. */
+    @GameTest(template = "chasm", timeoutTicks = 1200, batch = "shalebucks_bridge")
+    public static void theHerdFilesOverANarrowBridge(GameTestHelper helper) {
+        floor(helper, 21, 35);
+        for (int z = 0; z <= 34; z++) {
+            for (int x = z > 11 && z < 19 ? 10 : 0; x <= (z > 11 && z < 19 ? 12 : 21); x++) {
+                for (int y = 2; y <= 5; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+                }
+            }
+        }
+        List<Shalebuck> of = herd(helper, 7, 2, new Vec3(8, 6, 5));
+        Vec3 end = helper.absoluteVec(new Vec3(11, 6, 29));
+        double deck = helper.absoluteVec(new Vec3(0, 6, 0)).y;
+        helper.runAtTickTime(5, () -> {
+            clear(of).setTame(true);
+            of.get(0).herd().tune("wait_ticks", 1e6); // nobody may be left behind to get on
+            of.get(0).herd().drive(List.of(end));
+        });
+        helper.onEachTick(() -> {
+            for (Shalebuck s : of) {
+                helper.assertTrue(helper.getTick() < 5 || s.getY() > deck - 0.6, "one fell off the bridge");
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getTick() > 20, "not yet");
+            for (Shalebuck s : of) {
+                helper.assertTrue(s.position().distanceTo(end) < 10, "still to come (" + s.herd().state() + ")");
+            }
+        });
+    }
+
+    /** Two walls close together with gaps at opposite ends: a tight double turn, and no standoff in the lane between. */
+    @GameTest(template = "chasm", timeoutTicks = 1000, batch = "shalebucks_zigzag")
+    public static void theHerdTurnsTwiceBetweenWalls(GameTestHelper helper) {
+        floor(helper, 21, 35);
+        for (int x = 0; x <= 21; x++) {
+            for (int y = 2; y <= 4; y++) {
+                for (int d = 0; d < 2; d++) {
+                    if (x < 2 || x > 4) {
+                        helper.setBlock(new BlockPos(x, y, 12 + d), Blocks.STONE);
+                    }
+                    if (x < 17 || x > 19) {
+                        helper.setBlock(new BlockPos(x, y, 21 + d), Blocks.STONE);
+                    }
+                }
+            }
+        }
+        List<Shalebuck> of = herd(helper, 7, 2, new Vec3(8, 2, 5));
+        Vec3 end = helper.absoluteVec(new Vec3(11, 2, 29));
+        helper.runAtTickTime(5, () -> {
+            clear(of).setTame(true);
+            of.get(0).herd().tune("wait_ticks", 1e6); // nobody may be left behind to get on
+            of.get(0).herd().drive(List.of(end));
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getTick() > 20, "not yet");
+            StringBuilder where = new StringBuilder();
+            boolean all = true;
+            for (Shalebuck s : of) {
+                double d = s.position().distanceTo(end);
+                all &= d < 10;
+                where.append(String.format(" %.0f", d));
+            }
+            helper.assertTrue(all, "still to come (" + of.get(0).herd().state() + "):" + where);
         });
     }
 

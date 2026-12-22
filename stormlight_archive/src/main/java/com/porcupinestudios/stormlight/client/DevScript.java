@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * {@code film <name> <ticks> [<x> <y> <z> <yaw> <pitch>]} (a picture a tick, {@code screenshots/<name>_0001.png} on, the
  * camera gliding there from where it is; slow the game with {@code /tick rate} so every tick gets its frame),
  * {@code film <name> <ticks> follow <entity type> <dx> <dy> <dz> [<dx> <dy> <dz>]} (the camera keeps that far from the
- * middle of the loaded ones of that type and looks at them, moving from the first offset to the second),
+ * middle of the nearby ones of that type and looks at them, moving from the first offset to the second),
  * {@code quit};
  * {@code #} starts a comment.
  */
@@ -191,8 +191,10 @@ final class DevScript {
     private static void aim(Minecraft mc, double t) {
         var sum = net.minecraft.world.phys.Vec3.ZERO;
         int n = 0;
+        var near = middle == null ? mc.player.position() : middle;
         for (var e : mc.level.entitiesForRendering()) {
-            if (net.minecraft.world.entity.EntityType.getKey(e.getType()).toString().equals(follow)) {
+            if (net.minecraft.world.entity.EntityType.getKey(e.getType()).toString().equals(follow)
+                    && e.position().distanceToSqr(near) < 48 * 48) { // not some other herd far off
                 sum = sum.add(e.position());
                 n++;
             }

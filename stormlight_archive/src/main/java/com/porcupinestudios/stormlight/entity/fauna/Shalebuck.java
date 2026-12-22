@@ -27,6 +27,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -572,6 +573,36 @@ public class Shalebuck extends Animal implements RigHost {
             }
         }
         return Double.NaN;
+    }
+
+    /** It keeps its feet at the edge of a drop, whoever shoulders it (a blow still sends it over). */
+    @Override
+    protected Vec3 maybeBackOffFromEdge(Vec3 move, MoverType type) {
+        if (type != MoverType.SELF || !onGround() || move.y > 0 || hurtTime > 0
+                || move.x == 0 && move.z == 0 || !held(0, 0)) {
+            return move;
+        }
+        double dx = move.x;
+        double dz = move.z;
+        for (int i = 0; i < 40 && !held(dx, dz); i++) {
+            if (!held(dx, 0)) {
+                dx = Math.abs(dx) < 0.05 ? 0 : dx - Math.signum(dx) * 0.05;
+            }
+            if (!held(0, dz)) {
+                dz = Math.abs(dz) < 0.05 ? 0 : dz - Math.signum(dz) * 0.05;
+            }
+            if (held(dx, 0) && held(0, dz) && !held(dx, dz)) {
+                dx = 0; // a corner
+            }
+        }
+        return new Vec3(dx, move.y, dz);
+    }
+
+    /** Whether there is ground under its middle, no deeper than it would jump down, once moved so far. */
+    private boolean held(double dx, double dz) {
+        double in = getBbWidth() * 0.3;
+        return !level().noCollision(this, getBoundingBox().deflate(in, 0, in).move(dx, 0, dz)
+                .expandTowards(0, -getMaxFallDistance(), 0));
     }
 
     /** Settles the last way to its place, turning to face {@code yaw}; whether it is there. */
