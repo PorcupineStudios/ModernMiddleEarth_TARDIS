@@ -319,6 +319,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:shinovar_farm_vales",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:shinovar_woodland",
             "weight": 25
           }

@@ -63,9 +63,9 @@ wait 520
 /execute positioned 8627 100 12239 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shattered_plains_shalebark
-/tp @s -63308 220 8384
+/tp @s -67558 220 9384
 wait 520
-/execute positioned -63308 100 8384 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -67558 100 9384 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shinovar
 quit

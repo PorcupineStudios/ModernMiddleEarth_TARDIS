@@ -8,14 +8,14 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -67584 220 7558
+/tp @s -67084 220 6808
 wait 520
-/execute positioned -67584 100 7558 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -67084 100 6808 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shinovar_meadows
-/tp @s -67218 220 6348
+/tp @s -67968 220 9348
 wait 520
-/execute positioned -67218 100 6348 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -67968 100 9348 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shinovar_woodland
 /tp @s -67590 220 11438

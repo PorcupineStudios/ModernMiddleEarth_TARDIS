@@ -140,6 +140,10 @@ VARIANTS = {
     "shinovar_sheepwalk": {"parent": "shinovar", "weight": 20, "tint": (6, 16, -2),
                            "swap": {"shin_trees": None, "shin_forest": None, "shin_forest_ferns": None, "minecraft:patch_tall_grass_2": None,
                                     "wild_strawberries": "wild_strawberries_thick", "shin_pastures": "shin_pastures_downs"}},
+    # pass 143: Shinovar's farm vales (canon: the Shin honour farmers above all others, TWoK Prologue/Interludes; vales of
+    # farmstead after farmstead are ours): farmsteads in about one chunk in eight, the forest gone, a few lone trees
+    "shinovar_farm_vales": {"parent": "shinovar", "weight": 16, "tint": (4, 12, -6),
+                            "swap": {"shin_forest": None, "shin_forest_ferns": None, "shin_farmsteads": "shin_farmsteads_often"}},
     "shinovar_woodland": {"parent": "shinovar", "weight": 25, "tint": (-14, -6, -10), "swap": {"shin_trees": "shin_woods"}},
     # the Purelake's gnarled shallows (canon: gnarled trees stand in the shallows, roots gripping holes in the bed,
     # OB 92): gnarlroot trees close together
@@ -2724,6 +2728,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "shin_farmsteads_often": retuned("shin_farmsteads_often", "shin_farmsteads", chance=8),
     "reshi_villages_coast": retuned("reshi_villages_coast", "reshi_villages", chance=6),
     # the base mines only near Rira's mining district; mine country carries its own mines wherever it lies
     "rira_mines_often": placed("rira_mines_often", "rira_mines", [{"type": "minecraft:rarity_filter", "chance": 6},

@@ -73,3 +73,9 @@ landscape (forest by the mountains, rolling grassy hills, timber homes, monaster
 - `shinovar_sheepwalk` (weight 20): no trees or forest, the tall grass cropped away, pastures about 1 chunk in 8
   (`shin_pastures_downs`, against 1 in 30) and wild strawberries 1 in 3 (`wild_strawberries_thick`).
   Portrait: regions/kr_biome_shinovar_sheepwalk_s.jpg.
+
+## Sub-biome: Shinovar farm vales (pass 143, 2026-12-22)
+- Canon: the Shin honour farmers above all other work. Vales of farmstead after farmstead are ours.
+- `shinovar_farm_vales` (weight 16): farmsteads in about one chunk in eight (`shin_farmsteads_often`, chance 8), the
+  forest and its ferns gone, a few lone Shin trees kept. Portrait: regions/kr_biome_shinovar_farm_vales_s.jpg.
+- All four other Shinovar portraits (the parent's included) had moved out of their biomes; all moved and re-shot.
