@@ -77,3 +77,10 @@ Pass 70 (2026-12-22): in the re-shot portraits Aimia's shell graveyard and spire
 Each now has its own second ground: bleached shell grit (calcite) round the graveyard's carcasses, and bare dark
 basalt among the spires (both ours). The basalt is close to the crem's colour and reads only up close. Sheet:
 /mnt/project-files/stormlight/biomes/_aimia_variants.jpg.
+
+## Sub-biome: Aimia's frozen scour (pass 108, 2026-12-22)
+- Canon: once invaders broke the fabrials that kept Aimia's ecosystem alive, harsh storms and cold came back
+  (Coppermind via search: Scouring of Aimia). Where the cold bites hardest is our guess.
+- `aimia_frozen_scour` (weight 18): wind-stripped dark rock with ordinary crem drifts instead of thick ones, no
+  greatshell remains, packed ice in the hollows (ground patch, 25%) and rime (`aimia_rime`) on deepslate faces.
+  Portrait: regions/kr_biome_aimia_frozen_scour_s.jpg.

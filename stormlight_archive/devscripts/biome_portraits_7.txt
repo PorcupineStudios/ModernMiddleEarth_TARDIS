@@ -118,4 +118,9 @@ wait 520
 /execute positioned -12944 100 8720 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_horneater_vent_fields
+/tp @s -76176 220 -240
+wait 520
+/execute positioned -76176 100 -240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_aimia_frozen_scour
 quit

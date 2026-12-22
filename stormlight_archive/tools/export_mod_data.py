@@ -235,6 +235,11 @@ VARIANTS = {
                                 "swap": {"frost_snow": "deep_snow"}},
     "babatharnam_hinge_thickets": {"parent": "babatharnam_jungle", "weight": 30, "tint": (-10, 4, -8), "swap": {"hinge_trees": "hinge_thickets"}},
     # Aimia's spire fields (the dark spires are our guess for scoured Aimia): spire after spire on the crem
+    # pass 108: Aimia's frozen scour (canon: once the invaders broke the fabrials that kept Aimia alive, harsh storms and
+    # cold came back, Coppermind: Scouring of Aimia; where it bites hardest is ours): wind-stripped dark rock, little crem,
+    # ice in the hollows and rime on every face, no shells left
+    "aimia_frozen_scour": {"parent": "aimia", "weight": 18, "tint": (10, 12, 18),
+                           "swap": {"crem_drifts_thick": "crem_drifts", "greatshell_remains": None}, "add": ["aimia_rime"]},
     "aimia_spire_fields": {"parent": "aimia", "weight": 25, "tint": (-8, -8, -4), "swap": {"dark_spires": "dark_spire_fields"}},
     # --- pass 4 (2026-12-21): the rest of the mainland
     # central highlands' stumpweight groves (stumpweight is canon; groves here ours): stumpweights close, no scalespray
@@ -450,6 +455,7 @@ VARIANT_PATCH = {
     "steen_breachtree_woods": ("rooted_dirt", 0.3),
     "steen_longroot_flats": ("mud", 0.2),
     "horneater_vent_fields": ("tuff", 0.3),
+    "aimia_frozen_scour": ("packed_ice", 0.25),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2537,6 +2543,13 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "aimia_rime": feature("aimia_rime", {"type": "minecraft:multiface_growth", "config": {   # rime on Aimia's dark rock
+        "block": f"{NS}:rimefrost", "search_range": 12, "can_place_on_floor": False, "can_place_on_ceiling": False,
+        "can_place_on_wall": True, "chance_of_spreading": 0.6, "can_be_placed_on": ["minecraft:deepslate", "minecraft:cobbled_deepslate", "minecraft:smooth_basalt"]}},
+        [{"type": "minecraft:count", "count": 16}, {"type": "minecraft:in_square"},
+         {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+         {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": {"type": "minecraft:uniform", "min_inclusive": -3, "max_inclusive": 3}},
+         {"type": "minecraft:biome"}]),
     "foothill_vents": feature("foothill_vents", {"type": "minecraft:random_patch", "config": {"tries": 14, "xz_spread": 3, "y_spread": 2, "feature": {
         "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(state("minecraft:magma_block"))}},
         "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [

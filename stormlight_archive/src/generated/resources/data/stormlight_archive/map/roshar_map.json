@@ -577,6 +577,10 @@
             "weight": 50
           },
           {
+            "biome": "stormlight_archive:aimia_frozen_scour",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:aimia_spire_fields",
             "weight": 25
           },
