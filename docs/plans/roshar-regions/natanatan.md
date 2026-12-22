@@ -75,3 +75,11 @@ overgrown forests. The crem and the look are ours. There is no stormbent, underg
 crem covers 35% of the bare tuff, with crem drifts on top (`crem_drifts_natan`). The old Natan ruins still stand there.
 Portrait at (16912, 7008), added to devscripts/biome_portraits_7.txt:
 /mnt/project-files/stormlight/regions/kr_biome_natanatan_desolate_plains_s.jpg.
+
+## Sub-biome: Natanatan prickletac scrub (pass 131, 2026-12-22)
+- Canon: Natanatan has both desolate plains and overgrown forest (TWoK 58); prickletac is a spiny Rosharan shrub. The
+  scrub between plains and forest is ours.
+- `natanatan_prickletac_scrub` (weight 18): squat prickletac three to a chunk (`prickletac_scrub`) on bare tuff (35%
+  of the ground), no stormbent stands, undergrowth or creepers; lone stormbents, ruins and greatshells kept.
+  Portrait: regions/kr_biome_natanatan_prickletac_scrub_s.jpg.
+- The other three sub-biomes' portraits had moved out of their biomes; all moved back and re-shot.

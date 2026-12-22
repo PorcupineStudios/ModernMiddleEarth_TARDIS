@@ -73,9 +73,9 @@ wait 520
 /execute positioned -25584 100 11616 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_jah_keved_vine_highlands
-/tp @s 16912 220 7008
+/tp @s 18412 220 10258
 wait 520
-/execute positioned 16912 100 7008 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 18412 100 10258 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_natanatan_desolate_plains
 /tp @s -14832 220 26976
@@ -253,4 +253,9 @@ wait 520
 /execute positioned -1647 100 20108 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_frostlands_frostleaf_drifts
+/tp @s 18447 220 8732
+wait 520
+/execute positioned 18447 100 8732 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_natanatan_prickletac_scrub
 quit

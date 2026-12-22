@@ -418,6 +418,12 @@ VARIANTS = {
                                   "swap": {"stormbent_forest": None, "stormbent_lone": None, "stormbent_undergrowth": None,
                                            "stormbent_creepers": None, "shalebark_sparse": None, "hunted_greatshells": None},
                                   "add": ["crem_drifts_natan"]},
+    # pass 131: Natanatan's prickletac scrub (canon: prickletac is a spiny Rosharan shrub; Natanatan's mix of desolate
+    # plains and overgrown forest, TWoK 58; the scrub between them is ours): squat spiny prickletac in every chunk on
+    # bare tuff, no stormbent stands or undergrowth
+    "natanatan_prickletac_scrub": {"parent": "natanatan", "weight": 18, "tint": (2, -2, -6),
+                                   "swap": {"prickletac_tuff": "prickletac_scrub", "stormbent_forest": None,
+                                            "stormbent_undergrowth": None, "stormbent_creepers": None}},
     "natanatan_hunting_grounds": {"parent": "natanatan", "weight": 20, "tint": (6, 2, -4),
                                   "swap": {"hunted_greatshells": "hunted_greatshells_thick", "stormbent_forest": None, "stormbent_lone": None}},
     # Hexi's grove hollows (ours): the squat Hexi trees close together between the ripples
@@ -556,6 +562,7 @@ VARIANT_PATCH = {
     "storm_barrens_fulgurite_flats": ("smooth_basalt", 0.2),
     "urithiru_glacier_tongues": ("packed_ice", 0.45),
     "frostlands_frostleaf_drifts": ("coarse_dirt", 0.2),
+    "natanatan_prickletac_scrub": ("tuff", 0.35),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2657,6 +2664,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "prickletac_scrub": retuned("prickletac_scrub", "prickletac_tuff", type="minecraft:count", count=3),
     "frostleaf_drift_beds": feature("frostleaf_drift_beds", patch(simple(state(f"{NS}:frostleaf")), 64, 7, state(f"{NS}:frostleaf")), on_surface(3)),
     "frostleaf_litter_thick": retuned("frostleaf_litter_thick", "frostleaf_litter", type="minecraft:count", count=1),
     "ribbonfrond_meadow": retuned("ribbonfrond_meadow", "ribbonfrond", type="minecraft:count", count=2),

@@ -18,14 +18,14 @@ wait 520
 /execute positioned 17197 100 8732 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_natanatan
-/tp @s 17867 220 8561
+/tp @s 18617 220 11061
 wait 520
-/execute positioned 17867 100 8561 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 18617 100 11061 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_natanatan_hunting_grounds
-/tp @s 17361 220 8402
+/tp @s 17861 220 9652
 wait 520
-/execute positioned 17361 100 8402 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 17861 100 9652 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_natanatan_stormbent_thickets
 /tp @s -25070 220 -2571

@@ -297,6 +297,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:natanatan_prickletac_scrub",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:natanatan_hunting_grounds",
             "weight": 20
           }
