@@ -42,12 +42,13 @@ you leaves the screen when it leaves your sight, and only evidence you prepared 
 | Clearing them out | Kill the ones that show themselves, or put a transmitter on the air aboard: every one comes out of hiding, one each 5 s | `Stowaways.tick` |
 | Tally wall | A tally marker draws on walls too, up to 20 a block. Doesn't wash off. Whoever carries a marker adds one to the nearest (5 blocks) at each encounter. Comparators read it, observers see each new mark: an alarm for something nobody remembers | `block/TallyWallBlock` |
 | The Order | People who serve them, remembering by their own eye drives. Two guard each nest. With enough attention, a squad of three comes for whoever carries a recording or ten tally marks. They take aim, then fire a weak bolt that slows; at 35% health you are searched instead of killed: recordings wiped, arms washed, and they leave. An agent badly hurt near a Silent has its drive burnt out from afar, so good drives come from agents fought alone. A broadcast turns them on their masters | `OrderAgent`, `Order`, `item/SidearmItem` |
+| Agents under cover | A town (`cover.townsfolk` people of entity tag `tardis_rb:silence/townsfolk`) visited by somebody with enough attention gets one agent who looks like one of its people and talks almost like them. While one is near, attention grows faster. Come within `cover.watch_range` with a recording or ten marks and it stops and stares for `cover.watch_ticks`; get out of its sight or it drops its cover and comes for you. A working eye drive shows who it is; a broadcast or a blow ends the disguise | `Order.plant`, `OrderAgent.keepWatch`, `client/OrderAgentRenderer` |
 | The Confessor | 180 health, once per nest, called by a broadcast within 24 blocks of the core. Its boss bar is only there while you look at it. Unseen for 1.5 s, it steps up behind you. Watched, it speaks for 2 s, and whoever still looks at the end drops what they hold and can hardly move (an eye drive protects). At two thirds and one third health it calls others | `Confessor` |
 | The Confessor's eye drive | Its drop: never wears, no lightning finds it, and Silents don't mind you wearing it | `EyeDriveItem.unnoticed` |
 | Their time ship | A small house standing alone in the Overworld, its upper floor a stranded ship. It calls passers-by within `ship.call_range`; leave the upper floor and you are told it was a house with one floor. Touch the controls and they hold and burn you for `ship.hold_ticks`, then throw you off and call Silents. If your bed or respawn point is within `ship.home_range` (or you are in creative mode) it shuts down instead. While one player is held, another who has a home near can touch the controls and free them. Live, the controls can't be broken | `block/ShipConsole*`, `world/HouseStructure` |
 | Ship's rotor | What a stopped ship gives up: time energy (`ship.rotor_tier`, `ship.rotor_energy`) that time travel can spend | `Silence.SHIP_ROTOR` |
 | Ring Realms | Data only, read if it is installed: the policy *The Quiet Hand* (little crime, few quarrels, nobody has a new idea, everyone feels something is missing), colonists born with the trait *Keeps count*, and what both say | `data/tardis_rb/ringrealms/` |
-| `/silence` | `status`, `attention`, `haunt`, `agents`, `confessor`, `aboard`, `tally`, `suggest`, `play`, `ship`, `free`; skips every requirement | `SilenceCommand` |
+| `/silence` | `status`, `attention`, `haunt`, `agents`, `cover`, `confessor`, `aboard`, `tally`, `suggest`, `play`, `ship`, `free`; skips every requirement | `SilenceCommand` |
 
 Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reload` applies them).
 
@@ -60,6 +61,8 @@ Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reloa
   `tardis_rb:silence/obeys` and `silence/deaf`.
 - Where nests are: biome tag `tardis_rb:has_silence_nest`, `worldgen/structure_set/silence_nest.json`. Houses: the same with
   `silence_house`.
+- Who agents can pass for: entity tag `tardis_rb:silence/townsfolk`, and in `cover.keys` the saved data that makes
+  their look.
 - Art and sound: edit and run `tardis/tools/silence_art.py` (it writes the model's Java too) and
   `tools/silence_nest.py`, `tools/silence_house.py`. Lang and sounds are in their own asset namespace, `tardis_rb_silence`.
 
@@ -80,6 +83,7 @@ Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reloa
 - Aboard: a hiding place to find in service ducts.
 - Ring Realms: the Quiet Hand turning up by itself in a colony with a nest near, tally marks on its walls.
 - The ship's rotor as a part in the TARDIS repair tree (today it is only time energy).
-- The Order inside towns: agents who pass for townsfolk until you carry evidence past them.
+- Agents under cover among LOTR people and colonists: villagers only so far, since the others don't keep their whole
+  look in saved data.
 - Eye drive in a Curios slot.
 - History: ask the recorder who opened that door.

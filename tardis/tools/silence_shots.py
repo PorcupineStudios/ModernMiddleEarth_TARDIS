@@ -23,7 +23,7 @@ A, C = "tardis_rb:order_agent", "tardis_rb:confessor"
 GUN = "HandItems:[{id:\"tardis_rb:order_sidearm\",count:1},{}]"
 # the last digits of an agent's id choose its face
 WHO = lambda n: f"UUID:[I;0,0,0,{n}]"
-CLEAN = [*(f"kill @e[type={t}]" for t in (S, A, C)), "kill @e[type=item]", "fill -12 100 -12 12 118 16 air", "fill -12 99 -12 12 99 16 smooth_stone",
+CLEAN = [*(f"kill @e[type={t}]" for t in (S, A, C, "villager")), "kill @e[type=item]", "fill -12 100 -12 12 118 16 air", "fill -12 99 -12 12 99 16 smooth_stone",
          "effect clear @a", "silence tally @p 0", "clear @a",
          "silence free @p"]
 FIGHT = (["time set 18000", "fill -8 100 -8 8 106 9 deepslate_bricks hollow", "setblock 4 101 6 campfire",
@@ -32,7 +32,16 @@ FIGHT = (["time set 18000", "fill -8 100 -8 8 106 9 deepslate_bricks hollow", "s
           # a moment later: a hit in a mob's first tick makes no enemy
           "schedule function shots:hit 5t"])
 # name: (commands to set up, camera "x y z yaw pitch", game mode, commands once the camera is there, seconds to wait)
+JOB = lambda j: f'VillagerData:{{profession:"minecraft:{j}",level:2,type:"minecraft:plains"}}'
+# three villagers and, second from the left, somebody who isn't one
+TOWN = ["time set 6000", "fill -6 100 7 6 104 7 spruce_planks",
+        *(f"summon villager {x} 100 5 {{{STILL},{JOB(j)},Rotation:[180f,0f]}}"
+          for x, j in ((2.6, "farmer"), (-0.6, "librarian"), (-2.2, "mason"))),
+        f"summon {A} 1.0 100 5 {{{STILL},{WHO(1)},{GUN},Rotation:[180f,0f],home:[I;1,100,5],"
+        f"cover:{{id:\"minecraft:villager\",{JOB('librarian')}}}}}"]
 SCENES = {
+    "town": (TOWN, "0.2 100 0.8 0 3", "adventure", [], 5),
+    "town_drive": ([c.replace(WHO(1), WHO(2)) for c in TOWN], "0.2 100 0.8 0 3", "adventure", ["item replace entity @p armor.head with tardis_rb:eye_drive"], 5),
     "front": (["time set 6000", f"summon {S} 0.5 100 4.5 {{{STILL},Rotation:[180f,0f]}}",
                f"summon {S} 3.5 100 5.5 {{{STILL},Rotation:[125f,0f]}}",
                f"summon {S} -2.5 100 5.5 {{{STILL},Rotation:[0f,0f]}}"], "0.5 100 0.5 0 3", "spectator", [], 6),

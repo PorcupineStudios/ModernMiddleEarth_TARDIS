@@ -45,6 +45,10 @@ public final class Haunting {
         SilenceMemory m = Silence.memory(p);
         float gain = t.perCheck() * (TimeTravel.timeOf(p).isPresent() ? t.pastFactor() : 1);
         m.addAttention(gain + (Nests.near(level, p.position()) ? t.nestPerCheck() : 0));
+        if (Order.watched(p)) {
+            m.addAttention(SilenceTuning.get().cover().reports());
+        }
+        Order.plant(p, m.attention);
         int count = t.count(m.attention);
         if (Order.roll(p, m.attention)) {
             m.addAttention(-t.encounterCost());

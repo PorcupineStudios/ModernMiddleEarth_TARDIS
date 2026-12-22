@@ -24,7 +24,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * {@code /silence}: status, attention, free, haunt, agents, confessor, aboard, suggest, play, ship and tally, for operators. Commands skip
+ * {@code /silence}: status, attention, free, haunt, agents, confessor, aboard, cover, suggest, play, ship and tally, for operators. Commands skip
  * every requirement (grace time, cooldowns, how many suggestions a player can carry).
  */
 final class SilenceCommand {
@@ -98,6 +98,18 @@ final class SilenceCommand {
                                     n, p.getDisplayName()), true);
                             return n;
                         }))))
+                .then(Commands.literal("cover").then(Commands.argument("player", EntityArgument.player())
+                        .executes(c -> {
+                            ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                            if (Order.cover(p) == null) {
+                                c.getSource().sendFailure(Component.translatable(
+                                        "commands.tardis_rb.silence.no_cover", p.getDisplayName()));
+                                return 0;
+                            }
+                            c.getSource().sendSuccess(() -> Component.translatable("commands.tardis_rb.silence.cover",
+                                    p.getDisplayName()), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("confessor").then(Commands.argument("player", EntityArgument.player())
                         .executes(c -> {
                             ServerPlayer p = EntityArgument.getPlayer(c, "player");

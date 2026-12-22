@@ -1,22 +1,33 @@
 package com.porcupinestudios.tardisrb.creature.silence.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.creature.silence.OrderAgent;
+import com.porcupinestudios.tardisrb.creature.silence.item.EyeDriveItem;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 
 /** Draws an agent of the Order: a person like any player, one of several faces, sidearm up when it takes aim. */
 final class OrderAgentRenderer extends HumanoidMobRenderer<OrderAgent, OrderAgentRenderer.Model> {
     /** How many skins {@code tools/silence_art.py} paints (its AGENTS table). */
     private static final int FACES = 4;
     private static final ResourceLocation[] SKINS = new ResourceLocation[FACES];
+
+    private final Map<OrderAgent, Look> looks = new WeakHashMap<>();
 
     static {
         for (int i = 0; i < FACES; i++) {
@@ -29,6 +40,47 @@ final class OrderAgentRenderer extends HumanoidMobRenderer<OrderAgent, OrderAgen
         addLayer(new HumanoidArmorLayer<>(this, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
                 new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager()));
     }
+
+    /** Under cover it is drawn as who it passes for, but not to somebody whose eye drive remembers its face. */
+    @Override
+    public void render(OrderAgent e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        LivingEntity look = e.covered() && !(Minecraft.getInstance().player != null
+                && EyeDriveItem.working(Minecraft.getInstance().player)) ? look(e) : null;
+        if (look == null) {
+            super.render(e, yaw, partial, pose, buffers, light);
+            return;
+        }
+        if (look.tickCount != e.tickCount) {
+            look.tickCount = e.tickCount;
+            look.walkAnimation.update(e.walkAnimation.speed(), 1);
+        }
+        look.setPos(e.position());
+        look.setYRot(e.getYRot());
+        look.yRotO = e.yRotO;
+        look.setXRot(e.getXRot());
+        look.xRotO = e.xRotO;
+        look.yBodyRot = e.yBodyRot;
+        look.yBodyRotO = e.yBodyRotO;
+        look.yHeadRot = e.yHeadRot;
+        look.yHeadRotO = e.yHeadRotO;
+        entityRenderDispatcher.getRenderer(look).render(look, yaw, partial, pose, buffers, light);
+    }
+
+    private LivingEntity look(OrderAgent e) {
+        Look had = looks.get(e);
+        if (had == null || !had.cover.equals(e.cover())) {
+            had = new Look(e.cover(), EntityType.byString(e.cover().getString("id")).map(t -> t.create(e.level()))
+                    .map(made -> {
+                        made.load(e.cover());
+                        return made instanceof LivingEntity l ? l : null;
+                    }).orElse(null));
+            looks.put(e, had);
+        }
+        return had.body;
+    }
+
+    /** A stand-in that is only drawn. */
+    private record Look(CompoundTag cover, LivingEntity body) {}
 
     @Override
     public ResourceLocation getTextureLocation(OrderAgent e) {

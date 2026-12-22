@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  */
 public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, Stalk stalk, Haunt haunt, Nest nest,
         Gear gear, Aboard aboard, Order order, Leader confessor,
-        Ship ship) {
+        Ship ship, Cover cover) {
     /**
      * Seeing and forgetting.
      *
@@ -404,9 +404,42 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
                 .apply(i, Ship::new));
     }
 
+    /**
+     * Agents of the Order who live in a town as one of its people.
+     *
+     * @param attention a player's attention from which one may be planted in a town they visit
+     * @param chance for it at each check
+     * @param range blocks round a player that count as the town
+     * @param townsfolk how many of its people have to be there
+     * @param max how many agents a town has at most
+     * @param watchRange blocks from which one sees recordings or marks on a player
+     * @param watchTicks how long it stares before it drops its cover
+     * @param alert blocks in which others drop theirs with it
+     * @param reports attention a player gains at each check while one is near
+     * @param keys what is copied from a townsperson's saved data to look like them
+     */
+    public record Cover(float attention, double chance, double range, int townsfolk, int max, double watchRange,
+            int watchTicks, double alert, float reports, List<String> keys) {
+        static final Cover DEFAULT = new Cover(15, 0.1, 48, 4, 1, 9, 100, 32, 0.5F, List.of("VillagerData", "Age"));
+        static final Codec<Cover> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.floatRange(0, 100).optionalFieldOf("attention", DEFAULT.attention).forGetter(Cover::attention),
+                Codec.doubleRange(0, 1).optionalFieldOf("chance", DEFAULT.chance).forGetter(Cover::chance),
+                Codec.doubleRange(1, 128).optionalFieldOf("range", DEFAULT.range).forGetter(Cover::range),
+                Codec.intRange(1, 1000).optionalFieldOf("townsfolk", DEFAULT.townsfolk).forGetter(Cover::townsfolk),
+                Codec.intRange(0, 64).optionalFieldOf("max", DEFAULT.max).forGetter(Cover::max),
+                Codec.doubleRange(1, 64).optionalFieldOf("watch_range", DEFAULT.watchRange)
+                        .forGetter(Cover::watchRange),
+                Codec.intRange(1, 72_000).optionalFieldOf("watch_ticks", DEFAULT.watchTicks)
+                        .forGetter(Cover::watchTicks),
+                Codec.doubleRange(0, 128).optionalFieldOf("alert", DEFAULT.alert).forGetter(Cover::alert),
+                Codec.floatRange(0, 100).optionalFieldOf("reports", DEFAULT.reports).forGetter(Cover::reports),
+                Codec.STRING.listOf().optionalFieldOf("keys", DEFAULT.keys).forGetter(Cover::keys))
+                .apply(i, Cover::new));
+    }
+
     public static final SilenceTuning DEFAULT = new SilenceTuning(Sight.DEFAULT, Whisper.DEFAULT, Discharge.DEFAULT,
             Stalk.DEFAULT, Haunt.DEFAULT, Nest.DEFAULT, Gear.DEFAULT, Aboard.DEFAULT, Order.DEFAULT,
-            Leader.DEFAULT, Ship.DEFAULT);
+            Leader.DEFAULT, Ship.DEFAULT, Cover.DEFAULT);
 
     public static final Codec<SilenceTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sight.CODEC.optionalFieldOf("sight", Sight.DEFAULT).forGetter(SilenceTuning::sight),
@@ -419,7 +452,8 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
             Aboard.CODEC.optionalFieldOf("aboard", Aboard.DEFAULT).forGetter(SilenceTuning::aboard),
             Order.CODEC.optionalFieldOf("order", Order.DEFAULT).forGetter(SilenceTuning::order),
             Leader.CODEC.optionalFieldOf("confessor", Leader.DEFAULT).forGetter(SilenceTuning::confessor),
-            Ship.CODEC.optionalFieldOf("ship", Ship.DEFAULT).forGetter(SilenceTuning::ship))
+            Ship.CODEC.optionalFieldOf("ship", Ship.DEFAULT).forGetter(SilenceTuning::ship),
+            Cover.CODEC.optionalFieldOf("cover", Cover.DEFAULT).forGetter(SilenceTuning::cover))
             .apply(i, SilenceTuning::new));
 
     private static final CodecJsonLoader<SilenceTuning> LOADER = new CodecJsonLoader<>("tardis/silence", CODEC);

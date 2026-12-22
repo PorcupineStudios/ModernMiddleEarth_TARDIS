@@ -146,5 +146,20 @@
     "home_range": 256,
     "rotor_tier": 3,
     "rotor_energy": 20000
+  },
+  "cover": {
+    "attention": 15,
+    "chance": 0.1,
+    "range": 48,
+    "townsfolk": 4,
+    "max": 1,
+    "watch_range": 9,
+    "watch_ticks": 100,
+    "alert": 32,
+    "reports": 0.5,
+    "keys": [
+      "VillagerData",
+      "Age"
+    ]
   }
 }

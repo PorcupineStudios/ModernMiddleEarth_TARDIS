@@ -10,6 +10,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
@@ -35,12 +36,12 @@ public class EyeDriveItem extends ArmorItem {
     }
 
     /** The working drive a player wears, or an empty stack. One point of durability short of breaking it is dead. */
-    public static ItemStack worn(ServerPlayer p) {
+    public static ItemStack worn(Player p) {
         ItemStack s = p.getItemBySlot(EquipmentSlot.HEAD);
         return s.getItem() instanceof EyeDriveItem d && (d.masters || s.getDamageValue() < s.getMaxDamage() - 1) ? s : ItemStack.EMPTY;
     }
 
-    public static boolean working(ServerPlayer p) {
+    public static boolean working(Player p) {
         return !worn(p).isEmpty();
     }
 

@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
@@ -879,5 +880,92 @@ public final class SilenceTests {
         h.assertTrue(h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
                 .containsKey(TardisRB.id("silence_house")), "structure registered");
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------ the Order in towns
+
+    private static OrderAgent neighbour(GameTestHelper h, int x, int z) {
+        OrderAgent a = h.spawn(Silence.ORDER_AGENT.get(), new BlockPos(x, 2, z));
+        var like = net.minecraft.world.entity.EntityType.VILLAGER.create(h.getLevel());
+        like.setVillagerData(like.getVillagerData().setProfession(
+                net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN));
+        a.disguise(like, a.blockPosition());
+        return a;
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_cover", timeoutTicks = 500)
+    public static void theNeighbourSeesYourRecordings(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Nephew");
+            OrderAgent a = neighbour(h, 0, 4);
+            OrderAgent other = neighbour(h, 4, 4);
+            h.assertTrue(a.cover().getCompound("VillagerData").getString("profession").endsWith("librarian"),
+                    "looks like them: " + a.cover());
+            CompoundTag saved = new CompoundTag();
+            a.addAdditionalSaveData(saved);
+            int ticks = SilenceTuning.get().cover().watchTicks();
+            h.startSequence()
+                    .thenIdle(ticks + 40)
+                    .thenExecute(() -> {
+                        h.assertTrue(a.covered() && a.getTarget() == null, "nothing on you, nothing happens");
+                        OrderAgent back = Silence.ORDER_AGENT.get().create(h.getLevel());
+                        back.readAdditionalSaveData(saved);
+                        h.assertTrue(back.cover().equals(a.cover()), "its cover is saved");
+                        p.setItemInHand(InteractionHand.MAIN_HAND, recording());
+                    })
+                    .thenIdle(20)
+                    .thenExecute(() -> h.assertTrue(a.covered(), "it stares first"))
+                    .thenWaitUntil(() -> h.assertTrue(!a.covered() && !other.covered(), "then both drop their cover"))
+                    .thenWaitUntil(() -> h.assertTrue(p.getHealth() < p.getMaxHealth(), "and come for you"))
+                    .thenExecute(() -> done(h, p));
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_cover_words", timeoutTicks = 200)
+    public static void theBroadcastFindsTheNeighbour(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Dorothy");
+            OrderAgent a = neighbour(h, 0, 4);
+            BlockPos set = h.absolutePos(new BlockPos(5, 2, 5));
+            h.startSequence()
+                    .thenIdle(10)
+                    .thenExecute(() -> {
+                        h.assertTrue(a.covered(), "one of the people");
+                        Broadcasts.set(h.getLevel(), set, true);
+                    })
+                    .thenWaitUntil(() -> h.assertFalse(a.covered(), "the words undo its cover"))
+                    .thenIdle(20)
+                    .thenExecute(() -> {
+                        Broadcasts.set(h.getLevel(), set, false);
+                        h.assertTrue(a.getTarget() == null && p.getHealth() == p.getMaxHealth(), "nobody is shot at");
+                        done(h, p);
+                    });
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_cover_town", timeoutTicks = 200)
+    public static void aTownGetsOne(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Joy");
+            look(p, 180);
+            for (int i = 0; i < 4; i++) {
+                h.spawn(net.minecraft.world.entity.EntityType.VILLAGER, new BlockPos(i - 2, 2, 4)).setNoAi(true);
+            }
+            h.runAfterDelay(5, () -> {
+                for (int i = 0; i < 400; i++) {
+                    Order.plant(p, 0);
+                }
+                h.assertFalse(Order.watched(p), "not for somebody they don't care about");
+                for (int i = 0; i < 400; i++) {
+                    Order.plant(p, 100);
+                }
+                var there = h.getLevel().getEntitiesOfClass(OrderAgent.class, p.getBoundingBox().inflate(48));
+                h.assertTrue(there.size() == SilenceTuning.get().cover().max() && there.get(0).covered(),
+                        "one, and no more: " + there.size());
+                h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, p.getBoundingBox()
+                        .inflate(48)).forEach(net.minecraft.world.entity.Entity::discard);
+                done(h, p);
+            });
+        });
     }
 }

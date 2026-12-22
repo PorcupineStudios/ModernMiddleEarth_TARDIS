@@ -15,6 +15,7 @@ import com.porcupinestudios.tardisrb.creature.silence.item.SidearmItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.TallyMarkerItem;
 import com.porcupinestudios.tardisrb.creature.silence.world.HouseStructure;
 import com.porcupinestudios.tardisrb.creature.silence.world.NestStructure;
+import net.minecraft.tags.TagKey;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -96,6 +97,10 @@ public final class Silence {
     public static final DeferredHolder<EntityType<?>, EntityType<SilentEntity>> SILENT = ENTITIES.register("silent",
             () -> EntityType.Builder.of(SilentEntity::new, MobCategory.MONSTER).sized(0.7F, 2.45F).eyeHeight(2.15F)
                     .clientTrackingRange(8).build("silent"));
+
+    /** Whom an agent under cover can pass for. */
+    public static final TagKey<EntityType<?>> TOWNSFOLK = TagKey.create(Registries.ENTITY_TYPE,
+            TardisRB.id("silence/townsfolk"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Confessor>> CONFESSOR = ENTITIES.register("confessor",
             () -> EntityType.Builder.of(Confessor::new, MobCategory.MONSTER).sized(0.84F, 2.94F).eyeHeight(2.58F)

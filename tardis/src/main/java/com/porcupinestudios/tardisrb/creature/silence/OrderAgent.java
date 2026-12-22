@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -15,6 +16,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -42,7 +45,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
  * An agent of the Order: a person who serves the Silence and remembers them, by the eye drive they wear. Some guard
  * nests; others come for a player who has recorded too much, to take the recordings rather than a life. The Silence
  * let none be taken: hurt near a Silent, an agent's own drive kills them. Within reach of a broadcast they obey it like
- * anyone else, and turn on their masters.
+ * anyone else, and turn on their masters. A few live in towns under cover, and drop it for whoever carries evidence past
+ * them.
  */
 public class OrderAgent extends PathfinderMob {
     private static final EntityDataAccessor<Boolean> AIMING = SynchedEntityData.defineId(OrderAgent.class,
@@ -50,10 +54,19 @@ public class OrderAgent extends PathfinderMob {
     private static final EntityDataAccessor<Boolean> BURNT = SynchedEntityData.defineId(OrderAgent.class,
             EntityDataSerializers.BOOLEAN);
 
+    /** Who it passes for: a townsperson's type ("id") and the data that makes their look. Empty: itself. */
+    private static final EntityDataAccessor<CompoundTag> COVER = SynchedEntityData.defineId(OrderAgent.class,
+            EntityDataSerializers.COMPOUND_TAG);
+    private static final int TALK = 4;
+
     /** The player whose recordings it was sent for, or null for a guard. */
     private UUID mark;
     private BlockPos post;
     private boolean leaving;
+    /** The middle of the town it lives in under cover. */
+    private BlockPos home;
+    /** Ticks it has been staring at somebody's evidence. */
+    private int watched;
     /** Ticks it still leaves everyone be, after a search. */
     private int truce;
 
@@ -75,6 +88,7 @@ public class OrderAgent extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(AIMING, false);
         builder.define(BURNT, false);
+        builder.define(COVER, new CompoundTag());
     }
 
     @Override
@@ -107,6 +121,104 @@ public class OrderAgent extends PathfinderMob {
         setPersistenceRequired();
     }
 
+    /** Makes it live in a town as somebody like {@code who}. */
+    public void disguise(LivingEntity who, BlockPos town) {
+        CompoundTag all = who.saveWithoutId(new CompoundTag());
+        CompoundTag look = new CompoundTag();
+        look.putString("id", EntityType.getKey(who.getType()).toString());
+        for (String key : SilenceTuning.get().cover().keys()) {
+            if (all.contains(key)) {
+                look.put(key, all.get(key).copy());
+            }
+        }
+        entityData.set(COVER, look);
+        home = town;
+        restrictTo(town, 24);
+    }
+
+    /** Who it passes for, or an empty tag. */
+    public CompoundTag cover() {
+        return entityData.get(COVER);
+    }
+
+    public boolean covered() {
+        return !cover().isEmpty();
+    }
+
+    /** Drops its cover, and so do the others near by. {@code whom}: the player they go for now, or null. */
+    void unmask(ServerPlayer whom) {
+        if (!covered() || !(level() instanceof ServerLevel sl)) {
+            return;
+        }
+        entityData.set(COVER, new CompoundTag());
+        home = null;
+        clearRestriction();
+        sl.playSound(null, getX(), getEyeY(), getZ(), Silence.CHARGE.get(), SoundSource.HOSTILE, 0.6F, 1.7F);
+        sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 1, getZ(), 20, 0.25, 0.5, 0.25, 0.05);
+        if (whom != null) {
+            send(whom);
+        }
+        for (OrderAgent a : sl.getEntitiesOfClass(OrderAgent.class, getBoundingBox().inflate(SilenceTuning.get()
+                .cover().alert()), OrderAgent::covered)) {
+            a.unmask(whom);
+        }
+    }
+
+    /** Under cover it looks out for people who carry evidence, and stares at them before it acts. */
+    private void keepWatch(ServerLevel sl) {
+        if (Broadcasts.reaches(sl, position())) {
+            unmask(null);
+            return;
+        }
+        SilenceTuning.Cover c = SilenceTuning.get().cover();
+        ServerPlayer p = sl.getNearestPlayer(getX(), getY(), getZ(), c.watchRange(), e -> e instanceof ServerPlayer s
+                && !s.isCreative() && !s.isSpectator() && Order.evidence(s) && getSensing().hasLineOfSight(s))
+                instanceof ServerPlayer s ? s : null;
+        if (p == null) {
+            watched = Math.max(0, watched - 1);
+            return;
+        }
+        getNavigation().stop();
+        getLookControl().setLookAt(p, 30, 30);
+        if (++watched >= c.watchTicks()) {
+            watched = 0;
+            Suggestions.think(p, "silence.tardis_rb.cover.blown");
+            unmask(p);
+        }
+    }
+
+    @Override
+    public void setTarget(LivingEntity e) {
+        if (e != null) {
+            unmask(null);
+        }
+        super.setTarget(e);
+    }
+
+    /** Talks like a neighbour, nearly. */
+    @Override
+    protected InteractionResult mobInteract(Player p, InteractionHand hand) {
+        if (!covered() || hand != InteractionHand.MAIN_HAND) {
+            return super.mobInteract(p, hand);
+        }
+        if (p instanceof ServerPlayer sp) {
+            getLookControl().setLookAt(p, 30, 30);
+            Suggestions.think(sp, "silence.tardis_rb.cover.talk." + (1 + random.nextInt(TALK)));
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    @Override
+    protected Component getTypeName() {
+        return EntityType.byString(cover().getString("id")).map(EntityType::getDescription)
+                .orElseGet(super::getTypeName);
+    }
+
+    @Override
+    public boolean requiresCustomPersistence() {
+        return covered() || super.requiresCustomPersistence();
+    }
+
     public BlockPos post() {
         return post;
     }
@@ -137,6 +249,9 @@ public class OrderAgent extends PathfinderMob {
             return;
         }
         truce = Math.max(0, truce - 1);
+        if (covered()) {
+            keepWatch(sl);
+        }
         if (tickCount % 10 == 0) {
             if (leaving && !Perception.spotSeen(sl, position(), 64)) {
                 discard();
@@ -161,6 +276,9 @@ public class OrderAgent extends PathfinderMob {
         if (source.getEntity() instanceof Player) {
             truce = 0;
             leaving = false;
+        }
+        if (amount > 0) {
+            unmask(null);
         }
         boolean hurt = super.hurt(source, amount);
         if (hurt && level() instanceof ServerLevel sl && isAlive()
@@ -252,6 +370,10 @@ public class OrderAgent extends PathfinderMob {
         if (mark != null) {
             tag.putUUID("mark", mark);
         }
+        if (covered() && home != null) {
+            tag.put("cover", cover());
+            tag.put("home", NbtUtils.writeBlockPos(home));
+        }
         tag.putBoolean("leaving", leaving);
     }
 
@@ -261,6 +383,11 @@ public class OrderAgent extends PathfinderMob {
         NbtUtils.readBlockPos(tag, "post").ifPresent(this::guard);
         mark = tag.hasUUID("mark") ? tag.getUUID("mark") : null;
         leaving = tag.getBoolean("leaving");
+        NbtUtils.readBlockPos(tag, "home").ifPresent(at -> {
+            home = at;
+            entityData.set(COVER, tag.getCompound("cover"));
+            restrictTo(at, 24);
+        });
     }
 
     /** Keeps its distance and fires after a clear moment of aim; a player who can't go on is searched instead. */
@@ -328,7 +455,7 @@ public class OrderAgent extends PathfinderMob {
                         wait = o.cooldown();
                         SidearmItem.fire((ServerLevel) mob.level(), mob, mob.getEyePosition(), t.getEyePosition()
                                 .add(0, -0.3, 0).subtract(mob.getEyePosition()).normalize(), o.damage());
-                        mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                        mob.swing(InteractionHand.MAIN_HAND);
                     }
                 }
             } else {
