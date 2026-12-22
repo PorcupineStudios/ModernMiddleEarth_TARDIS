@@ -41,11 +41,15 @@ where
 shot surge_lashed
 wait 15
 where
+# let go up there it falls, and would die of it
+/gamemode creative @s
 surge stop
-wait 60
+wait 20
 where
 # up onto a ceiling, and a walk along it
 /tp @s @e[tag=home,limit=1]
+wait 10
+/gamemode survival @s
 /fill ~-6 ~8 ~-6 ~6 ~8 ~14 minecraft:smooth_stone
 /stormlight radiant fill
 /tp @s ~ ~ ~ 0 -90
