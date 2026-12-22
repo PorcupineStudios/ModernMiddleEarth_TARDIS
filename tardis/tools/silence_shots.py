@@ -23,7 +23,7 @@ A, C = "tardis_rb:order_agent", "tardis_rb:confessor"
 GUN = "HandItems:[{id:\"tardis_rb:order_sidearm\",count:1},{}]"
 # the last digits of an agent's id choose its face
 WHO = lambda n: f"UUID:[I;0,0,0,{n}]"
-CLEAN = [*(f"kill @e[type={t}]" for t in (S, A, C, "villager")), "kill @e[type=item]", "fill -12 100 -12 12 118 16 air", "fill -12 99 -12 12 99 16 smooth_stone",
+CLEAN = [*(f"kill @e[type={t}]" for t in (S, A, C, "villager")), "kill @e[type=item]", "fill -12 100 -12 12 118 16 air", "fill -12 95 -12 12 98 16 air", "fill -12 99 -12 12 99 16 smooth_stone",
          "effect clear @a", "silence tally @p 0", "clear @a",
          "silence free @p"]
 FIGHT = (["time set 18000", "fill -8 100 -8 8 106 9 deepslate_bricks hollow", "setblock 4 101 6 campfire",
@@ -40,6 +40,11 @@ TOWN = ["time set 6000", "fill -6 100 7 6 104 7 spruce_planks",
         f"summon {A} 1.0 100 5 {{{STILL},{WHO(1)},{GUN},Rotation:[180f,0f],home:[I;1,100,5],"
         f"cover:{{id:\"minecraft:villager\",{JOB('librarian')}}}}}"]
 SCENES = {
+    # a service duct under its gratings, one of them lifted
+    "duct": (["time set 18000", "fill -8 99 -4 8 106 9 deepslate_bricks outline", "fill -9 95 2 9 98 7 deepslate_tiles",
+              "fill -8 97 4 8 98 5 air", "fill -8 99 4 8 99 5 tardis_rb:duct_grating", "setblock 0 99 4 air",
+              "setblock 3 100 2 lantern", "setblock -3 100 7 lantern", f"summon {S} 0.5 97 4.5 {{{STILL},Rotation:[180f,-20f]}}"],
+             "0.5 100 2.3 0 38", "adventure", [], 5),
     "town": (TOWN, "0.2 100 0.8 0 3", "adventure", [], 5),
     "town_drive": ([c.replace(WHO(1), WHO(2)) for c in TOWN], "0.2 100 0.8 0 3", "adventure", ["item replace entity @p armor.head with tardis_rb:eye_drive"], 5),
     "front": (["time set 6000", f"summon {S} 0.5 100 4.5 {{{STILL},Rotation:[180f,0f]}}",

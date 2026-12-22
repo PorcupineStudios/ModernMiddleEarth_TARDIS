@@ -235,6 +235,9 @@ public final class Silence {
         SilenceClientConfig.register();
         Stowaways.register();
         Perception.rememberIf(EyeDriveItem::working);
+        if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+            com.porcupinestudios.tardisrb.compat.curios.CuriosEyeDrive.init();
+        }
 
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             Perception.tick(e.getServer());

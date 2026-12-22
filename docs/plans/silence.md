@@ -31,13 +31,14 @@ you leaves the screen when it leaves your sight, and only evidence you prepared 
 | Other mobs | Forget too: they drop a Silent they can't see and can't set out after one | `Silence.targeted`, `SilentEntity` |
 | Tally marker | One mark per encounter, drawn on arms (seen by everyone, and on your own bare hand). Water washes them off. Each mark helps shake suggestions off | `item/TallyMarkerItem`, `client/TallyLayer` |
 | Nano recorder | Records every encounter while carried, blinks when unheard. Playing it opens a screen that speaks each one out, the words as they come (sneak: from the first). Hearing a suggestion back frees you of it | `item/NanoRecorderItem`, `Playback`, `client/PlaybackScreen` |
-| Eye drive | Nothing forgotten, no suggestion takes, wears only while in use. Silents that see you see them attack; their lightning goes through it into you. Mended with copper | `item/EyeDriveItem` |
+| Eye drive | Nothing forgotten, no suggestion takes, wears only while in use. Silents that see you see them attack; their lightning goes through it into you. Mended with copper. With Curios installed it also fits an eye slot of its own, beside a helmet | `item/EyeDriveItem` |
 | Transmitter | Needs a recorded order and redstone. In reach: mobs that can fight and aren't monsters attack Silents, more damage to them, "no hand raised" fails, none come | `Broadcasts`, `block/Transmitter*` |
 | Haunting | No natural spawns. Each player has *attention* (0-100): grows with time played, faster near a nest and three times faster in the past; an encounter uses some up. More attention, more often and more of them, in the dark, out of view. New players get 48,000 ticks of grace | `Haunting` |
 | Nest | Buried hall with a shaft and an old hatch above. Silents hang from its dome; sneak and they sleep. Its core refills it and draws attention within 128 blocks; breaking it wakes them all and ends that | `Nests`, `world/NestStructure`, `block/FilterCore*` |
 | Confession | Sneak and hold out an empty hand to a calm one: costs 3 levels and your tally marks, takes half your paradox instability | `Confession` |
 | Stowaways | A Silent near a TARDIS with its doors open and nobody looking walks in and stays; the TARDIS keeps only how many (`aboard.max`). Now and then one steps out near a player and goes back into hiding. Each makes landings likelier to go astray (`aboard.tamper_chance`), sometimes towards a nest, with only "This isn't where you set the controls for. Is it?". Inside a TARDIS the haunting can only come through its doors | `Stowaways`, `SilentGoals.Board` |
 | Meddling | With crew aboard and nobody looking at the console, a stowaway now and then turns a control (`aboard.meddle_chance`, `aboard.meddle_with`: coordinates, facing, landing, the handbrake; never the take-off lever) | `Stowaways.meddle` |
+| Hiding places | Stowaways hide under one grating of the service ducts (`aboard.lair_ticks`, then another; not saved). Within `aboard.lair_hear` blocks a player hears breathing and sees dust stir over it. Lift a grating within `aboard.lair_find` of it and one is standing there; the rest move on. No duct, no hiding place: they only step out as before | `Stowaways.lair`, `listen`, `found` |
 | Life signs | The monitor's ship side counts everyone aboard, stowaways too, and says nothing about it | `Stowaways.lifeSigns` |
 | Clearing them out | Kill the ones that show themselves, or put a transmitter on the air aboard: every one comes out of hiding, one each 5 s | `Stowaways.tick` |
 | Tally wall | A tally marker draws on walls too, up to 20 a block. Doesn't wash off. Whoever carries a marker adds one to the nearest (5 blocks) at each encounter. Comparators read it, observers see each new mark: an alarm for something nobody remembers | `block/TallyWallBlock` |
@@ -56,6 +57,8 @@ Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reloa
 - A suggestion: a file in `tardis/silence_suggestion/` and two lang keys. Action types: `drop_held`, `walk`,
   `open_doors`, `douse`, `ignore`, `effects`, `function` (runs a datapack function). A new kind:
   `SuggestionAction.register(id, codec)`.
+- Another place to wear an eye drive: `EyeDriveItem.addPlace` (Curios does it in `compat/curios`; dev runs load Curios
+  with `-Pcurios`).
 - Another way to remember them: `Perception.rememberIf(predicate)`.
 - Lights they can draw dark: block tag `tardis_rb:silence/lights`. Who obeys a broadcast: entity tags
   `tardis_rb:silence/obeys` and `silence/deaf`.
@@ -80,10 +83,8 @@ Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reloa
 - They never go for the player's things: a dropped item lies at your feet, lights drawn dark come back.
 
 ## Next
-- Aboard: a hiding place to find in service ducts.
 - Ring Realms: the Quiet Hand turning up by itself in a colony with a nest near, tally marks on its walls.
 - The ship's rotor as a part in the TARDIS repair tree (today it is only time energy).
 - Agents under cover among LOTR people and colonists: villagers only so far, since the others don't keep their whole
   look in saved data.
-- Eye drive in a Curios slot.
 - History: ask the recorder who opened that door.

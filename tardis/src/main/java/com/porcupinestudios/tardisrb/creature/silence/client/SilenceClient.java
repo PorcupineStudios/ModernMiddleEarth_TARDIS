@@ -49,6 +49,9 @@ public final class SilenceClient {
     public static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> ItemProperties.register(Silence.NANO_RECORDER.get(), TardisRB.id("unheard"),
                 (stack, level, entity, seed) -> NanoRecorderItem.of(stack).unheard() > 0 ? 1 : 0));
+        if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+            event.enqueueWork(() -> com.porcupinestudios.tardisrb.compat.curios.CuriosEyeDriveClient.init());
+        }
         Amnesia.init();
         SilenceNet.playHandler = PlaybackScreen::open;
         NeoForge.EVENT_BUS.addListener(Amnesia::tick);

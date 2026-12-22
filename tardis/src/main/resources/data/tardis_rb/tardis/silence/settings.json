@@ -108,7 +108,10 @@
       "relative",
       "land",
       "handbrake"
-    ]
+    ],
+    "lair_ticks": 12000,
+    "lair_hear": 7,
+    "lair_find": 1.5
   },
   "order": {
     "attention": 30,

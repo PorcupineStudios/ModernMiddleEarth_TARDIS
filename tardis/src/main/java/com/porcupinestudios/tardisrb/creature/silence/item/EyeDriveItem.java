@@ -5,6 +5,8 @@ import com.porcupinestudios.tardisrb.creature.silence.Silence;
 import com.porcupinestudios.tardisrb.creature.silence.SilenceTuning;
 import com.porcupinestudios.tardisrb.creature.silence.SilentEntity;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -22,6 +24,8 @@ import net.minecraft.world.item.TooltipFlag;
  * lightning goes through the drive into you.
  */
 public class EyeDriveItem extends ArmorItem {
+    private static final List<Function<Player, ItemStack>> PLACES = new CopyOnWriteArrayList<>(List.of(
+            p -> p.getItemBySlot(EquipmentSlot.HEAD)));
     private final boolean masters;
 
     /** @param masters the Confessor's own kind: it never wears, no lightning finds it, and no Silent minds it */
@@ -30,15 +34,30 @@ public class EyeDriveItem extends ArmorItem {
         this.masters = masters;
     }
 
-    /** Whether a player remembers without the Silents knowing. */
-    public static boolean unnoticed(ServerPlayer p) {
-        return p.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof EyeDriveItem d && d.masters;
+    /** Other places a drive can be worn than on the head (Curios adds its eye slot). */
+    public static void addPlace(Function<Player, ItemStack> place) {
+        PLACES.add(place);
     }
 
-    /** The working drive a player wears, or an empty stack. One point of durability short of breaking it is dead. */
+    /** Whether a player remembers without the Silents knowing. */
+    public static boolean unnoticed(ServerPlayer p) {
+        return worn(p).getItem() instanceof EyeDriveItem d && d.masters;
+    }
+
+    /**
+     * The working drive a player wears, the Confessor's before any other, or an empty stack. One point of durability
+     * short of breaking it is dead.
+     */
     public static ItemStack worn(Player p) {
-        ItemStack s = p.getItemBySlot(EquipmentSlot.HEAD);
-        return s.getItem() instanceof EyeDriveItem d && (d.masters || s.getDamageValue() < s.getMaxDamage() - 1) ? s : ItemStack.EMPTY;
+        ItemStack best = ItemStack.EMPTY;
+        for (Function<Player, ItemStack> place : PLACES) {
+            ItemStack s = place.apply(p);
+            if (s.getItem() instanceof EyeDriveItem d && (d.masters
+                    || best.isEmpty() && s.getDamageValue() < s.getMaxDamage() - 1)) {
+                best = s;
+            }
+        }
+        return best;
     }
 
     public static boolean working(Player p) {

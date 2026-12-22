@@ -260,10 +260,15 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
      * @param nestChance chance that astray means towards a nest
      * @param meddleChance chance per stowaway, each 5 seconds with crew aboard, that a control is turned
      * @param meddleWith the controls' actions they turn (a {@code *} at the end stands for anything)
+     * @param lairTicks how long they keep one hiding place under the ducts' gratings
+     * @param lairHear blocks from which their breathing is heard there
+     * @param lairFind blocks from it at which lifting a grating finds one
      */
     public record Aboard(int max, double range, double minDistance, double tamperChance, int tamperBlocks,
-            double nestChance, double meddleChance, List<String> meddleWith) {
-        static final Aboard DEFAULT = new Aboard(3, 24, 4, 0.15, 160, 0.3, 0.02, List.of("x*", "z*"));
+            double nestChance, double meddleChance, List<String> meddleWith, int lairTicks, double lairHear,
+            double lairFind) {
+        static final Aboard DEFAULT = new Aboard(3, 24, 4, 0.15, 160, 0.3, 0.02, List.of("x*", "z*"),
+                12_000, 7, 1.5);
         static final Codec<Aboard> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(0, 64).optionalFieldOf("max", DEFAULT.max).forGetter(Aboard::max),
                 Codec.doubleRange(1, 64).optionalFieldOf("range", DEFAULT.range).forGetter(Aboard::range),
@@ -278,7 +283,12 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
                 Codec.doubleRange(0, 1).optionalFieldOf("meddle_chance", DEFAULT.meddleChance)
                         .forGetter(Aboard::meddleChance),
                 Codec.STRING.listOf().optionalFieldOf("meddle_with", DEFAULT.meddleWith)
-                        .forGetter(Aboard::meddleWith)).apply(i, Aboard::new));
+                        .forGetter(Aboard::meddleWith),
+                Codec.intRange(20, 1_728_000).optionalFieldOf("lair_ticks", DEFAULT.lairTicks)
+                        .forGetter(Aboard::lairTicks),
+                Codec.doubleRange(0, 64).optionalFieldOf("lair_hear", DEFAULT.lairHear).forGetter(Aboard::lairHear),
+                Codec.doubleRange(0, 64).optionalFieldOf("lair_find", DEFAULT.lairFind).forGetter(Aboard::lairFind))
+                .apply(i, Aboard::new));
 
         /** Whether they turn a control with this action. */
         boolean meddles(String action) {

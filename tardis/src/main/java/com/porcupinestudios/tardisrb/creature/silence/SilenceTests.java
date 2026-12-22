@@ -968,4 +968,67 @@ public final class SilenceTests {
             });
         });
     }
+
+    // ------------------------------------------------------------------ under the gratings
+
+    @GameTest(template = EMPTY, batch = "silence_lair", timeoutTicks = 200)
+    public static void liftingTheRightGratingFindsOne(GameTestHelper h) {
+        run(h, 7, () -> {
+            var grating = com.porcupinestudios.tardisrb.block.TardisBlocks.DUCT_GRATING.get();
+            TardisRecord t = tardis(h, "Something under the floor");
+            insideBox = new net.minecraft.world.phys.AABB(Vec3.atLowerCornerOf(h.absolutePos(new BlockPos(-6, 1, -6))),
+                    Vec3.atLowerCornerOf(h.absolutePos(new BlockPos(7, 10, 7))));
+            inside = t;
+            BlockPos at = new BlockPos(0, 4, 4);
+            BlockPos far = new BlockPos(-5, 4, -5);
+            h.setBlock(at, grating);
+            h.setBlock(far, grating);
+            h.setBlock(far.below(), Blocks.STONE);
+            ServerPlayer p = player(h, "Teagan");
+            ServerLevel level = h.getLevel();
+            h.assertTrue(Stowaways.lair(level, t, p.blockPosition()).isEmpty(), "nobody aboard, nobody hides");
+            Stowaways.set(t, 2);
+            h.assertTrue(Stowaways.lair(level, t, p.blockPosition()).equals(Optional.of(h.absolutePos(at))),
+                    "under the one with room below");
+            h.assertTrue(Stowaways.listen(p, t), "breathing is heard near by");
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE));
+            p.gameMode.destroyBlock(h.absolutePos(far));
+            h.startSequence()
+                    .thenIdle(5)
+                    .thenExecute(() -> {
+                        h.assertTrue(SilentEntity.in(level).isEmpty(), "not under the wrong one");
+                        h.assertTrue(p.gameMode.destroyBlock(h.absolutePos(at)), "the grating lifts");
+                    })
+                    .thenWaitUntil(() -> h.assertTrue(SilentEntity.in(level).stream().anyMatch(s -> t.id().equals(
+                            s.tardis()) && s.distanceToSqr(Vec3.atBottomCenterOf(h.absolutePos(at.below(2)))) < 9),
+                            "there it is"))
+                    .thenExecute(() -> {
+                        h.assertTrue(Stowaways.count(t) == 2, "counted once: " + Stowaways.count(t));
+                        forget(h, t);
+                        done(h, p);
+                    });
+        });
+    }
+
+    /** Runs its checks only with Curios loaded ({@code -Pcurios}); without it there is no slot to look at. */
+    @GameTest(template = EMPTY, batch = "silence_curios")
+    public static void anEyeDriveWorksInItsOwnSlot(GameTestHelper h) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("curios")) {
+            h.succeed();
+            return;
+        }
+        ServerPlayer p = player(h, "Canton");
+        ItemStack drive = new ItemStack(Silence.EYE_DRIVE.get());
+        h.assertTrue(drive.is(net.minecraft.tags.ItemTags.create(net.minecraft.resources.ResourceLocation
+                .fromNamespaceAndPath("curios", "eye"))), "fits the slot");
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+        h.assertFalse(Perception.remembers(p), "a helmet doesn't remember");
+        h.assertTrue(com.porcupinestudios.tardisrb.compat.curios.CuriosEyeDrive.equip(p, drive), "a player has the slot");
+        h.assertTrue(Perception.remembers(p) && !EyeDriveItem.unnoticed(p), "worn beside a helmet, it works");
+        drive.setDamageValue(drive.getMaxDamage() - 1);
+        h.assertFalse(Perception.remembers(p), "a dead one doesn't");
+        h.assertTrue(com.porcupinestudios.tardisrb.compat.curios.CuriosEyeDrive.equip(p, new ItemStack(
+                Silence.CONFESSOR_DRIVE.get())) && EyeDriveItem.unnoticed(p), "the Confessor's stays unnoticed");
+        done(h, p);
+    }
 }
