@@ -60,3 +60,7 @@ rivers and yu-nerig noted for later.
   - Breaking a bed gives 1-3 shellfood (silk touch keeps the bed). Shellfood is food 2, or 6 once cooked in a furnace,
     smoker or campfire.
   - The seas GameTest checks beds grow under water.
+
+Pass 77 (2026-12-22): the boulder fields' granite boulders stood on granite ground and never showed in the true
+portraits. The boulders are now grey andesite carried in by the storms, two to a chunk (`herdaz_field_boulders`;
+our guess). Sheet (crags | boulder fields before | after): /mnt/project-files/stormlight/biomes/_herdaz_boulders.jpg.

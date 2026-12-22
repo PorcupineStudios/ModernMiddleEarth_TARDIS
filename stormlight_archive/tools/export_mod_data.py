@@ -154,7 +154,7 @@ VARIANTS = {
     # Herdaz's boulder fields (our guess: canon says little of Herdaz's land): granite boulders thick on
     # bare rock, no farms
     "herdaz_boulder_fields": {"parent": "herdaz_crags", "weight": 25, "ground": ("granite", 0.15, 0.1, None), "tint": (-6, -8, -6),
-                              "swap": {"granite_boulders": "granite_boulders_thick", "lavis_farms": None, "lavis_clusters": None}},
+                              "swap": {"granite_boulders": "herdaz_field_boulders", "lavis_farms": None, "lavis_clusters": None}},
     # Herdaz's lavis terraces (lavis is a common, hard-worked grain crop, canon; Herdazian farms are our guess): farm after farm
     "herdaz_lavis_terraces": {"parent": "herdaz_crags", "weight": 20, "tint": (10, 8, -6), "swap": {"lavis_farms": "lavis_farms_dense"}},
     # Steen's breachtree woods (breachtree is canon, a cotton plant; in Steen it is our choice): the squat breachtrees close together
@@ -2382,6 +2382,11 @@ F.update({
     "fingermoss_thick": retuned("fingermoss_thick", "fingermoss", type="minecraft:count", count=2),
     "frillbloom_thick": retuned("frillbloom_thick", "frillbloom", type="minecraft:count", count=2),
     "granite_boulders_thick": retuned("granite_boulders_thick", "granite_boulders", chance=1),
+    # pass 77: granite boulders on granite ground never showed in the true portraits; the boulder fields' stones are
+    # grey storm-carried andesite, two to a chunk (ours: canon says little of Herdaz's land)
+    "herdaz_field_boulders": feature("herdaz_field_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:andesite")}},
+                                     [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"},
+                                      {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": "minecraft:biome"}]),
     "breachtree_woods": retuned("breachtree_woods", "breachtree_groves", noise_level=-0.3, below_noise=2, above_noise=5),
     "breachtree_scattered": retuned("breachtree_scattered", "breachtree_groves", noise_level=0.55, below_noise=0, above_noise=1),
     "winterwort_thick": retuned("winterwort_thick", "winterwort", chance=1),
