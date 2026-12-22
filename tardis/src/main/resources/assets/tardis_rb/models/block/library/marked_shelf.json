@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "tardis_rb:block/library/marked_shelf",
+    "end": "tardis_rb:block/library/marked_shelf_top"
+  }
+}

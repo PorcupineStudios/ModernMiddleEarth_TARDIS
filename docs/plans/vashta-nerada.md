@@ -47,6 +47,6 @@ safe passage. An untouched world stores nothing.
 
 ## Later
 - Colonies: colonists refuse to work in an infested wood; a pledged hive as a colony's night watch.
-- A Library: a structure with a core, data ghosts in the walls and thousands of dark shelves.
+- The Great Library (`great-library.md`) is the place built on this.
 - A light-detecting sonic app for The Cyberman Mod's screwdriver.
 - Time travel: hives younger and weaker in the past.

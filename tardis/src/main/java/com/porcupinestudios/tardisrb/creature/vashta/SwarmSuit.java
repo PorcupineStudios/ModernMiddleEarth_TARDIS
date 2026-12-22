@@ -110,6 +110,31 @@ public class SwarmSuit extends Monster {
         return suit;
     }
 
+    /**
+     * One of an expedition that died here long ago, in its expedition suit. Not in the world yet.
+     *
+     * @param words what it still says
+     */
+    public static SwarmSuit expedition(Level level, BlockPos at, Component name, List<String> words, long hive) {
+        SwarmSuit suit = VashtaContent.SUIT.get().create(level);
+        suit.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180, 0);
+        for (var item : List.of(VashtaContent.HELMET, VashtaContent.CHEST, VashtaContent.LEGS, VashtaContent.BOOTS)) {
+            ItemStack worn = item.toStack();
+            worn.setDamageValue(worn.getMaxDamage() * 2 / 3);
+            suit.setItemSlot(item.get().getEquipmentSlot(), worn);
+            suit.setDropChance(item.get().getEquipmentSlot(), 0.25F);
+        }
+        suit.mass = VashtaTuning.get().swarm().mass();
+        suit.hive = hive;
+        suit.wearer = name.getString();
+        suit.setCustomName(Component.translatableWithFallback("entity.tardis_rb.vashta_suit.of", "%s?", name));
+        suit.words.addAll(words);
+        double health = VashtaTuning.get().suit().health();
+        suit.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
+        suit.setHealth((float) health);
+        return suit;
+    }
+
     /** Something a suit wears. {@code chance} over 1 drops it unharmed. */
     record Worn(ItemStack stack, float chance) {}
 
@@ -171,7 +196,7 @@ public class SwarmSuit extends Monster {
         }
     }
 
-    /** Says what is left of the last words, or speaks for the swarm, to everyone near. */
+    /** Says what is left of the last words, or speaks for the swarm, to everyone near on its floor. */
     void speak() {
         double faded = faded();
         Component line;
@@ -186,7 +211,8 @@ public class SwarmSuit extends Monster {
         Component said = Component.literal("<").append(getDisplayName()).append("> ").append(line)
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
         playSound(VashtaContent.WHISPER.get(), 1, 0.7F);
-        for (ServerPlayer p : ((ServerLevel) level()).getPlayers(q -> q.distanceToSqr(this) < 24 * 24)) {
+        for (ServerPlayer p : ((ServerLevel) level()).getPlayers(q -> q.distanceToSqr(this) < 24 * 24
+                && Math.abs(q.getY() - getY()) < 6)) {
             p.sendSystemMessage(said);
         }
     }

@@ -1,0 +1,40 @@
+{
+  "lights": { "hold": 3600, "spread": 8, "flicker": 160, "anger": 8 },
+  "core": { "saves": 2, "most_saves": 5, "books": 16 },
+  "purge": { "ticks": 3600, "every": 120, "mass": 10, "grace": 400 },
+  "request": { "titles": 3, "levels": 6, "per_level": 4 },
+  "hive": { "top": 0.35, "deeper": 0.25 },
+  "ticket_range": 100,
+  "crew": [
+    {
+      "name": "Ansa Verrel",
+      "words": ["Is somebody there? My lamp has gone.", "Tell Ivo the third shelf from the left.", "I can't feel my hands. Is that normal?"],
+      "title": "Surveyor's log",
+      "pages": [
+        "Day 1.\n\nFour of us through the hall doors. No bodies, no blood, no dust either. A million books and nobody to read them.\n\nIvo says a library this quiet is a tomb. Ivo says that about everywhere.",
+        "Day 2.\n\nThe stone faces talk. They ask you to count the shadows. I counted mine for a joke.\n\nThe lighting desk still works if you throw it hard. The dark comes back from one end of the floor, always the same end.",
+        "Day 2, later.\n\nIt comes back from where the trees are. There are trees down here. The shelves have started growing.\n\nI counted again. Two."
+      ]
+    },
+    {
+      "name": "Ivo Tamsin",
+      "words": ["Stay out of the shadows. Stay out of the shadows.", "Ansa? You were right behind me.", "I said I'd carry the lamp. I said I would."],
+      "title": "Ivo's notes",
+      "pages": [
+        "Ansa's suit came down the aisle at supper. It asked for her brother. It walked like someone who had read about walking.\n\nThe visor was dark. There was no face in it. There was not much of anything in it.",
+        "What works: light, and plenty. Not a candle.\nWhat doesn't: my axe.\nWhat is worse than nothing: running in the dark.",
+        "The vault wants its index back. One volume a floor, all of them out on loan when the doors were shut.\n\nThe faces know which shelves. Ask them. They are so pleased to be asked."
+      ]
+    },
+    {
+      "name": "Odile Marsh",
+      "words": ["Hush. They hear it when you turn a page.", "It's only a forest. It's only a forest.", "Don't mind me, I'm reading."],
+      "title": "To whoever is next",
+      "pages": [
+        "I listened to them through the relay. They do not hate us. They hatched here, between the pages. This is the only forest they have ever known.\n\nThey asked me what I would do, if it were mine.",
+        "The core can turn every light on for good, if somebody living stays inside while it does. I would not last three minutes now.\n\nOr it can leave them be. It asked me which.",
+        "I don't know what I would have answered. I have sat down between two shelves, with a good book, and I am not going to look at the floor.\n\nYou choose. Mind your shadow."
+      ]
+    }
+  ]
+}

@@ -48,6 +48,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | The dead TARDIS: a wreck room and gutted console rebuilt piece by piece, the consciousness that sets its type (2026-12-09) | `docs/plans/dead-tardis.md` |
 | Cybermen: a Cyber version of every mob and NPC, skins painted at runtime from each mob's model (9-slice plating, rivets, faces), conversion on kill (2026-12-10); phase 1 built | `docs/plans/cybermen.md` |
 | Vashta Nerada: living shadows of the old forests, fought with light; the extra shadow, suits with your last words, treaties with a hive (2026-12-22) | `docs/plans/vashta-nerada.md` |
+| The Great Library: a Vashta Nerada structure to explore; failing lights, a lost index, a core that saves you, two endings (2026-12-22) | `docs/plans/great-library.md` |
 | The Nerdverse as a standalone Godot game (2026-12-18, proposal): an original paid game with mod support, engine choices, how each `api/` system carries over, milestones | `docs/plans/godot-standalone.md` |
 
 ## Tickets

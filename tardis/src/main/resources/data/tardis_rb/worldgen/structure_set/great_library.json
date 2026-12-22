@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "tardis_rb:great_library",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 7,
+    "salt": 740219
+  }
+}

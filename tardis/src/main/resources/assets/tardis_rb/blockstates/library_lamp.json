@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "hanging=false,lit=false": {
+      "model": "tardis_rb:block/library/lamp_wall"
+    },
+    "hanging=true,lit=false": {
+      "model": "tardis_rb:block/library/lamp_hanging"
+    },
+    "hanging=false,lit=true": {
+      "model": "tardis_rb:block/library/lamp_wall_on"
+    },
+    "hanging=true,lit=true": {
+      "model": "tardis_rb:block/library/lamp_hanging_on"
+    }
+  }
+}

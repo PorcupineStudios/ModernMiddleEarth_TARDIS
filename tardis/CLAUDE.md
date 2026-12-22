@@ -36,6 +36,7 @@ Read both with the Claude Docs tools, not a web fetch. Add notes in `docs/<area>
 | The engine (furnace-boiler under the Create room's console) and its ports (`engine/`, `tools/engine_room.py`) | `docs/engine.md` |
 | The console room, the console, its stations, sockets, tiers and interior styles (data `tardis/station/`, `tardis/control/`, `tools/console_stations.py`, `tools/console_kinds.py`), clicking controls, the monitor per side, Jade | `docs/console.md` |
 | Vashta Nerada: swarms, hives, the extra shadow, suits, parley, their gear (`creature/vashta`, data `tardis/vashta/`, `tools/vashta_art.py`, `tools/vashta_sounds.py`) | `docs/vashta-nerada.md` |
+| The Great Library: the structure, its layout, lights, nodes, vault, core, ticket (`creature/vashta/library`, data `tardis/great_library/`, `tools/library_*.py`) | `docs/great-library.md` |
 | The Cyberman Mod (required, private dependency; its jar brings Immersive Portals): the addon plan, `compat/cyberman`, faction bridge | `../docs/plans/cyberman-addon.md` |
 
 ## Build
