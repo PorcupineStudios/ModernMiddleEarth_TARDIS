@@ -239,6 +239,11 @@ VARIANTS = {
     "reshi_coast_frond_groves": {"parent": "reshi_coast", "weight": 22, "tint": (-10, 8, -6),
                                  "swap": {"frondtrees_coast": "frondtrees_coast_groves", "tidecups": None}},
     # the Uncharted isles' spirebud thickets (spirebuds are ours): pale spirebuds close set, no ochre
+    # pass 121: the Uncharted isles' rock pools (ours: canon says nothing of these isles): bare sea rock pocked with pools
+    # the storms refill, barnaclebuds clamped all over it, no spirebuds
+    "uncharted_rock_pools": {"parent": "uncharted_isles", "weight": 18, "tint": (-6, 4, 10),
+                             "swap": {"spirebud_colonies": None, "spirebud_ochre": None, "barnaclebuds": "barnaclebuds_thick"},
+                             "add": ["uncharted_tide_pools"]},
     "uncharted_spirebud_thickets": {"parent": "uncharted_isles", "weight": 22, "tint": (8, 8, 10),
                                     "swap": {"spirebud_colonies": "spirebud_thickets", "spirebud_ochre": None}},
     # Urithiru's snowy shoulders (canon: the tower stands high in cold mountains, WoR): deep snow, rockbuds sparse
@@ -513,6 +518,7 @@ VARIANT_PATCH = {
     "central_nomad_steppe": ("coarse_dirt", 0.3),
     "unclaimed_granite_ruins": ("granite", 0.25),
     "northern_herb_hollows": ("rooted_dirt", 0.25),
+    "uncharted_rock_pools": ("smooth_basalt", 0.25),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2608,6 +2614,8 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "barnaclebuds_thick": retuned("barnaclebuds_thick", "barnaclebuds", count=12),
+    "uncharted_tide_pools": retuned("uncharted_tide_pools", "iri_ponds", chance=1),
     "knobweed_lee_thick": retuned("knobweed_lee_thick", "knobweed_lee", count=12),
     "blackbane_thick": retuned("blackbane_thick", "blackbane", chance=1),
     "natan_ruins_unclaimed": retuned("natan_ruins_unclaimed", "natan_ruins", chance=8),

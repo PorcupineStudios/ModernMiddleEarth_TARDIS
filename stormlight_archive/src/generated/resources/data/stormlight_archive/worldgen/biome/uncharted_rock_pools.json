@@ -1,0 +1,58 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.6,
+  "downfall": 0.4,
+  "effects": {
+    "fog_color": 13162204,
+    "sky_color": 9220306,
+    "water_color": 3438762,
+    "water_fog_color": 1324116,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 7247464,
+    "foliage_color": 7247464
+  },
+  "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:kurl",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stonegrass_lush",
+      "stormlight_archive:rockbuds_field",
+      "stormlight_archive:vinebuds",
+      "stormlight_archive:barnaclebuds_thick",
+      "stormlight_archive:uncharted_tide_pools"
+    ],
+    []
+  ]
+}

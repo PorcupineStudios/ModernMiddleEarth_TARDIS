@@ -173,4 +173,9 @@ wait 520
 /execute positioned -26208 100 -1984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_herb_hollows
+/tp @s -170000 220 -41120
+wait 520
+/tp @s -170000 118 -41120 35 18
+wait 120
+shot kr_biome_uncharted_rock_pools
 quit

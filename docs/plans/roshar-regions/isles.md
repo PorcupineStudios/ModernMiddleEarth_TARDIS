@@ -43,3 +43,10 @@ facing the Origin take fresh storms at full force, so the colonies were made squ
   of feeding fronds in calm air and clamps its lid shut before a storm, like Roshar's rockbuds pulling in.
 - Texture drawn by the export (`_draw_barnaclebud`), recoloured over Pixel Perfection CE grass (CC BY-SA).
 - GameTest `barnaclebudsClingToSeaRock`. Close-up: regions/kr_barnaclebud_close_b.jpg (devscripts/barnaclebud_shots.txt).
+
+## Sub-biome: Uncharted rock pools (pass 121, 2026-12-22)
+- Ours: canon says nothing of these isles. Bare sea rock pocked with pools that the storms refill.
+- `uncharted_rock_pools` (weight 18): a pool in nearly every chunk (`uncharted_tide_pools`, the Iri pond feature),
+  barnaclebuds thick (`barnaclebuds_thick`, 12 patches a chunk), no spirebuds, smooth basalt over 25% of the ground.
+  Portrait: regions/kr_biome_uncharted_rock_pools_s.jpg (the surface-relative camera tp fails out here, so the
+  devscript uses an absolute height).
