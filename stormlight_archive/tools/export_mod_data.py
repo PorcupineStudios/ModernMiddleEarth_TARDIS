@@ -280,6 +280,11 @@ VARIANTS = {
                               "swap": {"greatshell_remains": "greatshell_graveyard", "shell_shards": "shell_shards_thick", "dark_spires": None}},
     # Azir's truthberry scrub (truthberries canon, TWoK 42: legend says eating them makes one speak only truth, and their
     # burnt stalks give an intoxicating smoke; thick here is ours)
+    # pass 92: Azir's wind pavement (ours; canon has the storms weaken westward, so this is the wind, not the storm):
+    # pale rock swept bare, no scrub or truthberries, boulders thick with stonefists and lee vines in their lee
+    "azir_wind_pavement": {"parent": "azir_scrubland", "weight": 20, "tint": (14, 10, 4),
+                           "swap": {"azish_scrub": None, "truthberries": None, "azish_boulders": "azish_boulders_thick"},
+                           "add": ["stonefists"]},
     "azir_truthberry_scrub": {"parent": "azir_scrubland", "weight": 20, "tint": (-6, 6, -4),
                               "swap": {"truthberries": "truthberries_thick", "azish_scrub": "azish_scrub_thick"}},
     # Emul's runoff flats (after Sesemalex Dar's troughs and drainage cracks, canon TWoK 55; the flats are ours): drain
@@ -370,7 +375,7 @@ VARIANT_PATCH = {
     "northern_firemoss_flats": ("red_terracotta", 0.25), "northern_ridgebark_scrub": ("mud", 0.25),
     "natanatan_hunting_grounds": ("dripstone_block", 0.25), "natanatan_stormbent_thickets": (f"{NS}:rock_moss", 0.3),
     "alethkar_farmland": ("packed_mud", 0.4), "alethkar_vivim_vale": (f"{NS}:rock_moss", 0.25),
-    "emul_redrock_badlands": ("red_terracotta", 0.35), "rira_lavis_fields": ("coarse_dirt", 0.3),
+    "emul_redrock_badlands": ("red_terracotta", 0.35), "rira_lavis_fields": ("coarse_dirt", 0.3), "azir_wind_pavement": ("smooth_sandstone", 0.3),
     "misted_mist_dells": (f"{NS}:rock_moss", 0.4), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
@@ -2466,6 +2471,7 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "azish_boulders_thick": retuned("azish_boulders_thick", "azish_boulders", chance=2),
     "mistcups_dells": retuned("mistcups_dells", "mistcups", count=7),
     "lavis_farms_rira": retuned("lavis_farms_rira", "lavis_farms", chance=5),   # its own id: added after the haspers
     "lavis_farms_dense": placed("lavis_farms_dense", "lavis_farms", [{"type": "minecraft:rarity_filter", "chance": 5},

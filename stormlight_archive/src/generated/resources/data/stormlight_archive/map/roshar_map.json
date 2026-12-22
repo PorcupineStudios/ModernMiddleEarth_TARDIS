@@ -379,6 +379,10 @@
             "weight": 25
           },
           {
+            "biome": "stormlight_archive:azir_wind_pavement",
+            "weight": 20
+          },
+          {
             "biome": "stormlight_archive:azir_truthberry_scrub",
             "weight": 20
           }

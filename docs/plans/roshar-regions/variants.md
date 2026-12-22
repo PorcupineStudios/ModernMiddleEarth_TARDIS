@@ -156,3 +156,10 @@ land, at (-161353, -60871). Sheet: /mnt/project-files/stormlight/biomes/_brushla
 Aaron's rule for the Shattered Plains is little grass and lots of rockbuds. The Stormseat (the Plains' core) had no
 rockbuds at all, and the shalebark variant had only the sparse kind. Both now carry the Plains' own `rockbuds_plains`.
 The crem crust keeps its sparse ones, because the thick crem buries them.
+
+## Pass 92: Azir's wind pavement
+`azir_wind_pavement` is Azir's third sub-biome. The idea is ours. Canon has the highstorms weakening westward, so here
+it is the wind, not the storm, that sweeps the rock. Pale wind-polished sandstone covers 30% of the Azish rock. There is
+no scrub and there are no truthberries. Boulders are thick (`azish_boulders_thick`), with stonefists (pass 86) and lee
+vines in their lee. Portrait at (-52208, 14176), added to devscripts/biome_portraits_7.txt:
+/mnt/project-files/stormlight/regions/kr_biome_azir_wind_pavement_s.jpg.
