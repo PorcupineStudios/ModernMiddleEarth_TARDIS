@@ -1,0 +1,62 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "tries": 48,
+    "xz_spread": 4,
+    "y_spread": 0,
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:weighted_state_provider",
+            "entries": [
+              {
+                "weight": 5,
+                "data": {
+                  "Name": "minecraft:tuff"
+                }
+              },
+              {
+                "weight": 3,
+                "data": {
+                  "Name": "minecraft:copper_ore"
+                }
+              },
+              {
+                "weight": 1,
+                "data": {
+                  "Name": "minecraft:iron_ore"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": [
+                  "minecraft:stone",
+                  "minecraft:brown_terracotta",
+                  "minecraft:grass_block",
+                  "minecraft:mud",
+                  "minecraft:coarse_dirt",
+                  "minecraft:dirt",
+                  "minecraft:andesite",
+                  "minecraft:gravel",
+                  "minecraft:cobblestone"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

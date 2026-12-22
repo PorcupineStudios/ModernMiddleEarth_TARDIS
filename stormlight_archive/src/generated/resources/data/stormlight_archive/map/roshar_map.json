@@ -681,6 +681,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:rira_ore_hills",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:rira_lily_fens",
             "weight": 25
           }

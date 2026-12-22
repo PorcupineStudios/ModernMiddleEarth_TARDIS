@@ -289,6 +289,11 @@ VARIANTS = {
     # drained, no sinkwood on the dry ground, lavis fields walled in cobble as in Alethkar's farm country
     "rira_lavis_fields": {"parent": "rira_woods", "weight": 20, "tint": (8, 6, -6),
                           "swap": {"sinkwood_dry": None, "sunken_groves": None}, "add": ["lavis_farms_rira"]},
+    # pass 113: Rira's ore hills (canon: Rira farms, fishes and mines, with mountains in the north-east, Fandom/Coppermind:
+    # Rira; ore showing at the surface is ours): dry stony ground, the hollows gone, copper and iron seams in tuff breaking
+    # the surface, rockbuds and vinebuds only
+    "rira_ore_hills": {"parent": "rira_woods", "weight": 18, "tint": (6, -2, -8),
+                       "swap": {"sunken_groves": None, "sinkwood_dry": None, "minecraft:patch_waterlily": None}, "add": ["rira_ore_seams", "rira_tuff_tors"]},
     "rira_lily_fens": {"parent": "rira_woods", "weight": 25, "tint": (-8, 6, -4),
                        "swap": {"sinkwood_dry": None, "minecraft:patch_waterlily": "lilies_thick"}},
     # the Kharbranth coast's bellbloom ledges (bellblooms are ours, named for the City of Bells): bellblooms and garden
@@ -472,6 +477,7 @@ VARIANT_PATCH = {
     "aimia_frozen_scour": ("packed_ice", 0.25),
     "babatharnam_snail_bogs": ("mud", 0.35),
     "makabak_rockbud_farmland": ("coarse_dirt", 0.3),
+    "rira_ore_hills": ("tuff", 0.25),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2563,6 +2569,18 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "rira_tuff_tors": feature("rira_tuff_tors", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:tuff")}},
+        [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"},
+         {"type": "minecraft:biome"}]),
+    "rira_ore_seams": feature("rira_ore_seams", {"type": "minecraft:random_patch", "config": {"tries": 48, "xz_spread": 4, "y_spread": 0, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": weighted([(state("minecraft:tuff"), 5), (state("minecraft:copper_ore"), 3),
+                                                                                      (state("minecraft:iron_ore"), 1)])}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": ["minecraft:stone", "minecraft:brown_terracotta", "minecraft:grass_block", "minecraft:mud",
+                                                             "minecraft:coarse_dirt", "minecraft:dirt", "minecraft:andesite", "minecraft:gravel", "minecraft:cobblestone"]}
+            ]}}]}}},
+        [{"type": "minecraft:count", "count": 4}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"},
+         {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"}]),
     "rockbud_farms_makabak": feature("rockbud_farms_makabak", {"type": f"{NS}:lavis_farm", "config": {
         "polyp": state(f"{NS}:rockbud"), "bed": state(f"{NS}:dried_crem"),
         "wall": state("minecraft:sandstone"), "min_width": 11, "max_width": 17, "min_length": 16, "max_length": 26,

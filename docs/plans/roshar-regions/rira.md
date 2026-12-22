@@ -48,3 +48,11 @@ lake, mountains and mines are map work for later; Tidereaders belong to Iri, not
   fields walled in cobble (`lavis_farms_rira`, at Alethkar's farmland density) sit on coarse soil. Pigs, gumfrem and rats
   live there, as on the other farm variants. Portrait at (-48496, -12984), added to devscripts/biome_portraits_7.txt:
   /mnt/project-files/stormlight/regions/kr_biome_rira_lavis_fields_s.jpg.
+
+## Sub-biome: Rira ore hills (pass 113, 2026-12-22)
+- Canon: Rira farms, fishes and mines, with mountains in the north-east (Fandom/Coppermind: Rira). Ore showing at the
+  surface and the tors are our guesses.
+- `rira_ore_hills` (weight 18): no sunken hollows, dry sinkwood or lilies; seams of tuff with copper and some iron ore
+  breaking the ground (`rira_ore_seams`, placed on the solid-ground heightmap so plants don't block them), two tuff
+  tors a chunk (`rira_tuff_tors`), tuff over 25% of the ground. Seams alone didn't show from above, so the tors were
+  added. Portrait: regions/kr_biome_rira_ore_hills_s.jpg; close-up kr_rira_ore_close_s.jpg.
