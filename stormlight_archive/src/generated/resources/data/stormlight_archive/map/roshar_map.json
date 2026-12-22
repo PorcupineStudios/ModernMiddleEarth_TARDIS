@@ -399,6 +399,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:thaylen_vine_ledges",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:thaylen_moss_downs",
             "weight": 20
           }

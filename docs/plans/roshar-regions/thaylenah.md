@@ -92,3 +92,9 @@ carry rime on their faces (`rimefrost_heath`, the Frostlands' rimefrost allowed 
 calcite covers 30% of the ground. Portrait at (-14832, 26976), added to devscripts/biome_portraits_7.txt:
 /mnt/project-files/stormlight/regions/kr_biome_thaylen_rime_heath_s.jpg. Not checked yet: what the brown patches in the
 shot are. (Checked in pass 98: they are crem, which the Thaylen highlands lay over 25% of their ground by design.)
+
+## Sub-biome: Thaylen vine ledges (pass 137, 2026-12-22)
+- Ours. Canon: Thaylenah is cold, steep, wet island country; vinebuds are a canon Rosharan plant.
+- `thaylen_vine_ledges` (weight 16): vinebuds in every chunk (`vinebuds_ledges`, count 5), mossy cobblestone over 20%,
+  no mastwood or frillbloom. Portrait: regions/kr_biome_thaylen_vine_ledges_s.jpg.
+- The highlands', moss downs' and rime heath's portraits had moved out of their biomes; all moved and re-shot.

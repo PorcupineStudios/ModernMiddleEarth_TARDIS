@@ -476,6 +476,11 @@ VARIANTS = {
                            "swap": {"mastwood_groves": None, "mastwood_lone": None, "frillbloom": None,
                                     "marble_boulders": "marble_boulders_thick"},
                            "add": ["rimefrost_heath"]},
+    # pass 137: Thaylenah's vine ledges (ours; canon: Thaylenah is cold, steep, wet island country, and vinebuds are a
+    # canon Rosharan plant): marble ledges hung with vinebuds in every chunk, no mastwood or frillbloom
+    "thaylen_vine_ledges": {"parent": "thaylen_highlands", "weight": 16, "tint": (-8, 8, -2),
+                            "swap": {"vinebuds_sparse": "vinebuds_ledges", "mastwood_groves": None, "mastwood_lone": None,
+                                     "frillbloom": None}},
     "thaylen_moss_downs": {"parent": "thaylen_highlands", "weight": 20, "tint": (4, 10, 2),
                            "swap": {"mastwood_groves": None, "fingermoss": "fingermoss_thick", "frillbloom": "frillbloom_thick"}},
     # the Hexi ripples (our guess): open ripple country with no trees
@@ -594,6 +599,7 @@ VARIANT_PATCH = {
     "azir_walled_farms": ("coarse_dirt", 0.2),
     "iri_hasper_pools": ("mud", 0.25),
     "herdaz_moss_crags": ("granite", 0.35),
+    "thaylen_vine_ledges": ("mossy_cobblestone", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2695,6 +2701,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "vinebuds_ledges": retuned("vinebuds_ledges", "vinebuds_sparse", type="minecraft:count", count=5),
     "granite_moss_thick": retuned("granite_moss_thick", "granite_moss", type="minecraft:count", count=3),
     "iri_ponds_often": retuned("iri_ponds_often", "iri_ponds", chance=2),
     "hasper_clusters_thick": retuned("hasper_clusters_thick", "hasper_clusters", type="minecraft:count", count=3),

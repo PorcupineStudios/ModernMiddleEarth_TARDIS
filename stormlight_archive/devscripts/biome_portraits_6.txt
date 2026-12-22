@@ -48,9 +48,9 @@ wait 520
 /execute positioned 7731 100 -9664 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_storm_barrens_ridge_fields
-/tp @s -17484 220 26816
+/tp @s -17234 220 27566
 wait 520
-/execute positioned -17484 100 26816 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -17234 100 27566 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_thaylen_highlands
 /tp @s -16478 220 28700
@@ -58,9 +58,9 @@ wait 520
 /execute positioned -16478 100 28700 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_thaylen_mastwood_forest
-/tp @s -17108 220 27627
+/tp @s -15108 220 29127
 wait 520
-/execute positioned -17108 100 27627 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -15108 100 29127 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_thaylen_moss_downs
 /tp @s -6476 220 27200
