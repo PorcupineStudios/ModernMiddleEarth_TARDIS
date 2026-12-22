@@ -27,7 +27,7 @@ Dripgrass ponds; sandstone boulders; goldgrass swathes (thick where a broad nois
 sparse rockbuds.
 
 ## Not built yet
-Lake Iri, the coast, the northern mountains (map); Rall Elorim (its mountain overhang needs terrain); Cusicesh;
+Lake Iri, the coast, the northern mountains (map); Rall Elorim (its mountain overhang needs terrain); (Cusicesh: pass 46 below);
 (Kasitor: second pass below).
 
 ## Canon review (2026-12-15)
@@ -53,3 +53,20 @@ north-west of its map label (the generated map puts the label inland), listed in
 - Guesses: all of it past "brick port on a bay": the painted bands (from the Iriali's painted skin), roofs, quay,
   moles, the watching steps. Not built: Cusicesh itself (a spren), Rall Elorim.
 - Test: `RegionTests.kasitorIsABrickPortOnABay` (a 60-block copy on a test shore).
+
+## Pass 46: Cusicesh (claude/roshar-pass46-cusicesh)
+Cusicesh rises in Kasitor's bay, at (-55080, -11740) north-west of the city.
+- Canon (TWoK Interlude 5; Coppermind via search; paraphrased): it rises from the bay at the same hour every morning,
+  and the city sets its clocks by it. It's a translucent column of water, deep blue at the core and paler at the skin,
+  with four long arms whose hands rest on the water. Its face looks east toward the Origin and flickers through human
+  faces. After a while it sinks back into the bay.
+- Built:
+  - Timing and shape live in `spren/Cusicesh` (common, so they can be tested). It's drawn in `client/CusiceshFx`, with
+    particles forced visible from up to 512 blocks away, so the waterfront sees it.
+  - It's made of soft blue blobs, and its face particle changes every 4 ticks among six drawn faces.
+  - It starts rising at day time 1767 (7:46 in the morning, taking day time 0 as 6:00) and stays up for 600 ticks. The
+    in-world ten minutes would be under 10 seconds of play, so this is longer.
+  - All numbers are in `assets/stormlight_archive/spren/cusicesh.json`.
+- GameTest `cusiceshRisesEachMorning`. Shots kr_cusicesh_b.jpg (devscripts/cusicesh_shots.txt).
+- Not built: the golden pedestals where its hands rest, the viewing platform, and the drained feeling it leaves on
+  witnesses.

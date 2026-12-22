@@ -2784,4 +2784,22 @@ public final class RegionTests {
             helper.assertTrue(c && stack >= 6, "rock stacks stand out of the eastern water (" + stack + ")");
         });
     }
+
+    /** Iri: Cusicesh rises from Kasitor's bay at its hour each morning, rests its hands on the water, and is gone by night. */
+    @GameTest(template = "empty", batch = "regions_cusicesh", timeoutTicks = 20)
+    public static void cusiceshRisesEachMorning(GameTestHelper helper) {
+        var s = com.porcupinestudios.stormlight.spren.Cusicesh.Settings.DEFAULT;
+        double before = com.porcupinestudios.stormlight.spren.Cusicesh.risen(s, s.riseTime() - 10);
+        double up = com.porcupinestudios.stormlight.spren.Cusicesh.risen(s, 24000L * 3 + s.riseTime() + s.showTicks() / 2);
+        double night = com.porcupinestudios.stormlight.spren.Cusicesh.risen(s, 14000);
+        double rising = com.porcupinestudios.stormlight.spren.Cusicesh.risen(s, s.riseTime() + s.riseTicks() / 2);
+        double[] hand = com.porcupinestudios.stormlight.spren.Cusicesh.arm(s, 2, 1, s.height());
+        double[] shoulder = com.porcupinestudios.stormlight.spren.Cusicesh.arm(s, 2, 0, s.height());
+        helper.succeedIf(() -> {
+            helper.assertTrue(before == 0 && night == 0, "under the water before its hour and at night");
+            helper.assertTrue(up == 1, "fully risen mid-show, any day (" + up + ")");
+            helper.assertTrue(rising > 0.3 && rising < 0.7, "half risen half way up (" + rising + ")");
+            helper.assertTrue(Math.abs(hand[1]) < 0.01 && shoulder[1] > s.height() * 0.5, "its arms leave the body high and the hands rest on the water");
+        });
+    }
 }

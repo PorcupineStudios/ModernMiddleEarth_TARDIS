@@ -61,6 +61,10 @@ public final class SAClient {
         modBus.addListener(NatureSprenFx::providers);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
                 e.registerReloadListener(NatureSprenFx.RELOAD));
+        // Cusicesh rising from Kasitor's bay each morning
+        NeoForge.EVENT_BUS.addListener(CusiceshFx::tick);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
+                e.registerReloadListener(CusiceshFx.RELOAD));
         MapNet.clientHandler = MapScreen::open;
         // highstorms: the wall coming, the storm's fog (client/HighstormSky); spheres glow when infused
         NeoForge.EVENT_BUS.addListener(HighstormSky::fog);

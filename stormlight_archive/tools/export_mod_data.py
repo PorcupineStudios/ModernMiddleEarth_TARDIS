@@ -4301,6 +4301,51 @@ for y in range(16):
         d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5 / 8
         _st.putpixel((x, y), (240, 244, 248, int(255 * max(0.0, 1 - d) ** 1.4)))
 _st.save(os.path.join(ASSETS, "textures", "particle", "warm_steam.png"))
+# Cusicesh (canon, TWoK Interlude 5; Coppermind via search): a translucent column of water, deep blue at the core and
+# paler at the skin, its face cycling through human faces. Body: soft blobs of blue light; faces: six pale faces.
+for _f in range(4):
+    _cb = np.zeros((16, 16, 4), np.uint8)
+    _cr = np.random.default_rng(9700 + _f)
+    for _y in range(16):
+        for _x in range(16):
+            _d = math.hypot(_x - 7.5 + _cr.normal(0, 0.4), _y - 7.5 + _cr.normal(0, 0.4)) / 7.5
+            if _d < 1:
+                _k = 1 - _d
+                _cb[_y, _x] = (int(40 + 150 * _d), int(110 + 110 * _d), 255, int(255 * min(1, _k * 1.6) * 0.8))
+    Image.fromarray(_cb, "RGBA").save(os.path.join(ASSETS, "textures", "particle", f"cusicesh_{_f}.png"))
+write(os.path.join(ASSETS, "particles", "cusicesh.json"), {"textures": [f"{NS}:cusicesh_{f}" for f in range(4)]})
+_FACES = [  # (eye row, eye gap, eye width, mouth row, mouth width, brow, hair, jaw width)
+    (6, 2, 1, 11, 3, 0, 1, 5), (6, 3, 1, 11, 2, 1, 0, 4), (7, 2, 2, 12, 4, 0, 2, 5),
+    (6, 2, 1, 12, 2, 1, 2, 4), (7, 3, 1, 11, 3, 1, 1, 5), (6, 2, 2, 11, 4, 0, 0, 4)]
+for _f, (_er, _eg, _ew, _mr, _mw, _br, _hr, _jw) in enumerate(_FACES):
+    _cf = np.zeros((16, 16, 4), np.uint8)
+    for _y in range(16):
+        for _x in range(16):
+            _w = 6 if _y < 9 else _jw + (13 - _y) * 0.4
+            if abs(_x - 7.5) <= _w and 1 <= _y <= 14:
+                _edge = abs(_x - 7.5) > _w - 1.2 or _y in (1, 14)
+                _cf[_y, _x] = (150, 215, 255, 230) if _edge else (90, 170, 245, 170)
+            if _hr and _y <= _hr and abs(_x - 7.5) <= 6.5:
+                _cf[_y, _x] = (200, 235, 255, 230)
+    for _sx in (-1, 1):
+        for _dx in range(_ew):
+            _ex = int(7.5 + _sx * (_eg + 0.5 + _dx))
+            _cf[_er, _ex] = (230, 250, 255, 255)
+            if _br:
+                _cf[_er - 2, _ex] = (190, 230, 255, 240)
+    for _dx in range(-(_mw // 2), _mw - _mw // 2):
+        _cf[_mr, 8 + _dx] = (220, 245, 255, 250)
+    _cf[9, 7] = _cf[9, 8] = (170, 225, 255, 230)                 # the nose
+    Image.fromarray(_cf, "RGBA").save(os.path.join(ASSETS, "textures", "particle", f"cusicesh_face_{_f}.png"))
+write(os.path.join(ASSETS, "particles", "cusicesh_face.json"), {"textures": [f"{NS}:cusicesh_face_{f}" for f in range(len(_FACES))]})
+write(os.path.join(ASSETS, "spren", "cusicesh.json"), {
+    "_comment": "Cusicesh, Kasitor's great spren (spren/Cusicesh.java): x, z its foot in the bay; rise_time the day time it begins to rise "
+                "(0 is sunrise; canon has it rise at the same hour every morning); show_ticks how long it stays, rise_ticks of that spent "
+                "rising and sinking; height, radius, arm_reach in blocks; view_range how far off it is drawn; body_per_tick, arm_per_tick "
+                "particles each tick; face_size the face's size, face_ticks how often the face changes",
+    "x": -55080, "z": -11740, "rise_time": 1767, "show_ticks": 600, "rise_ticks": 100, "height": 52, "radius": 7.5,
+    "arm_reach": 15, "view_range": 512, "body_per_tick": 110, "arm_per_tick": 14, "face_size": 9, "face_ticks": 4})
+credits.append(f"| `{NS}:cusicesh` and `cusicesh_face` particles | drawn by tools/export_mod_data.py | this project |")
 # flamespren (canon, Coppermind: small figures of fire that dance in flames and keep changing shape): four frames of a
 # tiny flame-figure, each a different pose; the particle picks a new one every few ticks
 _FL_POSES = (  # tiny dancing figures, 8x8: head, flame body, arms in a new pose each frame (# body, o head, + arm)
