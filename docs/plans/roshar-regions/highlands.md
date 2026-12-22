@@ -129,3 +129,6 @@ A storm-proof plant for the Marat crem pans: a squat knob of thick leaves that l
 
 ## Tufthorn (pass 174, ours)
 A storm-proof plant for the Marat tor fields: a squat dark knob with a spray of stiff cream bristles from its crown; before a storm the bristles pull back inside and the knob sits like a pebble among the tors. Patches of 40 tries, two a chunk. Block stormlight_archive:tufthorn (RockPlantBlock), drawn texture, GameTest tufthornsBristleAmongTheTors. Shots: /mnt/project-files/stormlight/regions/kr_tufthorn_close_b.jpg, kr_tufthorn_field_b.jpg
+
+## Beadwort (pass 176, ours)
+A storm-proof plant for the Hexi open ripples: a spray of thin dark stalks each ending in a round coral bead-pod; before a storm the stalks pull in and the beads press together into one hard knot. Patches of 40 tries, two a chunk. Block stormlight_archive:beadwort (RockPlantBlock), drawn texture, GameTest beadwortsBeadTheRipples. Shots: /mnt/project-files/stormlight/regions/kr_beadwort_close_b.jpg, kr_beadwort_field_b.jpg

@@ -128,6 +128,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:prickleshell` (entity) | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:kurl` (entity) | Pixel Perfection CE `tube_coral_block.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:barnaclebud` | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:beadwort` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:bellbloom` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:blackbane` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:boltcress` | drawn by tools/export_mod_data.py | this project |

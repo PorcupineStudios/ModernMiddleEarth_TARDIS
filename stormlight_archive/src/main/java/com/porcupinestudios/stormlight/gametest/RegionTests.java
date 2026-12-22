@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Beadwort: bead sprays grow on the Hexi ripples. */
+    @GameTest(template = "empty", batch = "regions_beadwort", timeoutTicks = 60)
+    public static void beadwortsBeadTheRipples(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.BROWN_TERRACOTTA.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "beadworts", ground.offset(0, 1, -3 + 2 * i), 9990 + i);
+        }
+        Block bead = SAContent.BEADWORT.get();
+        int beads = count(level, ground.above(), 9, p -> level.getBlockState(p).is(bead));
+        // clear every spray the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(bead)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(beads >= 5, "beadwort on the Hexi ripples (" + beads + ")"));
+    }
+
     /** Funnelwort: rosettes grow on the runoff clay. */
     @GameTest(template = "empty", batch = "regions_funnelwort", timeoutTicks = 60)
     public static void funnelwortsDrinkTheRunoff(GameTestHelper helper) {
