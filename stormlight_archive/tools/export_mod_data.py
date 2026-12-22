@@ -381,6 +381,11 @@ VARIANTS = {
     # the wet, no gnarlroots
     "purelake_wading_flats": {"parent": "purelake_shores", "weight": 20, "tint": (6, 10, 12),
                               "swap": {"gnarlroot_shore": None, "stagm_shore": "stagm_beds"}, "add": ["purelake_shore_pools"]},
+    # pass 157: the Purelake's rock shore (canon: rock breaks the surface more often near the shores, TWoK Interlude 1;
+    # a shore strewn with boulders, haspers on them, is ours): lake boulders in most chunks, haspers thick, no stagm
+    "purelake_rock_shore": {"parent": "purelake_shores", "weight": 16, "tint": (2, -2, 4),
+                            "swap": {"lake_boulders": "lake_boulders_thick", "hasper_clusters": "hasper_clusters_thick",
+                                     "stagm_shore": None}},
     "purelake_stagm_beds": {"parent": "purelake_shores", "weight": 25, "tint": (-6, 8, -6),
                             "swap": {"stagm_shore": "stagm_beds", "gnarlroot_shore": None}},
     # --- pass 5 (2026-12-21): biomes that had no variants yet, and second ones for Jah Keved
@@ -694,6 +699,7 @@ VARIANT_PATCH = {
     "kharbranth_hasper_crags": ("tuff", 0.25),
     "storm_barrens_lee_gardens": ("coarse_dirt", 0.15),
     "hexi_nomad_backwaters": ("coarse_dirt", 0.25),
+    "purelake_rock_shore": ("diorite", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2801,6 +2807,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "lake_boulders_thick": retuned("lake_boulders_thick", "lake_boulders", type="minecraft:count", count=2),
     "nomad_camps_hexi": retuned("nomad_camps_hexi", "nomad_camps", chance=12),
     "stonefists_thick": retuned("stonefists_thick", "stonefists", count=10),
     "stonebiters_thick": retuned("stonebiters_thick", "stonebiters", type="minecraft:count", count=2),

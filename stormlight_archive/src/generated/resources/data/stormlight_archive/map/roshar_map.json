@@ -587,6 +587,10 @@
             "weight": 20
           },
           {
+            "biome": "stormlight_archive:purelake_rock_shore",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:purelake_stagm_beds",
             "weight": 25
           }

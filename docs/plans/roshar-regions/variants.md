@@ -224,3 +224,6 @@ A fourth Storm Barrens sub-biome: where the basalt ridges crowd close their lee 
 
 ## Nomad backwaters (pass 156)
 A fourth Hexi sub-biome. Canon: nomads live in Hexi's backwaters (Oathbringer 106). Ours: a stretch where their camps lie close (about one in twelve chunks against one in sixty), no Hexi trees, coarse dirt patches where the ground is grazed and trodden.
+
+## Rock shore (pass 157)
+A fourth Purelake shores sub-biome. Canon: rock breaks the surface more often near the shores (TWoK Interlude 1). Ours: a shore strewn with lakebed boulders (two a chunk) with haspers thick on them, no stagm; diorite patches.

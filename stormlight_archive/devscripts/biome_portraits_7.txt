@@ -148,9 +148,9 @@ wait 520
 /execute positioned -56452 100 21252 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_emul_war_marches
-/tp @s -44688 220 7184
+/tp @s -45438 220 7184
 wait 520
-/execute positioned -44688 100 7184 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -45438 100 7184 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_wading_flats
 /tp @s -42104 220 2540
@@ -213,9 +213,9 @@ wait 520
 /execute positioned -18663 100 22148 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_kharbranth_shalebark_terraces
-/tp @s -44032 220 6804
+/tp @s -43532 220 10554
 wait 520
-/execute positioned -44032 100 6804 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -43532 100 10554 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_gnarl_banks
 /tp @s -41598 220 -528
@@ -373,4 +373,9 @@ wait 520
 /execute positioned -34750 100 18250 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_hexi_nomad_backwaters
+/tp @s -44500 220 6300
+wait 520
+/execute positioned -44500 100 6300 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_purelake_rock_shore
 quit
