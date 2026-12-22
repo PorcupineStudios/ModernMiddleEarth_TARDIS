@@ -226,7 +226,8 @@ VARIANTS = {
     # pass 106: Steen's longroot flats (canon: longroot grows in rock cracks where stormwater pools, TWoK 37; a
     # stretch of chalk cut by many such cracks is ours): cracks every few blocks, no breachtrees, more fourleaf
     "steen_longroot_flats": {"parent": "steen_coast", "weight": 18, "tint": (-4, 6, 4),
-                             "swap": {"stormwater_cracks": "stormwater_cracks_dense", "breachtree_scattered": None, "fourleaf": "fourleaf_thick"}},
+                             "swap": {"stormwater_cracks": "stormwater_cracks_dense", "breachtree_scattered": None, "fourleaf": "fourleaf_thick"},
+                             "add": ["rollpads"]},
     # pass 139: Steen's town country (ours; canon: Steen sits beside Shinovar on the far western coast, where the storms
     # are weakest, so it can afford open towns): towns several times as often, breachtrees thinned to none, fourleaf
     # kept for the fields
@@ -2537,6 +2538,9 @@ BARNACLEBUD = state(f"{NS}:barnaclebud")
 # pass 116: floodwrack (ours) on the Plains' chasm floors: strap leaves hooked into the rock that lie flat in the floods
 FLOODWRACK = state(f"{NS}:floodwrack")
 F["floodwrack"] = feature("floodwrack", patch(simple(FLOODWRACK), 48, 6, FLOODWRACK), on_surface(4))
+# pass 178: rollpad (ours) on Steen's longroot flats: broad pads that roll into tubes before a storm
+ROLLPAD = state(f"{NS}:rollpad")
+F["rollpads"] = feature("rollpads", patch(simple(ROLLPAD), 40, 6, ROLLPAD), on_surface(2))
 # pass 177: plateleaf (ours) in Aimia's shell graveyard: leaf plates that stack into a column before a storm
 PLATELEAF = state(f"{NS}:plateleaf")
 F["plateleaves"] = feature("plateleaves", patch(simple(PLATELEAF), 40, 6, PLATELEAF), on_surface(2))
@@ -3592,6 +3596,7 @@ RAMPS = {
     "funnelwort": [(48, 46, 16), (140, 136, 46), (222, 214, 120)],
     "beadwort": [(52, 30, 30), (196, 104, 92), (252, 196, 180)],
     "plateleaf": [(40, 12, 22), (120, 32, 52), (208, 110, 124)],
+    "rollpad": [(26, 40, 20), (86, 112, 50), (186, 178, 96)],
     "floodwrack": [(30, 40, 26), (92, 112, 60), (170, 178, 112)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
@@ -3846,6 +3851,7 @@ THIRD_PARTY = {
     "funnelwort": (PPCE, "grass", dict(ramp="funnelwort", contrast=1.1), "cross"),
     "beadwort": (PPCE, "grass", dict(ramp="beadwort", contrast=1.1), "cross"),
     "plateleaf": (PPCE, "grass", dict(ramp="plateleaf", contrast=1.1), "cross"),
+    "rollpad": (PPCE, "grass", dict(ramp="rollpad", contrast=1.1), "cross"),
     "floodwrack": (PPCE, "grass", dict(ramp="floodwrack", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
@@ -4696,6 +4702,20 @@ def _draw_plateleaf(r):
             _pp(im, r, x, y, 0.85 - 0.04 * abs(x - 8))
             _pp(im, r, x, y + 1, 0.3)
     return im
+def _draw_rollpad(r):
+    """Rollpad: two short dark stalks each holding up a broad round pad seen edge-on, its rim curled up and bright, the
+    middle darker."""
+    im = _plant_canvas()
+    for sx, top in ((5, 9), (11, 7)):
+        for y in range(top + 2, 16):                      # the stalk
+            _pp(im, r, sx, y, 0.1)
+        for x in range(sx - 4, sx + 5):                   # the pad: a thick shallow dish, rim curled up
+            if 0 <= x < 16:
+                d = abs(x - sx)
+                lift = 1 if d >= 3 else 0
+                for k in range(3 - (d == 4)):
+                    _pp(im, r, x, top - lift + k, (0.9 if d >= 3 else 0.6) if k == 0 else 0.45 - 0.12 * k)
+    return im
 def _draw_clasproot(r):
     """Clasproot: seen from the side, a low flat dome hugging the ground, darker rim roots splayed at its edge, a ring of
     pale buds on top."""
@@ -4852,7 +4872,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "fancomb": _draw_fancomb, "crestwort": _draw_crestwort, "knucklewort": _draw_knucklewort, "rimebulb": _draw_rimebulb, "shellcoil": _draw_shellcoil, "dustplume": _draw_dustplume, "lanternwort": _draw_lanternwort, "spoolwort": _draw_spoolwort, "clampleaf": _draw_clampleaf, "tufthorn": _draw_tufthorn, "funnelwort": _draw_funnelwort, "beadwort": _draw_beadwort, "plateleaf": _draw_plateleaf, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "fancomb": _draw_fancomb, "crestwort": _draw_crestwort, "knucklewort": _draw_knucklewort, "rimebulb": _draw_rimebulb, "shellcoil": _draw_shellcoil, "dustplume": _draw_dustplume, "lanternwort": _draw_lanternwort, "spoolwort": _draw_spoolwort, "clampleaf": _draw_clampleaf, "tufthorn": _draw_tufthorn, "funnelwort": _draw_funnelwort, "beadwort": _draw_beadwort, "plateleaf": _draw_plateleaf, "rollpad": _draw_rollpad, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

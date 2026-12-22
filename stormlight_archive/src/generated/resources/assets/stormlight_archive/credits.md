@@ -165,6 +165,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:plateleaf` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:rimebulb` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:rimeknot` | drawn by tools/export_mod_data.py | this project |
+| `stormlight_archive:rollpad` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:rustcup` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:shellcap` | drawn by tools/export_mod_data.py | this project |
 | `stormlight_archive:shellcoil` | drawn by tools/export_mod_data.py | this project |

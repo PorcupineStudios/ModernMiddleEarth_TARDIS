@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Rollpad: pads grow on the longroot-flat mud. */
+    @GameTest(template = "empty", batch = "regions_rollpad", timeoutTicks = 60)
+    public static void rollpadsSpreadOnTheLongrootFlats(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.PACKED_MUD.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "rollpads", ground.offset(0, 1, -3 + 2 * i), 9975 + i);
+        }
+        Block pad = SAContent.ROLLPAD.get();
+        int pads = count(level, ground.above(), 9, p -> level.getBlockState(p).is(pad));
+        // clear every pad the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(pad)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(pads >= 5, "rollpad on the longroot flats (" + pads + ")"));
+    }
+
     /** Plateleaf: tiers grow on the shell-graveyard calcite. */
     @GameTest(template = "empty", batch = "regions_plateleaf", timeoutTicks = 60)
     public static void plateleavesTierTheShellGraveyard(GameTestHelper helper) {

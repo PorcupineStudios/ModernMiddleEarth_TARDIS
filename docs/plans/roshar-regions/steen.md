@@ -69,3 +69,6 @@ edge, so it now sits at (-64346, 15927).
 
 ## Foldbell (pass 164, ours)
 A storm-proof plant for Steen's town country: a short stem bowed under one hanging bell of soft pink petals; before a storm the petals fold up round the stem into a hard pale husk. Patches of 40 tries, four a chunk. Block stormlight_archive:foldbell (RockPlantBlock), drawn texture, GameTest foldbellsNodOnSteenRock. Shots: /mnt/project-files/stormlight/regions/kr_foldbell_close_b.jpg, kr_foldbell_field_b.jpg
+
+## Rollpad (pass 178, ours)
+A storm-proof plant for the longroot flats: broad leathery bronze-green pads held up on short stalks over the wet ground; before a storm each pad rolls its edges in into a tight hard tube. Patches of 40 tries, two a chunk. Block stormlight_archive:rollpad (RockPlantBlock), drawn texture, GameTest rollpadsSpreadOnTheLongrootFlats. Shots: /mnt/project-files/stormlight/regions/kr_rollpad_close_b.jpg, kr_rollpad_field_b.jpg. Open: on the cross model the pads, seen edge-on, read as crossed blades; a real model with flat pads would show them better.
