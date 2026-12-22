@@ -721,6 +721,10 @@
             "weight": 18
           },
           {
+            "biome": "stormlight_archive:northern_lichen_moors",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:northern_firemoss_flats",
             "weight": 20
           }

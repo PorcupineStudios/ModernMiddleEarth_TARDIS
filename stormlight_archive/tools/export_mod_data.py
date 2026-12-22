@@ -347,6 +347,10 @@ VARIANTS = {
     # no ridgebark scrub
     "northern_herb_hollows": {"parent": "northern_highlands", "weight": 18, "tint": (-4, 10, 0),
                               "swap": {"knobweed_lee": "knobweed_lee_thick", "blackbane": "blackbane_thick", "ridgebark_scrub": None, "firemoss": None, "stormlichen": None}},
+    # pass 152: the northern highlands' lichen moors (stormlichen is ours, pass 62): high open moor where stormlichen
+    # crusts every rock, no scrub or boulders to break the wind
+    "northern_lichen_moors": {"parent": "northern_highlands", "weight": 16, "tint": (6, 6, 10),
+                              "swap": {"stormlichen": "stormlichen_moors", "ridgebark_scrub": None, "north_boulders": None}},
     # northern highlands' firemoss flats (firemoss is canon; flats ours): firemoss thick on bare rock, no boulders
     "northern_firemoss_flats": {"parent": "northern_highlands", "weight": 20, "tint": (14, 4, -6),
                                 "swap": {"firemoss": "firemoss_thick", "north_boulders": None, "stormlichen": None}},
@@ -665,6 +669,7 @@ VARIANT_PATCH = {
     "horneater_hamlet_slopes": (f"{NS}:horneater_slate", 0.4),
     "reshi_village_isles": ("packed_mud", 0.2),
     "central_scalespray_stands": ("mud", 0.2),
+    "northern_lichen_moors": ("gravel", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2772,6 +2777,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "stormlichen_moors": retuned("stormlichen_moors", "stormlichen", count=9),
     "scalespray_stands": retuned("scalespray_stands", "scalespray_trees", count=4),
     "reshi_villages_isles": retuned("reshi_villages_isles", "reshi_villages", chance=10),
     "hamlet_pools": retuned("hamlet_pools", "emerald_pools", chance=10),

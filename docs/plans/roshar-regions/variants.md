@@ -209,3 +209,6 @@ A fourth Reshi Isles sub-biome. Canon: the Reshi live on the isles, some of them
 
 ## Scalespray stands (pass 151)
 A fourth central highlands sub-biome. Canon: scalespray grows in the highlands. Ours: stands of squat scalespray (four a chunk), no stumpweights, mud patches.
+
+## Lichen moors (pass 152, ours)
+A fourth northern highlands sub-biome: high open moor where stormlichen (ours, pass 62) crusts nearly every rock (nine patches a chunk against three), no ridgebark scrub or boulders; gravel patches. Reads as an orange moor from above; thin it if it looks too loud.

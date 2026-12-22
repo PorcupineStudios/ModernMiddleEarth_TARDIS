@@ -168,9 +168,9 @@ wait 520
 /execute positioned 4048 100 -8780 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_granite_ruins
-/tp @s -26208 220 -1984
+/tp @s -25458 220 -2234
 wait 520
-/execute positioned -26208 100 -1984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -25458 100 -2234 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_northern_herb_hollows
 /tp @s -170000 220 -41120
@@ -348,4 +348,9 @@ wait 520
 /execute positioned -40750 100 17000 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_scalespray_stands
+/tp @s -25250 220 -900
+wait 520
+/execute positioned -25250 100 -900 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_northern_lichen_moors
 quit
