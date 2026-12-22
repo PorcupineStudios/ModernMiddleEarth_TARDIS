@@ -88,8 +88,11 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     private static final EntityDataAccessor<Float> ROLL =
             SynchedEntityData.defineId(Chasmfiend.class, EntityDataSerializers.FLOAT);
 
-    /** Where it is in its life: prowling the chasms, climbing out, walking in, a pupa, climbing back down. */
-    public enum Life { PROWL, CLIMB_UP, WALK_IN, PUPA, CLIMB_DOWN, CRAWL }
+    /**
+     * Where it is in its life: prowling the chasms, climbing out, walking in, a pupa, climbing back down, crawling a
+     * wall, leaping ({@link ChasmfiendLeap}).
+     */
+    public enum Life { PROWL, CLIMB_UP, WALK_IN, PUPA, CLIMB_DOWN, CRAWL, LEAP }
 
     private final RigDriver rig;
     private Life life = Life.PROWL;
@@ -142,6 +145,10 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     private final ChasmfiendFight fight = new ChasmfiendFight(this);
     /** Its way to where walking can't reach (climbing and going down included): {@link ChasmfiendRoute}. */
     private final ChasmfiendRoute route = new ChasmfiendRoute(this);
+    /** Its leap: across chasms, off walls onto prey below, onto walls. */
+    private final ChasmfiendLeap leap = new ChasmfiendLeap(this);
+    /** Just landed a leap: its claws go for whoever is left at once (the fight's grab, no waiting its turn). */
+    private boolean grabNow;
     /** Whether the climb under way is part of a route (it goes on with the route after), and a route descent's floor. */
     private boolean routed;
     private double routeFloor = Double.NaN;
@@ -201,6 +208,16 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         return fight.lost(part);
     }
 
+    /** Whether the carapace plate over a body part (shell, back, head...) has come off, baring the flesh. */
+    public boolean plateOff(String part) {
+        return fight.bared(part);
+    }
+
+    /** Carapace plates still on (nine whole). */
+    public int platesLeft() {
+        return fight.plates();
+    }
+
     /** The most one of its blows does to {@code e} (a player is never killed outright by one). */
     public static float cappedHit(LivingEntity e, float damage) {
         return ChasmfiendFight.capped(e, damage);
@@ -250,6 +267,11 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     @Override
     public void setRigState(String key, float value) {
         RigBits.set(entityData, RIG_STATE, key, value);
+    }
+
+    @Override
+    public boolean rigLeaping() {
+        return rigState("leap") > 0;
     }
 
     @Override
@@ -341,7 +363,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
     @Override
     public void aiStep() {
-        if (level().isClientSide && life == Life.PROWL && tiltNow == 0 && rollNow == 0) {
+        if (level().isClientSide && life == Life.PROWL && tiltNow == 0 && rollNow == 0 && !rigLeaping()) {
             Steering.step(this);
         }
         super.aiStep();
@@ -429,8 +451,21 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         if ("mouth".equals(part) && toppled > 0) { // head down: a blade up through the mouth's roof (canon's kill)
             amount *= (float) T.num("toppled_mouth_damage", 3.0);
         }
+        float onPlate = amount;
+        if (fight.bared(part)) { // its plate torn off there: soft flesh, the weak spot
+            amount *= (float) T.num("flesh_damage", 3.0);
+        }
+        if (part == null && source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && !level().isClientSide
+                && isAlive()) {
+            // fire doesn't harm the greatshell itself (fire immune), but it chars its carapace off, plate by plate
+            fight.burn(onPlate);
+        }
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide) {
+            // its carapace takes the blow where it lands, and comes off in plates
+            if (part != null) {
+                fight.hitPlate(part, source, onPlate);
+            }
             // each limb has its own health: cut through, it comes off; legs enough off one side topple it
             if (part != null && fight.hit(part, source, amount)) {
                 updateLegSlow();
@@ -557,9 +592,11 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         super.tick();
         tiltPrev = tiltNow;
         float want = entityData.get(TILT);
-        tiltNow += Mth.clamp(want - tiltNow, -3f, 3f);
+        // in a leap it turns in the air (off a wall, nose up, to nose down at its prey) much faster than it tilts on rock
+        float turn = rigLeaping() ? (float) T.num("leap_turn_rate", 8) : 3f;
+        tiltNow += Mth.clamp(want - tiltNow, -turn, turn);
         rollPrev = rollNow;
-        rollNow += Mth.clamp(entityData.get(ROLL) - rollNow, -4f, 4f);
+        rollNow += Mth.clamp(entityData.get(ROLL) - rollNow, -Math.max(4f, turn), Math.max(4f, turn));
         rig.tick();
         if (level().isClientSide) {
             if (isAlive() && !pupa() && every(3)) {
@@ -569,6 +606,14 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         }
         if (life == Life.CRAWL && isAlive()) {
             crawl();
+        }
+        leap.tickCooldown();
+        if (life == Life.LEAP) {
+            if (isAlive()) {
+                leap.tick();
+            } else {
+                leap.end();
+            }
         }
         // climbs move themselves every tick, like crawling (goals tick every other one, and CI showed a climber left to
         // travel() holding still at the foot of its wall)
@@ -762,8 +807,10 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-                p -> life == Life.PROWL && toppled <= 0 && p.getY() < getY() + T.num("reach_up", 10)
-                        && distanceToSqr(p) < sq(feeding() ? T.num("feed_ignore", 7) : T.num("aggro_radius", 20))));
+                p -> (life == Life.PROWL || life == Life.CRAWL) && toppled <= 0 && p.getY() < getY() + T.num("reach_up", 10)
+                        && distanceToSqr(p) < sq(feeding() ? T.num("feed_ignore", 7)
+                                : p.getY() < getY() - T.num("ambush_below", 3) ? T.num("ambush_radius", 32)
+                                : T.num("aggro_radius", 20))));
     }
 
     private static double sq(double v) {
@@ -815,6 +862,11 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             if (cooldown > 0) {
                 cooldown--;
             }
+            if (grabNow) { // down from a leap: straight for them
+                grabNow = false;
+                grabWait = 0;
+                cooldown = 0;
+            }
             if (cooldown <= 0) {
                 // a great claw free and the target in its reach ahead: it seizes them
                 double yr = Math.toRadians(getYRot()); // its left is (cos, sin) of its yaw
@@ -845,6 +897,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                     return;
                 }
             }
+            if (!route.active() && leap.consider(t, false)) { // now and then it leaps at them rather than walk
+                return;
+            }
             if (route.active()) { // on a route that climbs or goes down to it; a fresh one if it moved far
                 Vec3 g = route.goal();
                 if (g != null && g.distanceToSqr(t.position()) > sq(T.num("route_replan_distance", 8))) {
@@ -864,6 +919,9 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 boolean short_ = path == null || !path.canReach() || end == null
                         || Math.abs(end.y - t.getY()) > maxUpStep() + 1
                         || sq(end.x + 0.5 - t.getX()) + sq(end.z + 0.5 - t.getZ()) > sq(getBbWidth() + 3);
+                if (short_ && leap.consider(t, true)) { // across the chasm, or onto the wall between
+                    return;
+                }
                 if (short_ && route.plan(t.position(), true)) {
                     route.tick();
                 }
@@ -1558,16 +1616,28 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             crawlCooldown = 100;
             return;
         }
+        // its body on the rock from where it stands: it turns to the wall, goes up it head first, then along it
+        double yaw = Math.toRadians(getYRot());
+        beginCrawl(goal, bestWall, g, new Vector3d(0, 1, 0), new Vector3d(-Math.sin(yaw), 0, Math.cos(yaw)), false);
+        RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 0.8f);
+    }
+
+    /**
+     * Starts a crawl toward {@code goal} along the wall that lies {@code wallDir} of it ({@code along}: the way along
+     * it), its body placed on the rock facing {@code up} and heading {@code heading}; {@code onWall} if it is on the
+     * wall already (a leap that struck it).
+     */
+    private void beginCrawl(BlockPos goal, Vec3 wallDir, Vec3 along, Vector3d up, Vector3d heading, boolean onWall) {
         crawlGoal = goal;
-        climbDir = bestWall;
-        crawlAlong = g;
+        climbDir = wallDir;
+        crawlAlong = along;
         crawlTicks = 0;
-        crawlOnWall = false;
+        crawlOnWall = onWall;
         crawlOff = false;
         life = Life.CRAWL;
         navigation.stop();
         setNoGravity(true);
-        // its body on the rock from where it stands: it turns to the wall, goes up it head first, then along it
+        double half = getBbWidth() / 2;
         double cy = rig.centreHeight();
         double cz = rig.centreAhead();
         crawler = new SurfaceWalker(Math.max(cy, half + 0.2), Math.max(1, rig.reachFromCentre() * 0.5));
@@ -1576,10 +1646,80 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         crawler.turnRate = Math.toRadians(T.num("crawl_turn_rate", 4));
         double yaw = Math.toRadians(getYRot());
         Vector3d feet = new Vector3d(getX(), getY(), getZ());
-        crawler.place(new Vector3d(0, cy, cz).rotateY(-yaw).add(feet), new Vector3d(0, 1, 0),
-                new Vector3d(-Math.sin(yaw), 0, Math.cos(yaw)));
+        crawler.place(new Vector3d(0, cy, cz).rotateY(-yaw).add(feet), up, heading);
         crawler.settle(new LevelVoxels(level()));
-        RigBits.sound(this, Fauna.CHASMFIEND_CLICK.get(), 2f, 0.8f);
+    }
+
+    // ---------------------------------------------------------------- the leap's hooks (ChasmfiendLeap)
+
+    void setLife(Life l) {
+        life = l;
+    }
+
+    /** Moves it by (x, y, z) through the leap, colliding. */
+    void leapMove(double x, double y, double z) {
+        drive(x, y, z);
+    }
+
+    /** Its body pitch in flight (nose up positive), level when 0; it flies upright. */
+    void setLeapTilt(float pitch) {
+        entityData.set(TILT, pitch);
+        entityData.set(ROLL, 0f);
+    }
+
+    void playLeapAction(String name) {
+        int len = rig.playAction(name, getYRot());
+        busy = Math.max(busy, len);
+        navigation.stop();
+    }
+
+    void grabSoon() {
+        grabNow = true;
+    }
+
+    /** Off the wall it crawls, into a leap's wind-up: it keeps its hold (no gravity, its tilt) until it springs. */
+    void leaveCrawlForLeap() {
+        crawler = null;
+        crawlGoal = null;
+        crawlCooldown = T.ticks("crawl_cooldown", 100);
+        setNoGravity(true);
+    }
+
+    /** A leap struck a wall ({@code into}: the way into it): it clings and crawls on toward its prey. */
+    boolean clingTo(Vec3 into, @Nullable LivingEntity prey) {
+        if (prey == null || !prey.isAlive()) {
+            return false;
+        }
+        BlockPos goal = prey.blockPosition();
+        Vec3 g = Vec3.atBottomCenterOf(goal).subtract(position()).multiply(1, 0, 1);
+        Vec3 along = g.lengthSqr() > 1e-4 ? g.normalize() : into;
+        float yaw = (float) (Mth.atan2(into.z, into.x) * Mth.RAD_TO_DEG) - 90f;
+        setYRot(yaw);
+        setYBodyRot(yaw);
+        setYHeadRot(yaw);
+        setDeltaMovement(Vec3.ZERO);
+        // its back away from the face, head first up it (the walker turns it toward its prey from there)
+        beginCrawl(goal, into, along, new Vector3d(-into.x, 0, -into.z), new Vector3d(0, 1, 0), true);
+        return crawler != null && crawler.held > 0;
+    }
+
+    /** Leaps at {@code t} now if it can (commands and tests); whether it started. */
+    public boolean leapAt(LivingEntity t) {
+        return leap.start(t, true);
+    }
+
+    /** The leap's phase now: NONE, WIND (coiling), FLY or FALL. */
+    public String leapPhase() {
+        return leap.phase().name();
+    }
+
+    /** Whether its leap's aim is fixed (past the rattle): moving now dodges it. */
+    public boolean leapLocked() {
+        return leap.locked();
+    }
+
+    public String leapDebug() {
+        return leap.debug();
     }
 
     /**
@@ -1598,6 +1738,11 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         Vec3 g = Vec3.atBottomCenterOf(crawlGoal).subtract(position());
         Vector3d wall = new Vector3d(-climbDir.x, 0, -climbDir.z);
         crawlOnWall |= w.up.dot(wall) > 0.6;
+        LivingEntity prey = getTarget();
+        if (crawlOnWall && !crawlOff && crawlTicks % 10 == 0 && prey != null && prey.isAlive()
+                && prey.getY() < getY() - T.num("ambush_below", 3) && hasLineOfSight(prey) && leap.consider(prey, false)) {
+            return; // off the wall onto them
+        }
         if (g.horizontalDistanceSqr() < 16) {
             crawlOff = true;
         }
@@ -1701,7 +1846,8 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         climbDir = new Vec3(tag.getDouble("ClimbX"), 0, tag.getDouble("ClimbZ"));
         sized = tag.getBoolean("Sized") || getScale() != 1;
         fight.load(tag);
-        if (life == Life.CLIMB_UP || life == Life.CLIMB_DOWN || life == Life.WALK_IN || life == Life.CRAWL) {
+        if (life == Life.CLIMB_UP || life == Life.CLIMB_DOWN || life == Life.WALK_IN || life == Life.CRAWL
+                || life == Life.LEAP) {
             setNoGravity(false); // a climb broken off by a reload starts again from the ground
             life = Life.PROWL;
         }

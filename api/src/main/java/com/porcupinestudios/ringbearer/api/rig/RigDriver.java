@@ -261,7 +261,8 @@ public final class RigDriver {
         b.tiltRoll = tilt == null || tilt.length < 2 ? 0 : (float) Math.toRadians(tilt[1]);
         float u = hideProgress(partial);
         b.hide = u <= 0 ? 0 : smooth(Math.min(1, u / CROUCH));
-        b.airborne = !mob.onGround() && !mob.isInWater() && !mob.onClimbable() && mob.getDeltaMovement().y < -0.2;
+        b.leap = host.rigLeaping();
+        b.airborne = b.leap || !mob.onGround() && !mob.isInWater() && !mob.onClimbable() && mob.getDeltaMovement().y < -0.2;
         b.sit = sitProgress(partial);
         if (b.sit > 0) {
             b.airborne = false;
@@ -357,8 +358,8 @@ public final class RigDriver {
 
     // ---------------------------------------------------------------- severed limbs
 
-    /** How many limbs can be cut (synced slots in the host's rig state). */
-    public static final int MAX_CUTS = 24;
+    /** How many bones can be cut (synced slots in the host's rig state): limbs, and plates torn off a carapace. */
+    public static final int MAX_CUTS = 40;
 
     /**
      * Cuts a bone off, with everything that hangs from it (server; synced): it is no longer drawn, its parts' boxes

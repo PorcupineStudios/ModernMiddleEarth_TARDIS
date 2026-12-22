@@ -59,6 +59,16 @@ public final class Fauna {
     public static final DeferredItem<Item> GREAT_GEMHEART = SAContent.ITEMS.register("great_gemheart",
             () -> new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)));
 
+    /** A plate torn or burned off a chasmfiend's carapace (ChasmfiendFight): greatshell armour to work. */
+    public static final DeferredItem<Item> CHASMFIEND_CARAPACE = SAContent.ITEMS.register("chasmfiend_carapace",
+            () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    /** Items that crack carapace plates faster (pickaxes, a mace). */
+    public static final TagKey<Item> CARAPACE_BREAKERS = TagKey.create(Registries.ITEM,
+            StormlightArchive.id("carapace_breakers"));
+    /** Damage that divides carapace outright (a Dustbringer's Division, when Surgebinding comes). */
+    public static final TagKey<net.minecraft.world.damagesource.DamageType> DIVIDES_CARAPACE = TagKey.create(
+            Registries.DAMAGE_TYPE, StormlightArchive.id("divides_carapace"));
+
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LUCKSPREN =
             PARTICLES.register("luckspren", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SMOKESPREN =

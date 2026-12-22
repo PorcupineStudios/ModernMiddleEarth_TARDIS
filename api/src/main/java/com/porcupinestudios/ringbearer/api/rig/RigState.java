@@ -89,6 +89,8 @@ public final class RigState {
         public float hide;
         /** Off the ground (flying, falling, swimming): feet hang instead of stepping. */
         public boolean airborne;
+        /** In the air by its own leap ({@link RigHost#rigLeaping}): the feet let go at once, tucked while it rises. */
+        public boolean leap;
         /** How far into sitting on its seat, 0 standing to 1 seated, linear (the pose eases it). */
         public float sit;
         /** The action playing ({@code RigSkeleton.actions} index, -1 none) and how far into it, ticks. */
@@ -660,7 +662,7 @@ public final class RigState {
             fallen -= drop;
             // a drop the legs can step down (a ledge a little lower) is walked, not fallen: its feet let go only once
             // it has dropped further than they reach down
-            hung |= fallen > g.reachDown() * s;
+            hung |= body.leap || fallen > g.reachDown() * s;
             if (hung) {
                 hang(body, world, g, floorTargets, floorFound, drop);
             }
@@ -742,6 +744,8 @@ public final class RigState {
 
     /** The most a foot moves a tick toward where it hangs in a fall, a share of the way. */
     private static final double HANG_EASE = 0.2;
+    /** Rising in a leap, how far its feet reach down, a share of {@code fall_reach}. */
+    private static final float LEAP_TUCK = 0.45f;
     /** Landing steps take this share of a stand step's time: the legs are already reaching for the ground. */
     private static final double LAND_STEP = 0.6;
 
@@ -754,6 +758,9 @@ public final class RigState {
         float reach = g.motion().fallReach();
         if (reach <= 0) {
             return;
+        }
+        if (body.leap && drop > 0) {
+            reach *= LEAP_TUCK; // rising in a leap, its legs drawn up under it; they reach down as it comes down
         }
         for (int i = 0; i < legs.length; i++) {
             LegState l = legs[i];
@@ -1714,7 +1721,9 @@ public final class RigState {
                     Vector3d centre = new Vector3d(skeleton.tiltCentre);
                     double sunk = clearance(fr, centre, ground, body.scale)
                             - (skeleton.tiltCentre.y - restFootY()) * body.scale;
-                    double want0 = Math.max(r, (ch.points()[i + 1].y - restFootY()) * body.scale + sunk);
+                    // at least HUG_ROOM times its radius off the rock: held just clear, any wobble put it back in and
+                    // it was knocked out again, the head bonking on the rock it bent to
+                    double want0 = Math.max(r * HUG_ROOM, (ch.points()[i + 1].y - restFootY()) * body.scale + sunk);
                     double tol = 0.15 * body.scale;
                     Vector3d[] held = bent(bent(pts, i, bp + cur[i]), i, by, true);
                     double heldOff = depth(fr, held, i, ground, r) > 0 ? Double.MAX_VALUE
@@ -1854,9 +1863,12 @@ public final class RigState {
                 }
             }
             for (int i = 0; i < n; i++) {
-                if (inRock[i]) { // in the rock (or about to be): out at once, at the full rate
-                    v[i] = clamp(want[i] - cur[i], CLEAR_RATE);
-                    vy[i] = clamp(wantYaw[i] - curYaw[i], CLEAR_RATE);
+                if (inRock[i]) { // in the rock (or about to be): out quickly, but speeding up over a tick or two:
+                    // knocked straight out at the full rate, then eased back, the head bonked on the rock again and again
+                    // (the body and head only: the arms, light and quick, still go straight out)
+                    float accel = ch.hug() > 0 || ch.follow() > 0 ? OUT_ACCEL : CLEAR_RATE * 2;
+                    v[i] = clamp(v[i] + clamp(want[i] - cur[i] - v[i], accel), CLEAR_RATE);
+                    vy[i] = clamp(vy[i] + clamp(wantYaw[i] - curYaw[i] - vy[i], accel), CLEAR_RATE);
                     cur[i] += v[i];
                     curYaw[i] += vy[i];
                     continue;
@@ -1937,8 +1949,12 @@ public final class RigState {
     /** The nearest a swinging foot comes to its hip, a share of the leg's length. */
     private static final double MIN_SWING = 0.45;
     private static final float CLEAR_K = 0.15f;
+    /** The least a hugging chain keeps off the rock it bends to, times its radius. */
+    private static final double HUG_ROOM = 1.5;
     private static final float CLEAR_D = 0.77f;
     private static final float CLEAR_ACCEL = 0.08f;
+    /** Out of the rock, the most its speed changes a tick (radians a tick). */
+    private static final float OUT_ACCEL = 0.1f;
 
     /** How far the ground is below a rig point (blocks; 8 a scale where there is none that near). */
     /**
@@ -2062,6 +2078,8 @@ public final class RigState {
     private float[][] segR;
     /** How far a push eases off a tick (a share), where its segment stays out of the rock without it. */
     private static final float PUSH_EASE = 0.12f;
+    /** How much bigger a segment is taken to be when easing a push off: it lets go only with room to spare. */
+    private static final double PUSH_ROOM = 1.5;
     /** The steps tried, out from the joint's bend, for the smallest turn that takes its segment out of the rock. */
     private static final float PUSH_STEP = 0.08f;
     /** The most a push changes a tick (radians). */
@@ -2128,7 +2146,11 @@ public final class RigState {
                 // eases off where it can
                 float p0 = push[c][i] * (1 - PUSH_EASE);
                 float y0 = pushYaw[c][i] * (1 - PUSH_EASE);
-                if (inRock(frame, bent(bent(pts, i, bp + p0), i, by + y0, true), i, ground, r)) {
+                // only where it would still be clear with room to spare: eased off as soon as it was just out, it sank
+                // back in next tick and was pushed out again, the head bonking on the rock over and over
+                double room = ch.hug() > 0 || ch.follow() > 0 ? PUSH_ROOM : 1; // (the arms let go at once)
+                if ((push[c][i] != 0 || pushYaw[c][i] != 0)
+                        && inRock(frame, bent(bent(pts, i, bp + p0), i, by + y0, true), i, ground, r * room)) {
                     p0 = push[c][i];
                     y0 = pushYaw[c][i];
                 }

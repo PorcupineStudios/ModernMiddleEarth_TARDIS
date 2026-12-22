@@ -151,6 +151,12 @@ the seat), `feet` (model px the feet move: x away from the middle, z forward whe
   way; without it the knees snapped three times as often after a cut), `loss_limp` drops the weak side by up to that
   many degrees a leg of difference as one of its legs swings (a sine over the step; 4 degrees doubled the knee snaps,
   1 is used). The chasmfiend's game-side list (`limp_roll`) still tilts the whole entity on top.
+- Head bonking (2026-12-21): out of the rock, the spine and head (chains with `hug` or `follow`) speed up by at most
+  0.1 radians a tick instead of jumping at the full rate; the collision push eases off only where the segment would
+  be clear at 1.5 times its radius; a hugging chain keeps 1.5 radii off the rock it bends to. The arms keep the quick
+  answer (slowed, they clipped more). Plains `head shakes` counts frames where the head turns back on itself.
+  Random trips: head jerks walking 297 to 257, climbing up 122 to 44; tail jerks climbing up 1279 to 566; rough course
+  (grown, ancient) head jerks 95/150 to 82/130, at the cost of the grown head 0.53% to 0.86% in rock.
 - Falling (2026-12-21): gait `fall_reach` (share of a leg's length) lets the feet go once the body has dropped
   further than `reach_down` and eases each toward a spot that far under its hip (over its searched ground spot, so not
   inside a cliff beside it; never below ground or a ledge it finds), falling with the body. On landing every free foot
