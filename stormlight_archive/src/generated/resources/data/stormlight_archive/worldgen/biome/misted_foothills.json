@@ -34,6 +34,7 @@
     [],
     [
       "stormlight_archive:soil_pockets",
+      "stormlight_archive:misted_scour",
       "stormlight_archive:mossy_boulders",
       "stormlight_archive:shin_monasteries"
     ],

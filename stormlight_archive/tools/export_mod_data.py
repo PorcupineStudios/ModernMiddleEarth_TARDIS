@@ -1070,6 +1070,19 @@ F.update({
     # RosharMap: Jah Keved ground 4-6 km south-west of the Peaks' centre)
     # Bavland's dusty, ore-rich ground (jahkeved.md; canon: a small land of many mines, TWoK Interlude 3; the dust and the
     # ore at the surface are ours): patches of coarse dirt, gravel and tuff round the mines, some with iron and copper showing
+    # the Misted Mountains' windward side (canon: the storms are harsher on the range's eastern side, which faces
+    # them; how that looks is ours): east of the peaks the foothills' moss and soil are scoured to bare stone and gravel
+    "misted_scour": feature("misted_scour", {"type": "minecraft:disk", "config": {
+        "state_provider": {"fallback": {"type": "minecraft:weighted_state_provider", "entries": [
+            {"weight": 8, "data": state("minecraft:stone")}, {"weight": 5, "data": state("minecraft:gravel")},
+            {"weight": 4, "data": state("minecraft:andesite")}, {"weight": 2, "data": state("minecraft:cobblestone")},
+            {"weight": 2, "data": state("minecraft:tuff")}]}, "rules": []},
+        "target": {"type": "minecraft:matching_blocks", "blocks": ["minecraft:grass_block", "minecraft:moss_block", "minecraft:dirt",
+                                                                    "minecraft:podzol", f"{NS}:stonegrass", "minecraft:andesite"]},
+        "radius": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 7}, "half_height": 1}},
+        [{"type": "minecraft:count", "count": 5}, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}, {"type": "minecraft:biome"},
+         {"type": f"{NS}:biome_to_west", "biome": f"{NS}:misted_mountains", "distance": 1280, "step": 64}]),
     "bavland_dust": feature("bavland_dust", {"type": "minecraft:disk", "config": {
         "state_provider": {"fallback": {"type": "minecraft:weighted_state_provider", "entries": [
             {"weight": 10, "data": state("minecraft:coarse_dirt")}, {"weight": 6, "data": state("minecraft:gravel")},
@@ -2335,7 +2348,7 @@ PLAINS_FEATURES = {
                            F["markel_trees"], F["snarlbrush_thickets"], F["vivim_thickets"], F["windblades"], F["lavis_farms"], F["alethi_towns"], F["kholinar"]]),
     "unclaimed_hills": steps(local=[F["boulders"]], veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"],
                                                          F["snarlbrush_scrub"]]),
-    "misted_foothills": steps(local=[F["soil_pockets"], F["mossy_boulders"], F["shin_monasteries"]],
+    "misted_foothills": steps(local=[F["soil_pockets"], F["misted_scour"], F["mossy_boulders"], F["shin_monasteries"]],
                               veg=[F["rockbuds_sparse"], F["misted_trees"], "minecraft:patch_grass_plain", F["shin_watch_posts"]]),
     "misted_mountains": steps(local=[F["mossy_boulders"], F["shin_monasteries"]], veg=[F["deep_snow"]]),
     "hexi_highlands": steps(local=[F["hexi_ripples"]], veg=[F["hexi_trees"], F["nomad_camps"]]),

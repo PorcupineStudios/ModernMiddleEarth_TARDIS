@@ -44,7 +44,7 @@ rockbuds and vinebuds. Peaks: lone mastwoods and light snow.
 
 ## Not built yet
 Islands, straits and north-coast cliffs (the map and flat terrain decide them for now); Thaylen City (second pass below) and
-Klna (lighthouses and shipwrights' villages: second pass below); frillbloom snapping shut and fingermoss pulling in when touched; santhids and skyeels at sea.
+Klna (lighthouses and shipwrights' villages: second pass below); (frillbloom and fingermoss pulling in when touched: built in a second pass below); santhids and skyeels at sea.
 
 ## Canon review (2026-12-15)
 Checked against the Fandom wiki (Thaylenah, Thaylen City, Longbrow's Straits, Flora of Roshar, Battle of Thaylen Field)

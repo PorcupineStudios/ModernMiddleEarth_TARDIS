@@ -28,7 +28,7 @@ Foothills: soil pockets and Shin trees (Shinovar side only), grass, sparse rockb
 boulders, deep snow.
 
 ## Not built yet
-The passes; (the guarded northern border: built in pass 38 below); (the Stoneward monastery: one of the shin monasteries); the storms' harsher weather on the eastern side.
+The passes; (the guarded northern border: built in pass 38 below); (the Stoneward monastery: one of the shin monasteries); (the storms' harsher weather on the eastern side: pass 61 below).
 
 ## Canon review (2026-12-15)
 Checked against the Fandom wiki (Misted Mountains, Shinovar, Fauna of Roshar, Szeth) and Coppermind snippets.
@@ -49,3 +49,9 @@ Shin archers shoot at anyone who comes near (Wind and Truth 19-20); the Shin hol
   squat stalks with a stony skin, each topped with a cup that catches the mountains' mist and holds the water. It stays
   low enough to sit out the storms. Its texture is drawn pale blue-grey and it grows in small clumps on the Misted
   foothills and mountains (last in their vegetation). Shot: kr_mistcup_a.jpg (devscripts/mistcup_shots.txt).
+- Pass 61 (claude/roshar-pass61-misted-windward): the windward (east) side.
+  - Canon: storms are harsher on the range's eastern side.
+  - Ours (feature `misted_scour`, a disk; placed where misted_mountains lies within 1280 blocks to the west): the
+    eastern foothills' moss and soil are scoured to bare stone, gravel, andesite, cobble and tuff, five patches per
+    chunk. The lee foothills by Shinovar stay green.
+  - Shots kr_misted_windward_a.jpg and kr_misted_lee_a.jpg (devscripts/misted_windward_shots.txt).
