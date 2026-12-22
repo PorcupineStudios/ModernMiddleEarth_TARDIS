@@ -95,6 +95,9 @@ public final class SprenTests {
         spren.setCompanion(player);
         helper.runAfterDelay(100, () -> {
             var before = spren.position();
+            var to = player.position().subtract(before);
+            double off = Math.toDegrees(Math.atan2(to.z, to.x)) - 90 - spren.getYRot();
+            helper.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(off)) < 20, "it faces " + off + " degrees off its player");
             player.setYRot(180);
             player.yBodyRot = 180;
             helper.runAfterDelay(40, () -> {

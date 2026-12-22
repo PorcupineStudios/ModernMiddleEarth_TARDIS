@@ -464,6 +464,8 @@ public class RadiantSpren extends PathfinderMob {
             }
             goal = beside.add(0, Math.sin(tickCount * 0.09) * 0.12, 0);
             getLookControl().setLookAt(player);
+            Vec3 to = player.position().subtract(position()); // always on the move, so its body turns only with its yaw
+            setYRot(Mth.approachDegrees(getYRot(), (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f, 12));
         } else {
             if (home == null) {
                 home = position();
