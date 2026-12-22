@@ -38,6 +38,8 @@ wait 20
 press key.use
 wait 10
 press key.use
+wait 10
+press key.use
 wait 20
 shot oath_03_fed
 /kill @e[type=!player]
@@ -47,6 +49,8 @@ wait 20
 /execute as @e[type=minecraft:villager] run data merge entity @s {NoAI:1b}
 /execute at @e[type=minecraft:villager,limit=1,sort=nearest] run tp @s ~ ~ ~2 180 20
 wait 20
+press key.use
+wait 10
 press key.use
 wait 10
 press key.use
