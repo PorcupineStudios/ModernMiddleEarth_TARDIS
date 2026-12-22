@@ -665,6 +665,10 @@
             "weight": 18
           },
           {
+            "biome": "stormlight_archive:aimia_fabrial_wastes",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:aimia_spire_fields",
             "weight": 25
           },

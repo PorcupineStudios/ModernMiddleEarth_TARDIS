@@ -328,4 +328,9 @@ wait 520
 /execute positioned 5000 100 -9500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_boulder_downs
+/tp @s -78500 220 1500
+wait 520
+/execute positioned -78500 100 1500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_aimia_fabrial_wastes
 quit

@@ -8,9 +8,9 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -78516 220 1490
+/tp @s -77766 220 1490
 wait 520
-/execute positioned -78516 100 1490 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -77766 100 1490 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_aimia
 /tp @s -77752 220 2376
@@ -18,9 +18,9 @@ wait 520
 /execute positioned -77752 100 2376 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_aimia_shell_graveyard
-/tp @s -78104 220 1740
+/tp @s -77854 220 740
 wait 520
-/execute positioned -78104 100 1740 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -77854 100 740 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_aimia_spire_fields
 /tp @s -8780 220 2240

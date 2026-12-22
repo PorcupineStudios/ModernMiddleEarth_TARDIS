@@ -197,3 +197,6 @@ A fourth Babatharnam sub-biome: clearings where no hinge tree has taken root, fi
 
 ## Boulder downs (pass 147)
 A fourth Unclaimed Hills sub-biome. Canon: the hills are rocky (TWoK 2). Ours: downs strewn with grey andesite boulders (three a chunk) against the tuff, shalebark crusting their sides, no scrub; rock moss patches.
+
+## Fabrial wastes (pass 148)
+A fourth Aimia sub-biome. Canon: Aimian fabrials kept the land mild until the Scouring broke them (Coppermind: Scouring of Aimia). Ours: a stretch thick with the broken devices, one about every six chunks with its green ring, thinner crem, no shells; cyan terracotta patches.

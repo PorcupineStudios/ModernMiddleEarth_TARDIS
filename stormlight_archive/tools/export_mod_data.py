@@ -308,6 +308,12 @@ VARIANTS = {
     # ice in the hollows and rime on every face, no shells left
     "aimia_frozen_scour": {"parent": "aimia", "weight": 18, "tint": (10, 12, 18),
                            "swap": {"crem_drifts_thick": "crem_drifts", "greatshell_remains": None}, "add": ["aimia_rime"]},
+    # pass 148: Aimia's fabrial wastes (canon: the Aimians' fabrials kept their land green and mild until the Scouring
+    # broke them, Coppermind: Scouring of Aimia; a stretch thick with the broken devices is ours): a broken fabrial every
+    # few chunks, each with its green ring, the crem thinner, no shells
+    "aimia_fabrial_wastes": {"parent": "aimia", "weight": 16, "tint": (-4, 10, 6),
+                             "swap": {"broken_fabrials": "broken_fabrials_often", "crem_drifts_thick": "crem_drifts",
+                                      "greatshell_remains": None}},
     "aimia_spire_fields": {"parent": "aimia", "weight": 25, "tint": (-8, -8, -4), "swap": {"dark_spires": "dark_spire_fields"}},
     # --- pass 4 (2026-12-21): the rest of the mainland
     # central highlands' stumpweight groves (stumpweight is canon; groves here ours): stumpweights close, no scalespray
@@ -643,6 +649,7 @@ VARIANT_PATCH = {
     "makabak_ridge_lanes": ("smooth_sandstone", 0.2),
     "babatharnam_open_glades": ("rooted_dirt", 0.2),
     "unclaimed_boulder_downs": (f"{NS}:rock_moss", 0.2),
+    "aimia_fabrial_wastes": ("cyan_terracotta", 0.15),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2750,6 +2757,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "broken_fabrials_often": retuned("broken_fabrials_often", "broken_fabrials", chance=6),
     "shalebark_downs": retuned("shalebark_downs", "shalebark_clusters", count=12),
     "unclaimed_boulders": feature("unclaimed_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:andesite")}}, on_surface(3)),
     "rockbuds_glade": retuned("rockbuds_glade", "rockbuds_field", count=9),
