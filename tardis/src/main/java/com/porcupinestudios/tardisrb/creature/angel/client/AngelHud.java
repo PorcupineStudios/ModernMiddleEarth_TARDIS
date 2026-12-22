@@ -63,6 +63,16 @@ final class AngelHud {
                 g.fillGradient(x, Math.max(0, bottom - 8), x + 2, bottom, 0x00140808, 0xE0060304);
             }
         }
+        // one eye shut: the dark ends softly at the nose, not at a ruled line
+        float left = Mth.lerp(partial, WAS[0], SHUT[0]);
+        float right = Mth.lerp(partial, WAS[1], SHUT[1]);
+        int soft = w / 7;
+        for (int i = 0; i < soft && left != right; i++) {
+            float fade = 1 - (i + 0.5F) / soft;
+            int alpha = (int) (Math.max(left, right) * fade * fade * 255);
+            int x = left > right ? w / 2 + i : w / 2 - 1 - i;
+            g.fill(x, 0, x + 1, h, alpha << 24 | 0x060304);
+        }
         g.flush();
     }
 

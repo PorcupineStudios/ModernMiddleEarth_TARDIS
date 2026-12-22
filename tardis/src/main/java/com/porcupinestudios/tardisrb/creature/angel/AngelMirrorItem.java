@@ -16,7 +16,6 @@ import net.minecraft.world.phys.Vec3;
  * is stone though you blink. The silver goes with every second it is held.
  */
 public class AngelMirrorItem extends Item {
-    private static final double RANGE = 8;
 
     public AngelMirrorItem(Properties properties) {
         super(properties);
@@ -40,7 +39,7 @@ public class AngelMirrorItem extends Item {
 
     @Override
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int left) {
-        if (!level.isClientSide && left % 20 == 0) {
+        if (!level.isClientSide && left % AngelTuning.get().gear().mirrorWear() == 0) {
             stack.hurtAndBreak(1, user, LivingEntity.getSlotForHand(user.getUsedItemHand()));
         }
     }
@@ -48,7 +47,7 @@ public class AngelMirrorItem extends Item {
     /** Whether a player holds a mirror up to an angel, and it sees itself in it. */
     static boolean holds(ServerPlayer p, WeepingAngel a) {
         if (!p.isUsingItem() || !(p.getUseItem().getItem() instanceof AngelMirrorItem)
-                || p.distanceToSqr(a) > RANGE * RANGE) {
+                || p.distanceTo(a) > AngelTuning.get().gear().mirror()) {
             return false;
         }
         Vec3 d = a.getEyePosition().subtract(p.getEyePosition());

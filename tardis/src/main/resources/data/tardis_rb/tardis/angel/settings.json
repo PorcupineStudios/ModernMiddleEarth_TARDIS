@@ -87,5 +87,10 @@
     "from": 28,
     "to": 48,
     "fed": 0.15
+  },
+  "gear": {
+    "mirror": 8,
+    "mirror_wear": 20,
+    "detector": 40
   }
 }

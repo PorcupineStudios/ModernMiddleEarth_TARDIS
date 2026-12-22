@@ -28,7 +28,9 @@ public final class AngelGaze {
         float wet = 1;
         boolean watching;
         int said = 11;
-        AngelNet.Gaze told = AngelNet.Gaze.NOTHING;
+        /** What the client was last told; null: whatever it was before this world. */
+        @javax.annotation.Nullable
+        AngelNet.Gaze told;
     }
 
     private static final Map<UUID, Look> LOOKS = new HashMap<>();
@@ -67,7 +69,7 @@ public final class AngelGaze {
         List<LivingEntity> near = !mortal ? List.of() : level.getEntitiesOfClass(LivingEntity.class,
                 p.getBoundingBox().inflate(t.eyes().range()), a -> a.getType().is(AngelContent.ANGELS));
         if (near.isEmpty() && l.wet >= 1 && image <= 0) {
-            if (l.told != AngelNet.Gaze.NOTHING) {
+            if (!AngelNet.Gaze.NOTHING.equals(l.told)) {
                 tell(p, l, AngelNet.Gaze.NOTHING);
             }
             return;
@@ -84,7 +86,7 @@ public final class AngelGaze {
         }
         int blink = (int) Math.max(0, AngelSight.view(p).blinkUntil() - now);
         AngelNet.Gaze gaze = new AngelNet.Gaze(!near.isEmpty() || l.wet < 1, l.watching, l.wet, next, blink);
-        if (blink > l.told.blink() || p.tickCount % 3 == 0 && !gaze.equals(l.told)) {
+        if (l.told == null || blink > l.told.blink() || p.tickCount % 3 == 0 && !gaze.equals(l.told)) {
             tell(p, l, gaze);
         }
     }

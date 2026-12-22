@@ -12,8 +12,8 @@ the angels themselves are looking. Losing doesn't kill you: it strands you in th
 1. **Quantum lock.** Seen by anyone, an angel is stone: it can't move, and only a pickaxe or a blast marks it. Seen
    means in a player's real field of view (the client sends it), with a clear line to some part of it, in enough light
    (or with night vision). Unseen, it is fast.
-2. **Eyes.** Looking at an angel dries your eyes; when they are dry you blink, and it moves. Tap the blink key to blink
-   when *you* choose. Hold the wink key to rest one eye: they recover, but you are blind on that side. Several players
+2. **Eyes.** Looking at an angel dries your eyes; when they are dry you blink, and it moves. B shuts both eyes when
+   *you* choose. V and N shut one: they recover, but you are blind on that side. Several players
    watching in turns can hold an angel for ever.
 3. **They cover their own eyes.** An angel seen by another angel is stone too. They hide their faces near each other
    and uncover them only to take someone, so prey that slips out from between two angels leaves both locked for good.
@@ -31,6 +31,10 @@ the angels themselves are looking. Losing doesn't kill you: it strands you in th
 9. **Statues.** Harmless angel statues look exactly the same. Players can carve them; ruined gardens hold both kinds.
    The Timey-Wimey Detector goes ding near the real ones, faster the closer they are.
 10. **Drawn to time.** Carrying charged cells or parking a TARDIS brings a hungry angel after you at night.
+11. **A mirror.** Held up to an angel it shows the angel itself, which holds it without your eyes, but the glass wears.
+    Made with the quantum dust a broken angel leaves.
+
+Status: all of it is built (`creature/angel`). What is tested and how: `tardis/docs/weeping-angels.md`.
 
 ## Later
 - Images: a picture of an angel becomes an angel.

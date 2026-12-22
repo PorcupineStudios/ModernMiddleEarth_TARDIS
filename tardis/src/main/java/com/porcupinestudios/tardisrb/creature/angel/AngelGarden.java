@@ -115,6 +115,6 @@ public class AngelGarden extends Feature<AngelGarden.Config> {
     }
 
     private static BlockPos top(WorldGenLevel level, int x, int z) {
-        return new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z), z);
+        return new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), z);
     }
 }

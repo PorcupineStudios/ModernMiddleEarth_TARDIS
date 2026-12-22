@@ -294,19 +294,33 @@ public final class AngelTests {
                     helper.assertTrue(AngelTouch.stranded(p), "not stranded");
                     helper.assertTrue(p.onGround() || !p.level().getBlockState(p.blockPosition().below()).isAir(),
                             "left hanging in the air at " + p.position());
+                    // one night in a real bed, by day: the stranded may
+                    BlockPos bed = p.blockPosition().above();
+                    p.serverLevel().setBlockAndUpdate(bed.north(), Blocks.RED_BED.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.BedBlock.PART,
+                                    net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+                    p.serverLevel().setBlockAndUpdate(bed, Blocks.RED_BED.defaultBlockState());
+                    p.teleportTo(bed.getX() + 0.5, bed.getY() + 1, bed.getZ() + 0.5);
+                    var refused = p.startSleepInBed(bed.north()).left();
+                    helper.assertTrue(refused.isEmpty(), "couldn't lie down: " + refused);
+                } else if (phase[0] == 1 && !p.isSleeping() && !TimeTransit.travelling(p)) {
+                    phase[0] = 2;
+                    helper.assertTrue(AngelTouch.victim(p).slept() == 1, "slept " + AngelTouch.victim(p).slept());
                     int nights = AngelTouch.victim(p).nights();
-                    for (int n = 0; n < nights; n++) {
+                    for (int n = 1; n < nights; n++) {
                         AngelTouch.sleptANight(p);
                     }
                     helper.assertTrue(TimeTransit.travelling(p), "the slow path led nowhere");
-                } else if (phase[0] == 1 && !TimeTransit.travelling(p)) {
-                    phase[0] = 2;
+                } else if (phase[0] == 1 && TimeTransit.travelling(p)) {
+                    phase[0] = 2; // a single night was all it took
+                } else if (phase[0] == 2 && !TimeTransit.travelling(p)) {
+                    phase[0] = 3;
                     helper.assertTrue(TimeTravel.timeOf(p).isEmpty() && p.level() == helper.getLevel(),
                             "not home: " + p.level().dimension().location());
                     helper.assertTrue(!AngelTouch.stranded(p), "still counted as stranded");
                     s.done();
                 }
-            }, () -> helper.assertTrue(phase[0] == 2, "still on the way after it all: " + phase[0]));
+            }, () -> helper.assertTrue(phase[0] == 3, "still on the way after it all: " + phase[0]));
         });
     }
 
@@ -357,6 +371,20 @@ public final class AngelTests {
                     && !statue.isStatue(), "a fed angel woke nothing");
             helper.assertTrue(a.fed() < 0.9, "for nothing");
             statue.discard();
+            // a TARDIS beside it
+            var server = helper.getLevel().getServer();
+            var tardises = com.porcupinestudios.tardisrb.core.TardisManager.get(server);
+            var box = tardises.create(server, "Angel test", java.util.Optional.empty());
+            box.setLocation(java.util.Optional.of(net.minecraft.core.GlobalPos.of(helper.getLevel().dimension(),
+                    a.blockPosition().east(3))));
+            var kinetic = TardisRB.id("kinetic");
+            box.setEnergy(kinetic, 100);
+            long had = box.energy(kinetic);
+            float hungry = a.fed();
+            boolean drank = AngelTricks.drinkTardis(a, helper.getLevel(), AngelTuning.get().hunger());
+            long left = box.energy(kinetic);
+            tardises.remove(box.id());
+            helper.assertTrue(drank && left < had && a.fed() > hungry, "it left the TARDIS alone: " + had + " to " + left);
             // awake and unseen near someone carrying a cell, it drinks from it
             ItemStack cell = new ItemStack(Items.AMETHYST_SHARD);
             cell.set(ApiComponents.TIME_CHARGE.get(), new TimeCharge(1, 1000, 1000));
@@ -371,6 +399,38 @@ public final class AngelTests {
                 helper.assertTrue(TimeCharge.total(p.getInventory(), 1) < 1000, "the cell is still full");
                 s.done();
             });
+        });
+    }
+
+    /** The ruined garden stands with angels among its statues; the detector dings for the angels only. */
+    @GameTest(template = AREA, batch = "angel_garden", timeoutTicks = 200)
+    public static void theGardenHoldsBothKinds(GameTestHelper helper) {
+        scene(helper, s -> {
+            var level = helper.getLevel();
+            var garden = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries
+                    .CONFIGURED_FEATURE).get(TardisRB.id("angel_garden"));
+            helper.assertTrue(garden != null, "no garden feature");
+            ServerPlayer p = s.player(6, 6, 0, 0);
+            int[] kinds = new int[2];
+            for (int seed = 0; seed < 12; seed++) {
+                for (int x = -4; x < 17; x++) {
+                    for (int z = -4; z < 17; z++) {
+                        for (int y = 2; y < 9; y++) {
+                            helper.setBlock(x, y, z, Blocks.AIR);
+                        }
+                    }
+                }
+                helper.assertTrue(garden.place(level, level.getChunkSource().getGenerator(),
+                        net.minecraft.util.RandomSource.create(seed), helper.absolutePos(new BlockPos(6, 2, 6))),
+                        "it found no room: seed " + seed);
+                List<WeepingAngel> all = level.getEntitiesOfClass(WeepingAngel.class, p.getBoundingBox().inflate(14));
+                all.forEach(a -> kinds[a.isStatue() ? 0 : 1]++);
+                boolean real = all.stream().anyMatch(a -> !a.isStatue());
+                helper.assertTrue(DetectorItem.nearest(level, p, 40) < 40 == real, "the detector is wrong");
+                all.forEach(WeepingAngel::discard);
+            }
+            helper.assertTrue(kinds[0] > 0 && kinds[1] > 0, "statues " + kinds[0] + ", angels " + kinds[1]);
+            s.done();
         });
     }
 

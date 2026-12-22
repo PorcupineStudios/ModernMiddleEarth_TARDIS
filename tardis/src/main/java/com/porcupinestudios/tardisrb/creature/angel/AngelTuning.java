@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * the angels between get the share their hunger leaves them.
  */
 public record AngelTuning(Sight sight, Eyes eyes, Image image, Body body, Touch touch, Hunger hunger, Tricks tricks,
-        Hunts hunts) {
+        Hunts hunts, Gear gear) {
 
     /** A value from starved to fed. */
     public record Range(double starved, double fed) {
@@ -242,8 +242,25 @@ public record AngelTuning(Sight sight, Eyes eyes, Image image, Body body, Touch 
                 .apply(i, Hunts::new));
     }
 
+    /**
+     * What people make against them.
+     *
+     * @param mirror blocks from which a mirror holds an angel
+     * @param mirrorWear ticks held up for each point of the mirror's durability
+     * @param detector blocks from which the detector dings
+     */
+    public record Gear(double mirror, int mirrorWear, double detector) {
+        static final Gear DEFAULT = new Gear(8, 20, 40);
+        static final Codec<Gear> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.DOUBLE.optionalFieldOf("mirror", DEFAULT.mirror).forGetter(Gear::mirror),
+                Codec.intRange(1, 72_000).optionalFieldOf("mirror_wear", DEFAULT.mirrorWear)
+                        .forGetter(Gear::mirrorWear),
+                Codec.doubleRange(1, 128).optionalFieldOf("detector", DEFAULT.detector).forGetter(Gear::detector))
+                .apply(i, Gear::new));
+    }
+
     static final AngelTuning DEFAULT = new AngelTuning(Sight.DEFAULT, Eyes.DEFAULT, Image.DEFAULT, Body.DEFAULT,
-            Touch.DEFAULT, Hunger.DEFAULT, Tricks.DEFAULT, Hunts.DEFAULT);
+            Touch.DEFAULT, Hunger.DEFAULT, Tricks.DEFAULT, Hunts.DEFAULT, Gear.DEFAULT);
     public static final Codec<AngelTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sight.CODEC.optionalFieldOf("sight", Sight.DEFAULT).forGetter(AngelTuning::sight),
             Eyes.CODEC.optionalFieldOf("eyes", Eyes.DEFAULT).forGetter(AngelTuning::eyes),
@@ -252,7 +269,8 @@ public record AngelTuning(Sight sight, Eyes eyes, Image image, Body body, Touch 
             Touch.CODEC.optionalFieldOf("touch", Touch.DEFAULT).forGetter(AngelTuning::touch),
             Hunger.CODEC.optionalFieldOf("hunger", Hunger.DEFAULT).forGetter(AngelTuning::hunger),
             Tricks.CODEC.optionalFieldOf("tricks", Tricks.DEFAULT).forGetter(AngelTuning::tricks),
-            Hunts.CODEC.optionalFieldOf("hunts", Hunts.DEFAULT).forGetter(AngelTuning::hunts))
+            Hunts.CODEC.optionalFieldOf("hunts", Hunts.DEFAULT).forGetter(AngelTuning::hunts),
+            Gear.CODEC.optionalFieldOf("gear", Gear.DEFAULT).forGetter(AngelTuning::gear))
             .apply(i, AngelTuning::new));
 
     private static final CodecJsonLoader<AngelTuning> LOADER = new CodecJsonLoader<>("tardis/angel", CODEC);

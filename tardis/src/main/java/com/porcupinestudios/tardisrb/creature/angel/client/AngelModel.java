@@ -26,12 +26,12 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 /**
- * The angel's body from {@code geo/weeping_angel.json} (written by {@code tools/weeping_angel.py}): bones, boxes and the
+ * The angel's body from {@code creature_models/weeping_angel.json} (written by {@code tools/weeping_angel.py}): bones, boxes and the
  * turns of each pose. An angel never moves while it is looked at, so there is nothing to animate: it is in one pose, or
  * another. Read from the jar when layer definitions are registered, before resource packs load.
  */
 final class AngelModel extends HierarchicalModel<WeepingAngel> {
-    private static final String FILE = "/assets/tardis_rb/geo/weeping_angel.json";
+    private static final String FILE = "/assets/tardis_rb/creature_models/weeping_angel.json";
 
     private record Turn(ModelPart part, float x, float y, float z) {}
 

@@ -19,8 +19,6 @@ import net.minecraft.world.level.Level;
  * meddles with time is ({@code #tardis_rb:timey_wimey}); a statue is not stuff. It says how near, never where.
  */
 public class DetectorItem extends Item {
-    private static final double RANGE = 40;
-
     public DetectorItem(Properties properties) {
         super(properties);
     }
@@ -31,21 +29,22 @@ public class DetectorItem extends Item {
                 || !selected && p.getOffhandItem() != stack || p.tickCount % 4 != 0) {
             return;
         }
-        double near = nearest(l, p);
-        if (near > RANGE) {
+        double range = AngelTuning.get().gear().detector();
+        double near = nearest(l, p, range);
+        if (near > range) {
             return;
         }
         // from a ding every four seconds at the edge to five a second beside it
-        int every = 4 * Math.max(1, (int) Math.round(near / RANGE * 20));
+        int every = 4 * Math.max(1, (int) Math.round(near / range * 20));
         if (p.tickCount % every == 0) {
             l.playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.6F,
-                    (float) (1.8 - near / RANGE));
+                    (float) (1.8 - near / range));
         }
     }
 
     /** Blocks to the nearest stuff, or far more than its range. */
-    static double nearest(ServerLevel level, ServerPlayer p) {
-        return level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(RANGE), e -> e.getType()
+    static double nearest(ServerLevel level, ServerPlayer p, double range) {
+        return level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range), e -> e.getType()
                         .is(AngelContent.TIMEY_WIMEY) && !(e instanceof WeepingAngel a && a.isStatue()))
                 .stream().mapToDouble(p::distanceTo).min().orElse(Double.MAX_VALUE);
     }

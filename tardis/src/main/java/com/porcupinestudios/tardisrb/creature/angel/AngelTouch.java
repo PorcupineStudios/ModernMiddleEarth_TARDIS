@@ -148,8 +148,11 @@ public final class AngelTouch {
         if (past == here) {
             return 0; // past worlds are off
         }
-        long span = TimeTravel.timeOf(p).orElse(TimeTravel.now(p.server)) - moment;
-        int days = Math.max(1, (int) Math.round(t.days().at(fed)));
+        long from = TimeTravel.timeOf(p).orElse(TimeTravel.now(p.server));
+        long span = from - moment;
+        // a young world has fewer to throw them back than the angel could
+        int days = Math.max(1, (int) Math.round((WorldClock.dayTimeAt(p.server, from)
+                - WorldClock.dayTimeAt(p.server, moment)) / 24_000.0));
         p.stopRiding();
         boolean off = TimeTransit.begin(p, past, Optional.of(moment), who -> {
             TimeTravel.send(who, moment, Optional.empty());

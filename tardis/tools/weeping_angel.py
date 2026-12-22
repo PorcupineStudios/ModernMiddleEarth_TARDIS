@@ -530,7 +530,7 @@ def main():
     os.makedirs(os.path.join(ASSETS, 'textures/item'), exist_ok=True)
     os.makedirs(os.path.join(ASSETS, 'models/item'), exist_ok=True)
     os.makedirs(os.path.join(ASSETS, 'geo'), exist_ok=True)
-    with open(os.path.join(ASSETS, 'geo/weeping_angel.json'), 'w') as f:
+    with open(os.path.join(ASSETS, 'creature_models/weeping_angel.json'), 'w') as f:
         json.dump(model(), f, separators=(',', ':'))
         f.write('\n')
     skins = {}
