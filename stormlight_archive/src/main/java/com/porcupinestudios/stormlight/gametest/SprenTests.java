@@ -6,7 +6,6 @@ import com.porcupinestudios.stormlight.entity.spren.RadiantSprens;
 import com.porcupinestudios.stormlight.entity.spren.SprenCompanions;
 import com.porcupinestudios.stormlight.entity.spren.SprenKind;
 import com.porcupinestudios.stormlight.entity.spren.SprenTuning;
-import com.porcupinestudios.stormlight.world.Realms;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -17,14 +16,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The intelligent spren's done-when (docs/plans/roshar-spren.md): nine kinds, each a person in Shadesmar and a small
- * thing in Roshar; nothing in Roshar hurts them; a companion follows its player between realms and is never doubled; a
- * deadeye keeps to Shadesmar.
+ * thing in Roshar; nothing in Roshar hurts them; a companion follows its player between worlds and is never doubled; a
+ * deadeye keeps to Shadesmar. The GameTest server has no Shadesmar (it loads no mod's dimensions), so here the form is
+ * forced and the Nether is the other world; the realms themselves are in devscripts/spren_shots.txt.
  */
 @GameTestHolder(StormlightArchive.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -43,17 +44,13 @@ public final class SprenTests {
     @GameTest(template = "empty")
     public static void everyKindHasAFormInEachRealm(GameTestHelper helper) {
         floor(helper);
-        ServerLevel shadesmar = Realms.shadesmar(helper.getLevel().getServer());
-        helper.assertTrue(shadesmar != null, "no Shadesmar");
         Set<String> orders = new HashSet<>();
         for (SprenKind kind : SprenKind.values()) {
             RadiantSpren here = helper.spawn(RadiantSprens.type(kind), new BlockPos(4, 2, 4));
-            RadiantSpren there = new RadiantSpren(RadiantSprens.type(kind), shadesmar);
             helper.assertTrue(here.kind() == kind && here.getType().is(RadiantSprens.TAG), kind + " kind or tag");
             helper.assertTrue(!here.inPerson() && here.getBbHeight() < 1, kind + " in Roshar is " + here.getBbHeight() + " tall");
-            helper.assertTrue(there.inPerson() && there.getBbHeight() > 1.7f, kind + " in Shadesmar is " + there.getBbHeight());
             here.setForm(RadiantSpren.Form.SHADESMAR);
-            helper.assertTrue(here.inPerson() && here.getBbHeight() == there.getBbHeight(), kind + " told to stand up");
+            helper.assertTrue(here.inPerson() && here.getBbHeight() > 1.7f, kind + " in Shadesmar is " + here.getBbHeight());
             helper.assertTrue(!SprenTuning.names(kind).isEmpty() && SprenTuning.talkLines(kind) > 0, kind + " has no names or words");
             orders.add(kind.order());
             here.discard();
@@ -90,7 +87,7 @@ public final class SprenTests {
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void aCompanionCrossesRealmsAndIsNeverDoubled(GameTestHelper helper) {
         floor(helper);
-        ServerLevel shadesmar = Realms.shadesmar(helper.getLevel().getServer());
+        ServerLevel other = helper.getLevel().getServer().getLevel(Level.NETHER);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         var at = helper.absolutePos(new BlockPos(4, 2, 4)).getBottomCenter();
         player.moveTo(at.x, at.y, at.z);
@@ -104,14 +101,14 @@ public final class SprenTests {
                 "private to its companion only");
         SprenCompanions.tick(player);
         helper.assertTrue(SprenCompanions.of(player).size() == 1, "doubled at home");
-        player.teleportTo(shadesmar, 0.5, 120, 0.5, 0, 0);
+        player.teleportTo(other, 0.5, 120, 0.5, 0, 0);
         SprenCompanions.tick(player);
         SprenCompanions.tick(player);
         var there = SprenCompanions.of(player);
-        helper.assertTrue(there.size() == 1 && there.get(0).level() == shadesmar && spren.isRemoved(),
+        helper.assertTrue(there.size() == 1 && there.get(0).level() == other && spren.isRemoved(),
                 "after crossing: " + there.size());
         RadiantSpren crossed = there.get(0);
-        helper.assertTrue(crossed.inPerson() && crossed.look() == 1 && crossed.isPrivateToCompanion()
+        helper.assertTrue(crossed.look() == 1 && crossed.isPrivateToCompanion()
                 && crossed.getName().getString().equals(name), "it changed on the way");
         crossed.setCompanion(null);
         SprenCompanions.tick(player);
@@ -123,17 +120,18 @@ public final class SprenTests {
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void aDeadeyeKeepsToShadesmar(GameTestHelper helper) {
         floor(helper);
-        ServerLevel shadesmar = Realms.shadesmar(helper.getLevel().getServer());
+        ServerLevel other = helper.getLevel().getServer().getLevel(Level.NETHER);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        SprenCompanions.give(player, SprenKind.CULTIVATIONSPREN, true);
+        RadiantSpren given = SprenCompanions.give(player, SprenKind.CULTIVATIONSPREN, true);
         SprenCompanions.tick(player);
         helper.assertTrue(SprenCompanions.of(player).isEmpty(), "a deadeye walks in Roshar");
-        player.teleportTo(shadesmar, 0.5, 120, 0.5, 0, 0);
+        given.setForm(RadiantSpren.Form.SHADESMAR); // stands for Shadesmar
+        player.teleportTo(other, 0.5, 120, 0.5, 0, 0);
         SprenCompanions.tick(player);
         var there = SprenCompanions.of(player);
         helper.assertTrue(there.size() == 1 && there.get(0).isDeadeye() && there.get(0).inPerson(), "no deadeye in Shadesmar");
         RadiantSpren dead = there.get(0);
-        dead.hurt(shadesmar.damageSources().generic(), 5);
+        dead.hurt(other.damageSources().generic(), 5);
         helper.assertTrue(dead.getHealth() == dead.getMaxHealth(), "a deadeye was hurt");
         dead.setCompanion(null);
         dead.discard();

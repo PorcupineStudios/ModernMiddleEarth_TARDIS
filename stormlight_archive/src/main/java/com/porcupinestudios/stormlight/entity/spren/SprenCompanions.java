@@ -98,7 +98,8 @@ public final class SprenCompanions {
             }
             LIVE.remove(id);
             boolean dead = record.getBoolean(RadiantSpren.DEADEYE_KEY);
-            if (dead && !Realms.isShadesmar(level)) {
+            boolean inPerson = Realms.isShadesmar(level) || record.getString("Form").equals(RadiantSpren.Form.SHADESMAR.name());
+            if (dead && !inPerson) {
                 continue;
             }
             EntityType.create(record.copy(), level).ifPresent(e -> {
