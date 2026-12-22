@@ -91,3 +91,10 @@ holes, the ribbonfrond, the pebbles and the fish. Villages and grottos can still
 (-39408, 5472), added to devscripts/biome_portraits_7.txt:
 /mnt/project-files/stormlight/regions/kr_biome_purelake_open_waters_s.jpg. Every land and lake parent now has at least
 two sub-biomes.
+
+## Sub-biome: Purelake wading flats (pass 115, 2026-12-22)
+- Canon: the Purelake is a vast warm sheet of water, rarely deeper than a man's waist (TWoK Interlude 2). Shore flats
+  where it seeps out in pools are our guess.
+- `purelake_wading_flats` (weight 20 in the shores): a pool in nearly every chunk (`purelake_shore_pools`, the Iri
+  pond feature), stagm beds instead of lone stagm, no gnarlroots, pale clay over 35% of the ground.
+  Portrait: regions/kr_biome_purelake_wading_flats_s.jpg.

@@ -280,6 +280,11 @@ VARIANTS = {
                                     "swap": {"storm_pillars": "storm_pillars_thick", "stonebiters": None}},
     # Purelake shores' stagm beds (stagm is canon, a brownish tuber that grows in puddles (TWOK 54); the Purelake placement
     # and the beds are ours; the lake is shallow, so it fits)
+    # pass 115: Purelake wading flats (canon: the Purelake is a vast, warm sheet of water rarely deeper than a man's waist,
+    # TWoK Interlude 2; shore flats where it seeps out in pools are ours): pale clay flats pocked with warm pools, stagm in
+    # the wet, no gnarlroots
+    "purelake_wading_flats": {"parent": "purelake_shores", "weight": 20, "tint": (6, 10, 12),
+                              "swap": {"gnarlroot_shore": None, "stagm_shore": "stagm_beds"}, "add": ["purelake_shore_pools"]},
     "purelake_stagm_beds": {"parent": "purelake_shores", "weight": 25, "tint": (-6, 8, -6),
                             "swap": {"stagm_shore": "stagm_beds", "gnarlroot_shore": None}},
     # --- pass 5 (2026-12-21): biomes that had no variants yet, and second ones for Jah Keved
@@ -484,6 +489,7 @@ VARIANT_PATCH = {
     "makabak_rockbud_farmland": ("coarse_dirt", 0.3),
     "rira_ore_hills": ("tuff", 0.25),
     "emul_war_marches": ("coarse_dirt", 0.25),
+    "purelake_wading_flats": ("clay", 0.35),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2575,6 +2581,7 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "purelake_shore_pools": retuned("purelake_shore_pools", "iri_ponds", chance=1),
     "tukari_war_camps": feature("tukari_war_camps", {"type": f"{NS}:occupation_camp", "config": {
         "canvas": state("minecraft:white_wool"), "pavilion": state("minecraft:orange_wool"),
         "stake": state("minecraft:dark_oak_fence", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),

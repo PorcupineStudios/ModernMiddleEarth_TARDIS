@@ -515,6 +515,10 @@
             "weight": 22
           },
           {
+            "biome": "stormlight_archive:purelake_wading_flats",
+            "weight": 20
+          },
+          {
             "biome": "stormlight_archive:purelake_stagm_beds",
             "weight": 25
           }
