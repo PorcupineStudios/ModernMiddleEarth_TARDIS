@@ -32,7 +32,7 @@ lean in the feature's JSON; it always leans west, downwind of the highstorms.
 Granite boulders, greatshell skeletons; rockbuds, shalebark, prickletac, stormbent stands and lone stormbents.
 
 ## Not built yet
-Ruins of the old kingdom; New Natanan; (crumbling east coast: built in pass 41 below); live greatshells; (jungle undergrowth: built in a second pass below).
+Ruins of the old kingdom; (New Natanan: built in pass 58 below); (crumbling east coast: built in pass 41 below); live greatshells; (jungle undergrowth: built in a second pass below).
 
 ## Canon review (2026-12-15)
 Checked against the Fandom wiki (Natanatan, New Natanan, Feverstone Keep, Dalinar's Visions, Highstorm, Shattered
@@ -53,3 +53,14 @@ guess. Feverstone Keep is in Iri, so nothing was taken from it.
   - GameTest natanatanCoastCrumblesToStacks (it clears its plot after, because the stacks reach a neighbour's).
   - Shots kr_crumbling_coast_a.jpg and kr_crumbling_coast_side_a.jpg (devscripts/crumbling_coast_shots.txt, at about
     22800, 10000).
+
+- Pass 58 (claude/roshar-pass58-new-natanan): New Natanan (feature `new_natanan`, Rossen Dar's city plan).
+  - Canon (Fandom: New Natanan, WoR 87) says only that it is a city on Roshar's eastern edge, by the Ocean of Origins,
+    likely named for the Silver Kingdom.
+  - Ours: the city stands at its map label, (18899, 7846), radius 90. On our globe that spot is inland, about 4000
+    blocks from the sea, so it has no piers; the map and the globe disagree, as at Kharbranth.
+  - It is built in the Granite Kingdom's stone: polished-granite houses (towered style, stagger 5), granite parapets,
+    diorite villas, gravel streets, rockbud gardens, and blue and white canopies.
+  - Also fixed: greatshell remains could write past a chunk's neighbours ("setBlock in a far chunk"); blocks now stay
+    within 22 of the chunk's middle.
+  - Shots kr_new_natanan_a.jpg and kr_new_natanan_street_a.jpg (devscripts/new_natanan_shots.txt).

@@ -539,6 +539,7 @@ ROSSEN_DAR = (int((1866 - 2519.2) * 64), int((1843 - 1447) * 64))
 # Marat's other tribal cities on the Southern Depths (canon: loosely joined, tribally run cities, Oathbringer 106; Rossen
 # Dar lies west of Jabom). Neither has a map label: ours stand east along the same coast, each tribe in its own colours.
 JABOM = (-36000, 25560)
+NEW_NATANAN = (round((2814.5 - 2519.2) * 64), round((1569.6 - 1447) * 64))   # at its map label (inland on our globe)
 DAVAR = (-20304, 8000)      # House Davar's estate: the corner of the chunk it stands in, in Jah Keved (ours)
 JA_DRAN = (-33000, 25440)
 KHARBRANTH = (round((2224.3 - 2519.2) * 64), round((1796.8 - 1447.0) * 64))   # its map label; the city faces the nearest shore
@@ -1769,6 +1770,17 @@ F.update({
         "wares": [state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"}),
                   state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:red_carpet"), state("minecraft:magenta_carpet"), state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"})], "style": "towered", "stagger": 6}},
         [{"type": f"{NS}:near_point", "x": JABOM[0], "z": JABOM[1], "radius": 118}]),
+    # New Natanan (canon: a city on Roshar's eastern edge, likely named for the fallen Natanatan, WoR 87; nothing more
+    # is told): Rossen Dar's plan in the Granite Kingdom's stone, towered, with blue canopies for the pale-blue Natan (ours)
+    "new_natanan": feature("new_natanan", {"type": f"{NS}:rossen_dar", "config": {
+        "x": NEW_NATANAN[0], "z": NEW_NATANAN[1], "radius": 90,
+        "dried": state("minecraft:polished_granite"), "hard": state("minecraft:granite"), "fresh": state("minecraft:polished_diorite"),
+        "street": state("minecraft:gravel"), "garden": state(f"{NS}:rockbud"),
+        "canopies": [state(f"minecraft:{c}_wool") for c in ("light_blue", "cyan", "blue", "white")],
+        "wares": [state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"}),
+                  state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:light_blue_carpet"),
+                  state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"})], "style": "towered", "stagger": 5}},
+        [{"type": f"{NS}:near_point", "x": NEW_NATANAN[0], "z": NEW_NATANAN[1], "radius": 125}]),
     "ja_dran": feature("ja_dran", {"type": f"{NS}:rossen_dar", "config": {
         "x": JA_DRAN[0], "z": JA_DRAN[1], "radius": 65,
         "dried": state(f"{NS}:dried_crem"), "hard": state(f"{NS}:hardened_crem"), "fresh": state(f"{NS}:crem"),
@@ -2315,7 +2327,7 @@ PLAINS_FEATURES = {
     "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"], F["crumbling_cliffs_barrens"]], veg=[F["stonebiters"], F["storm_ports"]]),
     "natanatan": steps(local=[F["natan_boulders"], F["crumbling_coast"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"],
-                            F["stormbent_undergrowth"], F["stormbent_creepers"], F["natan_ruins"]]),
+                            F["stormbent_undergrowth"], F["stormbent_creepers"], F["natan_ruins"], F["new_natanan"]]),
     "azir_scrubland": steps(local=[F["azish_boulders"]], veg=[F["azish_scrub"], F["truthberries"], F["lee_vines"], F["yeddaw"], F["sesemalex_dar"], F["azimir"]]),
     "makabak_plains": steps(local=[F["tashikk_outcrops"]], veg=[F["brushgrass_swathes"], F["azish_scrub"], F["dropdeads"], F["lee_vines"], F["brittles"]]),
     "emul_rocklands": steps(local=[F["drain_cracks"], F["redrock_boulders"]], veg=[F["azish_scrub"], F["lee_vines"], F["sesemalex_dar"]]),

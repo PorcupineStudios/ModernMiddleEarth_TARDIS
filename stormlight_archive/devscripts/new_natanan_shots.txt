@@ -1,0 +1,18 @@
+# Pass 58: New Natanan at its map label. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 18899 220 7846
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s 18899 220 7846
+wait 700
+/execute positioned 18979 100 7956 positioned over world_surface run tp @s ~ ~40 ~ 145 28
+wait 100
+shot kr_new_natanan
+/execute positioned 18905 100 7800 positioned over world_surface run tp @s ~ ~8 ~ 160 15
+wait 100
+shot kr_new_natanan_street
+quit

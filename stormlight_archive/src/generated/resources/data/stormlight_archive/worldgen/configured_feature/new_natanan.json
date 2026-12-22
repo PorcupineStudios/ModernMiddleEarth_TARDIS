@@ -1,0 +1,66 @@
+{
+  "type": "stormlight_archive:rossen_dar",
+  "config": {
+    "x": 18899,
+    "z": 7846,
+    "radius": 90,
+    "dried": {
+      "Name": "minecraft:polished_granite"
+    },
+    "hard": {
+      "Name": "minecraft:granite"
+    },
+    "fresh": {
+      "Name": "minecraft:polished_diorite"
+    },
+    "street": {
+      "Name": "minecraft:gravel"
+    },
+    "garden": {
+      "Name": "stormlight_archive:rockbud"
+    },
+    "canopies": [
+      {
+        "Name": "minecraft:light_blue_wool"
+      },
+      {
+        "Name": "minecraft:cyan_wool"
+      },
+      {
+        "Name": "minecraft:blue_wool"
+      },
+      {
+        "Name": "minecraft:white_wool"
+      }
+    ],
+    "wares": [
+      {
+        "Name": "minecraft:decorated_pot",
+        "Properties": {
+          "facing": "north",
+          "cracked": "false",
+          "waterlogged": "false"
+        }
+      },
+      {
+        "Name": "minecraft:barrel",
+        "Properties": {
+          "facing": "up",
+          "open": "false"
+        }
+      },
+      {
+        "Name": "minecraft:light_blue_carpet"
+      },
+      {
+        "Name": "minecraft:lantern",
+        "Properties": {
+          "hanging": "false",
+          "waterlogged": "false"
+        }
+      }
+    ],
+    "style": "towered",
+    "stagger": 5
+  }
+}

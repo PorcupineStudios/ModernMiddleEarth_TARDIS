@@ -1,0 +1,11 @@
+{
+  "feature": "stormlight_archive:new_natanan",
+  "placement": [
+    {
+      "type": "stormlight_archive:near_point",
+      "x": 18899,
+      "z": 7846,
+      "radius": 125
+    }
+  ]
+}

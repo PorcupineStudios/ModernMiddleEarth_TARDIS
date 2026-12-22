@@ -50,7 +50,9 @@ public class GreatshellRemainsFeature extends Feature<GreatshellRemainsFeature.C
             if (!level.getBlockState(spine.below()).isSolid()) {
                 break;                              // stop at an edge rather than hang the spine in the air
             }
-            level.setBlock(spine, c.block(), 2);
+            if (inReach(ctx, spine)) {
+                level.setBlock(spine, c.block(), 2);
+            }
             placed++;
             if (i % 2 != 1 || i == length - 1) {
                 continue;
@@ -63,11 +65,19 @@ public class GreatshellRemainsFeature extends Feature<GreatshellRemainsFeature.C
                 for (int k = 0; k < n; k++) {
                     BlockPos p = spine.relative(side, s * RIB[k][0]).above(RIB[k][1]);
                     if (level.isEmptyBlock(p) || level.getBlockState(p).canBeReplaced()) {
-                        level.setBlock(p, c.block(), 2);
+                        if (inReach(ctx, p)) {
+                            level.setBlock(p, c.block(), 2);
+                        }
                     }
                 }
             }
         }
         return placed >= 3;
+    }
+
+    /** Worldgen may only write within a chunk's neighbours: keep every block within 22 of the chunk's middle. */
+    private static boolean inReach(FeaturePlaceContext<Config> ctx, BlockPos p) {
+        int cx = (ctx.origin().getX() >> 4) * 16 + 8, cz = (ctx.origin().getZ() >> 4) * 16 + 8;
+        return Math.abs(p.getX() - cx) <= 22 && Math.abs(p.getZ() - cz) <= 22;
     }
 }
