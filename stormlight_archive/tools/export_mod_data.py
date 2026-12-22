@@ -103,6 +103,12 @@ VARIANTS = {
     "alethkar_stormward_wilds": {"parent": "alethkar", "weight": 12, "ground": ("stone", 0.7, 0.1, None), "tint": (-4, -6, 2),
                                  "swap": {"lavis_farms": None, "alethi_towns": None, "vivim_thickets": None, "markel_trees": None,
                                           "shalebark_sparse": "shalebark_downs", "rockbuds_sparse": "rockbuds_glade"}},
+    # pass 186: Jah Keved's estate country (canon: Veden lighteyes hold estates on the wealth of their lands and quarries,
+    # House Davar's among them, TWoK 7; a stretch where the estates crowd together is ours): marble-walled estates every
+    # few chunks among dense lavis fields, jella and snarlbrush cleared
+    "jah_keved_estate_country": {"parent": "jah_keved", "weight": 14, "tint": (10, 6, 2),
+                                 "swap": {"veden_estates": "veden_estates_often", "lavis_farms": "lavis_farms_dense",
+                                          "jella_trees": None, "snarlbrush_thickets": None}},
     # pass 185: the Unclaimed Hills' windswept tops (canon: the Unclaimed Hills are rocky and wind-scoured, TWoK 2, and lie
     # open to the storms with no kingdom's walls; bare tops with only the hardiest plants are ours): no scrub, prickletac or
     # shalebark, knuckleworts and stonebiters gripping bare tuff
@@ -737,6 +743,7 @@ VARIANT_PATCH = {
     "misted_border_watch": ("coarse_dirt", 0.2),
     "alethkar_stormward_wilds": ("cobblestone", 0.2),
     "unclaimed_hills_windswept_tops": ("smooth_basalt", 0.15),
+    "jah_keved_estate_country": ("polished_andesite", 0.1),
     "urithiru_rimeknot_fells": ("tuff", 0.25),
     "uncharted_vine_isles": (f"{NS}:rock_moss", 0.3),
 }
@@ -2915,6 +2922,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "veden_estates_often": retuned("veden_estates_often", "veden_estates", chance=24),
     "shin_watch_posts_border": placed("shin_watch_posts_border", "shin_watch_posts", rare_surface(16)[:-1] + [{"type": "minecraft:biome"}, SHIN_SIDE]),
     "lake_boulders_thick": retuned("lake_boulders_thick", "lake_boulders", type="minecraft:count", count=2),
     "nomad_camps_hexi": retuned("nomad_camps_hexi", "nomad_camps", chance=12),

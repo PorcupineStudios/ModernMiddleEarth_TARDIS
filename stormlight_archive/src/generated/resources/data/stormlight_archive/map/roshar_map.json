@@ -247,6 +247,32 @@
             "weight": 12
           }
         ],
+        "stormlight_archive:jah_keved": [
+          {
+            "biome": "stormlight_archive:jah_keved",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:jah_keved_estate_country",
+            "weight": 14
+          },
+          {
+            "biome": "stormlight_archive:jah_keved_jella_woods",
+            "weight": 30
+          },
+          {
+            "biome": "stormlight_archive:jah_keved_vine_highlands",
+            "weight": 20
+          },
+          {
+            "biome": "stormlight_archive:jah_keved_quarry_hills",
+            "weight": 16
+          },
+          {
+            "biome": "stormlight_archive:jah_keved_emberbloom_meadows",
+            "weight": 20
+          }
+        ],
         "stormlight_archive:unclaimed_hills": [
           {
             "biome": "stormlight_archive:unclaimed_hills",
@@ -424,28 +450,6 @@
           },
           {
             "biome": "stormlight_archive:thaylen_moss_downs",
-            "weight": 20
-          }
-        ],
-        "stormlight_archive:jah_keved": [
-          {
-            "biome": "stormlight_archive:jah_keved",
-            "weight": 50
-          },
-          {
-            "biome": "stormlight_archive:jah_keved_jella_woods",
-            "weight": 30
-          },
-          {
-            "biome": "stormlight_archive:jah_keved_vine_highlands",
-            "weight": 20
-          },
-          {
-            "biome": "stormlight_archive:jah_keved_quarry_hills",
-            "weight": 16
-          },
-          {
-            "biome": "stormlight_archive:jah_keved_emberbloom_meadows",
             "weight": 20
           }
         ],

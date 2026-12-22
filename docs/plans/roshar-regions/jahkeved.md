@@ -111,3 +111,6 @@ A storm-proof plant for the jella woods: one olive frond arched over the wood fl
 
 ## Dustplume (pass 170, ours)
 A storm-proof plant for the quarry hills: three thin stems from one low tuft, each tipped with a soft ochre plume; before a storm the plumes fold down and seal under a chalky crust, so a patch looks like spilled quarry dust. Patches of 40 tries, three a chunk. Block stormlight_archive:dustplume (RockPlantBlock), drawn texture, GameTest dustplumesFeatherTheQuarryHills. Shots: /mnt/project-files/stormlight/regions/kr_dustplume_close_b.jpg, kr_dustplume_field_b.jpg (the devscript checks the spot is quarry hills before the shot)
+
+## Estate country (pass 186, fifth Jah Keved sub-biome)
+Canon: Veden lighteyes hold estates on the wealth of their lands and quarries, House Davar's among them (TWoK 7). Ours: a stretch where the estates crowd together. Marble-walled estates about every 24 chunks (veden_estates_often, against 120 in the parent), dense lavis fields, jella and snarlbrush cleared, polished andesite patches. Weight 14. Portrait: /mnt/project-files/stormlight/biomes/jah_keved_estate_country.jpg (spot checked in-game); Jah Keved sibling portraits re-centred.
