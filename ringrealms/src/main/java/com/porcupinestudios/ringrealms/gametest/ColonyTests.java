@@ -435,12 +435,16 @@ public final class ColonyTests {
             for (int i = 0; i < 100; i++) {
                 ColonySim.step(level, c, t += period);
             }
-            int steps = 400;
-            long start = System.nanoTime();
-            for (int i = 0; i < steps; i++) {
-                ColonySim.step(level, c, t += period);
+            // whole days, so each holds the same work; a busy machine only ever adds time, so the quickest day is the cost
+            int steps = (int) Math.ceilDiv(24000L, period);
+            double ms = Double.MAX_VALUE;
+            for (int day = 0; day < 10; day++) {
+                long start = System.nanoTime();
+                for (int i = 0; i < steps; i++) {
+                    ColonySim.step(level, c, t += period);
+                }
+                ms = Math.min(ms, (System.nanoTime() - start) / 1e6 / steps);
             }
-            double ms = (System.nanoTime() - start) / 1e6 / steps;
             LOGGER.info("Ring Realms tick budget: {} ms per step of {} colonists", String.format("%.3f", ms),
                     c.living().size());
             check(c.living().size() >= 100, "colonists died: " + c.living().size());
