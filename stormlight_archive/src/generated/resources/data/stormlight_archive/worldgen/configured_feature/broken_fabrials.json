@@ -1,0 +1,43 @@
+{
+  "type": "stormlight_archive:broken_fabrial",
+  "config": {
+    "post": {
+      "Name": "minecraft:polished_deepslate"
+    },
+    "plinth": {
+      "Name": "minecraft:chiseled_deepslate"
+    },
+    "cage": {
+      "Name": "minecraft:oxidized_copper_grate",
+      "Properties": {
+        "waterlogged": "false"
+      }
+    },
+    "shard": {
+      "Name": "minecraft:small_amethyst_bud",
+      "Properties": {
+        "facing": "up",
+        "waterlogged": "false"
+      }
+    },
+    "ground": {
+      "Name": "minecraft:moss_block"
+    },
+    "growth": [
+      {
+        "Name": "stormlight_archive:rockbud"
+      },
+      {
+        "Name": "minecraft:short_grass"
+      },
+      {
+        "Name": "stormlight_archive:frillbloom"
+      },
+      {
+        "Name": "minecraft:moss_carpet"
+      }
+    ],
+    "radius": 6,
+    "green_radius": 10
+  }
+}

@@ -69,6 +69,7 @@ public final class SAWorldgen {
         FEATURES.register("marble_quarry", MarbleQuarryFeature::new);
         FEATURES.register("lakebed_furrow", LakebedFurrowFeature::new);
         FEATURES.register("shin_pasture", ShinPastureFeature::new);
+        FEATURES.register("broken_fabrial", BrokenFabrialFeature::new);
         FEATURES.register("herdaz_ruin", HerdazRuinFeature::new);
         FEATURES.register("steen_harbour", SteenHarbourFeature::new);
         FEATURES.register("vivim_thicket", VivimThicketFeature::new);

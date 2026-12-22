@@ -63,3 +63,12 @@ near a fixed point on the main island's northern shore (the map has no separate 
   - The same shot showed the shellfood bed's cross model reading as crossed sticks. It needs a better model.
 - Pass 40 (claude/roshar-pass40-shellfood-model): the shellfood bed is now a low knot of six box clams in two shell
   tints, drawn ribbed from the hinge, in place of the cross that read as sticks (shot kr_fake_gemheart_b.jpg).
+
+- Pass 64 (claude/roshar-pass64-aimian-fabrials): broken fabrials (feature `broken_fabrials`,
+  `BrokenFabrialFeature`, about 1 Aimia chunk in 60).
+  - Canon (Coppermind: the Scouring of Aimia): fabrials kept Aimia's ecosystem alive until the invaders broke them.
+  - Ours: a ring of seven polished-deepslate posts (some fallen to stumps) round a chiseled-deepslate plinth. The
+    fabrial's oxidized copper cage lies toppled off the plinth and amethyst shards are scattered round it. Inside a
+    10-block radius, a last patch of moss, grass, rockbuds and frillbloom stays green, bright against the dark crem.
+    The crem layers give way to it.
+  - GameTest brokenFabrialKeepsAPatchGreen. Shot kr_broken_fabrial_b.jpg (devscripts/broken_fabrial_shots.txt).

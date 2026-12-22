@@ -1560,6 +1560,17 @@ F.update({
         "lamp": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}), "pier_length": 12}},
         [{"type": "minecraft:rarity_filter", "chance": 25}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # broken Aimian fabrials (canon, Coppermind: fabrials kept Aimia's ecosystem alive until the invaders of the
+    # Scouring broke them): a ring of posts round a plinth, the cage toppled, gems shattered, and a last patch of green (ours)
+    "broken_fabrials": feature("broken_fabrials", {"type": f"{NS}:broken_fabrial", "config": {
+        "post": state("minecraft:polished_deepslate"), "plinth": state("minecraft:chiseled_deepslate"),
+        "cage": state("minecraft:oxidized_copper_grate", {"waterlogged": "false"}),
+        "shard": state("minecraft:small_amethyst_bud", {"facing": "up", "waterlogged": "false"}),
+        "ground": state("minecraft:moss_block"),
+        "growth": [state(f"{NS}:rockbud"), state("minecraft:short_grass"), state(f"{NS}:frillbloom"), state("minecraft:moss_carpet")],
+        "radius": 6, "green_radius": 10}},
+        [{"type": "minecraft:rarity_filter", "chance": 60}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     # Steen's merchant towns (canon: probably ruled by merchant lords, Coppermind; storms mild this far west, a guess): the
     # Alethi town plan, softened: pale diorite houses with breachtree corners and spruce roofs, a low wall, few empty (ours)
     "steen_towns": feature("steen_towns", {"type": f"{NS}:alethi_town", "config": {
@@ -2410,7 +2421,7 @@ PLAINS_FEATURES = {
                        veg=[F["rockbuds_field"], F["shalebark_sparse"], F["vinebuds"], F["jella_trees"], F["markel_trees_common"],
                             F["snarlbrush_thickets"], F["emberblooms"], F["valaplumes"], F["eyes_of_ishi"], F["lavis_farms"],
                             F["veden_estates"], F["davar_quarries"], F["davar_estate"], F["vedenar"], F["bavland_mines"]]),
-    "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"], F["akinah"], F["fake_gemhearts"]]),
+    "aimia": steps(local=[F["greatshell_remains"], F["dark_spires"], F["shell_shards"]], veg=[F["crem_drifts_thick"], F["akinah"], F["fake_gemhearts"], F["broken_fabrials"]]),
     "iri_plains": steps(lakes=[F["iri_ponds"]], local=[F["iri_boulders"]], veg=[F["goldgrass_swathes"], F["fingermoss"], F["frillbloom"], F["rockbuds_sparse"], F["kasitor"]]),
     "babatharnam_jungle": steps(veg=[F["hinge_trees"], F["rockbuds_field"], F["vinebuds"], F["babath_snails"], F["panatham"]]),
     "rira_woods": steps(lakes=[F["sunken_groves"]], veg=[F["sinkwood_dry"], "minecraft:patch_waterlily", F["rockbuds_sparse"],

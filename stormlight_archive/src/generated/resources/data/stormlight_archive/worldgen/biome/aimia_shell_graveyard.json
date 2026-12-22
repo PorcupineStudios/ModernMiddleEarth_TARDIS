@@ -53,7 +53,8 @@
       "stormlight_archive:stonegrass_sparse",
       "stormlight_archive:crem_drifts_thick",
       "stormlight_archive:akinah",
-      "stormlight_archive:fake_gemhearts"
+      "stormlight_archive:fake_gemhearts",
+      "stormlight_archive:broken_fabrials"
     ],
     []
   ]

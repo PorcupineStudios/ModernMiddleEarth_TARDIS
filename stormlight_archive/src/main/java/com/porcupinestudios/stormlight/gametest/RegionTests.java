@@ -2985,4 +2985,40 @@ public final class RegionTests {
             helper.assertTrue(floating == 0, "none hanging in the air (" + floating + ")");
         });
     }
+
+    /** A broken Aimian fabrial: a plinth, its toppled copper cage, a ring of posts and a patch of living moss round it. */
+    @GameTest(template = "empty", batch = "regions_fabrial", timeoutTicks = 60)
+    public static void brokenFabrialKeepsAPatchGreen(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        int cx = (ground.getX() >> 4) * 16 + 8, cz = (ground.getZ() >> 4) * 16 + 8;
+        for (int dx = -12; dx <= 12; dx++) {
+            for (int dz = -12; dz <= 12; dz++) {
+                for (int dy = -3; dy <= 6; dy++) {
+                    level.setBlock(new BlockPos(cx + dx, ground.getY() + dy, cz + dz),
+                            dy <= 0 ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+        boolean placed = place(level, "broken_fabrials", ground.above(), 6401);
+        int moss = 0, plinth = 0, cage = 0, posts = 0;
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(cx - 12, ground.getY() - 1, cz - 12), new BlockPos(cx + 12, ground.getY() + 6, cz + 12))) {
+            var st = level.getBlockState(p);
+            moss += st.is(Blocks.MOSS_BLOCK) ? 1 : 0;
+            plinth += st.is(Blocks.CHISELED_DEEPSLATE) ? 1 : 0;
+            cage += st.is(Blocks.OXIDIZED_COPPER_GRATE) ? 1 : 0;
+            posts += st.is(Blocks.POLISHED_DEEPSLATE) ? 1 : 0;
+        }
+        int m = moss, pl = plinth, cg = cage, ps = posts;
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(cx - 12, ground.getY() - 3, cz - 12), new BlockPos(cx + 12, ground.getY() + 6, cz + 12))) {
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> {
+            helper.assertTrue(placed, "the fabrial ruin was placed");
+            helper.assertTrue(m > 40, "a patch of living moss (" + m + ")");
+            helper.assertTrue(pl == 9, "a 3x3 plinth (" + pl + ")");
+            helper.assertTrue(cg >= 2, "the toppled cage (" + cg + ")");
+            helper.assertTrue(ps >= 7, "a ring of posts (" + ps + ")");
+        });
+    }
 }

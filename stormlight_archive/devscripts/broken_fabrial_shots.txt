@@ -1,0 +1,17 @@
+# Pass 64: a broken Aimian fabrial (placed by hand) and the last green round it.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -77512 220 2248
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -77512 220 2248
+wait 500
+/execute positioned -77512 100 2248 positioned over world_surface run place feature stormlight_archive:broken_fabrials ~ ~ ~
+wait 60
+/execute positioned -77512 100 2248 positioned ~-14 ~ ~12 positioned over world_surface run tp @s ~ ~9 ~ -130 32
+wait 100
+shot kr_broken_fabrial
+quit
