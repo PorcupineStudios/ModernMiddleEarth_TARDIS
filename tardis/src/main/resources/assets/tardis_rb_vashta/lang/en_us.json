@@ -68,7 +68,7 @@
   "tardis_rb.vashta.say.ask": "What are you?",
   "tardis_rb.vashta.say.passage": "Let us through",
   "tardis_rb.vashta.say.offer": "Offer %s meat",
-  "tardis_rb.vashta.say.pledge": "Leave you your trees",
+  "tardis_rb.vashta.say.pledge": "Spare your trees",
   "tardis_rb.vashta.say.leave": "Step back",
   "tardis_rb.vashta.say.left": "Safe passage: %s:%s",
   "tardis_rb.vashta.mood.pledged": "pledged",
@@ -89,5 +89,7 @@
   "tardis_rb.vashta.parley.offer.little": "Meat. More. (%s of %s)",
   "tardis_rb.vashta.parley.ask.0": "We are the Vashta Nerada. We hatched from the trees. We did not come here. You did.",
   "tardis_rb.vashta.parley.ask.1": "You cut our forests and press them into pages. We woke between the pages.",
-  "tardis_rb.vashta.parley.ask.2": "We are in every world with meat. We are the dust in the sunbeam. We were always in the dark."
+  "tardis_rb.vashta.parley.ask.2": "We are in every world with meat. We are the dust in the sunbeam. We were always in the dark.",
+  "tardis_rb.vashta.command.nearest": "Nearest hive: %s, %s blocks away",
+  "tardis_rb.vashta.command.nowhere": "No hive within %s blocks"
 }

@@ -78,6 +78,17 @@ public final class Hives {
         return Optional.ofNullable(best);
     }
 
+    /** The nearest forest hive's middle, looking {@code cells} squares out each way. */
+    public static Optional<Hive> nearest(ServerLevel level, BlockPos pos, int cells) {
+        VashtaTuning.Hive t = VashtaTuning.get().hive();
+        int cx = Math.floorDiv(pos.getX(), t.cell()), cz = Math.floorDiv(pos.getZ(), t.cell());
+        return java.util.stream.IntStream.rangeClosed(-cells, cells).boxed()
+                .flatMap(x -> java.util.stream.IntStream.rangeClosed(-cells, cells)
+                        .mapToObj(z -> cell(level, cx + x, cz + z, t)))
+                .flatMap(Optional::stream)
+                .min(java.util.Comparator.comparingDouble(h -> h.centre.distSqr(pos)));
+    }
+
     private static Optional<Hive> cell(ServerLevel level, int x, int z, VashtaTuning.Hive t) {
         Key key = new Key(level, SectionPos.asLong(x, 0, z), t.cell());
         Optional<Hive> known = CELLS.get(key);

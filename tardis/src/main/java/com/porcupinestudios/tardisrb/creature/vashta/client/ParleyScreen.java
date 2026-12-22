@@ -64,7 +64,8 @@ final class ParleyScreen extends Screen {
     @Override
     public void tick() {
         ticks++;
-        if (minecraft.level == null || minecraft.level.getEntity(talk.suit()) == null) {
+        var suit = minecraft.level == null ? null : minecraft.level.getEntity(talk.suit());
+        if (suit == null || !suit.isAlive() || suit.distanceTo(minecraft.player) > Parley.REACH) {
             onClose();
         }
     }

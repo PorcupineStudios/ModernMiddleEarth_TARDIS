@@ -19,7 +19,8 @@ public final class Parley {
     /** What can be said. The order is the network's. */
     public enum Topic { ASK, PASSAGE, OFFER, PLEDGE }
 
-    private static final double REACH = 8;
+    /** Blocks between speaker and suit before the talk breaks off. */
+    public static final double REACH = 8;
 
     private Parley() {}
 

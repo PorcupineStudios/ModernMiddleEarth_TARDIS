@@ -34,6 +34,16 @@ final class VashtaCommand {
                                     FloatArgumentType.getFloat(c, "amount")));
                             return hive.isPresent() ? 1 : 0;
                         }))))
+                .then(Commands.literal("locate").executes(c -> {
+                    var at = net.minecraft.core.BlockPos.containing(c.getSource().getPosition());
+                    var hive = Hives.nearest(c.getSource().getLevel(), at, 12);
+                    c.getSource().sendSuccess(() -> hive.map(h -> Component.translatableWithFallback(
+                            "tardis_rb.vashta.command.nearest", "Nearest hive: %s, %s blocks away",
+                            h.centre().toShortString(), Math.round(Math.sqrt(h.centre().distSqr(at)))))
+                            .orElse(Component.translatableWithFallback("tardis_rb.vashta.command.nowhere",
+                                    "No hive within %s blocks", 12 * VashtaTuning.get().hive().cell())), false);
+                    return hive.isPresent() ? 1 : 0;
+                }))
                 .then(Commands.literal("swarm").then(Commands.argument("mass", FloatArgumentType.floatArg(1, 1000))
                         .executes(c -> {
                             long hive = c.getSource().getPlayer() == null ? 0
@@ -47,6 +57,12 @@ final class VashtaCommand {
                                 VashtaTuning.get().latch().mass(), 0) ? 1 : 0)
                         .then(Commands.literal("off").executes(c ->
                                 Shadowed.remove(EntityArgument.getPlayer(c, "player")) > 0 ? 1 : 0))))
+                .then(Commands.literal("parley").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    var suits = p.serverLevel().getEntitiesOfClass(SwarmSuit.class, p.getBoundingBox().inflate(8));
+                    suits.stream().findFirst().ifPresent(s -> Parley.open(p, s));
+                    return suits.size();
+                }))
                 .then(Commands.literal("suit").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     var gear = new java.util.EnumMap<EquipmentSlot, SwarmSuit.Worn>(EquipmentSlot.class);

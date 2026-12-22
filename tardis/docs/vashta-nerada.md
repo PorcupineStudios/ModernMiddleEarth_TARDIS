@@ -9,7 +9,7 @@ Design and reasons: `docs/plans/vashta-nerada.md`.
 - Numbers: `data/tardis_rb/tardis/vashta/settings.json` (`VashtaTuning`), sent to clients on join and `/reload`.
 - Art and sounds are generated: `tools/vashta_art.py [sheet.png]`, `tools/vashta_sounds.py`. Edit those, not the files.
 - Tests: `VashtaTests` (template `dark_room`, a sealed stone box 13 x 6 x 9), JUnit `EchoTest`.
-- `/vashta hive | hive anger <n> | swarm <mass> | shadow <player> [off] | suit` (op).
+- `/vashta locate | hive | hive anger <n> | swarm <mass> | shadow <player> [off] | suit | parley` (op).
 
 ## Rules
 - "Is it dark?" is only ever `Shade.light` / `Shade.dark`. Held torches count at half strength (`light.held`). Add

@@ -37,7 +37,7 @@ def noise(size, cells, rng=RNG):
 def swarm():
     n = 128
     grain = 0.5 * noise(n, 8) + 0.3 * noise(n, 24) + 0.2 * RNG.random((n, n))
-    alpha = np.clip(205 + (grain - 0.5) * 130, 0, 255)
+    alpha = np.clip(236 + (grain - 0.5) * 70, 0, 255)
     rgb = np.zeros((n, n, 4), np.uint8)
     rgb[..., 0], rgb[..., 1], rgb[..., 2] = 5, 3, 9
     rgb[..., 3] = alpha

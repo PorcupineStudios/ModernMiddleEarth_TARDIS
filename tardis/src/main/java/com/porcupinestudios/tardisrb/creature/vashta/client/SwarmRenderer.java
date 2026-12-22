@@ -42,7 +42,7 @@ final class SwarmRenderer extends EntityRenderer<VashtaSwarm> {
         float stretch = prey == null ? 0 : (float) Mth.clamp(1.4 - prey.distanceTo(swarm) / 12, 0.2, 1);
         SurfaceDecal.draw(pose.last(), buffers.getBuffer(RenderType.entityShadow(SHADOW)), swarm.level(),
                 swarm.getPosition(partial), swarm.reach() * 1.6, 1.6, 3,
-                new Blot(swarm.reach(), swarm.getId() * 1.7F, swarm.tickCount + partial, towards, stretch, fade * 0.9F));
+                new Blot(swarm.reach(), swarm.getId() * 1.7F, swarm.tickCount + partial, towards, stretch, fade * 0.96F));
     }
 
     /** A crawling blot: {@code radius} blocks wide on average, reaching out at angle {@code towards}. */
