@@ -1,0 +1,8 @@
+{
+  "deed": "listened",
+  "person": "minecraft:villager",
+  "call": {
+    "translate": "radiant.stormlight_archive.trial.talker",
+    "fallback": "Someone sounds as if they need to talk"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "deed": "held_back",
+  "person": "minecraft:villager",
+  "max_health": 80,
+  "foes": [
+    "minecraft:pillager"
+  ],
+  "call": {
+    "translate": "radiant.stormlight_archive.trial.raiders",
+    "fallback": "A raider is threatening someone"
+  }
+}

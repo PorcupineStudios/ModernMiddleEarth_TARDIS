@@ -1,0 +1,9 @@
+{
+  "deed": "succoured_dying",
+  "person": "minecraft:villager",
+  "health": 0.2,
+  "call": {
+    "translate": "radiant.stormlight_archive.trial.dying_stranger",
+    "fallback": "Someone is calling for help, faintly"
+  }
+}

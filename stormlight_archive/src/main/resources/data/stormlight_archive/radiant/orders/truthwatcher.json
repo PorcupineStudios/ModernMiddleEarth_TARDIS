@@ -1,0 +1,189 @@
+{
+  "name": {
+    "translate": "radiant.stormlight_archive.truthwatcher",
+    "fallback": "Truthwatcher"
+  },
+  "spren": "stormlight_archive:mistspren",
+  "color": "c8e6e0",
+  "surges": [
+    "progression",
+    "illumination"
+  ],
+  "ideals": [
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.truthwatcher.ideal.1.words",
+        "fallback": "I choose to live, to lift, and to walk the whole road."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.truthwatcher.ideal.1.quest",
+        "fallback": "Someone is dying nearby. Give up your own food to bring them back."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "succoured_dying",
+        "count": 1
+      },
+      "unlocks": [
+        "stormlight"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.truthwatcher.ideal.2.words",
+        "fallback": "I will seek the truth, even when it is hidden."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.truthwatcher.ideal.2.quest",
+        "fallback": "Find someone who has been hurt, and listen to what happened to them."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "heard_testimony",
+        "count": 1
+      },
+      "unlocks": [
+        "illumination",
+        "progression"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.truthwatcher.ideal.3.words",
+        "fallback": "I will share the truth I find."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.truthwatcher.ideal.3.quest",
+        "fallback": "Hear a victim out, then within a day tell someone else what you heard."
+      },
+      "condition": {
+        "type": "ringbearer_api:all",
+        "conditions": [
+          {
+            "type": "stormlight_archive:deed",
+            "deed": "heard_testimony",
+            "count": 1
+          },
+          {
+            "type": "stormlight_archive:deed",
+            "deed": "shared_truth",
+            "count": 1
+          }
+        ]
+      },
+      "unlocks": [
+        "shardblade",
+        "scrying",
+        "shared_sight"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.truthwatcher.ideal.4.words",
+        "fallback": "I will accept truths I cannot change."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.truthwatcher.ideal.4.quest",
+        "fallback": "Stay beside someone who cannot be saved, until the end."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "stayed_with_dying",
+        "count": 1
+      },
+      "unlocks": [
+        "shardplate",
+        "deep_healing"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.truthwatcher.ideal.5.words",
+        "fallback": "I will be the truth."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.truthwatcher.ideal.5.quest",
+        "fallback": "Go to someone you have hurt, or who has hurt you, and face what is true between you."
+      },
+      "condition": {
+        "type": "ringbearer_api:any",
+        "conditions": [
+          {
+            "type": "stormlight_archive:deed",
+            "deed": "faced_victim",
+            "count": 1
+          },
+          {
+            "type": "stormlight_archive:deed",
+            "deed": "protected_enemy",
+            "count": 1
+          }
+        ]
+      },
+      "unlocks": [
+        "fifth_rule",
+        "storm_foresight"
+      ]
+    }
+  ],
+  "drawn_by": {
+    "heard_testimony": 1.5,
+    "shared_truth": 1.5,
+    "listened": 0.5,
+    "succoured_dying": 1,
+    "faced_victim": 1,
+    "killed_helpless": -2
+  },
+  "stormlight": [
+    60,
+    100,
+    150,
+    220,
+    300
+  ],
+  "lapses": [
+    {
+      "deed": "killed_helpless",
+      "strain": 4,
+      "from_ideal": 1,
+      "off_at_fifth": false,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.truthwatcher.reproach.killed_helpless",
+        "fallback": "They could not fight back, and you killed them."
+      }
+    },
+    {
+      "deed": "harmed_helpless",
+      "strain": 1,
+      "from_ideal": 1,
+      "off_at_fifth": true,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.truthwatcher.reproach.harmed_helpless",
+        "fallback": "They were no danger to you."
+      }
+    },
+    {
+      "deed": "stood_by",
+      "strain": 1,
+      "from_ideal": 2,
+      "off_at_fifth": true,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.truthwatcher.reproach.stood_by",
+        "fallback": "You were close enough to help. You watched."
+      }
+    }
+  ],
+  "amends": {
+    "faced_victim": 3,
+    "heard_testimony": 1,
+    "shared_truth": 2,
+    "succoured_dying": 1
+  },
+  "betrayal": {
+    "deeds": [
+      "killed_charge"
+    ],
+    "own_kind_set_to": -1000,
+    "others": -400
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "name": {
+    "translate": "radiant.stormlight_archive.dustbringer",
+    "fallback": "Dustbringer"
+  },
+  "spren": "stormlight_archive:ashspren",
+  "color": "ff7a3c",
+  "surges": [
+    "division",
+    "abrasion"
+  ],
+  "ideals": [
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.dustbringer.ideal.1.words",
+        "fallback": "I choose to live, to lift, and to walk the whole road."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.dustbringer.ideal.1.quest",
+        "fallback": "Someone is dying nearby. Give up your own food to bring them back."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "succoured_dying",
+        "count": 1
+      },
+      "unlocks": [
+        "stormlight"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.dustbringer.ideal.2.words",
+        "fallback": "I will master the power I hold."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.dustbringer.ideal.2.quest",
+        "fallback": "Beat a foe to the edge of death, then stop. Leave them their life."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "held_back",
+        "count": 1
+      },
+      "unlocks": [
+        "division",
+        "abrasion"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.dustbringer.ideal.3.words",
+        "fallback": "I will answer for what I destroy."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.dustbringer.ideal.3.quest",
+        "fallback": "Put back what you have broken near other people's homes, the same block in the same place."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "repaired_harm",
+        "count": 1
+      },
+      "unlocks": [
+        "shardblade"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.dustbringer.ideal.4.words",
+        "fallback": "I will destroy only what must be destroyed."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.dustbringer.ideal.4.quest",
+        "fallback": "Defend someone helpless without breaking a block or hurting a bystander."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "clean_defence",
+        "count": 1
+      },
+      "unlocks": [
+        "shardplate",
+        "precise_division"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.dustbringer.ideal.5.words",
+        "fallback": "I will be the master of my own ending."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.dustbringer.ideal.5.quest",
+        "fallback": "In a fight that is killing you, let go of the Stormlight you hold instead of burning with it."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "let_go",
+        "count": 1
+      },
+      "unlocks": [
+        "fifth_rule"
+      ]
+    }
+  ],
+  "drawn_by": {
+    "held_back": 1.5,
+    "repaired_harm": 2,
+    "succoured_dying": 1,
+    "defended_helpless": 0.5,
+    "harmed_helpless": -1,
+    "killed_helpless": -2
+  },
+  "stormlight": [
+    60,
+    100,
+    150,
+    220,
+    300
+  ],
+  "lapses": [
+    {
+      "deed": "killed_helpless",
+      "strain": 4,
+      "from_ideal": 1,
+      "off_at_fifth": false,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.dustbringer.reproach.killed_helpless",
+        "fallback": "They could not fight back, and you killed them."
+      }
+    },
+    {
+      "deed": "harmed_helpless",
+      "strain": 1,
+      "from_ideal": 1,
+      "off_at_fifth": true,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.dustbringer.reproach.harmed_helpless",
+        "fallback": "They were no danger to you."
+      }
+    },
+    {
+      "deed": "struck_surrendered",
+      "strain": 2,
+      "from_ideal": 1,
+      "off_at_fifth": true,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.dustbringer.reproach.struck_surrendered",
+        "fallback": "You had already won. Power that cannot stop is not mastered."
+      }
+    },
+    {
+      "deed": "stood_by",
+      "strain": 1,
+      "from_ideal": 2,
+      "off_at_fifth": true,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.dustbringer.reproach.stood_by",
+        "fallback": "You were close enough to help. You watched."
+      }
+    }
+  ],
+  "amends": {
+    "repaired_harm": 3,
+    "held_back": 2,
+    "clean_defence": 2
+  },
+  "betrayal": {
+    "deeds": [
+      "killed_charge"
+    ],
+    "own_kind_set_to": -1000,
+    "others": -400
+  }
+}

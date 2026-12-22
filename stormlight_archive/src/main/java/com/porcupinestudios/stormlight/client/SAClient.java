@@ -84,6 +84,7 @@ public final class SAClient {
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.CHULL.get(), ChullRenderer::new));
         com.porcupinestudios.stormlight.client.surge.ClientSurges.init(modBus); // Surgebinding
+        com.porcupinestudios.stormlight.client.radiant.RadiantClient.init(modBus); // Radiants: keys, bar, oaths, Plate
         com.porcupinestudios.stormlight.client.fauna.FaunaClient.init(modBus); // axehounds, chasmfiends, skyeels
         modBus.addListener((net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers e) ->
                 e.registerEntityRenderer(com.porcupinestudios.stormlight.entity.SAEntities.CREMLING.get(), CremlingRenderer::new));
