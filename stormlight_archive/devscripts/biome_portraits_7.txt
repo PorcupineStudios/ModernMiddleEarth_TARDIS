@@ -47,4 +47,9 @@ wait 520
 /execute positioned -48496 100 -12984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_rira_lavis_fields
+/tp @s -57328 220 7008
+wait 520
+/execute positioned -57328 100 7008 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_misted_mist_dells
 quit

@@ -55,3 +55,9 @@ Shin archers shoot at anyone who comes near (Wind and Truth 19-20); the Shin hol
     eastern foothills' moss and soil are scoured to bare stone, gravel, andesite, cobble and tuff, five patches per
     chunk. The lee foothills by Shinovar stay green.
   - Shots kr_misted_windward_a.jpg and kr_misted_lee_a.jpg (devscripts/misted_windward_shots.txt).
+
+## Mist dells (pass 90, 2026-12-22)
+`misted_mist_dells` is the Misted foothills' second sub-biome. The idea is ours, taken from the range's name: damp
+hollows where the mist lies. Pale mistcups grow thick there (`mistcups_dells`, count 7), rockbuds grow in fields, rock
+moss covers 40% of the ground, and no Shin trees stand. Portrait at (-57328, 7008), added to
+devscripts/biome_portraits_7.txt: /mnt/project-files/stormlight/regions/kr_biome_misted_mist_dells_s.jpg.

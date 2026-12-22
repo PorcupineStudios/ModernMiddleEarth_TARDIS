@@ -249,6 +249,10 @@ VARIANTS = {
                                    "swap": {"tidecups": "tidecups_thick", "frondtrees_coast": None}},
     # the Misted foothills' open slopes (canon: the Misted Mountains wall Shinovar off; slopes ours): grass and soil
     # pockets, no trees, more mossy boulders
+    # pass 90: the Misted foothills' mist dells (ours, from the range's name): damp hollows where the mist lies, mistcups
+    # thick, rockbuds in fields, moss on the rock, no Shin trees
+    "misted_mist_dells": {"parent": "misted_foothills", "weight": 20, "tint": (-6, 2, 8),
+                          "swap": {"mistcups": "mistcups_dells", "rockbuds_sparse": "rockbuds_field", "misted_trees": None}},
     "misted_open_slopes": {"parent": "misted_foothills", "weight": 25, "tint": (6, 10, 0),
                            "swap": {"misted_trees": None, "soil_pockets": "soil_pockets_thick", "mossy_boulders": "mossy_boulders_thick"}},
     # the Uncharted isles' ochre reefs (canon: no one has sailed into the Origin and come back, TWoK 12; legends tell of
@@ -362,7 +366,8 @@ VARIANT_PATCH = {
     "northern_firemoss_flats": ("red_terracotta", 0.25), "northern_ridgebark_scrub": ("mud", 0.25),
     "natanatan_hunting_grounds": ("dripstone_block", 0.25), "natanatan_stormbent_thickets": (f"{NS}:rock_moss", 0.3),
     "alethkar_farmland": ("packed_mud", 0.4), "alethkar_vivim_vale": (f"{NS}:rock_moss", 0.25),
-    "emul_redrock_badlands": ("red_terracotta", 0.35), "rira_lavis_fields": ("coarse_dirt", 0.3), "emul_runoff_flats": ("clay", 0.3),
+    "emul_redrock_badlands": ("red_terracotta", 0.35), "rira_lavis_fields": ("coarse_dirt", 0.3),
+    "misted_mist_dells": (f"{NS}:rock_moss", 0.4), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),
     "purelake_gnarl_banks": ("mud", 0.3), "kharbranth_shalebark_terraces": (f"{NS}:rock_moss", 0.2),
@@ -2457,6 +2462,7 @@ F.update({
     "hinge_thickets": retuned("hinge_thickets", "hinge_trees", count=12),
     "hinge_trees_few": retuned("hinge_trees_few", "hinge_trees", count=2),
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
+    "mistcups_dells": retuned("mistcups_dells", "mistcups", count=7),
     "lavis_farms_rira": retuned("lavis_farms_rira", "lavis_farms", chance=5),   # its own id: added after the haspers
     "lavis_farms_dense": placed("lavis_farms_dense", "lavis_farms", [{"type": "minecraft:rarity_filter", "chance": 5},
         {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]),

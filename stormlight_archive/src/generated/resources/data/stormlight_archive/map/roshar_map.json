@@ -623,6 +623,10 @@
             "weight": 50
           },
           {
+            "biome": "stormlight_archive:misted_mist_dells",
+            "weight": 20
+          },
+          {
             "biome": "stormlight_archive:misted_open_slopes",
             "weight": 25
           }
