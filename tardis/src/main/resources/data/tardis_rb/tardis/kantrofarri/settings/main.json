@@ -1,0 +1,57 @@
+{
+  "_comment": "The dream crabs' numbers. What each means: creature/kantrofarri/KantrofarriTuning. Times in ticks.",
+  "mind": {
+    "range": 24,
+    "stare": 0.55,
+    "carried": 0.03,
+    "named": 0.35,
+    "earshot": 16,
+    "fade": 0.06,
+    "busy_fade": 0.2,
+    "busy_ticks": 50,
+    "notice": 0.5,
+    "lose": 0.12,
+    "hidden": 0.25,
+    "words": [
+      "crab",
+      "kantrofarri"
+    ]
+  },
+  "crab": {
+    "wake_ticks": 25,
+    "leap": 4.5,
+    "leap_cooldown": 45,
+    "grip_ticks": 40,
+    "helmet_ticks": 25,
+    "helmet_wear": 30,
+    "struggles": 9,
+    "rest_ticks": 240,
+    "mob_reach": 7
+  },
+  "feeding": {
+    "ticks": 12000,
+    "mob_ticks": 12000,
+    "buds": 2,
+    "crowd": 8,
+    "crab_health": 12,
+    "shared": 0.6,
+    "tangerine": 0.25
+  },
+  "dream": {
+    "radius": 48,
+    "down": 24,
+    "up": 48,
+    "blocks_per_tick": 16000,
+    "min_layers": 2,
+    "max_layers": 3,
+    "wake_ticks": 100,
+    "sleeper_every": 900,
+    "sleeper_waking": 50,
+    "sleepers": 4,
+    "touch": 0.04,
+    "death": 0.15,
+    "doubt": 0.08,
+    "shaken": 0.25,
+    "shared": 24
+  }
+}

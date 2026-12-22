@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "tardis_rb:block/dream_haze"
+      },
+      {
+        "model": "tardis_rb:block/dream_haze",
+        "y": 90
+      },
+      {
+        "model": "tardis_rb:block/dream_haze",
+        "y": 180
+      },
+      {
+        "model": "tardis_rb:block/dream_haze",
+        "y": 270
+      }
+    ]
+  }
+}

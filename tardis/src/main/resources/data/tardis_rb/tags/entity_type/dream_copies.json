@@ -1,0 +1,20 @@
+{
+  "values": [
+    "minecraft:villager",
+    "minecraft:wandering_trader",
+    "minecraft:cow",
+    "minecraft:sheep",
+    "minecraft:pig",
+    "minecraft:chicken",
+    "minecraft:horse",
+    "minecraft:donkey",
+    "minecraft:goat",
+    "minecraft:cat",
+    "minecraft:wolf",
+    "minecraft:rabbit",
+    "minecraft:fox",
+    "minecraft:armor_stand",
+    "minecraft:item_frame",
+    "minecraft:painting"
+  ]
+}
