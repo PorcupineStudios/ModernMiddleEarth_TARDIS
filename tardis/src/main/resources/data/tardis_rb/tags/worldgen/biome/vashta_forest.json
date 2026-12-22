@@ -1,0 +1,64 @@
+{
+  "values": [
+    "minecraft:dark_forest",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:jungle",
+    {
+      "id": "lotr_port:fangorn",
+      "required": false
+    },
+    {
+      "id": "lotr_port:fangorn_felled_eaves",
+      "required": false
+    },
+    {
+      "id": "lotr_port:mirkwood_corrupted",
+      "required": false
+    },
+    {
+      "id": "lotr_port:mirkwood_enchanted",
+      "required": false
+    },
+    {
+      "id": "lotr_port:mirkwood_mountains",
+      "required": false
+    },
+    {
+      "id": "lotr_port:mirkwood_north",
+      "required": false
+    },
+    {
+      "id": "lotr_port:mirkwood_spider_nests",
+      "required": false
+    },
+    {
+      "id": "lotr_port:old_forest",
+      "required": false
+    },
+    {
+      "id": "lotr_port:dol_guldur_shadow_woods",
+      "required": false
+    },
+    {
+      "id": "lotr_port:eryn_vorn_blackwoods",
+      "required": false
+    },
+    {
+      "id": "lotr_port:chetwood_deepwood",
+      "required": false
+    },
+    {
+      "id": "lotr_port:elvenking_old_woods",
+      "required": false
+    },
+    {
+      "id": "lotr_port:half_troll_forest",
+      "required": false
+    },
+    {
+      "id": "lotr_port:angmar_ashen_woods",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CSC",
+    "RER",
+    "CSC"
+  ],
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "S": {
+      "item": "tardis_rb:vashta_spores"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "E": {
+      "tag": "c:glass_blocks"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:neural_relay",
+    "count": 1
+  }
+}

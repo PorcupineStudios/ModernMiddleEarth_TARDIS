@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "tardis_rb:item/containment_jar"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tardis_rb:full": 1
+      },
+      "model": "tardis_rb:item/containment_jar_full"
+    }
+  ]
+}

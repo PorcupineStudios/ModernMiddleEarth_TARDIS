@@ -1,0 +1,60 @@
+{
+  "values": [
+    "tardis_rb:vashta_nerada",
+    "tardis_rb:vashta_suit",
+    "#minecraft:skeletons",
+    "minecraft:skeleton_horse",
+    "minecraft:wither",
+    "minecraft:iron_golem",
+    "minecraft:snow_golem",
+    "minecraft:armor_stand",
+    "minecraft:blaze",
+    "minecraft:breeze",
+    "minecraft:vex",
+    "minecraft:allay",
+    "minecraft:magma_cube",
+    "minecraft:shulker",
+    "minecraft:ender_dragon",
+    "minecraft:warden",
+    {
+      "id": "create:contraption",
+      "required": false
+    },
+    {
+      "id": "cybermanmod:time_war_dalek",
+      "required": false
+    },
+    {
+      "id": "cybermanmod:classic_dalek",
+      "required": false
+    },
+    {
+      "id": "cybermanmod:dalek",
+      "required": false
+    },
+    {
+      "id": "cybermanmod:special_weapons_classic",
+      "required": false
+    },
+    {
+      "id": "cybermanmod:special_weapons_time_war",
+      "required": false
+    },
+    {
+      "id": "cybermanmod:ironside_dalek",
+      "required": false
+    },
+    {
+      "id": "cybermanmod:special_weapons_ironside",
+      "required": false
+    },
+    {
+      "id": "cybermanmod:cyberman",
+      "required": false
+    },
+    {
+      "id": "cybermanmod:dalekanium_golem",
+      "required": false
+    }
+  ]
+}

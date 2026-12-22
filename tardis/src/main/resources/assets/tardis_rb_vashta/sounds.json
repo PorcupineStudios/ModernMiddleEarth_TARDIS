@@ -1,0 +1,50 @@
+{
+  "whisper": {
+    "subtitle": "subtitles.tardis_rb.vashta.whisper",
+    "sounds": [
+      "tardis_rb_vashta:whisper1",
+      "tardis_rb_vashta:whisper2",
+      "tardis_rb_vashta:whisper3"
+    ]
+  },
+  "strip": {
+    "subtitle": "subtitles.tardis_rb.vashta.strip",
+    "sounds": [
+      "tardis_rb_vashta:strip1",
+      "tardis_rb_vashta:strip2",
+      "tardis_rb_vashta:strip3"
+    ]
+  },
+  "latch": {
+    "subtitle": "subtitles.tardis_rb.vashta.latch",
+    "sounds": [
+      "tardis_rb_vashta:latch1"
+    ]
+  },
+  "scatter": {
+    "subtitle": "subtitles.tardis_rb.vashta.scatter",
+    "sounds": [
+      "tardis_rb_vashta:scatter1",
+      "tardis_rb_vashta:scatter2"
+    ]
+  },
+  "snuff": {
+    "subtitle": "subtitles.tardis_rb.vashta.snuff",
+    "sounds": [
+      "tardis_rb_vashta:snuff1",
+      "tardis_rb_vashta:snuff2"
+    ]
+  },
+  "tick": {
+    "subtitle": "subtitles.tardis_rb.vashta.tick",
+    "sounds": [
+      "tardis_rb_vashta:tick1"
+    ]
+  },
+  "beam": {
+    "subtitle": "subtitles.tardis_rb.vashta.beam",
+    "sounds": [
+      "tardis_rb_vashta:beam1"
+    ]
+  }
+}

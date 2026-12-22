@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:containment_jar"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.vashta.count_the_shadows"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.vashta.count_the_shadows.desc"
+    },
+    "background": "minecraft:textures/block/dark_oak_planks.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

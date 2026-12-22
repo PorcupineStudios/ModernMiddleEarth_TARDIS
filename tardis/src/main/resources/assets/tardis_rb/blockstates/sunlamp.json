@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "tardis_rb:block/sunlamp"
+    },
+    "lit=true": {
+      "model": "tardis_rb:block/sunlamp_on"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:vashta_spores"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.vashta.their_forest"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.vashta.their_forest.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tardis_rb:vashta/parley"
+}
