@@ -838,6 +838,11 @@ F.update({
             "prioritize_tip": False}},
         "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_fluids", "offset": [0, 1, 0], "fluids": "minecraft:water"}}]}}},
         rare_floor(2) + [WATER_HERE, {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1}]),
+    # furrows in the bed (canon: the bed is holed and furrowed, OB 92): winding grooves under the water, east-west (ours)
+    "lakebed_furrows": feature("lakebed_furrows", {"type": f"{NS}:lakebed_furrow", "config": {
+        "floor": state("minecraft:gravel"), "floor_chance": 0.3, "min_furrows": 1, "max_furrows": 3,
+        "min_length": 8, "max_length": 22, "max_depth": 2}},
+        [{"type": "minecraft:rarity_filter", "chance": 2}, {"type": "minecraft:biome"}]),
     # rock outcrops breaking the surface (more by the shores in the books; here spread thin over the whole lake)
     "lake_outcrops": feature("lake_outcrops", {"type": "minecraft:forest_rock", "config": {"state": state(LAKEBED)}}, rare_floor(7) + [WATER_HERE]),
     "gnarlroot_shallows": feature("gnarlroot_shallows", gnarlroot(3, 9), rare_floor(5) + [WATER_HERE]),
@@ -2317,7 +2322,7 @@ PLAINS_FEATURES = {
     "frostlands": steps(local=[F["shale_boulders"], F["lait_outcrops"]],
                         veg=[F["rockbuds_sparse"], F["lait_growth"], F["frost_lee_stonegrass"], F["rimefrost"], F["frostleaf_stands"], F["frostleaf_litter"], F["crustspine"], F["frost_snow"], F["lait_hollows"]]),
     # the Purelake (keep these in this order wherever they appear)
-    "purelake": steps(local=[F["drainholes"], F["lake_outcrops"], F["skybreaker_compound"]],
+    "purelake": steps(local=[F["drainholes"], F["lakebed_furrows"], F["lake_outcrops"], F["skybreaker_compound"]],
                       veg=[F["gnarlroot_shallows"], F["stagm_shallows"], F["ribbonfrond"], F["lakebed_pebbles"],
                            F["purelake_villages"], F["purelake_grottos"], F["obsidian_ruins"]]),
     "shinovar": steps(local=[F["shin_boulders"], F["shin_monasteries"]],

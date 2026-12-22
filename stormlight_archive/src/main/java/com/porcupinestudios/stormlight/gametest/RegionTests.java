@@ -2885,4 +2885,47 @@ public final class RegionTests {
             helper.assertTrue(marbleFloor, "its floor is Veden marble");
         });
     }
+
+    /** The Purelake's bed is furrowed: grooves cut under the water, while the dry bank beside it is left whole. */
+    @GameTest(template = "empty", batch = "regions_furrows", timeoutTicks = 60)
+    public static void lakebedFurrowsCutOnlyUnderWater(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        int cx = (ground.getX() >> 4) * 16 + 8, cz = (ground.getZ() >> 4) * 16 + 8;
+        int y = ground.getY();
+        // a shallow lake over the whole chunk, two blocks of water on stone
+        for (int dx = -22; dx <= 22; dx++) {
+            for (int dz = -22; dz <= 22; dz++) {
+                for (int dy = -4; dy <= 0; dy++) {
+                    level.setBlock(new BlockPos(cx + dx, y + dy, cz + dz), Blocks.STONE.defaultBlockState(), 2);
+                }
+                for (int dy = 1; dy <= 2; dy++) {
+                    level.setBlock(new BlockPos(cx + dx, y + dy, cz + dz), dx < 14 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+        for (int i = 0; i < 3; i++) {
+            place(level, "lakebed_furrows", new BlockPos(cx, y + 1, cz), 5700 + i);
+        }
+        int cut = 0, dryCut = 0;
+        for (int dx = -22; dx <= 22; dx++) {
+            for (int dz = -22; dz <= 22; dz++) {
+                if (!level.getBlockState(new BlockPos(cx + dx, y, cz + dz)).isSolid()) {
+                    if (dx < 14) {
+                        cut++;
+                    } else {
+                        dryCut++;
+                    }
+                }
+            }
+        }
+        int fc = cut, fd = dryCut;
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(cx - 22, y - 6, cz - 22), new BlockPos(cx + 22, y + 4, cz + 22))) {
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> {
+            helper.assertTrue(fc > 10, "furrows cut into the bed under water (" + fc + ")");
+            helper.assertTrue(fd == 0, "none on dry ground (" + fd + ")");
+        });
+    }
 }

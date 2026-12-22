@@ -75,3 +75,11 @@ stumpy cort and the Skybreaker fortress added above for later.
 
 - Riverspren (pass 23, claude/roshar-pass23-water-spren): canon eel-like spren of the Purelake and rivers (TWoK Interlude 1), as glowing eels at the water's surface everywhere on Roshar (see nature-spren.md).
 - Kolgril and stumpy cort (pass 24, claude/roshar-pass24-named-fish). Canon (TWoK Interlude 1): kolgril are lucky and said to ease aching joints; stumpy cort are elusive. Here they are rare schools of the Purelake fish: kolgril green-gold (5% of schools), stumpy cort drab brown (3%); cort flee from 2.5 times as far and even from a sneaking wader. Each gives its own catch: kolgril (eaten: luck for 3 minutes and a short regeneration, our reading of 'eases aches'), stumpy cort (a filling meal). Numbers in creature/purelake_fish.json. GameTest kolgrilAndStumpyCortGiveTheirCatch.
+
+- Pass 57 (claude/roshar-pass57-lakebed-furrows): furrows in the bed (feature `lakebed_furrows`, `LakebedFurrowFeature`,
+  about 1 lake chunk in 2).
+  - Canon: the bed is holed and furrowed (OB 92). The holes were already built as `drainholes`.
+  - Ours: one to three winding grooves, 1-2 blocks wide and deep, running roughly east to west under the water, with
+    gravel floors now and then. They show through the clear water as darker lines.
+  - GameTest lakebedFurrowsCutOnlyUnderWater. Shots kr_lakebed_furrows_a.jpg and _top_a.jpg
+    (devscripts/lakebed_furrow_shots.txt).

@@ -42,6 +42,7 @@
     [],
     [
       "stormlight_archive:drainholes",
+      "stormlight_archive:lakebed_furrows",
       "stormlight_archive:lake_outcrops",
       "stormlight_archive:skybreaker_compound"
     ],

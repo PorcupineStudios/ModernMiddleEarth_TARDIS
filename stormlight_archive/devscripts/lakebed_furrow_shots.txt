@@ -1,0 +1,18 @@
+# Pass 57: furrows in the Purelake's bed, looking down through the clear water.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -37964 220 3392
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 6000
+/weather clear
+wait 300
+/tp @s -37964 220 3392
+wait 500
+/execute positioned -37964 100 3392 positioned over world_surface run tp @s ~ ~12 ~ -60 55
+wait 100
+shot kr_lakebed_furrows
+/execute positioned -37964 100 3392 positioned over world_surface run tp @s ~ ~40 ~ 0 90
+wait 100
+shot kr_lakebed_furrows_top
+quit

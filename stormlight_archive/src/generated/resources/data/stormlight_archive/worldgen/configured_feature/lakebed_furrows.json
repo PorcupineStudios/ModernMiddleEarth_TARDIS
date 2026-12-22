@@ -1,0 +1,14 @@
+{
+  "type": "stormlight_archive:lakebed_furrow",
+  "config": {
+    "floor": {
+      "Name": "minecraft:gravel"
+    },
+    "floor_chance": 0.3,
+    "min_furrows": 1,
+    "max_furrows": 3,
+    "min_length": 8,
+    "max_length": 22,
+    "max_depth": 2
+  }
+}
