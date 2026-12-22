@@ -1,0 +1,393 @@
+# Shalebucks (docs/plans/roshar-fauna.md, Shalebucks): close-ups (three coats, a young one), a grazing herd, then the
+# herd locked in a shellmound as a highstorm comes, by day and dusk, and the storm on it. Stage over Kholinar at y 199.
+wait 200
+/gamemode creative
+/execute in stormlight_archive:roshar run tp @s 40 206 20
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 3500
+wait 60
+/forceload add -48 -48 112 80
+wait 200
+/fill -40 194 -34 -11 199 60 minecraft:stone
+/fill -40 200 -34 -11 210 60 minecraft:air
+/fill -10 194 -34 19 199 60 minecraft:stone
+/fill -10 200 -34 19 210 60 minecraft:air
+/fill 20 194 -34 49 199 60 minecraft:stone
+/fill 20 200 -34 49 210 60 minecraft:air
+/fill 50 194 -34 79 199 60 minecraft:stone
+/fill 50 200 -34 79 210 60 minecraft:air
+/fill 80 194 -34 109 199 60 minecraft:stone
+/fill 80 200 -34 109 210 60 minecraft:air
+/fill 80 199 46 83 199 49 minecraft:tuff
+/fill 9 199 54 10 199 57 minecraft:moss_block
+/fill -18 199 10 -13 199 11 minecraft:moss_block
+/fill 5 199 25 9 199 27 minecraft:tuff
+/fill 22 199 -26 23 199 -24 minecraft:andesite
+/fill 60 199 -19 63 199 -17 minecraft:tuff
+/fill 69 199 -21 72 199 -19 minecraft:moss_block
+/fill 33 199 11 34 199 13 minecraft:andesite
+/fill 67 199 -25 71 199 -21 minecraft:tuff
+/fill -32 199 -2 -28 199 -1 minecraft:andesite
+/fill -7 199 42 -5 199 44 minecraft:moss_block
+/fill -36 199 -22 -34 199 -21 minecraft:andesite
+/fill 89 199 36 91 199 40 minecraft:andesite
+/fill 63 199 -8 64 199 -6 minecraft:tuff
+/fill -28 199 -26 -25 199 -24 minecraft:moss_block
+/fill -30 199 -17 -26 199 -15 minecraft:tuff
+/fill 91 199 -27 94 199 -26 minecraft:moss_block
+/fill -10 199 42 -7 199 46 minecraft:tuff
+/fill 64 199 -7 69 199 -6 minecraft:moss_block
+/fill 46 199 -32 50 199 -31 minecraft:tuff
+/fill 18 199 24 21 199 27 minecraft:andesite
+/fill 40 199 48 43 199 49 minecraft:andesite
+/fill -32 199 16 -27 199 20 minecraft:moss_block
+/fill 50 199 -1 55 199 0 minecraft:moss_block
+/fill 21 199 -20 25 199 -17 minecraft:moss_block
+/fill -3 199 53 0 199 55 minecraft:moss_block
+/fill -31 199 -26 -29 199 -23 minecraft:tuff
+/fill -8 199 45 -6 199 46 minecraft:andesite
+/fill -23 199 25 -21 199 29 minecraft:moss_block
+/fill -35 199 13 -32 199 15 minecraft:moss_block
+/fill 105 199 3 107 199 4 minecraft:moss_block
+/fill -8 199 -24 -4 199 -20 minecraft:tuff
+/fill 105 199 17 110 199 19 minecraft:moss_block
+/fill 88 199 12 89 199 13 minecraft:moss_block
+/fill 97 199 -16 99 199 -15 minecraft:tuff
+/fill 18 199 -31 20 199 -29 minecraft:moss_block
+/fill 78 199 43 83 199 47 minecraft:andesite
+/fill 6 199 38 10 199 41 minecraft:andesite
+/fill -31 199 42 -26 199 46 minecraft:moss_block
+/fill 96 199 35 101 199 36 minecraft:moss_block
+/fill -22 199 -4 -20 199 -3 minecraft:andesite
+/fill 87 199 26 88 199 30 minecraft:andesite
+/fill -31 199 15 -29 199 19 minecraft:tuff
+/fill 57 199 41 62 199 45 minecraft:tuff
+/fill -29 199 47 -24 199 48 minecraft:andesite
+/fill 66 199 20 71 199 21 minecraft:andesite
+/fill 10 199 -28 15 199 -26 minecraft:andesite
+/fill -22 199 -29 -19 199 -25 minecraft:moss_block
+/fill -32 199 -23 -29 199 -22 minecraft:moss_block
+/fill -36 199 27 -32 199 29 minecraft:moss_block
+/fill 84 199 -15 85 199 -12 minecraft:tuff
+/fill 77 199 -16 79 199 -14 minecraft:andesite
+/fill -10 199 -26 -9 199 -25 minecraft:andesite
+/fill 57 199 -19 58 199 -15 minecraft:tuff
+/fill 56 199 49 57 199 51 minecraft:andesite
+/fill 27 199 34 29 199 35 minecraft:moss_block
+/fill 26 199 46 27 199 47 minecraft:moss_block
+/fill -24 199 0 -20 199 3 minecraft:tuff
+/fill -23 199 55 -20 199 57 minecraft:moss_block
+/fill -29 199 -9 -26 199 -5 minecraft:andesite
+/fill 39 199 -20 40 199 -17 minecraft:moss_block
+/fill 25 199 21 30 199 24 minecraft:moss_block
+/fill 50 199 19 54 199 21 minecraft:andesite
+/fill 32 199 6 36 199 10 minecraft:moss_block
+/fill 74 199 17 76 199 20 minecraft:moss_block
+/fill -23 199 9 -22 199 11 minecraft:moss_block
+/fill 101 199 -29 103 199 -27 minecraft:moss_block
+/fill -3 199 48 -2 199 51 minecraft:moss_block
+/fill 60 199 -5 65 199 -2 minecraft:andesite
+/fill -34 199 53 -29 199 57 minecraft:moss_block
+/fill 20 199 9 25 199 10 minecraft:moss_block
+/fill -38 199 4 -33 199 6 minecraft:andesite
+/fill 19 199 -31 22 199 -30 minecraft:andesite
+/fill 0 199 10 2 199 11 minecraft:moss_block
+/fill 63 199 17 68 199 19 minecraft:moss_block
+/fill 53 199 2 55 199 5 minecraft:moss_block
+/fill 8 199 46 10 199 48 minecraft:andesite
+/fill 40 199 55 41 199 58 minecraft:moss_block
+/fill 95 199 54 99 199 55 minecraft:moss_block
+/fill 34 199 -14 39 199 -10 minecraft:moss_block
+/fill 21 199 -10 24 199 -8 minecraft:moss_block
+/fill -25 199 37 -22 199 40 minecraft:andesite
+/fill 9 199 36 10 199 40 minecraft:tuff
+/fill 49 199 -6 54 199 -4 minecraft:moss_block
+/fill 17 199 33 19 199 37 minecraft:andesite
+/fill 104 199 -26 107 199 -22 minecraft:moss_block
+/fill -23 199 15 -19 199 19 minecraft:moss_block
+/fill 10 199 39 11 199 41 minecraft:andesite
+/fill 52 199 1 54 199 5 minecraft:tuff
+/fill 97 199 -31 102 199 -28 minecraft:tuff
+/fill 6 199 -29 7 199 -27 minecraft:moss_block
+/fill 34 199 -16 37 199 -13 minecraft:moss_block
+/fill -29 199 -23 -25 199 -21 minecraft:moss_block
+/fill 80 199 56 81 199 59 minecraft:tuff
+/fill -2 199 41 0 199 45 minecraft:tuff
+/fill 59 199 -28 63 199 -26 minecraft:moss_block
+/fill 68 199 29 70 199 30 minecraft:moss_block
+/fill 95 199 1 98 199 4 minecraft:moss_block
+/fill 99 199 -31 101 199 -30 minecraft:moss_block
+/fill 41 199 -19 43 199 -18 minecraft:tuff
+/fill 80 199 -17 83 199 -14 minecraft:moss_block
+/fill 19 199 -31 21 199 -27 minecraft:moss_block
+/fill 56 199 49 59 199 52 minecraft:tuff
+/fill 103 199 55 104 199 57 minecraft:tuff
+/fill -16 199 -26 -14 199 -25 minecraft:moss_block
+/fill 74 199 13 77 199 14 minecraft:andesite
+/fill 66 199 22 68 199 23 minecraft:tuff
+/fill 1 199 33 6 199 37 minecraft:moss_block
+/fill 11 199 49 14 199 53 minecraft:andesite
+/fill 3 199 37 6 199 40 minecraft:moss_block
+/setblock 36 200 4 stormlight_archive:stonegrass keep
+/setblock 98 200 22 stormlight_archive:rockbud keep
+/setblock -12 200 -25 stormlight_archive:stonegrass keep
+/setblock 19 200 20 stormlight_archive:stonegrass keep
+/setblock 55 200 25 stormlight_archive:stonegrass keep
+/setblock -22 200 20 stormlight_archive:stonegrass keep
+/setblock 8 200 -24 stormlight_archive:rockbud keep
+/setblock -8 200 50 stormlight_archive:stonegrass keep
+/setblock 70 200 31 stormlight_archive:stonegrass keep
+/setblock 41 200 23 stormlight_archive:stonegrass keep
+/setblock 61 200 1 stormlight_archive:stonegrass keep
+/setblock 82 200 -11 stormlight_archive:stonegrass keep
+/setblock -31 200 -2 stormlight_archive:stonegrass keep
+/setblock -36 200 34 stormlight_archive:stonegrass keep
+/setblock -37 200 -7 stormlight_archive:stonegrass keep
+/setblock -12 200 16 stormlight_archive:stonegrass keep
+/setblock 32 200 56 stormlight_archive:stonegrass keep
+/setblock -20 200 35 stormlight_archive:stonegrass keep
+/setblock 40 200 -14 stormlight_archive:rockbud keep
+/setblock 69 200 -9 stormlight_archive:stonegrass keep
+/setblock 40 200 28 stormlight_archive:stonegrass keep
+/setblock 83 200 32 stormlight_archive:rockbud keep
+/setblock 42 200 55 stormlight_archive:stonegrass keep
+/setblock 80 200 -25 stormlight_archive:stonegrass keep
+/setblock 98 200 49 stormlight_archive:rockbud keep
+/setblock 84 200 -21 stormlight_archive:stonegrass keep
+/setblock 66 200 11 stormlight_archive:stonegrass keep
+/setblock 84 200 -12 stormlight_archive:stonegrass keep
+/setblock 98 200 46 stormlight_archive:stonegrass keep
+/setblock 87 200 20 stormlight_archive:stonegrass keep
+/setblock 89 200 -18 stormlight_archive:stonegrass keep
+/setblock 92 200 -31 stormlight_archive:rockbud keep
+/setblock 34 200 24 stormlight_archive:rockbud keep
+/setblock -18 200 40 stormlight_archive:rockbud keep
+/setblock 29 200 39 stormlight_archive:stonegrass keep
+/setblock 32 200 -32 stormlight_archive:rockbud keep
+/setblock 46 200 33 stormlight_archive:rockbud keep
+/setblock 75 200 34 stormlight_archive:rockbud keep
+/setblock 57 200 9 stormlight_archive:rockbud keep
+/setblock 6 200 -12 stormlight_archive:rockbud keep
+/setblock 43 200 8 stormlight_archive:stonegrass keep
+/setblock 84 200 -22 stormlight_archive:rockbud keep
+/setblock 45 200 4 stormlight_archive:stonegrass keep
+/setblock 27 200 6 stormlight_archive:rockbud keep
+/setblock -23 200 45 stormlight_archive:stonegrass keep
+/setblock 83 200 -24 stormlight_archive:stonegrass keep
+/setblock 67 200 -3 stormlight_archive:stonegrass keep
+/setblock 37 200 16 stormlight_archive:stonegrass keep
+/setblock 92 200 -27 stormlight_archive:stonegrass keep
+/setblock 4 200 55 stormlight_archive:stonegrass keep
+/setblock -21 200 -22 stormlight_archive:stonegrass keep
+/setblock 35 200 -31 stormlight_archive:stonegrass keep
+/setblock 36 200 -26 stormlight_archive:stonegrass keep
+/setblock 5 200 -12 stormlight_archive:rockbud keep
+/setblock -16 200 2 stormlight_archive:stonegrass keep
+/setblock -8 200 -12 stormlight_archive:stonegrass keep
+/setblock 57 200 1 stormlight_archive:stonegrass keep
+/setblock 13 200 56 stormlight_archive:rockbud keep
+/setblock 12 200 31 stormlight_archive:stonegrass keep
+/setblock 99 200 -8 stormlight_archive:stonegrass keep
+/setblock 30 200 27 stormlight_archive:stonegrass keep
+/setblock 65 200 -21 stormlight_archive:stonegrass keep
+/setblock 30 200 -13 stormlight_archive:rockbud keep
+/setblock 9 200 -30 stormlight_archive:stonegrass keep
+/setblock 59 200 -15 stormlight_archive:stonegrass keep
+/setblock 89 200 -17 stormlight_archive:stonegrass keep
+/setblock -11 200 46 stormlight_archive:stonegrass keep
+/setblock 62 200 37 stormlight_archive:rockbud keep
+/setblock 47 200 -15 stormlight_archive:stonegrass keep
+/setblock 48 200 -2 stormlight_archive:stonegrass keep
+/setblock 101 200 48 stormlight_archive:stonegrass keep
+/setblock -11 200 -22 stormlight_archive:stonegrass keep
+/setblock 54 200 40 stormlight_archive:stonegrass keep
+/setblock 56 200 50 stormlight_archive:stonegrass keep
+/setblock 76 200 37 stormlight_archive:rockbud keep
+/setblock -37 200 48 stormlight_archive:stonegrass keep
+/setblock 27 200 55 stormlight_archive:stonegrass keep
+/setblock 49 200 -12 stormlight_archive:stonegrass keep
+/setblock -22 200 5 stormlight_archive:rockbud keep
+/setblock 14 200 2 stormlight_archive:stonegrass keep
+/setblock 3 200 19 stormlight_archive:rockbud keep
+/setblock -7 200 -29 stormlight_archive:stonegrass keep
+/setblock 0 200 -30 stormlight_archive:rockbud keep
+/setblock 8 200 46 stormlight_archive:stonegrass keep
+/setblock 65 200 -16 stormlight_archive:stonegrass keep
+/setblock 33 200 43 stormlight_archive:rockbud keep
+/setblock 84 200 -23 stormlight_archive:stonegrass keep
+/setblock 0 200 3 stormlight_archive:stonegrass keep
+/setblock 91 200 -13 stormlight_archive:stonegrass keep
+/setblock 84 200 35 stormlight_archive:stonegrass keep
+/setblock -37 200 15 stormlight_archive:stonegrass keep
+/setblock 34 200 50 stormlight_archive:stonegrass keep
+/setblock -38 200 -3 stormlight_archive:rockbud keep
+/setblock 84 200 39 stormlight_archive:rockbud keep
+/setblock 4 200 34 stormlight_archive:rockbud keep
+/setblock 52 200 3 stormlight_archive:stonegrass keep
+/setblock 4 200 54 stormlight_archive:stonegrass keep
+/setblock -34 200 -2 stormlight_archive:rockbud keep
+/setblock -17 200 -8 stormlight_archive:stonegrass keep
+/setblock 64 200 -32 stormlight_archive:rockbud keep
+/setblock 85 200 -30 stormlight_archive:rockbud keep
+/setblock -25 200 -8 stormlight_archive:stonegrass keep
+/setblock 39 200 37 stormlight_archive:stonegrass keep
+/setblock 73 200 38 stormlight_archive:rockbud keep
+/setblock 15 200 54 stormlight_archive:stonegrass keep
+/setblock 14 200 -21 stormlight_archive:stonegrass keep
+/setblock -18 200 -5 stormlight_archive:stonegrass keep
+/setblock -29 200 26 stormlight_archive:rockbud keep
+/setblock 9 200 41 stormlight_archive:rockbud keep
+/setblock 32 200 43 stormlight_archive:stonegrass keep
+/setblock -13 200 38 stormlight_archive:stonegrass keep
+/setblock 27 200 -14 stormlight_archive:stonegrass keep
+/setblock -28 200 14 stormlight_archive:rockbud keep
+/setblock -18 200 -14 stormlight_archive:rockbud keep
+/setblock 46 200 -30 stormlight_archive:stonegrass keep
+/setblock 22 200 -10 stormlight_archive:stonegrass keep
+/setblock -25 200 22 stormlight_archive:stonegrass keep
+/setblock 51 200 -23 stormlight_archive:stonegrass keep
+/setblock 11 200 -14 stormlight_archive:rockbud keep
+/setblock 79 200 36 stormlight_archive:stonegrass keep
+/setblock 43 200 44 stormlight_archive:stonegrass keep
+/setblock 88 200 -4 stormlight_archive:stonegrass keep
+/setblock 82 200 2 stormlight_archive:stonegrass keep
+/setblock -23 200 28 stormlight_archive:stonegrass keep
+/setblock 15 200 -14 stormlight_archive:stonegrass keep
+/setblock 2 200 28 stormlight_archive:stonegrass keep
+/setblock 70 200 15 stormlight_archive:rockbud keep
+/setblock 9 200 10 stormlight_archive:stonegrass keep
+/setblock -14 200 53 stormlight_archive:stonegrass keep
+/setblock -4 200 -24 stormlight_archive:rockbud keep
+/setblock 56 200 -24 stormlight_archive:stonegrass keep
+/setblock 93 200 1 stormlight_archive:stonegrass keep
+/setblock 90 200 3 stormlight_archive:stonegrass keep
+/setblock 67 200 -5 stormlight_archive:rockbud keep
+/setblock 63 200 -5 stormlight_archive:stonegrass keep
+/setblock 63 200 33 stormlight_archive:stonegrass keep
+/setblock 52 200 -13 stormlight_archive:stonegrass keep
+/setblock -21 200 -27 stormlight_archive:rockbud keep
+/setblock -26 200 10 stormlight_archive:rockbud keep
+/setblock -21 200 26 stormlight_archive:rockbud keep
+/setblock 68 200 48 stormlight_archive:stonegrass keep
+/setblock -34 200 10 stormlight_archive:stonegrass keep
+/setblock 75 200 0 stormlight_archive:stonegrass keep
+/setblock -26 200 1 stormlight_archive:stonegrass keep
+/setblock 21 200 -29 stormlight_archive:stonegrass keep
+/setblock 63 200 -26 stormlight_archive:stonegrass keep
+/setblock 71 200 -19 stormlight_archive:stonegrass keep
+/setblock -24 200 51 stormlight_archive:stonegrass keep
+/setblock -10 200 21 stormlight_archive:stonegrass keep
+/setblock -18 200 34 stormlight_archive:stonegrass keep
+/setblock 50 200 -1 stormlight_archive:stonegrass keep
+/setblock 83 200 -12 stormlight_archive:stonegrass keep
+/setblock 8 200 -26 stormlight_archive:rockbud keep
+/setblock 55 200 22 stormlight_archive:stonegrass keep
+/setblock 53 200 5 stormlight_archive:stonegrass keep
+/setblock 103 200 -29 stormlight_archive:rockbud keep
+/setblock 68 200 11 stormlight_archive:rockbud keep
+/setblock 85 200 -30 stormlight_archive:stonegrass keep
+/setblock 10 200 -2 stormlight_archive:stonegrass keep
+/setblock 59 200 13 stormlight_archive:rockbud keep
+/setblock 61 200 44 stormlight_archive:rockbud keep
+/setblock -22 200 12 stormlight_archive:stonegrass keep
+/setblock 85 200 52 stormlight_archive:rockbud keep
+/setblock 11 200 15 stormlight_archive:stonegrass keep
+/setblock 24 200 40 stormlight_archive:rockbud keep
+/setblock 55 200 -18 stormlight_archive:stonegrass keep
+/setblock -21 200 22 stormlight_archive:stonegrass keep
+/setblock 41 200 7 stormlight_archive:stonegrass keep
+/setblock 10 200 17 stormlight_archive:stonegrass keep
+/setblock 91 200 55 stormlight_archive:stonegrass keep
+/setblock 72 200 43 stormlight_archive:stonegrass keep
+/setblock 101 200 11 stormlight_archive:stonegrass keep
+/setblock -23 200 -23 stormlight_archive:rockbud keep
+/setblock -24 200 25 stormlight_archive:stonegrass keep
+/setblock 13 200 -20 stormlight_archive:rockbud keep
+/setblock 18 200 42 stormlight_archive:stonegrass keep
+/setblock 50 200 54 stormlight_archive:stonegrass keep
+/setblock 50 200 -25 stormlight_archive:stonegrass keep
+/setblock 37 200 -17 stormlight_archive:stonegrass keep
+/setblock -6 200 -31 stormlight_archive:stonegrass keep
+/setblock 15 200 32 stormlight_archive:stonegrass keep
+/setblock 62 200 -4 stormlight_archive:stonegrass keep
+/setblock 40 200 -20 stormlight_archive:stonegrass keep
+/setblock -25 200 2 stormlight_archive:rockbud keep
+/setblock 23 200 32 stormlight_archive:rockbud keep
+/setblock 76 200 -4 stormlight_archive:stonegrass keep
+/setblock 55 200 15 stormlight_archive:stonegrass keep
+/setblock -26 200 -32 stormlight_archive:stonegrass keep
+/setblock 40 200 -22 stormlight_archive:rockbud keep
+/setblock -38 200 -18 stormlight_archive:stonegrass keep
+/setblock 5 200 7 stormlight_archive:stonegrass keep
+/setblock 92 200 -29 stormlight_archive:rockbud keep
+/setblock 81 200 51 stormlight_archive:rockbud keep
+/setblock 54 200 26 stormlight_archive:rockbud keep
+/setblock -12 200 17 stormlight_archive:stonegrass keep
+/setblock -1 200 33 stormlight_archive:rockbud keep
+/setblock 43 200 54 stormlight_archive:stonegrass keep
+/setblock 100 200 -23 stormlight_archive:rockbud keep
+/setblock -25 200 48 stormlight_archive:stonegrass keep
+/setblock 90 200 -32 stormlight_archive:stonegrass keep
+/fill 0 200 8 16 200 18 minecraft:air
+wait 40
+/kill @e[type=!player]
+hud off
+/gamemode spectator
+/summon stormlight_archive:shalebuck 3 200 13 {Coat:0,NoAI:1b,Rotation:[150f,0f]}
+/summon stormlight_archive:shalebuck 7 200 13 {Coat:1,NoAI:1b,Rotation:[170f,0f]}
+/summon stormlight_archive:shalebuck 11 200 13 {Coat:2,NoAI:1b,Rotation:[200f,0f]}
+/summon stormlight_archive:shalebuck 5 200 10.5 {Age:-24000,NoAI:1b,Rotation:[165f,0f]}
+/tp @s 7 202.2 7.4 0 14
+wait 60
+shot sb_coats
+/tp @s -0.5 201.5 13 -95 6
+wait 20
+shot sb_side
+/kill @e[type=!player]
+/summon stormlight_archive:shalebuck 40 200 12 {Coat:0,PersistenceRequired:1b}
+/summon stormlight_archive:shalebuck 43 200 14 {Coat:2,PersistenceRequired:1b}
+/summon stormlight_archive:shalebuck 38 200 16 {Coat:1,PersistenceRequired:1b}
+/summon stormlight_archive:shalebuck 45 200 10 {Coat:0,PersistenceRequired:1b}
+/summon stormlight_archive:shalebuck 41 200 18 {Coat:0,PersistenceRequired:1b}
+/summon stormlight_archive:shalebuck 47 200 15 {Coat:1,PersistenceRequired:1b}
+/summon stormlight_archive:shalebuck 36 200 12 {Coat:0,PersistenceRequired:1b}
+/summon stormlight_archive:shalebuck 44 200 20 {Coat:2,PersistenceRequired:1b}
+/summon stormlight_archive:shalebuck 39 200 8 {Coat:0,PersistenceRequired:1b}
+/summon stormlight_archive:shalebuck 41 200 14 {Age:-24000,PersistenceRequired:1b}
+/summon stormlight_archive:shalebuck 42 200 16 {Age:-24000,PersistenceRequired:1b}
+/tp @s 41 206 28 180 27
+wait 500
+shot sb_grazing
+/execute positioned 41 200 14 run roshar_weather highstorm send 900
+wait 30
+/stormlight herd
+wait 330
+/stormlight herd
+/execute at @e[type=stormlight_archive:shalebuck,limit=1,sort=nearest] run tp @s ~11 ~5.5 ~7 125 24
+wait 20
+shot sb_mound_front
+/execute at @e[type=stormlight_archive:shalebuck,limit=1,sort=nearest] run tp @s ~-9 ~6 ~8 -140 30
+wait 20
+shot sb_mound_back
+/execute at @e[type=stormlight_archive:shalebuck,limit=1,sort=nearest] run tp @s ~-2 ~12 ~ -90 80
+wait 20
+shot sb_mound_top
+/time set 13200
+/execute at @e[type=stormlight_archive:shalebuck,limit=1,sort=nearest] run tp @s ~8 ~3 ~5 125 16
+wait 40
+shot sb_mound_dusk
+/time set 3500
+/execute at @e[type=stormlight_archive:shalebuck,limit=1,sort=nearest] run tp @s ~-10 ~4 ~7 -135 16
+wait 60
+shot sb_storm_coming
+wait 200
+shot sb_storm_1
+wait 200
+shot sb_storm_2
+/stormlight herd
+wait 200
+/stormlight herd
+shot sb_storm_3
+quit

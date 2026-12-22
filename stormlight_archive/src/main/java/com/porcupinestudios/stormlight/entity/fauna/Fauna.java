@@ -24,7 +24,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * The fauna pass (docs/plans/roshar-fauna.md): axehounds, chasmfiends, skyeels and whitespines, on the API's rigs. Their types,
+ * The fauna pass (docs/plans/roshar-fauna.md): axehounds, chasmfiends, skyeels, whitespines and shalebucks, on the API's rigs. Their types,
  * attributes, spawn rules, sounds, spren particles, gemhearts and spawn eggs; tuning {@code fauna/<name>.json}.
  */
 public final class Fauna {
@@ -51,6 +51,10 @@ public final class Fauna {
             () -> EntityType.Builder.of(Whitespine::new, MobCategory.CREATURE).sized(2.2f, 2.8f).eyeHeight(1.85f)
                     .clientTrackingRange(10).build("whitespine"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Shalebuck>> SHALEBUCK = TYPES.register("shalebuck",
+            () -> EntityType.Builder.of(Shalebuck::new, MobCategory.CREATURE).sized(1.25f, 1.8f).eyeHeight(1.6f)
+                    .clientTrackingRange(10).build("shalebuck"));
+
     public static final DeferredItem<Item> AXEHOUND_SPAWN_EGG = SAContent.ITEMS.register("axehound_spawn_egg",
             () -> new DeferredSpawnEggItem(AXEHOUND, 0x6E5F55, 0xA8977F, new Item.Properties()));
     public static final DeferredItem<Item> CHASMFIEND_SPAWN_EGG = SAContent.ITEMS.register("chasmfiend_spawn_egg",
@@ -59,6 +63,16 @@ public final class Fauna {
             () -> new DeferredSpawnEggItem(SKYEEL, 0x6C7880, 0xB89C6C, new Item.Properties()));
     public static final DeferredItem<Item> WHITESPINE_SPAWN_EGG = SAContent.ITEMS.register("whitespine_spawn_egg",
             () -> new DeferredSpawnEggItem(WHITESPINE, 0x7A7262, 0xE6E0D0, new Item.Properties()));
+    public static final DeferredItem<Item> SHALEBUCK_SPAWN_EGG = SAContent.ITEMS.register("shalebuck_spawn_egg",
+            () -> new DeferredSpawnEggItem(SHALEBUCK, 0x5F6F7D, 0xC9CFC6, new Item.Properties()));
+    /** Shalebuck meat, its own item so a colony's food can count it apart. */
+    public static final DeferredItem<Item> RAW_SHALEBUCK = SAContent.ITEMS.register("raw_shalebuck",
+            () -> new Item(new Item.Properties().food(net.minecraft.world.food.Foods.MUTTON)));
+    public static final DeferredItem<Item> COOKED_SHALEBUCK = SAContent.ITEMS.register("cooked_shalebuck",
+            () -> new Item(new Item.Properties().food(net.minecraft.world.food.Foods.COOKED_MUTTON)));
+    /** A light plate of shalebuck shell, shed along its trail or from a dead one. */
+    public static final DeferredItem<Item> SHALEBUCK_PLATE = SAContent.ITEMS.register("shalebuck_plate",
+            () -> new Item(new Item.Properties()));
     /** A whitespine's tusk: prized (canon); from a dead one, or worked out of a wound. */
     public static final DeferredItem<Item> WHITESPINE_TUSK = SAContent.ITEMS.register("whitespine_tusk",
             () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
@@ -96,6 +110,14 @@ public final class Fauna {
     /** What it eats lying about (the meat of a kill). */
     public static final TagKey<Item> WHITESPINE_FOOD = TagKey.create(Registries.ITEM, StormlightArchive.id("whitespine_food"));
 
+    /** What shalebucks eat, breed with and (tame) follow. */
+    public static final TagKey<Item> SHALEBUCK_FOOD = TagKey.create(Registries.ITEM, StormlightArchive.id("shalebuck_food"));
+    /** What makes a wild herd wary in a player's hand. */
+    public static final TagKey<Item> SHALEBUCK_ALARMING = TagKey.create(Registries.ITEM, StormlightArchive.id("shalebuck_alarming"));
+    /** What any herd runs from. */
+    public static final TagKey<EntityType<?>> SHALEBUCK_FEARS =
+            TagKey.create(Registries.ENTITY_TYPE, StormlightArchive.id("shalebuck_fears"));
+
     // sounds (the files and subtitles: sounds.json, from tools/fauna.py)
     public static final DeferredHolder<SoundEvent, SoundEvent> AXEHOUND_TRUMPET = sound("axehound.trumpet");
     public static final DeferredHolder<SoundEvent, SoundEvent> AXEHOUND_AMBIENT = sound("axehound.ambient");
@@ -128,6 +150,14 @@ public final class Fauna {
     public static final DeferredHolder<SoundEvent, SoundEvent> WHITESPINE_STEP = sound("whitespine.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> WHITESPINE_GORE = sound("whitespine.gore");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHALEBUCK_AMBIENT = sound("shalebuck.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHALEBUCK_CLICK = sound("shalebuck.click");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHALEBUCK_LOCK = sound("shalebuck.lock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHALEBUCK_GRAZE = sound("shalebuck.graze");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHALEBUCK_HURT = sound("shalebuck.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHALEBUCK_DEATH = sound("shalebuck.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHALEBUCK_STEP = sound("shalebuck.step");
+
     private Fauna() {
     }
 
@@ -146,6 +176,7 @@ public final class Fauna {
             e.put(CHASMFIEND.get(), Chasmfiend.createAttributes().build());
             e.put(SKYEEL.get(), Skyeel.createAttributes().build());
             e.put(WHITESPINE.get(), Whitespine.createAttributes().build());
+            e.put(SHALEBUCK.get(), Shalebuck.createAttributes().build());
         });
         modBus.addListener((RegisterSpawnPlacementsEvent e) -> {
             e.register(AXEHOUND.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
@@ -156,6 +187,8 @@ public final class Fauna {
                     Chasmfiend::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
             e.register(WHITESPINE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     Whitespine::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+            e.register(SHALEBUCK.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    Shalebuck::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         });
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent e) -> e.addListener(new FaunaTuning.Loader()));
         Chasmfiend.registerEvents();

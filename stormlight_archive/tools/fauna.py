@@ -256,6 +256,9 @@ def paint_face(rgb, glow, x0, y0, fw, fh, spec, face, rng):
             k *= np.where((j % period) == 0, 1.08, 1.0)                # each plate's lit leading edge
         elif face in ("west", "east"):
             k *= np.where((i % period) == period - 1, dark, 1.0)
+    rings = spec.get("rings")
+    if rings and key != "side":                                        # growth rings along a shell plate's free edge
+        k *= np.where((i % rings[0]) == 0, rings[1], 1.0)
     sc = spec.get("scales")
     if sc:                                                             # small offset scales
         row = (j // sc).astype(int)
@@ -278,6 +281,10 @@ def paint_face(rgb, glow, x0, y0, fw, fh, spec, face, rng):
         share, col = sp
         m = rng.random((fh, fw)) < share * (1.4 if key == "top" else 0.8)
         c[m] = c[m] * 0.45 + np.array(col, float) * 0.55
+    lip = spec.get("lip")
+    if lip and key == "top" and fh > 4:                                # a plate's pale raised lip along its back edge
+        c[0] = c[0] * 0.25 + np.array(lip, float) * 0.66
+        k[-1] *= 0.74
     edge = spec.get("edge", 0.0)
     if edge and key == "side" and fh > 2:
         k = k * np.where(j == 0, 1 + edge, 1.0)                        # lit upper edge
@@ -301,6 +308,9 @@ def paint_face(rgb, glow, x0, y0, fw, fh, spec, face, rng):
     if g is not None and glow is not None:
         gc = np.ones((fh, fw, 3)) * np.array(g, float)
         gc *= (0.85 + 0.15 * rng.random((fh, fw)))[..., None]
+        dim = spec.get("glow_edge")
+        if dim is not None:                                            # brightest along the edge, dimmer inside
+            gc *= np.where((i == 0) | (j == 0) | (i == fw - 1) | (j == fh - 1), 1.0, dim)[..., None]
         glow[y0:y0 + fh, x0:x0 + fw, :3] = np.clip(gc, 0, 255).astype(np.uint8)
         glow[y0:y0 + fh, x0:x0 + fw, 3] = 255
 
@@ -1304,7 +1314,45 @@ def whitespine_sounds(rng):
     }
 
 
+def shalebuck_sounds(rng):
+    def clack(f=900):
+        """Two shell plates knocked together: a short hollow knock, no ring."""
+        n = int(0.09 * RATE)
+        t = np.arange(n) / RATE
+        f = f * rng.uniform(0.92, 1.08)
+        return (np.sin(2 * math.pi * f * t) * np.exp(-t * 90) + 0.6 * np.sin(2 * math.pi * f * 2.3 * t) * np.exp(-t * 140)
+                + 0.5 * band(noise(rng, n), 700, 5000) * np.exp(-t * 160))
+
+    def hum(dur, f0):
+        """A low, breathy hum in the nose: how the herd keeps in touch."""
+        n = int(dur * RATE)
+        f = curve(n, (0, f0 * 0.9), (0.3, f0 * 1.1), (1, f0 * 0.85))
+        f = f * (1 + 0.012 * np.sin(2 * math.pi * 5.5 * np.arange(n) / RATE))
+        return formant(osc(f, "saw") + 0.25 * band(noise(rng, n), 200, 1200), [(320, 1.0), (900, 0.35)]) * env(n, 0.12, 0.3)
+
+    def bark(dur, f0):
+        n = int(dur * RATE)
+        f = curve(n, (0, f0), (0.2, f0 * 1.5), (1, f0 * 0.8))
+        return formant(osc(f, "saw") + 0.5 * band(noise(rng, n), 300, 2500), [(520, 1.0), (1400, 0.6)]) * env(n, 0.01, 0.12)
+    return {
+        "ambient": [hum(0.8, 130), hum(1.0, 118), mix(hum(0.5, 140), hum(0.6, 122), at=[0, 0.55])],
+        "click": [mix(clack(), clack(1050), at=[0, 0.12]), mix(clack(950), clack(), clack(1100), at=[0, 0.1, 0.22])],
+        # the shells sliding home one over the other, five bands of them
+        "lock": [mix(*[clack(520 + 60 * k) * (0.6 + 0.1 * k) for k in range(5)],
+                     band(noise(rng, int(0.5 * RATE)), 400, 2200) * env(int(0.5 * RATE), 0.1, 0.25) * 0.12,
+                     at=[0.05, 0.13, 0.22, 0.3, 0.4, 0]) for _ in range(2)],
+        "graze": [band(noise(rng, int(0.3 * RATE)), 900, 4000) * np.repeat([1, 0.2, 0.8], int(0.1 * RATE))
+                  * env(int(0.3 * RATE), 0.01, 0.1) for _ in range(2)],
+        "hurt": [bark(0.3, 210), bark(0.35, 190)],
+        "death": [mix(bark(0.5, 180), hum(1.1, 95), at=[0, 0.35])],
+        "step": [clack(420) * 0.5 for _ in range(3)],
+    }
+
+
 SUBTITLES = {
+    "shalebuck": {"ambient": "Shalebuck hums", "click": "Shalebuck shells click", "lock": "Shells lock together",
+                  "graze": "Shalebuck crops rockbud", "hurt": "Shalebuck barks", "death": "Shalebuck dies",
+                  "step": "Shalebuck patters"},
     "axehound": {"trumpet": "Axehound trumpets", "ambient": "Axehound chuffs", "whine": "Axehound whines",
                  "growl": "Axehound growls", "hurt": "Axehound yelps", "death": "Axehound dies",
                  "step": "Axehound patters"},
@@ -1659,6 +1707,233 @@ def whitespine_rig(r, legs, spines, tusks):
 
 
 # ================================================================ export
+def shalebuck(calf=False):
+    """The shalebuck (docs/plans/roshar-fauna.md, Shalebucks): a herd animal about two blocks tall under five overlapping
+    bands of shell, front over back, each band an inner and an outer plate a side; the outer plate ends in one scallop
+    centred on the band, two steps wide, so a neighbour standing half a band further back fills the gaps exactly. The
+    young ({@code calf}) have no scallops: they can't lock. Laid out in the body's own axes (x forward, y left, z up,
+    pixels off the ground) and turned into model space here."""
+    r = Rig("shalebuck_calf" if calf else "shalebuck", 0.56 if calf else 1.0)
+    C = np.array([[0, 1, 0], [0, 0, -1], [-1, 0, 0]], float)               # body axes -> model axes
+    P = lambda x, y, z: np.array([y, 24 - z, -x], float)
+
+    def turn(axis, deg):
+        a = math.radians(deg)
+        c, s = math.cos(a), math.sin(a)
+        m = {"x": [[1, 0, 0], [0, c, -s], [0, s, c]], "y": [[c, 0, s], [0, 1, 0], [-s, 0, c]],
+             "z": [[c, -s, 0], [s, c, 0], [0, 0, 1]]}[axis]
+        return C @ np.array(m) @ C.T
+
+    def cbox(bone, off, size, role, inflate=0.0):
+        """A box by its middle and size in the bone's frame, both in the body's axes."""
+        o, s = C @ np.asarray(off, float), np.array([size[1], size[2], size[0]], float)
+        r.box(bone, o - s / 2, s, role, inflate)
+
+    r.bone("torso", None, P(0, 0, 18.5))
+    B = lambda x, y, z: (x, y, z - 18.5)
+    cbox("torso", B(0, 0, 18.5), (27, 8, 7), "skin")
+    cbox("torso", B(-1, 0, 15), (20, 6, 2), "skin")
+    cbox("torso", B(12, 0, 19), (6, 6, 5), "skin")
+    r.bone("tail", "torso", P(-13.5, 0, 20.5), turn("y", -25))
+    cbox("tail", (-4, 0, -0.6), (9, 5, 3), "leg")
+    r.bone("tail_tip", "tail", P(-19.5, 0, 17.7), turn("y", -50))
+    cbox("tail_tip", (-2, 0, 0), (5, 3, 2), "leg")
+    # ---- the shell: bands front to back
+    ridge = (22.5, 24.5, 26.2, 26.6, 25.4)
+    inner, outer = (4, 5, 6, 6, 5), (6.4, 7.3, 8.1, 8.1, 7.4)
+    tucked, flared = (26, 62), (12, 16)                                        # the plates' slopes: inner, outer
+    lock = {}
+    for k in range(5):
+        cx, rz = 13 - 7 * k, ridge[k]
+        r.bone(f"ridge{k + 1}", "torso", P(cx, 0, rz + 1), turn("y", 9 - 3 * k))
+        cbox(f"ridge{k + 1}", (0, 0, -0.4), (9.4, 3 + 0.24 * (k % 2), 3.4 + 0.1 * (k % 2)), "ridge")
+        cbox(f"ridge{k + 1}", (-2, 0, 1.6), (4, 1.6, 2), "ridge")
+        for side, sy in (("left", 1), ("right", -1)):
+            a, b = f"shell{k + 1}_{side}", f"hem{k + 1}_{side}"
+            ra = turn("x", -sy * tucked[0]) @ turn("y", 7)
+            rel = turn("x", -sy * (tucked[1] - tucked[0]))
+            pa = P(cx, 0, rz + 0.6)
+            r.bone(a, "torso", pa, ra)
+            cbox(a, (0, sy * (inner[k] / 2 + 0.6), 0), (8.6, inner[k] + 1, 1.6), "plate")
+            r.bone(b, a, pa + ra @ C @ np.array([0, sy * (inner[k] + 0.6), 0]), ra @ rel)
+            cbox(b, (0, sy * outer[k] / 2, 0), (8.4, outer[k] + 0.6, 1.5), "plate")
+            if not calf:
+                e = outer[k] + 0.3
+                for q, (w, t) in enumerate(((4.7, 1.3), (2.5, 1.2))):
+                    cbox(b, (-0.7, sy * (e + 1 + 2 * q), -0.05), (w, 2.05, t), "hem")
+            fa = turn("x", -sy * flared[0]) @ turn("y", 7)
+            lock[a] = euler(ra.T @ fa)
+            lock[b] = euler(rel.T @ turn("x", -sy * (flared[1] - flared[0])))
+    # ---- the hood over the neck: tilted down over the tucked head when it locks
+    r.bone("hood", "torso", P(15.5, 0, 22.2), turn("y", 16))
+    cbox("hood", (3, 0, -0.2), (6.4, 7.4, 1.6), "plate")
+    cbox("hood", (2.6, 0, 1), (5, 2.4, 1.6), "ridge")
+    lock["hood"] = [round(v, 3) for v in euler(turn("y", 16).T @ turn("y", 40))]
+    for side, sy in (("left", 1), ("right", -1)):
+        ra = turn("x", -sy * 55) @ turn("y", 10)
+        r.bone(f"hood_{side}", "hood", P(17.3, sy * 3.2, 20.9), ra)
+        cbox(f"hood_{side}", (0.3, sy * 2, 0), (5.8, 4.4, 1.4), "plate")
+    # ---- neck and head, rest: carried level ahead
+    pts = {"mid": ((20, 0, 21), (25, 0, 24), 18)}
+    base = (14, 0, 18.5)
+
+    def aim(a, b):
+        return facing(P(*b) - P(*a))
+    na, nb, npitch = pts["mid"]
+    L1, L2 = (float(np.linalg.norm(np.subtract(q, p))) for p, q in ((base, na), (na, nb)))
+    r.bone("neck", "torso", P(*base), aim(base, na))
+    r.box("neck", (-2.3, -0.8, -2.3), (4.6, L1 + 1.6, 4.6), "skin")
+    r.box("neck", (-2.5, -0.6, -3.4), (5, L1 + 1.2, 1.4), "plate")
+    r.bone("neck2", "neck", P(*na), aim(na, nb))
+    r.box("neck2", (-1.9, -0.6, -1.8), (3.8, L2 + 1.2, 3.6), "skin")
+    r.bone("head", "neck2", P(*nb), turn("y", npitch))
+    cbox("head", (2, 0, 0.2), (7, 4.6, 4.4), "leg")
+    cbox("head", (8, 0, -0.6), (7.5, 2.8, 2.6), "leg")
+    cbox("head", (2.6, 0, 2.8), (8, 3.2, 1.4), "plate")
+    cbox("head", (7.4, 0, 1.3), (5, 2, 1.1), "ridge")
+    cbox("head", (12.2, 0, -1), (1.6, 2.2, 1.4), "hook")
+    for side, sy in (("left", 1), ("right", -1)):
+        cbox("head", (3.6, sy * 2.3, 0.9), (2.2, 0.8, 2.2), "eye")
+        cbox("head", (10.4, sy * 1.5, -2), (3, 0.9, 1.1), "hook")
+        hr = r.bones["head"]["r"]
+        at = r.tip("head", C @ np.array([-0.2, sy * 1.5, 2.6]))
+        a1 = hr @ turn("z", sy * 16) @ turn("y", -62)
+        r.bone(f"antenna_{side}", "head", at, a1)
+        cbox(f"antenna_{side}", (1.7, 0, 0), (3.8, 1.1, 1.1), "antenna")
+        t1 = r.tip(f"antenna_{side}", C @ np.array([3.4, 0, 0]))
+        r.bone(f"antenna_{side}_tip", f"antenna_{side}", t1, a1 @ turn("y", -38))
+        cbox(f"antenna_{side}_tip", (1.4, 0, 0), (3.2, 0.9, 0.9), "antenna")
+        cbox(f"antenna_{side}_tip", (3.8, 0, 0), (2.2, 1.1, 1.1), "antenna_tip")
+
+    def carriage(a, b, pitch):
+        """How the neck and head turn from rest to run from the chest through a to b, the head at a pitch."""
+        want = [aim(base, a), aim(a, b), turn("y", pitch)]
+        out, pr, pw = {}, np.eye(3), np.eye(3)
+        for n, w in zip(("neck", "neck2", "head"), want):
+            rest = pr.T @ r.bones[n]["r"]
+            out[n] = euler(rest.T @ (pw.T @ w))
+            pr, pw = r.bones[n]["r"], w
+        return out
+    heads = {"up": carriage((19, 0, 23), (21.5, 0, 28), 8), "run": carriage((21, 0, 20), (27, 0, 21.5), 8),
+             "down": carriage((20, 0, 14.5), (23, 0, 9), 62), "down2": carriage((20, 1.5, 14.5), (22, 4, 9), 66),
+             "chew": carriage((20.5, 0, 17), (25, 0, 15), 30), "tuck": carriage((19, 0, 15.5), (19.5, 0, 11), 95),
+             "low": carriage((19.5, 0, 17), (23, 0, 15.5), 35)}
+    # ---- legs: hip, knee, ankle, hooked tip; the foot is fixed to the shin, so the IK runs hip-knee-tip
+    legs = []
+    for end, hx, f in (("fore", 10, 1), ("hind", -10, -1)):
+        for side, sy in (("left", 1), ("right", -1)):
+            hip = P(hx, sy * 4, 17.5)
+            knee = P(hx + f * 1.5, sy * 8.2, 16.5)
+            ankle = P(hx - f * 1.8, sy * 7.6, 7.5)
+            tip = P(hx + f * 0.6, sy * 7.4, 0)
+            r.limb(f"{end}_thigh_{side}", "torso", hip, knee, 3.6, 4, role="leg")
+            r.limb(f"{end}_shin_{side}", f"{end}_thigh_{side}", knee, ankle, 2.8, 3.2, role="leg")
+            r.box(f"{end}_shin_{side}", (-1.6, -1.7, -1.7), (3.2, 3.4, 3.4), "plate", 0.1)
+            r.limb(f"{end}_foot_{side}", f"{end}_shin_{side}", ankle, tip, 2, 2.2, role="leg")
+            Lf = float(np.linalg.norm(tip - ankle))
+            r.box(f"{end}_foot_{side}", (-0.8, Lf - 2.2, -2.8), (1.6, 1.8, 3), "hook")
+            r.box(f"{end}_foot_{side}", (-0.7, Lf - 1.9, 0.6), (1.4, 1.5, 1.8), "hook")
+            shin = r.bones[f"{end}_shin_{side}"]
+            legs.append({"upper": f"{end}_thigh_{side}", "lower": f"{end}_shin_{side}",
+                         "foot": r.bb_point(f"{end}_shin_{side}", shin["r"].T @ (tip - knee)),
+                         "group": 0 if (end == "fore") == (side == "left") else 1, "spread": 1.0})
+    return r, legs, lock, heads
+
+
+# muted coats, one picked per animal: (shell, dark, rim, ridge, skin, leg, hook)
+SHALEBUCK_COATS = {
+    "slate": ((95, 111, 125), (201, 207, 198), (139, 154, 165), (141, 131, 117), (74, 82, 91), (31, 34, 38)),
+    "rust": ((150, 87, 58), (226, 201, 160), (189, 128, 85), (154, 138, 118), (95, 67, 52), (35, 26, 22)),
+    "sand": ((160, 141, 108), (236, 224, 192), (192, 173, 136), (163, 151, 130), (106, 92, 72), (42, 37, 29)),
+    "calf": ((169, 176, 174), (220, 217, 201), (191, 198, 192), (176, 165, 147), (125, 128, 120), (60, 61, 60))}
+
+
+def shalebuck_palette(coat):
+    shell, rim, ridge, skin, leg, hook = SHALEBUCK_COATS[coat]
+    dim = lambda c, k: tuple(int(v * k) for v in c)
+    three = lambda c, **kw: {"top": c, "side": dim(c, 0.85), "bottom": dim(c, 0.7), **kw}
+    return {
+        "plate": three(shell, rings=(3, 0.86), lip=rim, mottle=0.1, shade=0.15, rim=0.06),
+        "ridge": three(ridge, mottle=0.08, shade=0.2),
+        "hem": three(rim, mottle=0.06, rim=0, shade=0.05, glow=(64, 158, 255), glow_edge=0.4),
+        "skin": three(skin, scales=2, mottle=0.1, shade=0.25), "leg": three(leg, mottle=0.1, edge=0.15, shade=0.2),
+        "hook": three(hook, rim=0), "antenna": three((48, 45, 45), rim=0), "antenna_tip": three((217, 178, 95), rim=0),
+        "eye": {"top": (12, 13, 16), "side": (12, 13, 16), "bottom": (12, 13, 16), "rim": 0},
+    }
+
+
+def shalebuck_rig(r, legs, lock, heads, calf=False):
+    def held(head, d, tail=0):
+        return {**lock, **heads[head], "tail": [tail, 0, 0]}
+    crop = {"ticks": 60, "lock": False, "keys": [                                # cropping a rockbud: down, tear, chew
+        {"t": 10, "pose": heads["down"]}, {"t": 16, "pose": heads["down2"]}, {"t": 22, "pose": heads["down"]},
+        {"t": 28, "pose": heads["down2"]}, {"t": 38, "pose": heads["chew"]}, {"t": 43, "pose": heads["low"]},
+        {"t": 48, "pose": heads["chew"]}]}
+    plates = [n for n in r.order if n.startswith("hem")]
+    fluff = lambda deg: {n: [0, 0, (-deg if n.endswith("left") else deg)] for n in plates}
+    actions = {
+        "graze": crop,
+        # the warning: shells snapped out and back, twice (the click)
+        "click": {"ticks": 16, "lock": False, "keys": [
+            {"t": 3, "pose": {**fluff(26), **heads["up"]}}, {"t": 6, "pose": {**fluff(0), **heads["up"]}},
+            {"t": 9, "pose": {**fluff(22), **heads["up"]}}, {"t": 12, "pose": {**fluff(0), **heads["up"]}}]},
+        # the young in the lee: a shiver, then a shuffle in
+        "shiver": {"ticks": 24, "lock": False, "keys": [
+            {"t": t, "pose": {"torso": [0, 0, 2.2 if i % 2 else -2.2], "head": [0, 4 if i % 2 else -4, 0]}}
+            for i, t in enumerate(range(2, 23, 3))]},
+        "shuffle": {"ticks": 26, "lock": False, "keys": [
+            {"t": 5, "pose": {"torso": [0, 0, 7]}, "move": [0.6, -1.4, 0]},
+            {"t": 11, "pose": {"torso": [0, 0, -6]}, "move": [-0.6, -1.8, -1]},
+            {"t": 17, "pose": {"torso": [0, 0, 5]}, "move": [0.4, -1, -0.6]}]},
+        # up again after the storm: crem and water shaken off
+        "shake": {"ticks": 26, "lock": False, "keys": [
+            {"t": t, "pose": {"torso": [0, 0, 7 if i % 2 else -7], **fluff(18 if i % 2 else 6),
+                              "neck": [0, 0, -9 if i % 2 else 9]}} for i, t in enumerate(range(3, 24, 4))]},
+    }
+    stances = {
+        # a lookout, or the whole herd at a click: head up
+        "alert": {"ticks": 6, "pose": heads["up"]},
+        "run": {"ticks": 5, "move": [0, 1.5, 0], "pose": {**heads["run"], **fluff(14), "tail": [-20, 0, 0]}},
+    }
+    if not calf:
+        # locked: shell spread, head under the hood; the further forward the row, the lower it kneels
+        for name, d in (("lock_low", 11), ("lock_mid", 6), ("lock_high", 1.5)):
+            stances[name] = {"ticks": 22, "move": [0, d, 0], "pose": held("tuck", d)}
+    s = r.scale
+    parts = [{"name": "head", "bone": "head", "center": r.bb_point("head", (0, 0, -4)), "width": 0.5, "height": 0.45,
+              "damage": 1.4},
+             # the shell takes the blow: from the side and above little gets through
+             {"name": "shell", "bone": "torso", "center": r.bb_point("torso", (0, -2, -7)), "width": 0.95,
+              "height": 0.75, "damage": 0.6},
+             {"name": "shell", "bone": "torso", "center": r.bb_point("torso", (0, -3, 7)), "width": 0.95,
+              "height": 0.75, "damage": 0.6},
+             *[x for e in ("fore", "hind") for sd in ("left", "right")
+               for x in r.limb_boxes("leg", f"{e}_shin_{sd}", 1, 1.0)]]
+    folded = {**heads["low" if not calf else "tuck"], "tail": [-10, 0, 0]}
+    return {
+        "_comment": "Written by stormlight_archive/tools/fauna.py: the shalebuck" + (" young." if calf else "."),
+        "scale": s, "bones": r.bone_json(), "body": "torso", "look": "head", "legs": legs,
+        "gait": {"step_distance": 0.62, "step_ticks": 5, "step_height": 0.28, "lead": 2.0, "reach_up": 1.3,
+                 "reach_down": 1.8, "max_tilt": 18, "body_spring": 0.35, "heavy": 0.0, "stomp": 0, "overlap": 0.6},
+        "stances": stances,
+        "sways": [{"bone": "torso", "axis": "x", "amount": 0.6, "speed": 0.08, "walk": 0},
+                  {"bone": "neck", "axis": "x", "amount": 1.5, "speed": 0.35, "walk": 3},
+                  {"bone": "head", "axis": "y", "amount": 2.5, "speed": 0.045},
+                  {"bone": "tail", "axis": "y", "amount": 6, "speed": 0.12, "walk": 2},
+                  *[{"bone": f"antenna_{sd}", "axis": "x", "amount": 5, "speed": 0.13 + 0.03 * i, "phase": i * 1.7}
+                    for i, sd in enumerate(("left", "right"))],
+                  # the plates lift and settle one after another down the back as it walks
+                  *[{"bone": f"hem{k + 1}_{sd}", "axis": "z", "amount": 0.7 * sg, "speed": 0.3, "phase": -k * 0.7,
+                     "walk": 4} for k in range(5) for sd, sg in (("left", 1), ("right", -1))]],
+        "chains": [{"bones": ["neck", "neck2", "head"], "drag": 0.35, "stiffness": 0.3, "wobble": 0.3, "bounce": 2},
+                   *[{"bones": [f"antenna_{sd}", f"antenna_{sd}_tip"], "drag": 0.3, "stiffness": 0.2, "wobble": 0.9,
+                      "bounce": 8} for sd in ("left", "right")]],
+        "parts": parts, "actions": actions,
+        "flinch": {"degrees": 9, "ticks": 8, "body_bone": "torso"},
+        # huddled (the young in the lee) or lying up: legs folded under, belly down
+        "seat": {"ticks": 16, "drop": 12.5, "back": 0, "feet": [1, 0, 0], "reach": 1, "pose": folded}}
+
+
 def write_rig(res, name, rig, data):
     tw, th = layout(rig)
     data["texture"] = [tw, th]
@@ -1712,11 +1987,23 @@ def export(res):
     size = write_rig(res, "whitespine", r, data)
     rgb, _ = paint(r, size, WHITESPINE_PAL, 6001)
     save_skin(res, "whitespine", rgb)
+    # shalebucks: the grown ones' coats share one glow layer (their hems, lit only while they are locked); the young
+    # have a rig of their own, without scallops
+    r, legs, lock, heads = shalebuck()
+    size = write_rig(res, "shalebuck", r, shalebuck_rig(r, legs, lock, heads))
+    for coat in ("slate", "rust", "sand"):
+        rgb, glow = paint(r, size, shalebuck_palette(coat), 7001)
+        save_skin(res, f"shalebuck_{coat}", rgb)
+    save_skin(res, "shalebuck_glow", glow)
+    r, legs, lock, heads = shalebuck(calf=True)
+    size = write_rig(res, "shalebuck_calf", r, shalebuck_rig(r, legs, lock, heads, calf=True))
+    rgb, _ = paint(r, size, shalebuck_palette("calf"), 7002)
+    save_skin(res, "shalebuck_calf", rgb)
     spren_textures(os.path.join(res, "assets", NS, "textures", "particle"))
     # sounds
     rng = np.random.default_rng(2026)
     for name, fn in (("axehound", axehound_sounds), ("chasmfiend", chasmfiend_sounds), ("skyeel", skyeel_sounds),
-                     ("whitespine", whitespine_sounds)):
+                     ("whitespine", whitespine_sounds), ("shalebuck", shalebuck_sounds)):
         sdir = os.path.join(res, "assets", NS, "sounds", "entity", name)
         os.makedirs(sdir, exist_ok=True)
         for kind, sigs in fn(rng).items():
@@ -1745,6 +2032,7 @@ STATS = {  # attributes, read at startup (entity/CreatureStats)
     # as big as a horse, armoured across the back: one can kill several armed men (canon), and they come in dens
     "whitespine": {"max_health": 50.0, "movement_speed": 0.27, "attack_damage": 8.0, "armor": 7.0,
                    "knockback_resistance": 0.5, "follow_range": 40.0, "step_height": 1.1},
+    "shalebuck": {"max_health": 18.0, "movement_speed": 0.25, "armor": 6.0, "follow_range": 32.0, "step_height": 1.1},
 }
 TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game ticks (20 a second, 1000 an hour)
     "axehound": {
@@ -1835,6 +2123,37 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         # assault), to run (faster than six_speed blocks a tick), climb, swim, or hurt below six_low_health of its
         # health; it stays down six_hold_ticks after
         "six_charge_range": 7, "six_speed": 0.24, "six_low_health": 0.3, "six_hold_ticks": 40},
+    "shalebuck": {
+        # a wild herd as it spawns: adults (never under five) and their young; herds this close with too few adults to
+        # lock (under lock_min) join up
+        "herd_min": 5, "herd_max": 9, "young_min": 1, "young_max": 3, "join_radius": 16, "merge_radius": 48,
+        "member_range": 96,
+        # going about: graze graze_ticks (up to as long again), then walk on roam_min..roam_max blocks, holding roughly
+        # one heading (turn_degrees either way), as nomads do; tame ones graze within tame_radius of where they were
+        # last led and move tame_rest times as seldom
+        "graze_ticks": 700, "graze_radius": 5.5, "roam_min": 24, "roam_max": 56, "turn_degrees": 50, "roam_speed": 0.75,
+        "tame_radius": 12, "tame_rest": 3, "crop_chance": 0.25, "crop_eats": 0.2, "shed_ticks": 24000,
+        # on the move the herd follows its leader's own footsteps, rows of file_width abreast, narrowing where there
+        # is no room; the leader waits for anyone further than straggle blocks behind its place
+        "row_spacing": 2.0, "file_spacing": 1.9, "file_width": 3, "straggle": 6, "wait_spread": 20, "catch_speed": 1.35,
+        # fright, in clear weather: any player this close, crouching or not; fear_tame_step less for each storm shared
+        "fear_radius": 18, "fear_blind_radius": 7, "fear_tame_step": 3.5, "predator_radius": 14, "alarm_ticks": 22,
+        "stampede_speed": 1.75, "stampede_ticks": 160, "stampede_leg": 14, "zigzag_degrees": 32, "safe_distance": 34,
+        # the shellmound: gathering storm_lead_ticks before a storm; lock_min grown ones make a zone behind the back
+        # row, width zone_width + zone_width_each x n by depth zone_depth + zone_depth_each x n blocks, up to
+        # mound_max of them; places lock_spacing apart, each further out from the middle lock_sweep further back
+        "storm_lead_ticks": 1800, "lock_min": 3, "mound_max": 12, "lock_spacing": 2.07, "lock_sweep": 0.22,
+        "row_depth": 1.55, "back_reach": 1.0, "zone_width": 1, "zone_width_each": 0.6667, "zone_depth": 1,
+        "zone_depth_each": 0.3333, "zone_height": 2.6, "anchor_radius": 12, "anchor_samples": 40, "gather_speed": 1.4,
+        "settle_speed": 0.12, "gust_shuffle": 90,
+        # out in it: a share of its health every batter_ticks at full strength (a few seconds)
+        "batter_share": 0.17, "batter_ticks": 20,
+        # wary of players while it prepares or is locked (wild): each mistake adds a tick's worth of wariness (1 breaks
+        # the mound), half as much with their food in hand, wary_locked of it once locked; calm sinks calm_rate a tick
+        "crouch_radius": 12, "wary_standing": 0.012, "wary_running": 0.03, "wary_front": 0.015, "wary_weapon": 0.015,
+        "wary_mount": 0.03, "wary_touch": 0.02, "touch_radius": 0.35, "calm_rate": 0.005, "wary_food": 0.5,
+        "wary_locked": 0.35, "warn_at": 0.5, "warn_ticks": 60, "grace_ticks": 120, "storms_to_tame": 3,
+        "follow_radius": 14, "follow_stop": 3.0, "follow_speed": 1.0},
 }
 
 
@@ -1897,6 +2216,38 @@ def tusk_icon(path):
     Image.fromarray(img, "RGBA").save(path)
 
 
+def meat_icon(path, dark, light, fat):
+    """A thick cut on a rib: flesh, a lighter middle, a rind of fat, the rib's end sticking out."""
+    rows = ["................", "................", "..........bb....", ".........bWb....", ".....ooooWb.....",
+            "...oomllmoo.....", "..omlllllmmo....", "..omlflllllmo...", ".omllflllllmo...", ".ommlllfllmmo...",
+            ".offmmllllmo....", "..offfmmmmo.....", "...oofffoo......", ".....ooo........", "................",
+            "................"]
+    col = {"o": tuple(int(c * 0.55) for c in dark), "m": dark, "l": light, "f": fat, "b": (150, 138, 116),
+           "W": (232, 226, 208)}
+    img = np.zeros((16, 16, 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                img[y, x] = (*col[ch], 255)
+    Image.fromarray(img, "RGBA").save(path)
+
+
+def plate_icon(path):
+    """One outer plate: slate with growth rings, its pale two-step scallop at the lower end."""
+    rows = ["................", "....oooooooo....", "...olssssssdo...", "...osssssssdo...", "...oddddddddo...",
+            "...olssssssdo...", "...osssssssdo...", "...oddddddddo...", "...olssssssdo...", "...osssssssdo...",
+            "....rrrrrrrr....", "....rRRRRRRr....", ".....rRRRRr.....", "......rRRr......", ".......rr.......",
+            "................"]
+    col = {"o": (44, 54, 62), "s": (95, 111, 125), "l": (139, 154, 165), "d": (72, 86, 98), "r": (160, 164, 156),
+           "R": (212, 216, 208)}
+    img = np.zeros((16, 16, 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                img[y, x] = (*col[ch], 255)
+    Image.fromarray(img, "RGBA").save(path)
+
+
 def tusk_wound_icon(path):
     """The tusk wound's effect icon (18 px): a pale tusk point driven into a dark red gash."""
     img = np.zeros((18, 18, 4), np.uint8)
@@ -1929,7 +2280,8 @@ def export_data(res, write, lang):
     """The rest each creature needs beside its rig: numbers, tags, navigation, particles, items, the chrysalis, lang."""
     data = os.path.join(res, "data", NS)
     assets = os.path.join(res, "assets", NS)
-    rigs = {"axehound": axehound()[0], "chasmfiend": chasmfiend()[0], "skyeel": skyeel(), "whitespine": whitespine()[0]}
+    rigs = {"axehound": axehound()[0], "chasmfiend": chasmfiend()[0], "skyeel": skyeel(), "whitespine": whitespine()[0],
+            "shalebuck": shalebuck()[0]}
     for name, s in STATS.items():
         write(os.path.join(data, "creature", name + ".json"),
               {"_comment": "Read at startup (attributes can't change while the game runs). Written by tools/fauna.py.", **s})
@@ -1951,7 +2303,7 @@ def export_data(res, write, lang):
         "minecraft:endermite"]})
     write(os.path.join(data, "tags", "entity_type", "whitespine_prey.json"), {"values": [
         "minecraft:rabbit", "minecraft:sheep", "minecraft:goat", "minecraft:pig", "minecraft:chicken",
-        {"id": f"{NS}:mink", "required": False}, {"id": f"{NS}:kurl", "required": False}]})
+        f"{NS}:shalebuck", {"id": f"{NS}:mink", "required": False}, {"id": f"{NS}:kurl", "required": False}]})
     write(os.path.join(data, "tags", "item", "whitespine_food.json"), {"values": [
         "minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:chicken", "minecraft:rabbit"]})
     write(os.path.join(data, "tags", "item", "skyeel_prey_items.json"), {"values": [
@@ -1981,6 +2333,27 @@ def export_data(res, write, lang):
              "entity": "this", "predicate": {"flags": {"is_on_fire": True}}}]},
             {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
              "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]}]})
+    # shalebucks: their food; what in a player's hand alarms a wild one; what the herd runs from; meat of their own (so
+    # colony food can count it apart) and light shell plates
+    write(os.path.join(data, "tags", "item", "shalebuck_food.json"), {"values": [f"{NS}:rockbud"]})
+    write(os.path.join(data, "tags", "item", "shalebuck_alarming.json"), {"values": [
+        "#minecraft:swords", "#minecraft:axes", "minecraft:bow", "minecraft:crossbow", "minecraft:trident",
+        "minecraft:mace"]})
+    write(os.path.join(data, "tags", "entity_type", "shalebuck_fears.json"), {"values": [
+        f"{NS}:whitespine", f"{NS}:axehound", f"{NS}:chasmfiend", "minecraft:wolf"]})
+    write(os.path.join(data, "loot_table", "entities", "shalebuck.json"), {"type": "minecraft:entity", "pools": [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:raw_shalebuck", "functions": [
+            {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}},
+            {"function": "minecraft:furnace_smelt", "conditions": [{"condition": "minecraft:entity_properties",
+             "entity": "this", "predicate": {"flags": {"is_on_fire": True}}}]},
+            {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
+             "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]},
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{NS}:shalebuck_plate", "functions": [
+            {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0, "max": 2}}]}]}]})
+    for kind, ticks in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
+        write(os.path.join(data, "recipe", f"cooked_shalebuck_from_{kind}.json"), {
+            "type": f"minecraft:{kind}", "category": "food", "ingredient": {"item": f"{NS}:raw_shalebuck"},
+            "result": {"id": f"{NS}:cooked_shalebuck"}, "experience": 0.35, "cookingtime": ticks})
     # the crystal variant: a creature gone still under a crystal shell (a penned whitespine's dormancy, canon; any mob
     # can carry it, like the TARDIS mod's Cyber): pose frozen, no movement, hard to hurt; water wakes a whitespine
     write(os.path.join(data, "ringbearer", "mob_variants", "crystal.json"), {
@@ -2007,17 +2380,21 @@ def export_data(res, write, lang):
     gem_icon(os.path.join(items, "large_gemheart.png"), 6.2, (120, 240, 160), (8, 92, 44))
     gem_icon(os.path.join(items, "great_gemheart.png"), 7.4, (150, 255, 180), (6, 84, 40))
     tusk_icon(os.path.join(items, "whitespine_tusk.png"))
+    meat_icon(os.path.join(items, "raw_shalebuck.png"), (176, 84, 78), (214, 140, 128), (232, 218, 200))
+    meat_icon(os.path.join(items, "cooked_shalebuck.png"), (122, 74, 44), (164, 106, 62), (214, 190, 150))
+    plate_icon(os.path.join(items, "shalebuck_plate.png"))
     effects = os.path.join(assets, "textures", "mob_effect")
     os.makedirs(effects, exist_ok=True)
     tusk_wound_icon(os.path.join(effects, "tusk_wound.png"))
     lang[f"effect.{NS}.tusk_wound"] = "Tusk Wound"
     for n, title in (("large_gemheart", "Large Gemheart"), ("great_gemheart", "Great Gemheart"),
-                     ("whitespine_tusk", "Whitespine Tusk")):
+                     ("whitespine_tusk", "Whitespine Tusk"), ("raw_shalebuck", "Raw Shalebuck"),
+                     ("cooked_shalebuck", "Cooked Shalebuck"), ("shalebuck_plate", "Shalebuck Shell Plate")):
         write(os.path.join(assets, "models", "item", n + ".json"),
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{n}"}})
         lang[f"item.{NS}.{n}"] = title
     for n, title in (("axehound", "Axehound"), ("chasmfiend", "Chasmfiend"), ("skyeel", "Skyeel"),
-                     ("whitespine", "Whitespine")):
+                     ("whitespine", "Whitespine"), ("shalebuck", "Shalebuck")):
         write(os.path.join(assets, "models", "item", n + "_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
         lang[f"entity.{NS}.{n}"] = title
         lang[f"item.{NS}.{n}_spawn_egg"] = title + " Spawn Egg"
@@ -2030,5 +2407,8 @@ def export_data(res, write, lang):
     write(os.path.join(assets, "blockstates", "chasmfiend_chrysalis.json"),
           {"variants": {"": {"model": f"{NS}:block/chasmfiend_chrysalis"}}})
     lang[f"block.{NS}.chasmfiend_chrysalis"] = "Chasmfiend Chrysalis"
+    lang[f"commands.{NS}.herd.none"] = "No shalebuck herd is loaded here"
+    lang[f"message.{NS}.shalebuck.storm"] = "The herd has weathered a storm with you (%s of %s)"
+    lang[f"message.{NS}.shalebuck.tame"] = "The herd no longer fears people"
     lang[f"message.{NS}.axehound.guard"] = "Your axehound guards this place"
     lang[f"message.{NS}.axehound.unguard"] = "Your axehound stops guarding"

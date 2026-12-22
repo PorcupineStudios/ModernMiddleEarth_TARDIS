@@ -247,5 +247,55 @@
       "stormlight_archive:entity/whitespine/gore1",
       "stormlight_archive:entity/whitespine/gore2"
     ]
+  },
+  "entity.shalebuck.ambient": {
+    "subtitle": "subtitles.stormlight_archive.entity.shalebuck.ambient",
+    "sounds": [
+      "stormlight_archive:entity/shalebuck/ambient1",
+      "stormlight_archive:entity/shalebuck/ambient2",
+      "stormlight_archive:entity/shalebuck/ambient3"
+    ]
+  },
+  "entity.shalebuck.click": {
+    "subtitle": "subtitles.stormlight_archive.entity.shalebuck.click",
+    "sounds": [
+      "stormlight_archive:entity/shalebuck/click1",
+      "stormlight_archive:entity/shalebuck/click2"
+    ]
+  },
+  "entity.shalebuck.lock": {
+    "subtitle": "subtitles.stormlight_archive.entity.shalebuck.lock",
+    "sounds": [
+      "stormlight_archive:entity/shalebuck/lock1",
+      "stormlight_archive:entity/shalebuck/lock2"
+    ]
+  },
+  "entity.shalebuck.graze": {
+    "subtitle": "subtitles.stormlight_archive.entity.shalebuck.graze",
+    "sounds": [
+      "stormlight_archive:entity/shalebuck/graze1",
+      "stormlight_archive:entity/shalebuck/graze2"
+    ]
+  },
+  "entity.shalebuck.hurt": {
+    "subtitle": "subtitles.stormlight_archive.entity.shalebuck.hurt",
+    "sounds": [
+      "stormlight_archive:entity/shalebuck/hurt1",
+      "stormlight_archive:entity/shalebuck/hurt2"
+    ]
+  },
+  "entity.shalebuck.death": {
+    "subtitle": "subtitles.stormlight_archive.entity.shalebuck.death",
+    "sounds": [
+      "stormlight_archive:entity/shalebuck/death1"
+    ]
+  },
+  "entity.shalebuck.step": {
+    "subtitle": "subtitles.stormlight_archive.entity.shalebuck.step",
+    "sounds": [
+      "stormlight_archive:entity/shalebuck/step1",
+      "stormlight_archive:entity/shalebuck/step2",
+      "stormlight_archive:entity/shalebuck/step3"
+    ]
   }
 }

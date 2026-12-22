@@ -77,6 +77,17 @@ public final class RigRenderer {
     public static <T extends net.minecraft.world.entity.LivingEntity & RigHost> boolean draw(T npc,
             ResourceLocation texture, @javax.annotation.Nullable ResourceLocation glow, float partial, PoseStack stack,
             MultiBufferSource buffers, int light) {
+        return draw(npc, texture, glow, 1f, partial, stack, buffers, light);
+    }
+
+    /**
+     * {@link #draw} with the glow layer at a strength of 0 (dark) to 1, for a glow that comes and goes (a shalebuck's
+     * hem). It is drawn as eyes are, which shader packs light and bloom of themselves (Iris: {@code gbuffers_spidereyes});
+     * the layer adds its colour to what is under it, so the strength darkens the colour rather than its alpha.
+     */
+    public static <T extends net.minecraft.world.entity.LivingEntity & RigHost> boolean draw(T npc,
+            ResourceLocation texture, @javax.annotation.Nullable ResourceLocation glow, float glowStrength, float partial,
+            PoseStack stack, MultiBufferSource buffers, int light) {
         RigDriver rig = npc.rig();
         RigSkeleton sk = rig.skeleton();
         RigState state = rig.rigState();
@@ -148,8 +159,10 @@ public final class RigRenderer {
             }
             stack.popPose();
         }
-        if (glow != null && !npc.isInvisible()) { // a second pass, so the skin's buffer is never left mid-batch
+        if (glow != null && glowStrength > 0.004f && !npc.isInvisible()) { // a second pass, so the skin's buffer is never left mid-batch
             VertexConsumer gv = buffers.getBuffer(RenderType.eyes(glow));
+            int g = Mth.clamp(Math.round(glowStrength * 255), 0, 255);
+            int tint = 0xFF000000 | g << 16 | g << 8 | g;
             for (int b = 0; b < sk.count; b++) {
                 if (parts[b] == null || state.cut[b]) {
                     continue;
@@ -159,7 +172,7 @@ public final class RigRenderer {
                 stack.last().pose().mul(m);
                 stack.last().normal().mul(new Matrix3f(m).normal());
                 stack.scale(1, -1, -1);
-                parts[b].render(stack, gv, 0xF000F0, OverlayTexture.NO_OVERLAY, -1);
+                parts[b].render(stack, gv, 0xF000F0, OverlayTexture.NO_OVERLAY, tint);
                 stack.popPose();
             }
         }

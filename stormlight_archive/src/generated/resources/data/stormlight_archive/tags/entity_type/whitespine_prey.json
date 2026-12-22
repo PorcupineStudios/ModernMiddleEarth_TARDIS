@@ -5,6 +5,7 @@
     "minecraft:goat",
     "minecraft:pig",
     "minecraft:chicken",
+    "stormlight_archive:shalebuck",
     {
       "id": "stormlight_archive:mink",
       "required": false

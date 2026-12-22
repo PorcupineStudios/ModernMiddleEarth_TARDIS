@@ -11,6 +11,7 @@ import com.porcupinestudios.stormlight.world.Realms;
 import com.porcupinestudios.stormlight.weather.shelter.StormShelter;
 import com.porcupinestudios.stormlight.entity.SAEntities;
 import com.porcupinestudios.stormlight.entity.StormDebris;
+import com.porcupinestudios.stormlight.entity.fauna.ShalebuckHerd;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -304,9 +305,10 @@ public final class Highstorms {
     /**
      * How much of the storm reaches an entity, 0 (in full lee) to 1 (open ground), from the storm shadow map
      * ({@link StormShelter#exposure}: the lee line over its column, and under cover a look east for an open doorway).
+     * None of it does behind a locked shalebuck mound ({@link ShalebuckHerd#shelters}).
      */
     public static double exposure(Level level, Entity e) {
-        return StormShelter.exposure(level, e);
+        return ShalebuckHerd.shelters(level, e) ? 0 : StormShelter.exposure(level, e);
     }
 
     /**

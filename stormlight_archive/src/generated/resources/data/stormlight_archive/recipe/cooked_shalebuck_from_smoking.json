@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": {
+    "item": "stormlight_archive:raw_shalebuck"
+  },
+  "result": {
+    "id": "stormlight_archive:cooked_shalebuck"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}
