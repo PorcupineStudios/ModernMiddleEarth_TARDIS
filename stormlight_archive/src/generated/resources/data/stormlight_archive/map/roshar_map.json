@@ -247,6 +247,32 @@
             "weight": 12
           }
         ],
+        "stormlight_archive:central_highlands": [
+          {
+            "biome": "stormlight_archive:central_highlands",
+            "weight": 50
+          },
+          {
+            "biome": "stormlight_archive:central_vinebud_downs",
+            "weight": 14
+          },
+          {
+            "biome": "stormlight_archive:central_stumpweight_groves",
+            "weight": 25
+          },
+          {
+            "biome": "stormlight_archive:central_nomad_steppe",
+            "weight": 18
+          },
+          {
+            "biome": "stormlight_archive:central_scalespray_stands",
+            "weight": 16
+          },
+          {
+            "biome": "stormlight_archive:central_dendrolith_fields",
+            "weight": 20
+          }
+        ],
         "stormlight_archive:natanatan": [
           {
             "biome": "stormlight_archive:natanatan",
@@ -722,28 +748,6 @@
           },
           {
             "biome": "stormlight_archive:aimia_shell_graveyard",
-            "weight": 20
-          }
-        ],
-        "stormlight_archive:central_highlands": [
-          {
-            "biome": "stormlight_archive:central_highlands",
-            "weight": 50
-          },
-          {
-            "biome": "stormlight_archive:central_stumpweight_groves",
-            "weight": 25
-          },
-          {
-            "biome": "stormlight_archive:central_nomad_steppe",
-            "weight": 18
-          },
-          {
-            "biome": "stormlight_archive:central_scalespray_stands",
-            "weight": 16
-          },
-          {
-            "biome": "stormlight_archive:central_dendrolith_fields",
             "weight": 20
           }
         ],

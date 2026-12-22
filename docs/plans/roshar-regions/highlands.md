@@ -132,3 +132,6 @@ A storm-proof plant for the Marat tor fields: a squat dark knob with a spray of 
 
 ## Beadwort (pass 176, ours)
 A storm-proof plant for the Hexi open ripples: a spray of thin dark stalks each ending in a round coral bead-pod; before a storm the stalks pull in and the beads press together into one hard knot. Patches of 40 tries, two a chunk. Block stormlight_archive:beadwort (RockPlantBlock), drawn texture, GameTest beadwortsBeadTheRipples. Shots: /mnt/project-files/stormlight/regions/kr_beadwort_close_b.jpg, kr_beadwort_field_b.jpg
+
+## Vinebud downs (pass 189, fifth central highlands sub-biome)
+Vinebuds are a canon Rosharan plant; open downs carpeted with them are ours. Vinebud patches three a chunk (vinebuds_downs, against one in three chunks in the parent), no stumpweights or scalespray, moss patches. Weight 14. Portrait: /mnt/project-files/stormlight/biomes/central_vinebud_downs.jpg (spot checked in-game); central highlands sibling portraits re-centred.

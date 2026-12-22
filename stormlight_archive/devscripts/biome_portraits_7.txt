@@ -158,9 +158,9 @@ wait 520
 /execute positioned -42104 100 2540 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_coast_carapace_strand
-/tp @s -41354 220 14584
+/tp @s -41104 220 15084
 wait 520
-/execute positioned -41354 100 14584 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41104 100 15084 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_nomad_steppe
 /tp @s 4048 220 -6030
@@ -343,9 +343,9 @@ wait 520
 /execute positioned -32000 100 -15500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_village_isles
-/tp @s -40750 220 17000
+/tp @s -36500 220 15500
 wait 520
-/execute positioned -40750 100 17000 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -36500 100 15500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_scalespray_stands
 /tp @s -25250 220 -900
@@ -418,4 +418,9 @@ wait 520
 /execute positioned 18550 100 6500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_natanatan_ruin_country
+/tp @s -40750 220 12500
+wait 520
+/execute positioned -40750 100 12500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_central_vinebud_downs
 quit

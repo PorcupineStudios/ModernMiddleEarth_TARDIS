@@ -4,29 +4,34 @@ hud off
 /execute in stormlight_archive:roshar run tp @s -77516 220 2240
 /gamemode spectator
 /gamerule doDaylightCycle false
-/tp @s 16947 220 6732
+/tp @s -41676 220 12410
 wait 520
-/execute positioned 16947 100 6732 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41676 100 12410 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_natanatan
-/tp @s 17861 220 8402
+shot kr_biome_central_highlands
+/tp @s -40554 220 14492
 wait 520
-/execute positioned 17861 100 8402 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -40554 100 14492 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_natanatan_stormbent_thickets
-/tp @s 17662 220 6008
+shot kr_biome_central_dendrolith_fields
+/tp @s -41260 220 12228
 wait 520
-/execute positioned 17662 100 6008 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41260 100 12228 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_natanatan_desolate_plains
-/tp @s 17947 220 6482
+shot kr_biome_central_stumpweight_groves
+/tp @s -41104 220 15084
 wait 520
-/execute positioned 17947 100 6482 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41104 100 15084 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_natanatan_prickletac_scrub
-/tp @s 18550 220 6500
+shot kr_biome_central_nomad_steppe
+/tp @s -36500 220 15500
 wait 520
-/execute positioned 18550 100 6500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -36500 100 15500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
-shot kr_biome_natanatan_ruin_country
+shot kr_biome_central_scalespray_stands
+/tp @s -40750 220 12500
+wait 520
+/execute positioned -40750 100 12500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_central_vinebud_downs
 quit
