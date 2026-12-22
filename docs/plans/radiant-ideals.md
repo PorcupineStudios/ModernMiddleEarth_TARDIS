@@ -14,7 +14,10 @@ building, all nor's to change:
 - **Deeds.** The game watches what a player does for or to others and names it (`Deeds`). A deed counts once per person
   since the last Ideal. Ideals, lapses, amends, the spren's interest and standing all ask for deeds.
 - **Trials.** On Roshar, about every ten minutes of play, someone who needs what the player's next Ideal is about appears
-  24 to 48 blocks away (villagers and pillagers until Roshar has its own people).
+  24 to 48 blocks away (villagers and pillagers until Roshar has its own people), on ground the player can reach, never
+  a roof. Stopping an attacker before its first blow counts as a defence. Feeding someone dying counts as saving them,
+  not as company for the lonely, even if they are alone.
+- **Plate comes off** at a death or a logout; call it again.
 - **First Ideal quest**, the same for all five orders: save someone dying by giving up your own food.
 - **Second to Fifth**: Windrunners as designed. Dustbringers: spare a beaten foe; put back blocks broken near homes; defend
   someone with no other harm done; let go of your Stormlight in a losing fight. Edgedancers: feed two lonely people; hear

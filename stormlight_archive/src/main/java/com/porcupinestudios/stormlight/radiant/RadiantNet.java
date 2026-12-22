@@ -120,7 +120,7 @@ public final class RadiantNet {
         Ideal next = Bond.next(p);
         boolean ready = Bond.ready(p);
         if (order != null) {
-            lines.add(text("bonded", order.name(), d.sworn));
+            lines.add(d.sworn == 0 ? text("bonded_unsworn", order.name()) : text("bonded", order.name(), d.sworn));
             if (d.strain > 0) {
                 lines.add(text(d.amends > 0 ? "amends" : "strained", Bond.effective(d)));
             }
