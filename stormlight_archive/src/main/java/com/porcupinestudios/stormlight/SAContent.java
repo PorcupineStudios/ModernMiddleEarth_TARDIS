@@ -84,6 +84,12 @@ public final class SAContent {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(0.2f).sound(SoundType.AMETHYST)
                     .noCollission().noOcclusion().isViewBlocking((s, l, p) -> false)
                     .isSuffocating((s, l, p) -> false).replaceable());
+    /** Beads locked into a shape with Stormlight (shadesmar/BeadShaping): no item, it goes back to beads. */
+    public static final DeferredBlock<com.porcupinestudios.stormlight.block.FirmBeadsBlock> FIRM_BEADS =
+            BLOCKS.registerBlock("firm_beads", com.porcupinestudios.stormlight.block.FirmBeadsBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(1.0f)
+                            .sound(SoundType.AMETHYST).lightLevel(s -> 5).noLootTable()
+                            .pushReaction(PushReaction.BLOCK));
 
     // ---- blocks with textures from free texture packs (Minetest Game, Pixel Perfection CE), recoloured for Roshar by
     // tools/export_mod_data.py; credits in assets/stormlight_archive/credits.md

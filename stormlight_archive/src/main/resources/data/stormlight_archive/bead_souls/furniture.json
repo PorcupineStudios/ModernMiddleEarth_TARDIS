@@ -1,0 +1,24 @@
+{
+  "blocks": [
+    "minecraft:crafting_table",
+    "minecraft:barrel",
+    "minecraft:chest",
+    "minecraft:bookshelf",
+    "minecraft:lectern",
+    "minecraft:loom",
+    "minecraft:cartography_table"
+  ],
+  "objects": [
+    "minecraft:crafting_table",
+    "minecraft:barrel",
+    "minecraft:chest",
+    "minecraft:bookshelf"
+  ],
+  "size": [
+    3,
+    3
+  ],
+  "rise": 0,
+  "cost": 0.1,
+  "weight": 12
+}

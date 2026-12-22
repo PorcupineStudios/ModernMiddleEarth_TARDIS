@@ -116,7 +116,10 @@ public final class Realms {
         int surface = target.getHeight(Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ());
         double ty = Math.max(to.y, surface + 0.1);
         ty = Mth.clamp(ty, target.getMinBuildHeight() + 1, target.getMaxBuildHeight() - 2);
-        return player.teleportTo(target, to.x, ty, to.z, java.util.Set.of(), player.getYRot(), player.getXRot())
-                ? CrossResult.CROSSED : CrossResult.NO_REALM;
+        if (!player.teleportTo(target, to.x, ty, to.z, java.util.Set.of(), player.getYRot(), player.getXRot())) {
+            return CrossResult.NO_REALM;
+        }
+        com.porcupinestudios.stormlight.shadesmar.BeadSea.arrived(player);
+        return CrossResult.CROSSED;
     }
 }

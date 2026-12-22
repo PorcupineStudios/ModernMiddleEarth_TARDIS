@@ -1,0 +1,16 @@
+{
+  "blocks": [
+    "#minecraft:logs"
+  ],
+  "objects": [
+    "stormlight_archive:markel_log",
+    "stormlight_archive:jella_log"
+  ],
+  "size": [
+    1,
+    13
+  ],
+  "rise": 0,
+  "cost": 0.16,
+  "weight": 6
+}

@@ -1,0 +1,22 @@
+{
+  "blocks": [
+    "#minecraft:walls",
+    "#minecraft:stone_bricks",
+    "minecraft:bricks",
+    "stormlight_archive:alethi_stone_bricks",
+    "stormlight_archive:azish_stone_bricks",
+    "stormlight_archive:azish_sandstone_bricks",
+    "stormlight_archive:frostland_shale_bricks"
+  ],
+  "objects": [
+    "minecraft:stone_brick_wall",
+    "stormlight_archive:alethi_stone_bricks"
+  ],
+  "size": [
+    7,
+    2
+  ],
+  "rise": 3,
+  "cost": 0.45,
+  "weight": 6
+}

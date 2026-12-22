@@ -367,6 +367,7 @@ public final class WorldTests {
         int oz = (int) o.z;
         helper.assertTrue(shadesmar.at(ox, 64, oz).is(Blocks.OBSIDIAN), "no obsidian over the far ocean: "
                 + shadesmar.at(ox, 64, oz));
+        BeadTests.check(helper); // here, not tests of their own: see theWorldRepeatsOnceRound
         helper.succeed();
     }
 

@@ -42,6 +42,7 @@ positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by th
 - **Shadesmar heights** are logarithmic above sea level (`hv` 24): +10 stays +8, +64 becomes +31, the tallest peaks
   +79. Shadesmar is a short dimension (-32 to 160). Bead depth under the beads follows the compressed height of the
   land above it (design, not canon).
+- **The bead sea in play** (built 2026-12-22): `docs/plans/bead-ocean.md`.
 - **Bead ripples** (client): a damped wave field (two-buffer wave equation, 128x128 round the camera), entities push
   dents and rims; heavy damping and quantised jitter so beads shuffle, not flow; beads drawn procedurally on a custom
   surface whose normals tilt with the ripple; far beads blend to their average colour.

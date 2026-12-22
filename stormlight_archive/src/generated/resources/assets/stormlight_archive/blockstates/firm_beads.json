@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "firmness=0": {
+      "model": "stormlight_archive:block/firm_beads_cracked"
+    },
+    "firmness=1": {
+      "model": "stormlight_archive:block/firm_beads"
+    },
+    "firmness=2": {
+      "model": "stormlight_archive:block/firm_beads"
+    },
+    "firmness=3": {
+      "model": "stormlight_archive:block/firm_beads"
+    },
+    "firmness=4": {
+      "model": "stormlight_archive:block/firm_beads"
+    },
+    "firmness=5": {
+      "model": "stormlight_archive:block/firm_beads"
+    },
+    "firmness=6": {
+      "model": "stormlight_archive:block/firm_beads"
+    },
+    "firmness=7": {
+      "model": "stormlight_archive:block/firm_beads"
+    }
+  }
+}

@@ -1922,7 +1922,6 @@ write(os.path.join(DATA, "dimension", "shadesmar.json"), {
                                             "biome_source": {"type": f"{NS}:shadesmar"}}})
 # No world preset: Roshar is always its own dimension and the Overworld stays vanilla (2026-12-08,
 # docs/plans/world-structure.md).
-write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"), {"replace": False, "values": [f"{NS}:beads"]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
       {"replace": False, "values": [f"{NS}:rockbud"]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "shovel.json"),
@@ -2930,7 +2929,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "axe.j
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "hoe.json"),
       {"replace": False, "values": [f"{NS}:prickletac_spines"] + [f"{NS}:{n}" for n in LEAVES]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
-      {"replace": False, "values": [f"{NS}:beads", f"{NS}:chasmvine"]})
+      {"replace": False, "values": [f"{NS}:chasmvine"]})
 # Roshar's own rock counts as natural stone (forest_rock boulders settle on it; carvers and ores treat it as stone)
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
       {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone",
@@ -3250,6 +3249,8 @@ _fe, _fl = fauna_tool.export(RES)
 sound_entries.update(_fe)
 sound_lang.update(_fl)
 fauna_tool.export_data(RES, write, lang)
+import beads as beads_tool  # firm beads and the soul bead (docs/plans/bead-ocean.md)
+lang.update(beads_tool.export(RES))
 write(os.path.join(ASSETS, "sounds.json"), sound_entries)
 lang.update(sound_lang)
 # the chull's numbers (read at startup by entity/CreatureStats), its food (a tag, reloadable)

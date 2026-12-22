@@ -1,0 +1,15 @@
+{
+  "blocks": [
+    "stormlight_archive:rockbud"
+  ],
+  "objects": [
+    "stormlight_archive:rockbud"
+  ],
+  "size": [
+    2,
+    2
+  ],
+  "rise": 0,
+  "cost": 0.05,
+  "weight": 8
+}

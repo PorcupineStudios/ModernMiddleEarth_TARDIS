@@ -42,6 +42,7 @@ public final class SAClient {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, CLIENT_SPEC);
         NeoForge.EVENT_BUS.addListener(StonegrassMotion::tick);
         NeoForge.EVENT_BUS.addListener(StonegrassMotion::onLevelUnload);
+        BeadSeaClient.register(); // under the beads: fog, and the ripples on top
         NeoForge.EVENT_BUS.addListener(DevScript::tick); // dev only: off unless -Dstormlight_archive.devscript is set
         // Roshar's and Shadesmar's painted maps in the API's ink map (the map key, teleport: client/RosharAtlas)
         MapNet.clientHandler = RosharAtlas::open;
