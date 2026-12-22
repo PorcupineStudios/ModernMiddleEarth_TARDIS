@@ -1,0 +1,304 @@
+{
+  "variants": {
+    "facing=north,marks=1": {
+      "model": "tardis_rb:block/tally_wall_1"
+    },
+    "facing=north,marks=2": {
+      "model": "tardis_rb:block/tally_wall_2"
+    },
+    "facing=north,marks=3": {
+      "model": "tardis_rb:block/tally_wall_3"
+    },
+    "facing=north,marks=4": {
+      "model": "tardis_rb:block/tally_wall_4"
+    },
+    "facing=north,marks=5": {
+      "model": "tardis_rb:block/tally_wall_5"
+    },
+    "facing=north,marks=6": {
+      "model": "tardis_rb:block/tally_wall_6"
+    },
+    "facing=north,marks=7": {
+      "model": "tardis_rb:block/tally_wall_7"
+    },
+    "facing=north,marks=8": {
+      "model": "tardis_rb:block/tally_wall_8"
+    },
+    "facing=north,marks=9": {
+      "model": "tardis_rb:block/tally_wall_9"
+    },
+    "facing=north,marks=10": {
+      "model": "tardis_rb:block/tally_wall_10"
+    },
+    "facing=north,marks=11": {
+      "model": "tardis_rb:block/tally_wall_11"
+    },
+    "facing=north,marks=12": {
+      "model": "tardis_rb:block/tally_wall_12"
+    },
+    "facing=north,marks=13": {
+      "model": "tardis_rb:block/tally_wall_13"
+    },
+    "facing=north,marks=14": {
+      "model": "tardis_rb:block/tally_wall_14"
+    },
+    "facing=north,marks=15": {
+      "model": "tardis_rb:block/tally_wall_15"
+    },
+    "facing=north,marks=16": {
+      "model": "tardis_rb:block/tally_wall_16"
+    },
+    "facing=north,marks=17": {
+      "model": "tardis_rb:block/tally_wall_17"
+    },
+    "facing=north,marks=18": {
+      "model": "tardis_rb:block/tally_wall_18"
+    },
+    "facing=north,marks=19": {
+      "model": "tardis_rb:block/tally_wall_19"
+    },
+    "facing=north,marks=20": {
+      "model": "tardis_rb:block/tally_wall_20"
+    },
+    "facing=east,marks=1": {
+      "model": "tardis_rb:block/tally_wall_1",
+      "y": 90
+    },
+    "facing=east,marks=2": {
+      "model": "tardis_rb:block/tally_wall_2",
+      "y": 90
+    },
+    "facing=east,marks=3": {
+      "model": "tardis_rb:block/tally_wall_3",
+      "y": 90
+    },
+    "facing=east,marks=4": {
+      "model": "tardis_rb:block/tally_wall_4",
+      "y": 90
+    },
+    "facing=east,marks=5": {
+      "model": "tardis_rb:block/tally_wall_5",
+      "y": 90
+    },
+    "facing=east,marks=6": {
+      "model": "tardis_rb:block/tally_wall_6",
+      "y": 90
+    },
+    "facing=east,marks=7": {
+      "model": "tardis_rb:block/tally_wall_7",
+      "y": 90
+    },
+    "facing=east,marks=8": {
+      "model": "tardis_rb:block/tally_wall_8",
+      "y": 90
+    },
+    "facing=east,marks=9": {
+      "model": "tardis_rb:block/tally_wall_9",
+      "y": 90
+    },
+    "facing=east,marks=10": {
+      "model": "tardis_rb:block/tally_wall_10",
+      "y": 90
+    },
+    "facing=east,marks=11": {
+      "model": "tardis_rb:block/tally_wall_11",
+      "y": 90
+    },
+    "facing=east,marks=12": {
+      "model": "tardis_rb:block/tally_wall_12",
+      "y": 90
+    },
+    "facing=east,marks=13": {
+      "model": "tardis_rb:block/tally_wall_13",
+      "y": 90
+    },
+    "facing=east,marks=14": {
+      "model": "tardis_rb:block/tally_wall_14",
+      "y": 90
+    },
+    "facing=east,marks=15": {
+      "model": "tardis_rb:block/tally_wall_15",
+      "y": 90
+    },
+    "facing=east,marks=16": {
+      "model": "tardis_rb:block/tally_wall_16",
+      "y": 90
+    },
+    "facing=east,marks=17": {
+      "model": "tardis_rb:block/tally_wall_17",
+      "y": 90
+    },
+    "facing=east,marks=18": {
+      "model": "tardis_rb:block/tally_wall_18",
+      "y": 90
+    },
+    "facing=east,marks=19": {
+      "model": "tardis_rb:block/tally_wall_19",
+      "y": 90
+    },
+    "facing=east,marks=20": {
+      "model": "tardis_rb:block/tally_wall_20",
+      "y": 90
+    },
+    "facing=south,marks=1": {
+      "model": "tardis_rb:block/tally_wall_1",
+      "y": 180
+    },
+    "facing=south,marks=2": {
+      "model": "tardis_rb:block/tally_wall_2",
+      "y": 180
+    },
+    "facing=south,marks=3": {
+      "model": "tardis_rb:block/tally_wall_3",
+      "y": 180
+    },
+    "facing=south,marks=4": {
+      "model": "tardis_rb:block/tally_wall_4",
+      "y": 180
+    },
+    "facing=south,marks=5": {
+      "model": "tardis_rb:block/tally_wall_5",
+      "y": 180
+    },
+    "facing=south,marks=6": {
+      "model": "tardis_rb:block/tally_wall_6",
+      "y": 180
+    },
+    "facing=south,marks=7": {
+      "model": "tardis_rb:block/tally_wall_7",
+      "y": 180
+    },
+    "facing=south,marks=8": {
+      "model": "tardis_rb:block/tally_wall_8",
+      "y": 180
+    },
+    "facing=south,marks=9": {
+      "model": "tardis_rb:block/tally_wall_9",
+      "y": 180
+    },
+    "facing=south,marks=10": {
+      "model": "tardis_rb:block/tally_wall_10",
+      "y": 180
+    },
+    "facing=south,marks=11": {
+      "model": "tardis_rb:block/tally_wall_11",
+      "y": 180
+    },
+    "facing=south,marks=12": {
+      "model": "tardis_rb:block/tally_wall_12",
+      "y": 180
+    },
+    "facing=south,marks=13": {
+      "model": "tardis_rb:block/tally_wall_13",
+      "y": 180
+    },
+    "facing=south,marks=14": {
+      "model": "tardis_rb:block/tally_wall_14",
+      "y": 180
+    },
+    "facing=south,marks=15": {
+      "model": "tardis_rb:block/tally_wall_15",
+      "y": 180
+    },
+    "facing=south,marks=16": {
+      "model": "tardis_rb:block/tally_wall_16",
+      "y": 180
+    },
+    "facing=south,marks=17": {
+      "model": "tardis_rb:block/tally_wall_17",
+      "y": 180
+    },
+    "facing=south,marks=18": {
+      "model": "tardis_rb:block/tally_wall_18",
+      "y": 180
+    },
+    "facing=south,marks=19": {
+      "model": "tardis_rb:block/tally_wall_19",
+      "y": 180
+    },
+    "facing=south,marks=20": {
+      "model": "tardis_rb:block/tally_wall_20",
+      "y": 180
+    },
+    "facing=west,marks=1": {
+      "model": "tardis_rb:block/tally_wall_1",
+      "y": 270
+    },
+    "facing=west,marks=2": {
+      "model": "tardis_rb:block/tally_wall_2",
+      "y": 270
+    },
+    "facing=west,marks=3": {
+      "model": "tardis_rb:block/tally_wall_3",
+      "y": 270
+    },
+    "facing=west,marks=4": {
+      "model": "tardis_rb:block/tally_wall_4",
+      "y": 270
+    },
+    "facing=west,marks=5": {
+      "model": "tardis_rb:block/tally_wall_5",
+      "y": 270
+    },
+    "facing=west,marks=6": {
+      "model": "tardis_rb:block/tally_wall_6",
+      "y": 270
+    },
+    "facing=west,marks=7": {
+      "model": "tardis_rb:block/tally_wall_7",
+      "y": 270
+    },
+    "facing=west,marks=8": {
+      "model": "tardis_rb:block/tally_wall_8",
+      "y": 270
+    },
+    "facing=west,marks=9": {
+      "model": "tardis_rb:block/tally_wall_9",
+      "y": 270
+    },
+    "facing=west,marks=10": {
+      "model": "tardis_rb:block/tally_wall_10",
+      "y": 270
+    },
+    "facing=west,marks=11": {
+      "model": "tardis_rb:block/tally_wall_11",
+      "y": 270
+    },
+    "facing=west,marks=12": {
+      "model": "tardis_rb:block/tally_wall_12",
+      "y": 270
+    },
+    "facing=west,marks=13": {
+      "model": "tardis_rb:block/tally_wall_13",
+      "y": 270
+    },
+    "facing=west,marks=14": {
+      "model": "tardis_rb:block/tally_wall_14",
+      "y": 270
+    },
+    "facing=west,marks=15": {
+      "model": "tardis_rb:block/tally_wall_15",
+      "y": 270
+    },
+    "facing=west,marks=16": {
+      "model": "tardis_rb:block/tally_wall_16",
+      "y": 270
+    },
+    "facing=west,marks=17": {
+      "model": "tardis_rb:block/tally_wall_17",
+      "y": 270
+    },
+    "facing=west,marks=18": {
+      "model": "tardis_rb:block/tally_wall_18",
+      "y": 270
+    },
+    "facing=west,marks=19": {
+      "model": "tardis_rb:block/tally_wall_19",
+      "y": 270
+    },
+    "facing=west,marks=20": {
+      "model": "tardis_rb:block/tally_wall_20",
+      "y": 270
+    }
+  }
+}

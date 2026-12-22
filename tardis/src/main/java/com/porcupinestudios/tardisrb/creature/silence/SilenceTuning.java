@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * the last one a pack adds). Reloads with {@code /reload}; anything left out keeps its default.
  */
 public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, Stalk stalk, Haunt haunt, Nest nest,
-        Gear gear) {
+        Gear gear, Aboard aboard) {
     /**
      * Seeing and forgetting.
      *
@@ -248,8 +248,34 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
                         .forGetter(Gear::confessShare)).apply(i, Gear::new));
     }
 
+    /**
+     * Stowaways aboard a TARDIS.
+     *
+     * @param max the most one TARDIS carries
+     * @param range blocks from which one notices doors left open
+     * @param minDistance nearest one steps out of hiding to a player
+     * @param tamperChance chance per stowaway that a landing goes astray
+     * @param tamperBlocks how far astray at most
+     * @param nestChance chance that astray means towards a nest
+     */
+    public record Aboard(int max, double range, double minDistance, double tamperChance, int tamperBlocks,
+            double nestChance) {
+        static final Aboard DEFAULT = new Aboard(3, 24, 4, 0.15, 160, 0.3);
+        static final Codec<Aboard> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(0, 64).optionalFieldOf("max", DEFAULT.max).forGetter(Aboard::max),
+                Codec.doubleRange(1, 64).optionalFieldOf("range", DEFAULT.range).forGetter(Aboard::range),
+                Codec.doubleRange(1, 64).optionalFieldOf("min_distance", DEFAULT.minDistance)
+                        .forGetter(Aboard::minDistance),
+                Codec.doubleRange(0, 1).optionalFieldOf("tamper_chance", DEFAULT.tamperChance)
+                        .forGetter(Aboard::tamperChance),
+                Codec.intRange(0, 10_000).optionalFieldOf("tamper_blocks", DEFAULT.tamperBlocks)
+                        .forGetter(Aboard::tamperBlocks),
+                Codec.doubleRange(0, 1).optionalFieldOf("nest_chance", DEFAULT.nestChance)
+                        .forGetter(Aboard::nestChance)).apply(i, Aboard::new));
+    }
+
     public static final SilenceTuning DEFAULT = new SilenceTuning(Sight.DEFAULT, Whisper.DEFAULT, Discharge.DEFAULT,
-            Stalk.DEFAULT, Haunt.DEFAULT, Nest.DEFAULT, Gear.DEFAULT);
+            Stalk.DEFAULT, Haunt.DEFAULT, Nest.DEFAULT, Gear.DEFAULT, Aboard.DEFAULT);
 
     public static final Codec<SilenceTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sight.CODEC.optionalFieldOf("sight", Sight.DEFAULT).forGetter(SilenceTuning::sight),
@@ -258,7 +284,8 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
             Stalk.CODEC.optionalFieldOf("stalk", Stalk.DEFAULT).forGetter(SilenceTuning::stalk),
             Haunt.CODEC.optionalFieldOf("haunt", Haunt.DEFAULT).forGetter(SilenceTuning::haunt),
             Nest.CODEC.optionalFieldOf("nest", Nest.DEFAULT).forGetter(SilenceTuning::nest),
-            Gear.CODEC.optionalFieldOf("gear", Gear.DEFAULT).forGetter(SilenceTuning::gear))
+            Gear.CODEC.optionalFieldOf("gear", Gear.DEFAULT).forGetter(SilenceTuning::gear),
+            Aboard.CODEC.optionalFieldOf("aboard", Aboard.DEFAULT).forGetter(SilenceTuning::aboard))
             .apply(i, SilenceTuning::new));
 
     private static final CodecJsonLoader<SilenceTuning> LOADER = new CodecJsonLoader<>("tardis/silence", CODEC);

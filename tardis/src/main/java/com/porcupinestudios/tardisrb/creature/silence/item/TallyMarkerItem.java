@@ -2,16 +2,20 @@ package com.porcupinestudios.tardisrb.creature.silence.item;
 
 import com.porcupinestudios.tardisrb.creature.silence.Silence;
 import com.porcupinestudios.tardisrb.creature.silence.SilenceTuning;
+import com.porcupinestudios.tardisrb.creature.silence.block.TallyWallBlock;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /**
@@ -38,6 +42,26 @@ public class TallyMarkerItem extends Item {
                 && p.tickCount % SilenceTuning.get().gear().washTicks() == 0) {
             Silence.setTally(p, Silence.tally(p) - 1);
         }
+    }
+
+    /** Drawn on a wall: a mark there, or one more. */
+    @Override
+    public InteractionResult useOn(UseOnContext c) {
+        if (c.getPlayer() == null || !c.getPlayer().mayUseItemAt(c.getClickedPos(), c.getClickedFace(),
+                c.getItemInHand())) {
+            return InteractionResult.PASS;
+        }
+        if (c.getLevel() instanceof ServerLevel level) {
+            if (!TallyWallBlock.draw(level, c.getClickedPos(), c.getClickedFace(), c.getPlayer())) {
+                return InteractionResult.PASS;
+            }
+            if (!c.getPlayer().isCreative()) {
+                c.getItemInHand().hurtAndBreak(1, level, c.getPlayer(), i -> { });
+            }
+            return InteractionResult.CONSUME;
+        }
+        return TallyWallBlock.canDraw(c.getLevel(), c.getClickedPos(), c.getClickedFace())
+                ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
 
     @Override

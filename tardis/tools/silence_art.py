@@ -636,6 +636,30 @@ def do_blocks():
     c = mix(c, (92, 94, 104), (np.abs(r % 5 - 2.5) < 0.5) * 0.7)
     save_block(c, "transmitter_dish")
 
+    # tally marks on a wall, one picture for each count: black ink with a pale scraped edge, so it reads on any wall
+    rng = np.random.default_rng(17)
+    strokes = []
+    for g in range(4):
+        gx, gy = (3.5, 18.5)[g % 2], (4.5, 18.5)[g // 2]
+        for i in range(5):
+            j = rng.normal(0, 0.4, 4)
+            strokes.append((gx + i * 2.3 + j[0], gy + j[1], gx + i * 2.3 + j[2], gy + 8.5 + j[3]) if i < 4 else
+                           (gx - 1.4, gy + 6.6 + j[1], gx + 8.6, gy + 2 + j[3]))
+    for k in range(1, len(strokes) + 1):
+        out = np.zeros((n, n, 4))
+        for width, colour, alpha in ((1.05, (196, 190, 178), 70), (0.62, (20, 16, 22), 235)):
+            m = np.zeros((n, n))
+            for s in strokes[:k]:
+                d, t = seg(x, y, *s)
+                m = np.maximum(m, np.clip(width - d * (0.9 + 0.3 * t) + 0.45, 0, 1))
+            a = m * alpha / 255.0
+            keep = out[..., 3] / 255.0 * (1 - a)
+            total = np.maximum(a + keep, 1e-6)
+            out[..., :3] = (np.asarray(colour, float) * a[..., None] + out[..., :3] * keep[..., None]) / total[..., None]
+            out[..., 3] = (a + keep) * 255
+        Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA").save(
+            os.path.join(ASSETS, "textures", "block", "silence", f"tally_wall_{k}.png"))
+
     write_models()
 
 
@@ -694,6 +718,15 @@ def write_models():
     write_json(os.path.join(m, "block", "transmitter.json"), transmitter(False))
     write_json(os.path.join(m, "block", "transmitter_on.json"), transmitter(True))
     turn = {"north": 0, "east": 90, "south": 180, "west": 270}
+    write_json(os.path.join(m, "block", "tally_wall.json"), {
+        "parent": "minecraft:block/block", "render_type": "minecraft:translucent", "ambientocclusion": False,
+        "textures": {"particle": "#marks"}, "elements": [box([0, 0, 15.9], [16, 16, 15.9], "marks", ["north"])]})
+    for k in range(1, 21):
+        write_json(os.path.join(m, "block", f"tally_wall_{k}.json"), {
+            "parent": "tardis_rb:block/tally_wall", "textures": {"marks": t + f"tally_wall_{k}"}})
+    write_json(os.path.join(s, "tally_wall.json"), {"variants": {
+        f"facing={f},marks={k}": dict({"model": f"tardis_rb:block/tally_wall_{k}"}, **({"y": r} if r else {}))
+        for f, r in turn.items() for k in range(1, 21)}})
     write_json(os.path.join(s, "transmitter.json"), {"variants": {
         f"facing={f},lit={str(l).lower()}": dict({"model": "tardis_rb:block/transmitter" + ("_on" if l else "")},
                                                  **({"y": r} if r else {}))

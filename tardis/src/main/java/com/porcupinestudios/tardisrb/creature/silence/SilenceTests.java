@@ -4,9 +4,13 @@ import com.mojang.authlib.GameProfile;
 import com.porcupinestudios.ringbearer.api.gametest.TestArea;
 import com.porcupinestudios.ringbearer.api.paradox.Paradox;
 import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.core.TardisManager;
+import com.porcupinestudios.tardisrb.core.TardisRecord;
+import com.porcupinestudios.tardisrb.creature.silence.block.TallyWallBlock;
 import com.porcupinestudios.tardisrb.creature.silence.block.TransmitterBlock;
 import com.porcupinestudios.tardisrb.creature.silence.item.EyeDriveItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
+import com.porcupinestudios.tardisrb.event.JumpEvent;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,6 +38,7 @@ import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -472,5 +477,123 @@ public final class SilenceTests {
         h.assertTrue(h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
                 .containsKey(TardisRB.id("silence_nest")), "structure registered");
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------ aboard a TARDIS
+
+    /** The room round a test's plot passes for this TARDIS's interior while its test runs. */
+    private static TardisRecord inside;
+    private static net.minecraft.world.phys.AABB insideBox;
+
+    static {
+        com.porcupinestudios.tardisrb.interior.Interiors.addLocator((level, pos) -> inside != null
+                && insideBox.contains(Vec3.atCenterOf(pos)) ? Optional.of(inside) : Optional.empty());
+    }
+
+    private static TardisRecord tardis(GameTestHelper h, String name) {
+        return TardisManager.get(h.getLevel().getServer()).create(h.getLevel().getServer(), name, Optional.empty());
+    }
+
+    private static void forget(GameTestHelper h, TardisRecord t) {
+        inside = null;
+        TardisManager.get(h.getLevel().getServer()).remove(t.id());
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_board", timeoutTicks = 400)
+    public static void openDoorsLetOneIn(GameTestHelper h) {
+        run(h, 4, () -> {
+            TardisRecord t = tardis(h, "Doors ajar");
+            t.setLocation(Optional.of(GlobalPos.of(h.getLevel().dimension(), h.absolutePos(new BlockPos(-4, 2, -4)))));
+            SilentEntity s = h.spawn(Silence.SILENT.get(), new BlockPos(4, 2, 4));
+            h.startSequence().thenIdle(60)
+                    .thenExecute(() -> {
+                        h.assertTrue(s.isAlive() && Stowaways.count(t) == 0, "shut doors keep it out");
+                        var tag = new net.minecraft.nbt.CompoundTag();
+                        tag.putBoolean("open", true);
+                        t.setModuleData(com.porcupinestudios.tardisrb.door.Doors.MODULE, tag);
+                    })
+                    .thenWaitUntil(() -> h.assertTrue(Stowaways.count(t) == 1 && s.isRemoved(), "it went aboard: "
+                            + Stowaways.count(t) + " at " + h.relativePos(s.blockPosition())))
+                    .thenExecute(() -> {
+                        h.assertTrue(Stowaways.lifeSigns(h.getLevel().getServer(), t) == 1, "one life sign, no crew");
+                        forget(h, t);
+                    }).thenSucceed();
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_aboard", timeoutTicks = 400)
+    public static void aStowawayShowsItselfAndCanBeKilled(GameTestHelper h) {
+        run(h, 4, () -> {
+            TardisRecord t = tardis(h, "Not alone");
+            insideBox = new net.minecraft.world.phys.AABB(Vec3.atLowerCornerOf(h.absolutePos(new BlockPos(-6, 1, -6))),
+                    Vec3.atLowerCornerOf(h.absolutePos(new BlockPos(7, 7, 7))));
+            inside = t;
+            Stowaways.set(t, 1);
+            ServerPlayer p = player(h, "Adric");
+            h.startSequence()
+                    .thenWaitUntil(() -> h.assertTrue(Stowaways.show(p, t), "one steps out"))
+                    .thenExecute(() -> h.assertFalse(Stowaways.show(p, t), "there was only one"))
+                    .thenIdle(12)
+                    .thenExecute(() -> {
+                        SilentEntity s = SilentEntity.in(h.getLevel()).stream().findFirst().orElseThrow();
+                        h.assertTrue(t.id().equals(s.tardis()) && Stowaways.count(t) == 1, "still counted once: "
+                                + Stowaways.count(t));
+                        s.hurt(h.getLevel().damageSources().genericKill(), 1000);
+                        h.assertTrue(Stowaways.count(t) == 0, "dead, and off the count");
+                        // one that walks in by itself is counted, and off the count when it is outside again
+                        SilentEntity other = silent(h, 0, 4);
+                        Stowaways.track(other, h.getLevel());
+                        h.assertTrue(Stowaways.count(t) == 1, "walked in");
+                        inside = null;
+                        Stowaways.track(other, h.getLevel());
+                        h.assertTrue(Stowaways.count(t) == 0 && other.tardis() == null, "walked out");
+                        other.discard();
+                        forget(h, t);
+                        done(h, p);
+                    });
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_astray", timeoutTicks = 200)
+    public static void landingsGoAstray(GameTestHelper h) {
+        TardisRecord t = tardis(h, "Drifting");
+        GlobalPos from = GlobalPos.of(h.getLevel().dimension(), h.absolutePos(new BlockPos(0, 2, 0)));
+        var alone = NeoForge.EVENT_BUS.post(new JumpEvent.Land(t, from, from));
+        h.assertTrue(alone.spot().equals(from), "nobody aboard, nothing moves");
+        Stowaways.set(t, 40);
+        var led = NeoForge.EVENT_BUS.post(new JumpEvent.Land(t, from, from));
+        double d = Math.sqrt(led.spot().pos().distSqr(from.pos()));
+        h.assertTrue(d > 20, "led astray: " + d);
+        h.assertTrue(d <= SilenceTuning.get().aboard().tamperBlocks() + 64, "but not to the ends of the world: " + d);
+        forget(h, t);
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_wall", timeoutTicks = 200)
+    public static void wallsKeepCount(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = player(h, "Lorna");
+            ServerLevel level = h.getLevel();
+            BlockPos wall = h.absolutePos(new BlockPos(0, 3, -6));
+            BlockPos at = wall.south();
+            h.assertFalse(TallyWallBlock.draw(level, wall, net.minecraft.core.Direction.UP, p), "walls only");
+            h.assertTrue(TallyWallBlock.draw(level, wall, net.minecraft.core.Direction.SOUTH, p), "drawn");
+            h.assertTrue(TallyWallBlock.draw(level, at, net.minecraft.core.Direction.SOUTH, p), "and one more");
+            p.getInventory().add(new ItemStack(Silence.TALLY_MARKER.get()));
+            h.assertFalse(TallyWallBlock.count(level, p.blockPosition().south()), "out of reach");
+            Vec3 near = h.absoluteVec(new Vec3(0.5, 2, -3.5));
+            p.moveTo(near.x, near.y, near.z, 0, 0);
+            SilentEntity s = silent(h, 0, 4);
+            h.startSequence()
+                    .thenWaitUntil(() -> h.assertTrue(level.getBlockState(at).getValue(TallyWallBlock.MARKS) == 3,
+                            "the wall counts the encounter: " + level.getBlockState(at)))
+                    .thenExecute(() -> {
+                        h.assertTrue(level.getBlockState(at).getAnalogOutputSignal(level, at) == 3, "a comparator reads it");
+                        s.discard();
+                        level.setBlockAndUpdate(wall, Blocks.AIR.defaultBlockState());
+                        h.assertTrue(level.getBlockState(at).isAir(), "gone with its wall");
+                        done(h, p);
+                    });
+        });
     }
 }

@@ -2,6 +2,12 @@ package com.porcupinestudios.tardisrb.creature.silence;
 
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.porcupinestudios.tardisrb.core.TardisManager;
+import com.porcupinestudios.tardisrb.core.TardisRecord;
+import com.porcupinestudios.tardisrb.interior.Interiors;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -14,11 +20,29 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * {@code /silence}: status, attention, free, haunt, suggest and tally, for operators. Commands skip every requirement
+ * {@code /silence}: status, attention, free, haunt, aboard, suggest and tally, for operators. Commands skip every requirement
  * (grace time, cooldowns, how many suggestions a player can carry).
  */
 final class SilenceCommand {
     private SilenceCommand() {}
+
+    /** Tells, or sets ({@code n} from 0), how many hide aboard the TARDIS a player is in, or owns. */
+    private static int aboard(CommandContext<CommandSourceStack> c, int n) throws CommandSyntaxException {
+        ServerPlayer p = EntityArgument.getPlayer(c, "player");
+        TardisRecord t = Interiors.at(p.serverLevel(), p.blockPosition())
+                .or(() -> TardisManager.forPlayer(p.server, p.getUUID())).orElse(null);
+        if (t == null) {
+            c.getSource().sendFailure(Component.translatable("commands.tardis_rb.silence.no_tardis",
+                    p.getDisplayName()));
+            return 0;
+        }
+        if (n >= 0) {
+            Stowaways.set(t, n);
+        }
+        c.getSource().sendSuccess(() -> Component.translatable("commands.tardis_rb.silence.aboard",
+                Stowaways.count(t), t.name()), n >= 0);
+        return Stowaways.count(t);
+    }
 
     static void register() {
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> e.getDispatcher().register(
@@ -59,6 +83,10 @@ final class SilenceCommand {
                                     n, p.getDisplayName()), true);
                             return n;
                         }))))
+                .then(Commands.literal("aboard").then(Commands.argument("player", EntityArgument.player())
+                        .executes(c -> aboard(c, -1))
+                        .then(Commands.argument("count", IntegerArgumentType.integer(0, 64))
+                                .executes(c -> aboard(c, IntegerArgumentType.getInteger(c, "count"))))))
                 .then(Commands.literal("tally").then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("marks", IntegerArgumentType.integer(0, 1000)).executes(c -> {
                             ServerPlayer p = EntityArgument.getPlayer(c, "player");

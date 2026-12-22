@@ -45,18 +45,22 @@ public class NestStructure extends Structure {
             ResourceLocation.CODEC.optionalFieldOf("template", TardisRB.id("silence/nest"))
                     .forGetter(s -> s.template),
             Codec.intRange(8, 256).optionalFieldOf("min_depth", 26).forGetter(s -> s.minDepth),
-            Codec.intRange(8, 256).optionalFieldOf("max_depth", 44).forGetter(s -> s.maxDepth))
+            Codec.intRange(8, 256).optionalFieldOf("max_depth", 44).forGetter(s -> s.maxDepth),
+            Codec.intRange(0, 256).optionalFieldOf("max_slope", 6).forGetter(s -> s.maxSlope))
             .apply(i, NestStructure::new));
 
     private final ResourceLocation template;
     private final int minDepth;
     private final int maxDepth;
+    private final int maxSlope;
 
-    public NestStructure(StructureSettings settings, ResourceLocation template, int minDepth, int maxDepth) {
+    public NestStructure(StructureSettings settings, ResourceLocation template, int minDepth, int maxDepth,
+            int maxSlope) {
         super(settings);
         this.template = template;
         this.minDepth = minDepth;
         this.maxDepth = Math.max(minDepth, maxDepth);
+        this.maxSlope = maxSlope;
     }
 
     @Override
@@ -68,8 +72,8 @@ public class NestStructure extends Structure {
                 Heightmap.Types.WORLD_SURFACE_WG, c.heightAccessor(), c.randomState());
         int bed = c.chunkGenerator().getFirstOccupiedHeight(shaft.getX(), shaft.getZ(),
                 Heightmap.Types.OCEAN_FLOOR_WG, c.heightAccessor(), c.randomState());
-        // not under water
-        if (surface != bed) {
+        // not under water, and not at the bottom of a sinkhole: the hatch stands on open, fairly level ground
+        if (surface != bed || surface < c.chunkGenerator().getSeaLevel() - 1 || !level(c, shaft, surface)) {
             return Optional.empty();
         }
         int y = surface - minDepth - r.nextInt(maxDepth - minDepth + 1);
@@ -85,6 +89,17 @@ public class NestStructure extends Structure {
             b.addPiece(new Shaft(new BlockPos(shaft.getX(), y, shaft.getZ()), surface,
                     rotation.rotate(Direction.NORTH)));
         }));
+    }
+
+    private boolean level(GenerationContext c, BlockPos at, int surface) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            int y = c.chunkGenerator().getFirstOccupiedHeight(at.getX() + d.getStepX() * 5, at.getZ() + d.getStepZ() * 5,
+                    Heightmap.Types.WORLD_SURFACE_WG, c.heightAccessor(), c.randomState());
+            if (Math.abs(y - surface) > maxSlope) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override

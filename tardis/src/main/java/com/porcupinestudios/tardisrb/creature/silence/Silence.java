@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.creature.silence.block.FilterCoreBlock;
 import com.porcupinestudios.tardisrb.creature.silence.block.FilterCoreBlockEntity;
+import com.porcupinestudios.tardisrb.creature.silence.block.TallyWallBlock;
 import com.porcupinestudios.tardisrb.creature.silence.block.TransmitterBlock;
 import com.porcupinestudios.tardisrb.creature.silence.block.TransmitterBlockEntity;
 import com.porcupinestudios.tardisrb.creature.silence.item.EyeDriveItem;
@@ -42,6 +43,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
@@ -101,6 +103,10 @@ public final class Silence {
     /** Deepslate somebody kept count on, in and round nests. */
     public static final DeferredBlock<Block> SCRATCHED = BLOCKS.registerSimpleBlock("scratched_deepslate",
             BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_BRICKS));
+    /** Marks drawn on a wall with a tally marker; the marker adds to them by itself when one of them is near. */
+    public static final DeferredBlock<TallyWallBlock> TALLY_WALL = BLOCKS.register("tally_wall",
+            () -> new TallyWallBlock(BlockBehaviour.Properties.of().noCollission().instabreak().noOcclusion()
+                    .sound(SoundType.CALCITE).pushReaction(PushReaction.DESTROY).noLootTable()));
     public static final Supplier<BlockEntityType<FilterCoreBlockEntity>> FILTER_CORE_BE = BLOCK_ENTITIES.register(
             "perception_filter_core", () -> BlockEntityType.Builder.of(FilterCoreBlockEntity::new, FILTER_CORE.get())
                     .build(null));
@@ -179,11 +185,13 @@ public final class Silence {
         SilenceNet.register(modBus);
         SilenceCommand.register();
         SilenceClientConfig.register();
+        Stowaways.register();
         Perception.rememberIf(EyeDriveItem::working);
 
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
             Perception.tick(e.getServer());
             Haunting.tick(e.getServer());
+            Stowaways.tick(e.getServer());
             Pranks.tick(e.getServer());
             for (ServerPlayer p : List.copyOf(e.getServer().getPlayerList().getPlayers())) {
                 Suggestions.tick(p);

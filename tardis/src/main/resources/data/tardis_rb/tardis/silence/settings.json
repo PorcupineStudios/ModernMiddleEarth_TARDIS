@@ -92,5 +92,13 @@
     "broadcast_damage": 1.5,
     "confess_levels": 3,
     "confess_share": 0.5
+  },
+  "aboard": {
+    "max": 3,
+    "range": 24,
+    "min_distance": 4,
+    "tamper_chance": 0.15,
+    "tamper_blocks": 160,
+    "nest_chance": 0.3
   }
 }

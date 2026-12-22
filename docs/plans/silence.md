@@ -1,6 +1,6 @@
 # The Silence (2026-12-22)
 
-The memory-proof Silents: creatures you forget the moment you look away. Slice 1 (all of "What is built") is in
+The memory-proof Silents: creatures you forget the moment you look away. Slices 1 and 2 (all of "What is built") are in
 `tardis/`, package `creature/silence`. Everything is ours: code, model, textures and sounds.
 
 ## The idea in one line
@@ -33,7 +33,11 @@ you leaves the screen when it leaves your sight, and only evidence you prepared 
 | Haunting | No natural spawns. Each player has *attention* (0-100): grows with time played, faster near a nest and three times faster in the past; an encounter uses some up. More attention, more often and more of them, in the dark, out of view. New players get 48,000 ticks of grace | `Haunting` |
 | Nest | Buried hall with a shaft and an old hatch above. Silents hang from its dome; sneak and they sleep. Its core refills it and draws attention within 128 blocks; breaking it wakes them all and ends that | `Nests`, `world/NestStructure`, `block/FilterCore*` |
 | Confession | Sneak and hold out an empty hand to a calm one: costs 3 levels and your tally marks, takes half your paradox instability | `Confession` |
-| `/silence` | `status`, `attention`, `haunt`, `tally`, `suggest`, `free`; skips every requirement | `SilenceCommand` |
+| Stowaways | A Silent near a TARDIS with its doors open and nobody looking walks in and stays; the TARDIS keeps only how many (`aboard.max`). Now and then one steps out near a player and goes back into hiding. Each makes landings likelier to go astray (`aboard.tamper_chance`), sometimes towards a nest, with only "This isn't where you set the controls for. Is it?". Inside a TARDIS the haunting can only come through its doors | `Stowaways`, `SilentGoals.Board` |
+| Life signs | The monitor's ship side counts everyone aboard, stowaways too, and says nothing about it | `Stowaways.lifeSigns` |
+| Clearing them out | Kill the ones that show themselves, or put a transmitter on the air aboard: every one comes out of hiding, one each 5 s | `Stowaways.tick` |
+| Tally wall | A tally marker draws on walls too, up to 20 a block. Doesn't wash off. Whoever carries a marker adds one to the nearest (5 blocks) at each encounter. Comparators read it, observers see each new mark: an alarm for something nobody remembers | `block/TallyWallBlock` |
+| `/silence` | `status`, `attention`, `haunt`, `aboard`, `tally`, `suggest`, `free`; skips every requirement | `SilenceCommand` |
 
 Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reload` applies them).
 
@@ -55,10 +59,13 @@ Numbers: `data/tardis_rb/tardis/silence/settings.json` (`SilenceTuning`; `/reloa
   sleepwalking always sneaks, so it can't walk you off a ledge. Both screen effects can be turned off
   (Mods > Config, client file).
 - **The discharge is heard by everyone**; all their other sounds only by those who see them.
+- **Stowaways are a number on the TARDIS record**, not hidden entities: one is made when it shows itself.
+- **The nest's hatch needs open, fairly level ground** (`max_slope` in the structure file, at or above sea level): the
+  first one found in a real world had opened at the bottom of a sinkhole.
 - They never go for the player's things: a dropped item lies at your feet, lights drawn dark come back.
 
 ## Next
-- Silents aboard the TARDIS: slip in through an open door, found by the tally on the console room wall.
+- Aboard: stowaways that turn knobs on the console while nobody looks, a hiding place to find in service ducts.
 - Ring Realms: colonists who forget too, tally marks on walls, a colony quietly governed (policies nobody voted for).
 - Their own time ship: the nest's rotor as salvage for the repair tree.
 - The Order: human agents with eye drives who serve them; a Silent leader as a boss.

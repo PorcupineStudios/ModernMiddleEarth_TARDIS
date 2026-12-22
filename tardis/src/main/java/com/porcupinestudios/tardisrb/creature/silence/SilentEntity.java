@@ -66,6 +66,8 @@ public class SilentEntity extends Monster {
     private int unseenTicks = 1000;
     private BlockPos nest;
     private boolean leaving;
+    /** The TARDIS it hides aboard, or null. */
+    private UUID tardis;
     private int dischargeCooldown;
     private boolean orderSaid;
     /** Client: ticks in the present mode, for easing poses in. */
@@ -99,9 +101,10 @@ public class SilentEntity extends Monster {
         goalSelector.addGoal(1, new SilentGoals.Roost(this));
         goalSelector.addGoal(2, new SilentGoals.Discharge(this));
         goalSelector.addGoal(3, new SilentGoals.Whisper(this));
-        goalSelector.addGoal(4, new SilentGoals.SlipAway(this));
-        goalSelector.addGoal(5, new SilentGoals.Loom(this));
-        goalSelector.addGoal(6, new OpenDoorGoal(this, false));
+        goalSelector.addGoal(4, new SilentGoals.Board(this));
+        goalSelector.addGoal(5, new SilentGoals.SlipAway(this));
+        goalSelector.addGoal(6, new SilentGoals.Loom(this));
+        goalSelector.addGoal(7, new OpenDoorGoal(this, false));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, SilentEntity.class).setAlertOthers());
         // somebody who will remember it can't be left alone
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
@@ -202,6 +205,7 @@ public class SilentEntity extends Monster {
             }
             if (tickCount % 10 == 0) {
                 letGo();
+                Stowaways.track(this, sl);
                 slipOthersMinds(sl);
                 Broadcasts.rouse(sl, this);
             }
@@ -281,6 +285,14 @@ public class SilentEntity extends Monster {
         if (pos != null) {
             setPersistenceRequired();
         }
+    }
+
+    UUID tardis() {
+        return tardis;
+    }
+
+    void setTardis(UUID id) {
+        tardis = id;
     }
 
     boolean leaving() {
@@ -380,6 +392,14 @@ public class SilentEntity extends Monster {
         return hurt;
     }
 
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (dead && level() instanceof ServerLevel sl) {
+            Stowaways.lost(this, sl.getServer());
+        }
+    }
+
     /** Wounded, it mocks them with the words that will one day end it. Worth nothing unless somebody records it. */
     private void sayOrder() {
         List<ServerPlayer> to = watchers();
@@ -449,6 +469,9 @@ public class SilentEntity extends Monster {
         if (nest != null) {
             tag.put("nest", NbtUtils.writeBlockPos(nest));
         }
+        if (tardis != null) {
+            tag.putUUID("tardis", tardis);
+        }
         tag.putBoolean("roosting", mode() == Mode.ROOST);
         tag.putBoolean("leaving", leaving);
         tag.putBoolean("order_said", orderSaid);
@@ -458,6 +481,7 @@ public class SilentEntity extends Monster {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         nest = NbtUtils.readBlockPos(tag, "nest").orElse(null);
+        tardis = tag.hasUUID("tardis") ? tag.getUUID("tardis") : null;
         if (tag.getBoolean("roosting")) {
             setMode(Mode.ROOST);
             setNoGravity(true);

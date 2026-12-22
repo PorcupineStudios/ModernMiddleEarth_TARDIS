@@ -1,5 +1,6 @@
 package com.porcupinestudios.tardisrb.creature.silence;
 
+import com.porcupinestudios.tardisrb.creature.silence.block.TallyWallBlock;
 import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.TallyMarkerItem;
 import java.util.Optional;
@@ -17,6 +18,7 @@ final class Evidence {
         ItemStack pen = find(p, TallyMarkerItem.class);
         if (!pen.isEmpty()) {
             TallyMarkerItem.mark(p, pen);
+            TallyWallBlock.count(p.serverLevel(), p.blockPosition());
         }
     }
 

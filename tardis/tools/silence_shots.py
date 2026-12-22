@@ -24,7 +24,8 @@ CLEAN = [f"kill @e[type={S}]", "kill @e[type=item]", "fill -12 100 -12 12 112 12
 FIGHT = (["time set 18000", "fill -8 100 -8 8 106 9 deepslate_bricks hollow", "setblock 4 101 6 campfire",
           "setblock -4 101 5 campfire", "effect give @a resistance 60 4 true"], "0.5 101 0.5 0 0", "survival",
          ["silence free @p", f"summon {S} 0.5 101 5.5",
-          f"execute as @a run damage @e[type={S},limit=1] 1 minecraft:player_attack by @s"])
+          # a moment later: a hit in a mob's first tick makes no enemy
+          "schedule function shots:hit 5t"])
 # name: (commands to set up, camera "x y z yaw pitch", game mode, commands once the camera is there, seconds to wait)
 SCENES = {
     "front": (["time set 6000", f"summon {S} 0.5 100 4.5 {{{STILL},Rotation:[180f,0f]}}",
@@ -42,6 +43,10 @@ SCENES = {
     "charge": (*FIGHT, 1.2),
     "strike": (*FIGHT, 2.0),
     "tally": (["time set 6000", "silence tally @p 26"], "0.5 100 0.5 0 5", "adventure", [], 5),
+    "wall": (["time set 6000", "fill -5 100 4 5 105 4 spruce_planks", "fill -5 100 4 -1 105 4 deepslate_bricks",
+              "fill 3 100 4 5 105 4 white_concrete"]
+             + [f"setblock {-4 + i} 102 3 tardis_rb:tally_wall[facing=north,marks={k}]"
+                for i, k in enumerate((1, 4, 5, 9, 12, 15, 17, 19, 20))], "0.5 100 0.3 0 -8", "adventure", [], 5),
     "blocks": (["time set 6000", "setblock 0 100 4 tardis_rb:perception_filter_core",
                 "setblock 2 100 4 tardis_rb:transmitter[facing=north,lit=true,loaded=true]",
                 "setblock -2 100 4 tardis_rb:scratched_deepslate", "setblock -2 101 4 tardis_rb:scratched_deepslate",
@@ -62,7 +67,8 @@ def datapack(names):
     json.dump({"values": ["shots:load"]}, open(os.path.join(tag, "load.json"), "w"))
     fns = {"load": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false",
                     "gamerule sendCommandFeedback false", "difficulty normal", "forceload add -32 -32 32 32",
-                    "schedule function shots:s0 100t"]}
+                    "schedule function shots:s0 100t"],
+           "hit": [f"execute as @a run damage @e[type={S},limit=1] 1 minecraft:player_attack by @s"]}
     for i, n in enumerate(names):
         setup, camera, mode, then, wait = SCENES[n]
         fns[f"s{i}"] = CLEAN + setup + [f"gamemode {mode} @a", f"tp @a {camera}", f"schedule function shots:t{i} 60t"]

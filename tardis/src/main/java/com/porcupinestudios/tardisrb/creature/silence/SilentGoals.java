@@ -1,5 +1,6 @@
 package com.porcupinestudios.tardisrb.creature.silence;
 
+import com.porcupinestudios.tardisrb.core.TardisRecord;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -32,7 +33,8 @@ final class SilentGoals {
                 return true;
             }
             // back to sleep: at home, nothing going on, nobody looking
-            if (mob.nest() == null || mob.getTarget() != null || mob.unseenTicks() < 200 || mob.tickCount % 40 != 0
+            if (mob.nest() == null || mob.getTarget() != null || mob.unseenTicks() < 200
+                    || mob.getRandom().nextInt(reducedTickDelay(40)) != 0
                     || !mob.nest().closerToCenterThan(mob.position(), SilenceTuning.get().nest().radius() + 4)
                     || mob.level().hasNearbyAlivePlayer(mob.getX(), mob.getY(), mob.getZ(), 16)) {
                 return false;
@@ -256,6 +258,58 @@ final class SilentGoals {
         }
     }
 
+    /** Doors standing open on a blue box, and nobody looking: goes aboard and stays ({@link Stowaways}). */
+    static final class Board extends Goal {
+        private final SilentEntity mob;
+        private TardisRecord box;
+
+        Board(SilentEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        private boolean free() {
+            return mob.getTarget() == null && !mob.observed() && mob.nest() == null && mob.tardis() == null;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!free() || mob.getRandom().nextInt(reducedTickDelay(20)) != 0) {
+                return false;
+            }
+            box = Stowaways.open((ServerLevel) mob.level(), mob.position(), SilenceTuning.get().aboard().range())
+                    .orElse(null);
+            return box != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return free() && box != null && com.porcupinestudios.tardisrb.door.Doors.isOpen(box);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            BlockPos at = box.location().map(net.minecraft.core.GlobalPos::pos).orElse(null);
+            if (at == null) {
+                return;
+            }
+            if (at.closerToCenterThan(mob.position(), 2.6)) {
+                if (mob.unseenTicks() > 10 && com.porcupinestudios.tardisrb.door.Doors.isOpen(box)
+                        && Stowaways.room(box)) {
+                    Stowaways.board(mob, box);
+                }
+            } else if (mob.tickCount % 10 == 0) {
+                mob.getNavigation().moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5,
+                        SilenceTuning.get().stalk().speed());
+            }
+        }
+    }
+
     /** Done here: walks out of sight, and is gone as soon as nobody looks (one with a nest goes home instead). */
     static final class SlipAway extends Goal {
         private final SilentEntity mob;
@@ -313,7 +367,7 @@ final class SilentGoals {
 
         @Override
         public boolean canUse() {
-            if (mob.getTarget() != null || mob.tickCount % 10 != 0) {
+            if (mob.getTarget() != null || mob.getRandom().nextInt(reducedTickDelay(10)) != 0) {
                 return false;
             }
             double r = SilenceTuning.get().stalk().range();

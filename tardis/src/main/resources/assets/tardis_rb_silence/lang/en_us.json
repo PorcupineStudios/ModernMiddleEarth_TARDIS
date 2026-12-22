@@ -41,7 +41,7 @@
   "silence.tardis_rb.playback.freed": "So that's where the thought came from. It lets go of you.",
   "silence.tardis_rb.playback.order": "And at the end, hurt and hissing: \"%s\"",
   "item.tardis_rb.tally_marker": "Tally Marker",
-  "item.tardis_rb.tally_marker.tip": "Keep it on you. Use it to count the marks on your arm.",
+  "item.tardis_rb.tally_marker.tip": "Keep it on you. Use it to count the marks on your arm, or draw on a wall to keep count there.",
   "item.tardis_rb.tally_marker.none": "Your arms are clean.",
   "item.tardis_rb.tally_marker.one": "There is one mark on your arm. You don't remember making it.",
   "item.tardis_rb.tally_marker.count": "There are %s marks on your arms. You don't remember making them.",
@@ -79,5 +79,9 @@
   "commands.tardis_rb.silence.suggest": "Gave %s the suggestion %s",
   "tardis_rb.configuration.forgetWounds": "Forget wounds the Silence deal",
   "tardis_rb.configuration.blink": "Blink when a memory is lost",
-  "commands.tardis_rb.silence.free": "Freed %s of %s suggestions"
+  "commands.tardis_rb.silence.free": "Freed %s of %s suggestions",
+  "silence.tardis_rb.astray": "This isn't where you set the controls for. Is it?",
+  "block.tardis_rb.tally_wall": "Tally Marks",
+  "commands.tardis_rb.silence.aboard": "%s Silents hide aboard %s",
+  "commands.tardis_rb.silence.no_tardis": "%s is in no TARDIS and owns none"
 }
