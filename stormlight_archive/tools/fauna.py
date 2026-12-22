@@ -2136,7 +2136,7 @@ TUNING = {  # behaviour, reloadable (entity/fauna/FaunaTuning); ticks are game t
         # on the move the herd follows its leader's own footsteps, rows of file_width abreast, narrowing where there
         # is no room; the leader waits for anyone further than straggle blocks behind its place
         "row_spacing": 2.0, "file_spacing": 1.9, "file_width": 3, "straggle": 6, "wait_spread": 20, "catch_speed": 1.35,
-        "file_gap": 1.8, "edge_room": 1.0, "wait_ticks": 300, "reorder_slack": 2.5,
+        "file_gap": 1.8, "edge_room": 1.0, "wait_ticks": 300, "arrive_ticks": 200, "reorder_slack": 2.5,
         # fright, in clear weather: any player this close, crouching or not; fear_tame_step less for each storm shared
         "fear_radius": 18, "fear_blind_radius": 7, "fear_tame_step": 3.5, "predator_radius": 14, "alarm_ticks": 22,
         "stampede_speed": 1.75, "stampede_ticks": 160, "stampede_leg": 14, "zigzag_degrees": 32, "safe_distance": 34,

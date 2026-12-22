@@ -203,7 +203,9 @@ walks and locks as told; `ShalebuckMound` is the pure geometry; every number is 
   Everyone follows the leader's own footsteps, three abreast where there is room and in file where there isn't, and
   the leader waits for stragglers. In a narrow place (`edge_room`) they go one after another, whoever is ahead has the
   place ahead (`reorder`; otherwise one held up behind the rest and the rest wait for each other), and none is
-  shouldered off a drop. One that can't follow (down a chasm) is left behind after `wait_ticks`. Grazing ones crop rockbuds and shed a shell plate now and then: trail signs.
+  shouldered off a drop: those behind give way to those ahead. One caught on a corner sidesteps to where the way is
+  open. One that can't follow (down a chasm) is left behind after `wait_ticks`. The herd closes up on its leader before
+  it grazes again. Grazing ones crop rockbuds and shed a shell plate now and then: trail signs.
 - **Fright**: in clear weather a wild herd runs from any player it notices (18 blocks), crouching or not, and every herd
   from `#shalebuck_fears`: a click of shells, every head up, then all together in a zigzag.
 - **Shellmound**: `storm_lead_ticks` before a highstorm the grown ones find level ground, face east in one to three rows

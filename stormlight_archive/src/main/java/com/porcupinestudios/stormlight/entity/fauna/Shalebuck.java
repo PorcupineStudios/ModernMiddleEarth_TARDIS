@@ -519,6 +519,10 @@ public class Shalebuck extends Animal implements RigHost {
         }
     }
 
+    /** Where the path it is on leads. */
+    @Nullable
+    private Vec3 pathTo;
+
     /**
      * Walks to a point: straight there when the ground between lets it (a herd crossing open ground should not weave
      * along a path's grid), else by a path found round what is in the way.
@@ -528,8 +532,11 @@ public class Shalebuck extends Animal implements RigHost {
             navigation.stop();
             getMoveControl().setWantedPosition(to.x, to.y, to.z, speed);
             getLookControl().setLookAt(to.x, to.y + 1.2, to.z);
-        } else if (navigation.isDone() || (tickCount + getId()) % 10 == 0) {
+        } else if (navigation.isDone() || pathTo == null || (tickCount + getId()) % 10 == 0 && pathTo.distanceToSqr(to) > 2.25
+                || (tickCount + getId()) % 60 == 0) {
+            // not more often: a new path starts at a block's middle, a step back, and it would dither in a narrow place
             navigation.moveTo(to.x, to.y, to.z, speed);
+            pathTo = to;
         } else {
             navigation.setSpeedModifier(speed);
         }
@@ -537,14 +544,17 @@ public class Shalebuck extends Animal implements RigHost {
 
     /** Whether it could walk the straight line to a point: firm ground all the way, no step too high, room for it. */
     boolean clearWay(Vec3 to) {
-        Vec3 from = position();
+        return clearWay(position(), to);
+    }
+
+    boolean clearWay(Vec3 from, Vec3 to) {
         Vec3 way = to.subtract(from).multiply(1, 0, 1);
         double len = way.length();
         if (len > 8) {
             return false;
         }
         double y = from.y;
-        int steps = Math.max(1, Mth.ceil(len / 0.6));
+        int steps = Math.max(1, Mth.ceil(len / 0.3));
         for (int i = 1; i <= steps; i++) {
             double x = from.x + way.x * i / steps;
             double z = from.z + way.z * i / steps;
@@ -557,9 +567,26 @@ public class Shalebuck extends Animal implements RigHost {
         return true;
     }
 
+    /**
+     * A step or two aside from which the way to a point is open (a shoulder caught on a corner), the shortest there is;
+     * or null.
+     */
+    @Nullable
+    Vec3 sidestep(Vec3 to) {
+        for (double r = 0.3; r < 1.4; r += 0.3) {
+            for (int k = 0; k < 8; k++) {
+                Vec3 q = position().add(Math.cos(k * Math.PI / 4) * r, 0, Math.sin(k * Math.PI / 4) * r);
+                if (clearWay(q) && clearWay(q, to)) {
+                    return q;
+                }
+            }
+        }
+        return null;
+    }
+
     /** The height it would stand at in a spot reached from height {@code y}, or NaN if it can't step there. */
     static double footing(Level level, Shalebuck s, double x, double y, double z) {
-        double w = s.getBbWidth() / 2 - 0.05;
+        double w = s.getBbWidth() / 2 - 0.002; // all but its whole width: a shoulder a hair over catches on corners
         AABB body = new AABB(x - w, 0, z - w, x + w, s.getBbHeight(), z + w);
         for (int k = 2; k >= -3; k--) {
             // half steps, so slabs and the like count: up a block, down one and a half
@@ -603,6 +630,17 @@ public class Shalebuck extends Animal implements RigHost {
         double in = getBbWidth() * 0.3;
         return !level().noCollision(this, getBoundingBox().deflate(in, 0, in).move(dx, 0, dz)
                 .expandTowards(0, -getMaxFallDistance(), 0));
+    }
+
+    /** On the way together, whoever is behind gives way: a queue that shoves would pin the one in front to a corner. */
+    @Override
+    public void push(Entity other) {
+        Shalebuck front = other instanceof Shalebuck o && herd != null && o.herd == herd ? herd.inFront(this, o) : null;
+        Vec3 was = front == null ? null : front.getDeltaMovement();
+        super.push(other);
+        if (front != null) {
+            front.setDeltaMovement(was);
+        }
     }
 
     /** Settles the last way to its place, turning to face {@code yaw}; whether it is there. */

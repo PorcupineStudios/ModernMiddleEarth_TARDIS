@@ -20,6 +20,7 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
@@ -43,6 +44,14 @@ public final class ShalebuckTests {
     private ShalebuckTests() {}
 
     private static void floor(GameTestHelper helper, int x1, int z1) {
+        // an earlier test's herd in the next plot is near enough to join; every test here has a batch to itself
+        List<Shalebuck> left = new ArrayList<>();
+        helper.getLevel().getAllEntities().forEach(e -> {
+            if (e instanceof Shalebuck s) {
+                left.add(s);
+            }
+        });
+        left.forEach(Shalebuck::discard);
         for (int x = 0; x <= x1; x++) {
             for (int z = 0; z <= z1; z++) {
                 helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
@@ -178,15 +187,21 @@ public final class ShalebuckTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(helper.getTick() > 20, "not yet");
             StringBuilder where = new StringBuilder();
-            double far = 0;
+            boolean all = true;
             for (Shalebuck s : of) {
                 double d = s.position().distanceTo(end);
-                far = Math.max(far, d);
+                all &= along(helper, s) > 26.5;
                 where.append(String.format(" %.0f", d));
             }
-            helper.assertTrue(far < 9.5, "still to come (" + of.get(0).herd().state() + "):" + where);
+            helper.assertTrue(all, "still to come (" + of.get(0).herd().report() + "):" + where + " toward " + end);
             helper.assertTrue(widest[0] < 16, "it strung out " + widest[0] + " blocks from its middle");
         });
+    }
+
+    /** How far along the plot's length it is, whichever way the plot is turned. */
+    private static double along(GameTestHelper helper, Shalebuck s) {
+        Vec3 from = helper.absoluteVec(new Vec3(11, 2, 0));
+        return s.position().subtract(from).dot(helper.absoluteVec(new Vec3(11, 2, 1)).subtract(from));
     }
 
     /** A bridge three wide over a drop: they go over in file, nobody is shouldered off, and all come out the far side. */
@@ -216,7 +231,7 @@ public final class ShalebuckTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(helper.getTick() > 20, "not yet");
             for (Shalebuck s : of) {
-                helper.assertTrue(s.position().distanceTo(end) < 10, "still to come (" + s.herd().state() + ")");
+                helper.assertTrue(along(helper, s) > 19.5, "still to come (" + s.herd().state() + ")");
             }
         });
     }
@@ -250,10 +265,10 @@ public final class ShalebuckTests {
             boolean all = true;
             for (Shalebuck s : of) {
                 double d = s.position().distanceTo(end);
-                all &= d < 10;
+                all &= along(helper, s) > 23.5;
                 where.append(String.format(" %.0f", d));
             }
-            helper.assertTrue(all, "still to come (" + of.get(0).herd().state() + "):" + where);
+            helper.assertTrue(all, "still to come (" + of.get(0).herd().report() + "):" + where + " toward " + end);
         });
     }
 
@@ -351,10 +366,14 @@ public final class ShalebuckTests {
             p[0].setPose(Pose.STANDING);
             p[0].setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
         });
+        double[] most = {0};
+        helper.onEachTick(() -> most[0] = Math.max(most[0], of.get(0).herd() == null ? 0 : of.get(0).herd().wariness()));
         helper.runAtTickTime(700, () -> {
             boolean ran = of.get(0).herd().lockedTogether() == 0;
             leave(helper, p[0]);
-            helper.assertTrue(ran, "it bore a standing player with a sword: " + of.get(0).herd().wariness());
+            helper.assertTrue(ran, "it bore a standing player with a sword: " + of.get(0).herd().wariness()
+                    + " " + of.get(0).herd().state() + " locked " + of.get(0).herd().lockedTogether() + " most " + most[0]
+                    + " " + p[0].isAlive() + p[0].getPose() + " " + p[0].distanceTo(of.get(0)) + EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p[0]));
             helper.succeed();
         });
     }
@@ -405,8 +424,9 @@ public final class ShalebuckTests {
         }
         helper.runAtTickTime(1900, () -> {
             double d = of.get(0).herd().middle().distanceTo(far);
+            String who = " " + of.get(0).herd().report() + " toward " + far;
             leave(helper, p[0]);
-            helper.assertTrue(d < 9, "it didn't follow the food: " + d + " off, " + of.get(0).herd().state());
+            helper.assertTrue(d < 9, "it didn't follow the food: " + d + " off, " + of.get(0).herd().state() + who);
             helper.assertTrue(of.stream().allMatch(Shalebuck::tame), "one of them is still wild");
             helper.succeed();
         });

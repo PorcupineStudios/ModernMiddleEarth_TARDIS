@@ -27,6 +27,7 @@
   "file_gap": 1.8,
   "edge_room": 1.0,
   "wait_ticks": 300,
+  "arrive_ticks": 200,
   "reorder_slack": 2.5,
   "fear_radius": 18,
   "fear_blind_radius": 7,

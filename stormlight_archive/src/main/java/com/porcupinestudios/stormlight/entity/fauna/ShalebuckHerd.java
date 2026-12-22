@@ -95,6 +95,7 @@ public final class ShalebuckHerd {
     /** Those it waited for too long (down a chasm, say) and walks on without, till they catch up. */
     private final Set<UUID> leftBehind = new HashSet<>();
     private int waited;
+    private int arriving;
     /** The leader's footsteps, oldest first, and how far along them each is. */
     private final List<Vec3> trail = new ArrayList<>();
     private final List<Double> along = new ArrayList<>();
@@ -592,6 +593,7 @@ public final class ShalebuckHerd {
         sent = false;
         leftBehind.clear();
         waited = 0;
+        arriving = 0;
         goal = to;
         stuck = 0;
         Vec3 c = middle();
@@ -705,8 +707,9 @@ public final class ShalebuckHerd {
                 goal = route.poll();
                 sent = true;
                 stuck = 0;
-            } else if (straggler(l, num("straggle", 6)) == null || stuck > 60) {
+            } else if (closedUp(l) || ++arriving > ticks("arrive_ticks", 200)) {
                 become(State.GRAZE);
+                middle = l.position(); // round the leader: the middle of a herd half through a gap is in the wall
             }
         }
     }
@@ -732,6 +735,30 @@ public final class ShalebuckHerd {
         for (int k = 0; k < file.size(); k++) {
             rank.put(file.get(k), k);
         }
+    }
+
+    /** Where each has got to along the trail, for tests and debugging. */
+    public String report() {
+        StringBuilder b = new StringBuilder(String.format("%s trail %.1f-%.1f", state, along.isEmpty() ? 0 : along.get(0),
+                along.isEmpty() ? 0 : along.get(along.size() - 1)));
+        for (Shalebuck s : members.values()) {
+            b.append(String.format(" [%s%s at %.1f,%.1f place %s progress %.1f nav %s]", s == leader() ? "leader " : "",
+                    s.isBaby() ? "young" : "grown", s.getX(), s.getZ(), rank.get(s.getUUID()),
+                    progress.getOrDefault(s.getUUID(), -1.0), s.getNavigation().isDone() ? "done" : "going"));
+        }
+        return b.toString();
+    }
+
+    /** Whether all but those left behind have come up to the leader. */
+    private boolean closedUp(Shalebuck l) {
+        double end = along.isEmpty() ? 0 : along.get(along.size() - 1);
+        double near = row(Math.max(0, rank.size() - 1)) * num("row_spacing", 2.0) + 1.5;
+        for (Shalebuck s : members.values()) {
+            if (s != l && !leftBehind.contains(s.getUUID()) && end - progress.getOrDefault(s.getUUID(), end) > near) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** One too far behind its place to go on without, or null. */
@@ -867,7 +894,12 @@ public final class ShalebuckHerd {
         }
         double catchUp = num("catch_speed", 1.35);
         double speed = base * Mth.clamp(1 + behind * 0.12, 0.6, catchUp);
+        // far enough on to be somewhere else: where the leader sidestepped, 2.2 along can be back where it stands
+        Vec3 here = pointAt(mine);
         double aim = Math.min(end, mine + 2.2);
+        while (aim < end && pointAt(aim).subtract(here).horizontalDistanceSqr() < 1.0) {
+            aim = Math.min(end, aim + 0.5);
+        }
         int w = Math.max(1, ticks("file_width", 3));
         double side = (k % w - (w - 1) / 2.0) * num("file_spacing", 1.9);
         Vec3 at = pointAt(aim);
@@ -884,6 +916,17 @@ public final class ShalebuckHerd {
                     s.halt(); // one after another through a narrow place
                     return;
                 }
+                if (share == 0 && !s.clearWay(at)) {
+                    // a corner in the way: a footprint of the leader's a little nearer, or aside to where it is open
+                    for (double on : new double[] {1.6, 1.0}) {
+                        Vec3 print = pointAt(Math.min(end, mine + on));
+                        Vec3 by = s.clearWay(print) ? print : s.sidestep(print);
+                        if (by != null) {
+                            s.walk(by, speed);
+                            return;
+                        }
+                    }
+                }
                 if (share == 0 && s.position().subtract(at).horizontalDistance() > 7) {
                     to = pointAt(Math.max(along.get(0), mine)); // cut off: back to the trail first
                 }
@@ -891,6 +934,19 @@ public final class ShalebuckHerd {
                 return;
             }
         }
+    }
+
+    /** Which of two has the place further forward while the herd is on its way, or null when it isn't. */
+    @Nullable
+    Shalebuck inFront(Shalebuck a, Shalebuck b) {
+        if (state != State.TRAVEL && state != State.FOLLOW) {
+            return null;
+        }
+        Shalebuck l = leader();
+        if (a == l || b == l) {
+            return l;
+        }
+        return rank.getOrDefault(a.getUUID(), 99) < rank.getOrDefault(b.getUUID(), 99) ? a : b;
     }
 
     /** Whether another goes just ahead of it along the trail (which then has the place in front too). */
