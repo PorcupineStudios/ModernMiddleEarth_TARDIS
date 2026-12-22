@@ -79,8 +79,7 @@ final class SurgeHud {
         for (int i = 0; i < ClientSurges.loadout.size() && i < SurgeKeys.SURGE.length; i++) {
             ClientSurges.Held h = ClientSurges.loadout.get(i);
             Component line = Component.translatable("surge.stormlight_archive.hud",
-                    SurgeKeys.SURGE[i].getTranslatedKeyMessage(),
-                    Component.translatable("surge.stormlight_archive." + h.surge().key),
+                    SurgeKeys.SURGE[i].getTranslatedKeyMessage(), // only the mode: with the Surge's name it reaches the chat
                     Component.translatable("surge.stormlight_archive.mode." + h.mode()));
             g.drawString(mc.font, line, g.guiWidth() - mc.font.width(line) - 6, y + 12 * i, i == 0 ? LIGHT : DIM);
         }

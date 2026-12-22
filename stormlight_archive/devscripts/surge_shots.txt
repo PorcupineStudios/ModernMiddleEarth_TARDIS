@@ -100,6 +100,9 @@ surge stop
 /setblock ~4 ~ ~8 minecraft:chest{LootTable:"minecraft:chests/simple_dungeon"}
 wait 40
 /tp @s ~ ~ ~ 0 8
+# from the second mode, where the Lightweaver left Illumination, round to sight
+surge 1 mode
+surge 1 mode
 wait 5
 surge 1 down
 wait 3

@@ -21,7 +21,7 @@ LANG = {
     f"key.{NS}.surge_first": "First Surge", f"key.{NS}.surge_second": "Second Surge",
     f"key.{NS}.surge_mode": "Change Surge mode (sneak: second)", f"key.{NS}.surge_stop": "Let Surges go",
     f"entity.{NS}.light_decoy": "Lightwoven Double",
-    S + "hud": "[%s] %s: %s",
+    S + "hud": "[%s] %s",
     **{S + n: n.title() for n in ("adhesion", "gravitation", "abrasion", "division", "progression", "illumination",
                                   "transformation")},
     **{S + "mode." + k: v for k, v in MODES.items()},

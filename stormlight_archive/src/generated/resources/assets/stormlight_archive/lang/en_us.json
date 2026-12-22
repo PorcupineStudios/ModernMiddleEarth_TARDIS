@@ -407,7 +407,7 @@
   "surge.stormlight_archive.division": "Division",
   "surge.stormlight_archive.division_slipping": "Division is slipping from your control",
   "surge.stormlight_archive.gravitation": "Gravitation",
-  "surge.stormlight_archive.hud": "[%s] %s: %s",
+  "surge.stormlight_archive.hud": "[%s] %s",
   "surge.stormlight_archive.illumination": "Illumination",
   "surge.stormlight_archive.mode.blood": "Blood (liquid)",
   "surge.stormlight_archive.mode.decoy": "Double",
