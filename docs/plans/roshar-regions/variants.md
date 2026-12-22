@@ -194,3 +194,6 @@ A fourth Makabak sub-biome: the Tashikki sandstone ridges crowd together (four a
 
 ## Open glades (pass 146, ours)
 A fourth Babatharnam sub-biome: clearings where no hinge tree has taken root, filled with the lush stonegrass and rockbuds (nine patches a chunk); rooted dirt ground patches.
+
+## Boulder downs (pass 147)
+A fourth Unclaimed Hills sub-biome. Canon: the hills are rocky (TWoK 2). Ours: downs strewn with grey andesite boulders (three a chunk) against the tuff, shalebark crusting their sides, no scrub; rock moss patches.

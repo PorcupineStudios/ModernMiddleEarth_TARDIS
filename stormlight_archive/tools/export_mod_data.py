@@ -251,6 +251,11 @@ VARIANTS = {
     # little scrub
     "unclaimed_granite_ruins": {"parent": "unclaimed_hills", "weight": 18, "tint": (2, -2, 4),
                                 "swap": {"snarlbrush_scrub": None}, "add": ["natan_ruins_unclaimed"]},
+    # pass 147: the Unclaimed Hills' boulder downs (canon: the hills are rocky, TWoK 2; downs strewn with grey boulders,
+    # shalebark crusting their lee sides, are ours): three boulders a chunk, no scrub
+    "unclaimed_boulder_downs": {"parent": "unclaimed_hills", "weight": 16, "tint": (-4, 2, 2),
+                                "swap": {"boulders": "unclaimed_boulders", "snarlbrush_scrub": None,
+                                         "shalebark_sparse": "shalebark_downs"}},
     "unclaimed_hills_rockbud_slopes": {"parent": "unclaimed_hills", "weight": 25, "tint": (4, 10, -2),
                                        "swap": {"rockbuds_sparse": "rockbuds_field", "snarlbrush_scrub": None}},
     # Babatharnam's vine tangles (canon: a hot, wet jungle land, TWoK 46; the tangles are ours): vinebuds everywhere
@@ -637,6 +642,7 @@ VARIANT_PATCH = {
     "emul_rustcup_fields": ("red_sand", 0.2),
     "makabak_ridge_lanes": ("smooth_sandstone", 0.2),
     "babatharnam_open_glades": ("rooted_dirt", 0.2),
+    "unclaimed_boulder_downs": (f"{NS}:rock_moss", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2744,6 +2750,8 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "shalebark_downs": retuned("shalebark_downs", "shalebark_clusters", count=12),
+    "unclaimed_boulders": feature("unclaimed_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:andesite")}}, on_surface(3)),
     "rockbuds_glade": retuned("rockbuds_glade", "rockbuds_field", count=9),
     "tashikk_outcrops_thick": retuned("tashikk_outcrops_thick", "tashikk_outcrops", count=4),
     "lee_vines_ridges": retuned("lee_vines_ridges", "lee_vines", count=6),

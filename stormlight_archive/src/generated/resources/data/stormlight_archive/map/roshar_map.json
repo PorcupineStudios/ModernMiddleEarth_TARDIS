@@ -257,6 +257,10 @@
             "weight": 18
           },
           {
+            "biome": "stormlight_archive:unclaimed_boulder_downs",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:unclaimed_hills_rockbud_slopes",
             "weight": 25
           }

@@ -23,9 +23,9 @@ wait 520
 /execute positioned 5688 100 -4051 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_hills
-/tp @s 4041 220 -8783
+/tp @s 3041 220 -6283
 wait 520
-/execute positioned 4041 100 -8783 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 3041 100 -6283 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_hills_brushland
 /tp @s -37719 220 11919
@@ -163,9 +163,9 @@ wait 520
 /execute positioned -41104 100 13584 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_nomad_steppe
-/tp @s 4048 220 -9280
+/tp @s 4048 220 -8780
 wait 520
-/execute positioned 4048 100 -9280 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 4048 100 -8780 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_granite_ruins
 /tp @s -26208 220 -1984
@@ -238,9 +238,9 @@ wait 520
 /tp @s -199594 120 -28100 35 18
 wait 80
 shot kr_biome_uncharted_spirebud_thickets
-/tp @s 3688 220 -6801
+/tp @s 2688 220 -6051
 wait 520
-/execute positioned 3688 100 -6801 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 2688 100 -6051 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_hills_rockbud_slopes
 /tp @s -40464 220 5392
@@ -323,4 +323,9 @@ wait 520
 /execute positioned -53500 100 2500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_babatharnam_open_glades
+/tp @s 5000 220 -9500
+wait 520
+/execute positioned 5000 100 -9500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_unclaimed_boulder_downs
 quit
