@@ -1,0 +1,17 @@
+# Pass 59: a Steen merchant town (placed by hand on the chunk at -63688, 18376).
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -63692 220 18368
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 300
+/tp @s -63692 220 18368
+wait 500
+/execute positioned -63688 100 18376 positioned over world_surface run place feature stormlight_archive:steen_towns ~ ~ ~
+wait 60
+/execute positioned -63660 100 18410 positioned over world_surface run tp @s ~ ~22 ~ 140 35
+wait 100
+shot kr_steen_town
+quit

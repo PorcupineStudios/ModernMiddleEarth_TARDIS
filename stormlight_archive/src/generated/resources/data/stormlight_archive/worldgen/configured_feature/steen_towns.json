@@ -1,0 +1,55 @@
+{
+  "type": "stormlight_archive:alethi_town",
+  "config": {
+    "wall": {
+      "Name": "minecraft:polished_diorite"
+    },
+    "corner": {
+      "Name": "stormlight_archive:breachtree_log",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "roof": {
+      "Name": "minecraft:spruce_stairs",
+      "Properties": {
+        "facing": "west",
+        "half": "bottom",
+        "shape": "straight",
+        "waterlogged": "false"
+      }
+    },
+    "roof_fill": {
+      "Name": "minecraft:spruce_planks"
+    },
+    "window": {
+      "Name": "minecraft:glass_pane",
+      "Properties": {
+        "east": "false",
+        "west": "false",
+        "north": "false",
+        "south": "false",
+        "waterlogged": "false"
+      }
+    },
+    "door": {
+      "Name": "minecraft:spruce_door",
+      "Properties": {
+        "facing": "east",
+        "half": "lower",
+        "hinge": "left",
+        "open": "false",
+        "powered": "false"
+      }
+    },
+    "breakwall": {
+      "Name": "minecraft:diorite"
+    },
+    "wall_radius": 21,
+    "storm_wall": 2,
+    "lee_wall": 1,
+    "commonwater": 2,
+    "empty": 0.05,
+    "ruined": 0.02
+  }
+}

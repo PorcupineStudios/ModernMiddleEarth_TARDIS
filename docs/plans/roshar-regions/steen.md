@@ -25,7 +25,7 @@ Biome: `steen_coast` (pale diorite, stonegrass).
 - A mild, cool sea look.
 
 ## Not built yet
-- Steen's harbours: built in a second pass below. Merchant towns proper are still open.
+- Steen's harbours: built in a second pass below. Merchant towns: built in pass 59 below.
 - Breachtree cotton as an item: built in a second pass below.
 - The herbs' uses as medicines: built in a second pass below.
 
@@ -39,3 +39,10 @@ version had too many pools and too dense groves, which read as snowy ponds, so b
 - Second pass (claude/roshar-pass2-steen-azir-herbs): the herbs' uses. Fourleaf sometimes drops sap, an antiseptic that clears poison like knobweed sap. Winterwort sometimes drops oil, a sedative that slows you and helps you heal. Numbers are in `stormlight/plants.json`.
 
 - Second pass (claude/roshar-pass2-steen-harbours): merchant harbours (feature `steen_harbours`, rarity 25 on steen_coast). Canon says only that Steen is a small country between Liafor and the Aimian Sea that saw the Everstorm (Edgedancer 14), so the harbours are a guess: a three-wide spruce pier on breachtree posts running out to sea from the nearest shore, railed, with barrels waiting on it and a lantern at the end, and two or three warehouses of pale polished diorite inland with flat roofs and doors to the sea. The pier is shortened when the shore is far from the chunk centre so the feature never writes outside its chunks. Shots: `devscripts/steen_harbour_shots.txt`.
+
+- Pass 59 (claude/roshar-pass59-steen-towns): merchant towns (feature `steen_towns`, the Alethi town plan, about 1 in
+  70 Steen chunks).
+  - Canon: Steen is probably ruled by merchant lords (Coppermind).
+  - Ours: pale polished-diorite houses with breachtree-log corners, spruce wedge roofs and doors. The breakwall is low
+    (2, lee 1), since storms are mild this far west. Few houses stand empty or ruined.
+  - Shot kr_steen_town_a.jpg (devscripts/steen_town_shots.txt places one by hand).

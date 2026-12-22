@@ -1533,6 +1533,18 @@ F.update({
         "lamp": state("minecraft:lantern", {"hanging": "false", "waterlogged": "false"}), "pier_length": 12}},
         [{"type": "minecraft:rarity_filter", "chance": 25}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
          {"type": "minecraft:biome"}]),
+    # Steen's merchant towns (canon: probably ruled by merchant lords, Coppermind; storms mild this far west, a guess): the
+    # Alethi town plan, softened: pale diorite houses with breachtree corners and spruce roofs, a low wall, few empty (ours)
+    "steen_towns": feature("steen_towns", {"type": f"{NS}:alethi_town", "config": {
+        "wall": state("minecraft:polished_diorite"), "corner": state(f"{NS}:breachtree_log", {"axis": "y"}),
+        "roof": state("minecraft:spruce_stairs", {"facing": "west", "half": "bottom", "shape": "straight", "waterlogged": "false"}),
+        "roof_fill": state("minecraft:spruce_planks"),
+        "window": state("minecraft:glass_pane", {"east": "false", "west": "false", "north": "false", "south": "false", "waterlogged": "false"}),
+        "door": state("minecraft:spruce_door", {"facing": "east", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}),
+        "breakwall": state("minecraft:diorite"), "wall_radius": 21, "storm_wall": 2, "lee_wall": 1, "commonwater": 2,
+        "empty": 0.05, "ruined": 0.02}},
+        [{"type": "minecraft:rarity_filter", "chance": 70}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
+         {"type": "minecraft:biome"}]),
     # Sesemalex Dar, Emul's trough city (canon, The Way of Kings 46, 54, 55: giant troughs in a sacred storm-proof
     # pattern, a lip at each trough's edge, drainage cracks; Emul's capital; the heart of the Emul-Tukar war). The
     # grid, diagonals, dais, houses and barricades are our guesses. At the map's label.
@@ -2318,7 +2330,7 @@ PLAINS_FEATURES = {
     "central_highlands": steps(veg=[F["rockbuds_sparse"], F["stumpweight_groves"], F["scalespray_trees"], F["dendroliths"], F["vinebuds_sparse"], F["urithiru"]]),
     "northern_highlands": steps(local=[F["north_boulders"]], veg=[F["rockbuds_sparse"], F["knobweed_lee"], F["blackbane"], F["firemoss"], F["ridgebark_scrub"]]),
     "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
-                                                                           F["steen_harbours"]]),
+                                                                           F["steen_harbours"], F["steen_towns"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
     "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["shell_crystals"], F["shellfood_beds"], F["thaylen_city"], F["kasitor"], F["rossen_dar"], F["jabom"], F["ja_dran"], F["kharbranth"]]),
     "ocean": steps(local=[F["shell_beds_deep"]], veg=[F["shell_crystals_deep"]]),
