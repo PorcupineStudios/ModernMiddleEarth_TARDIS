@@ -8,24 +8,24 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -41911 220 1631
+/tp @s -41661 220 131
 wait 520
-/execute positioned -41911 100 1631 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41661 100 131 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_coast_tidecup_strand
-/tp @s -35212 220 -16192
+/tp @s -33212 220 -11692
 wait 520
-/execute positioned -35212 100 -16192 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -33212 100 -11692 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_isles
-/tp @s -33292 220 -11782
+/tp @s -31542 220 -11282
 wait 520
-/execute positioned -33292 100 -11782 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -31542 100 -11282 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_tidecup_flats
-/tp @s -52556 220 -12352
+/tp @s -50806 220 -11602
 wait 520
-/execute positioned -52556 100 -12352 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -50806 100 -11602 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_rira_lily_fens
 /tp @s -49868 220 -12352

@@ -8,14 +8,14 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -67584 220 7808
+/tp @s -67584 220 7558
 wait 520
-/execute positioned -67584 100 7808 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -67584 100 7558 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shinovar_meadows
-/tp @s -67468 220 6848
+/tp @s -67218 220 6348
 wait 520
-/execute positioned -67468 100 6848 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -67218 100 6348 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_shinovar_woodland
 /tp @s -67340 220 10688
@@ -23,14 +23,14 @@ wait 520
 /execute positioned -67340 100 10688 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_breachtree_woods
-/tp @s -64346 220 15927
+/tp @s -67596 220 12427
 wait 520
-/execute positioned -64346 100 15927 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -67596 100 12427 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_coast
-/tp @s -66446 220 11538
+/tp @s -67196 220 16538
 wait 520
-/execute positioned -66446 100 11538 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -67196 100 16538 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_winterwort_downs
 /tp @s 12339 220 -6208
@@ -53,9 +53,9 @@ wait 520
 /execute positioned -17484 100 26816 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_thaylen_highlands
-/tp @s -17228 220 27200
+/tp @s -16478 220 28700
 wait 520
-/execute positioned -17228 100 27200 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -16478 100 28700 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_thaylen_mastwood_forest
 /tp @s -17108 220 27627

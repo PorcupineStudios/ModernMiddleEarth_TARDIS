@@ -8,44 +8,44 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -53419 220 2790
+/tp @s -54919 220 4540
 wait 520
-/execute positioned -53419 100 2790 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -54919 100 4540 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_babatharnam_jungle
-/tp @s -41804 220 12992
+/tp @s -41554 220 12492
 wait 520
-/execute positioned -41804 100 12992 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41554 100 12492 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_dendrolith_fields
-/tp @s -25676 220 4160
+/tp @s -41676 220 13160
 wait 520
-/execute positioned -25676 100 4160 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41676 100 13160 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_highlands
-/tp @s -41510 220 11978
+/tp @s -41260 220 15728
 wait 520
-/execute positioned -41510 100 11978 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41260 100 15728 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_central_stumpweight_groves
-/tp @s -57428 220 22165
+/tp @s -55428 220 22165
 wait 520
-/execute positioned -57428 100 22165 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -55428 100 22165 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_emul_redrock_badlands
-/tp @s -51832 220 23108
+/tp @s -57082 220 22108
 wait 520
-/execute positioned -51832 100 23108 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -57082 100 22108 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_emul_rocklands
-/tp @s -56780 220 21824
+/tp @s -56030 220 22824
 wait 520
-/execute positioned -56780 100 21824 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -56030 100 22824 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_emul_runoff_flats
-/tp @s 15603 220 12608
+/tp @s -3647 220 20608
 wait 520
-/execute positioned 15603 100 12608 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -3647 100 20608 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_frostlands
 /tp @s -2976 220 20540
@@ -53,9 +53,9 @@ wait 520
 /execute positioned -2976 100 20540 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_frostlands_crustspine_brakes
-/tp @s -2739 220 19904
+/tp @s -989 220 19404
 wait 520
-/execute positioned -2739 100 19904 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -989 100 19404 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_frostlands_rime_flats
 /tp @s -14540 220 -10816

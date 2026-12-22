@@ -8,24 +8,24 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -160844 220 -49600
+/tp @s -180844 220 -42100
 wait 520
-/execute positioned -160844 100 -49600 positioned over world_surface run tp @s ~ ~22 ~ 35 18
-wait 80
+/tp @s -180844 110 -42100 35 18
+wait 120
 shot kr_biome_uncharted_isles
-/tp @s -209040 220 -23024
+/tp @s -210040 220 -23274
 wait 520
-/execute positioned -209040 100 -23024 positioned over world_surface run tp @s ~ ~22 ~ 35 18
-wait 80
+/tp @s -210040 86 -23274 35 18
+wait 120
 shot kr_biome_uncharted_ochre_reefs
 /tp @s 5688 220 -4051
 wait 520
 /execute positioned 5688 100 -4051 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_hills
-/tp @s 3041 220 -6783
+/tp @s 4041 220 -8783
 wait 520
-/execute positioned 3041 100 -6783 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 4041 100 -8783 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_unclaimed_hills_brushland
 /tp @s -38969 220 15419
@@ -43,9 +43,9 @@ wait 520
 /execute positioned -38623 100 13844 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_urithiru_scree
-/tp @s -48496 220 -12984
+/tp @s -51996 220 -12484
 wait 520
-/execute positioned -48496 100 -12984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -51996 100 -12484 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_rira_lavis_fields
 /tp @s -57328 220 7008

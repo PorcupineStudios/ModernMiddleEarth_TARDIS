@@ -8,9 +8,9 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -14442 220 -10130
+/tp @s -13192 220 -4380
 wait 520
-/execute positioned -14442 100 -10130 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -13192 100 -4380 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_herdaz_lavis_terraces
 /tp @s -37196 220 18368
@@ -28,9 +28,9 @@ wait 520
 /execute positioned -35716 100 18662 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_hexi_open_ripples
-/tp @s -16239 220 2496
+/tp @s -15989 220 1496
 wait 520
-/execute positioned -16239 100 2496 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -15989 100 1496 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_horneater_foothills
 /tp @s -10700 220 6464
@@ -48,19 +48,19 @@ wait 520
 /execute positioned -16396 100 2898 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_horneater_snowfields
-/tp @s -59020 220 -8512
+/tp @s -58270 220 -9012
 wait 520
-/execute positioned -59020 100 -8512 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -58270 100 -9012 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_iri_dripgrass_fens
-/tp @s -58700 220 -8896
+/tp @s -58200 220 -8646
 wait 520
-/execute positioned -58700 100 -8896 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -58200 100 -8646 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_iri_goldgrass_prairie
-/tp @s -55628 220 -10048
+/tp @s -58628 220 -8548
 wait 520
-/execute positioned -55628 100 -10048 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -58628 100 -8548 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_iri_plains
 /tp @s -20300 220 8000

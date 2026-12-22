@@ -8,19 +8,19 @@ hud off
 /time set 2000
 /weather clear
 wait 200
-/tp @s -77516 220 2240
+/tp @s -78516 220 1490
 wait 520
-/execute positioned -77516 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -78516 100 1490 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_aimia
-/tp @s -78502 220 1376
+/tp @s -77752 220 2376
 wait 520
-/execute positioned -78502 100 1376 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -77752 100 2376 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_aimia_shell_graveyard
-/tp @s -78604 220 2240
+/tp @s -78104 220 1740
 wait 520
-/execute positioned -78604 100 2240 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -78104 100 1740 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_aimia_spire_fields
 /tp @s -8780 220 2240
@@ -48,24 +48,24 @@ wait 520
 /execute positioned -8429 100 2051 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_alethkar_vivim_vale
-/tp @s -54287 220 14495
+/tp @s -54287 220 14245
 wait 520
-/execute positioned -54287 100 14495 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -54287 100 14245 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_azir_brittle_flats
-/tp @s -45260 220 13760
+/tp @s -54260 220 14510
 wait 520
-/execute positioned -45260 100 13760 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -54260 100 14510 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_azir_scrubland
-/tp @s -53964 220 14528
+/tp @s -52464 220 17278
 wait 520
-/execute positioned -53964 100 14528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -52464 100 17278 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_azir_truthberry_scrub
-/tp @s -55326 220 4642
+/tp @s -54076 220 3142
 wait 520
-/execute positioned -55326 100 4642 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -54076 100 3142 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_babatharnam_hinge_thickets
 quit
