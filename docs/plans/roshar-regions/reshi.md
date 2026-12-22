@@ -58,3 +58,10 @@ and the spines are taller. Citations fixed (who "goes with" the island; Kadrix f
 is ours. Squat frondtrees stand close together (`frondtrees_jungle`, count 6), vines grow in tangles
 (`vinebuds_tangle`), and rock moss covers 30% of the shell ground. Portrait at (-34288, -13984), added to
 devscripts/biome_portraits_7.txt: /mnt/project-files/stormlight/regions/kr_biome_reshi_frond_jungle_s.jpg.
+
+## Sub-biome: Reshi coast carapace strand (pass 117, 2026-12-22)
+- Canon: the Reshi Isles are the backs of living greatshells (WoR). Their shed carapace washing up on the mainland
+  coast is our guess.
+- `reshi_coast_carapace_strand` (weight 18): carapace spines (the isles' feature, 1 chunk in 2 as
+  `carapace_spines_strand`) standing in the sand, no frondtrees, tidecups kept, pale calcite shell grit over 20% of the
+  ground. Portrait: regions/kr_biome_reshi_coast_carapace_strand_s.jpg.

@@ -1,0 +1,60 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.9,
+  "downfall": 0.8,
+  "effects": {
+    "fog_color": 12898006,
+    "sky_color": 8038614,
+    "water_color": 4244686,
+    "water_fog_color": 1334382,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "grass_color": 6005084,
+    "foliage_color": 6005084
+  },
+  "spawners": {
+    "creature": [
+      {
+        "type": "stormlight_archive:kurl",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "ambient": [
+      {
+        "type": "stormlight_archive:cremling",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 5
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:skybreaker_compound"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "stormlight_archive:stonegrass_lush",
+      "stormlight_archive:tidecups",
+      "stormlight_archive:rockbuds_sparse",
+      "stormlight_archive:hasper_clusters",
+      "stormlight_archive:carapace_spines_strand"
+    ],
+    []
+  ]
+}

@@ -153,4 +153,9 @@ wait 520
 /execute positioned -44688 100 7184 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_wading_flats
+/tp @s -41104 220 1040
+wait 520
+/execute positioned -41104 100 1040 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_reshi_coast_carapace_strand
 quit

@@ -551,6 +551,10 @@
             "weight": 22
           },
           {
+            "biome": "stormlight_archive:reshi_coast_carapace_strand",
+            "weight": 18
+          },
+          {
             "biome": "stormlight_archive:reshi_coast_tidecup_strand",
             "weight": 25
           }
