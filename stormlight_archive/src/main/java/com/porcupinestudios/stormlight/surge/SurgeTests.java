@@ -138,7 +138,7 @@ public final class SurgeTests {
     }
 
     /** One Surge, one file: orders and Ideals only lay numbers over it. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void ordersLayNumbersOverOneSharedSurge(GameTestHelper helper) {
         near(helper, tier(Surge.DIVISION, "dustbringer", 2).num("spill", -1), 0.3, "a new Dustbringer spills");
         near(helper, tier(Surge.DIVISION, "dustbringer", 4).num("spill", -1), 0, "precise at the Fourth");
@@ -158,7 +158,7 @@ public final class SurgeTests {
     }
 
     /** Without a bond there are no Surges; without Stormlight they do nothing. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void surgesNeedABondAndStormlight(GameTestHelper helper) {
         floor(helper, 5);
         ServerPlayer nobody = radiant(helper, new Vec3(2.5, 2, 1.5), middle(2, 1, 3), "windrunner", 0, 100);
@@ -171,7 +171,7 @@ public final class SurgeTests {
     }
 
     /** A coated block holds a zombie, slows a golem, and does not hold a chasmfiend. */
-    @GameTest(template = "empty", timeoutTicks = 100)
+    @GameTest(template = "empty", batch = "surges", timeoutTicks = 100)
     public static void aFullLashingHoldsWhatItCan(GameTestHelper helper) {
         floor(helper, 9);
         ServerPlayer p = radiant(helper, new Vec3(4.5, 2, 1.5), middle(4, 1, 3), "windrunner", 2, 100, Surge.ADHESION);
@@ -196,7 +196,7 @@ public final class SurgeTests {
     }
 
     /** Lashed, the world's pull is gone; let go, it is back; and it ends when the Stormlight does. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void aBasicLashingTakesTheWorldsPullAway(GameTestHelper helper) {
         ServerPlayer p = radiant(helper, new Vec3(2.5, 2, 2.5), new Vec3(2.5, 12, 2.5), "windrunner", 3, 7, Surge.GRAVITATION);
         double before = p.getAttributeValue(Attributes.GRAVITY);
@@ -215,7 +215,7 @@ public final class SurgeTests {
     }
 
     /** A Reverse Lashing bends an arrow's flight to its point. */
-    @GameTest(template = "empty", timeoutTicks = 60)
+    @GameTest(template = "empty", batch = "surges", timeoutTicks = 60)
     public static void aReverseLashingDrawsArrowsIn(GameTestHelper helper) {
         floor(helper, 12);
         ServerPlayer p = radiant(helper, new Vec3(1.5, 2, 1.5), new Vec3(8.5, 2, 8.5), "windrunner", 2, 100, Surge.GRAVITATION);
@@ -233,7 +233,7 @@ public final class SurgeTests {
     }
 
     /** Sliding gains speed downhill, loses it uphill, turns only so fast and has a limit. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void slidingKeepsItsSpeed(GameTestHelper helper) {
         SurgeTier t = tier(Surge.ABRASION, "dustbringer", 2);
         Vec3 south = new Vec3(0, 0, 0.5); // yaw 0 looks south
@@ -251,7 +251,7 @@ public final class SurgeTests {
     }
 
     /** Slick ground throws a creature off its feet, and not its maker. */
-    @GameTest(template = "empty", timeoutTicks = 300)
+    @GameTest(template = "empty", batch = "surges", timeoutTicks = 300)
     public static void slickGroundFellsEnemies(GameTestHelper helper) {
         floor(helper, 9);
         ServerPlayer p = radiant(helper, new Vec3(4.5, 2, 0.5), middle(4, 1, 5), "edgedancer", 2, 100, Surge.ABRASION);
@@ -264,7 +264,7 @@ public final class SurgeTests {
     }
 
     /** Division unmakes a block with nothing dropped, leaves bedrock, and smelts by touch. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void divisionUnmakesAndSmelts(GameTestHelper helper) {
         BlockPos at = new BlockPos(2, 3, 4);
         helper.setBlock(at, Blocks.STONE);
@@ -299,7 +299,7 @@ public final class SurgeTests {
     }
 
     /** A Dustbringer who holds Division too long loses control of it; a Skybreaker does not. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void divisionSlipsFromADustbringer(GameTestHelper helper) {
         ServerPlayer d = radiant(helper, new Vec3(2.5, 2, 2.5), middle(2, 2, 5), "dustbringer", 2, 100, Surge.DIVISION);
         ServerPlayer k = radiant(helper, new Vec3(2.5, 2, 2.5), middle(2, 2, 5), "skybreaker", 2, 100, Surge.DIVISION);
@@ -320,7 +320,7 @@ public final class SurgeTests {
     }
 
     /** Division burns a chasmfiend through the part it touches. */
-    @GameTest(template = "empty", timeoutTicks = 60)
+    @GameTest(template = "empty", batch = "surges", timeoutTicks = 60)
     public static void divisionBurnsTheVeryPart(GameTestHelper helper) {
         floor(helper, 16);
         Chasmfiend f = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(8, 2, 10));
@@ -337,7 +337,7 @@ public final class SurgeTests {
     }
 
     /** Edgedancers heal in quick small pulses; a Truthwatcher's fewer, deeper ones cure poison and lift a curse. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void progressionHealsAtTwoDepths(GameTestHelper helper) {
         Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 4));
         pig.setHealth(2);
@@ -365,7 +365,7 @@ public final class SurgeTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void progressionGrowsCrops(GameTestHelper helper) {
         BlockPos crop = new BlockPos(2, 2, 3);
         helper.setBlock(crop.below(), Blocks.FARMLAND);
@@ -378,7 +378,7 @@ public final class SurgeTests {
     }
 
     /** True sight shows the invisible, unopened loot, a chasmfiend's weak points and a Lightweaver's double. */
-    @GameTest(template = "empty", timeoutTicks = 60)
+    @GameTest(template = "empty", batch = "surges", timeoutTicks = 60)
     public static void trueSightShowsWhatIsHidden(GameTestHelper helper) {
         floor(helper, 14);
         ServerPlayer p = radiant(helper, new Vec3(2.5, 2, 2.5), middle(6, 2, 6), "truthwatcher", 3, 100, Surge.ILLUMINATION);
@@ -410,7 +410,7 @@ public final class SurgeTests {
     }
 
     /** A Lightweaver's double draws what hunts them, and a wall of light hides them, with no block placed. */
-    @GameTest(template = "empty", timeoutTicks = 100)
+    @GameTest(template = "empty", batch = "surges", timeoutTicks = 100)
     public static void illusionsFoolHunters(GameTestHelper helper) {
         floor(helper, 12);
         ServerPlayer p = radiant(helper, new Vec3(5.5, 2, 2.5), middle(5, 1, 5), "lightweaver", 2, 100, Surge.ILLUMINATION);
@@ -429,7 +429,7 @@ public final class SurgeTests {
     }
 
     /** Below the Third Ideal a cast is won by its rhythm; from there, enough persuasion skips it. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void soulcastingPersuades(GameTestHelper helper) {
         BlockPos at = new BlockPos(2, 3, 4);
         helper.setBlock(at, Blocks.DIRT);
@@ -456,7 +456,7 @@ public final class SurgeTests {
     }
 
     /** Making something more valuable costs many times more; sideways and down stay cheap; the living refuse. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void soulcastingValueCostsExponentially(GameTestHelper helper) {
         SurgeTier t = tier(Surge.TRANSFORMATION, "lightweaver", 2);
         BlockPos at = new BlockPos(2, 3, 4);
@@ -478,7 +478,7 @@ public final class SurgeTests {
     }
 
     /** The next highstorm is foreseen from Roshar's own weather: when its wall comes, and how strong. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void theNextHighstormIsForeseen(GameTestHelper helper) {
         double now = 1_000_000;
         double[] next = StormWalls.next(RosharWeather.settings(), RosharWeather.map(), 12345L, 0, 0, now);
@@ -490,7 +490,7 @@ public final class SurgeTests {
     }
 
     /** The real bond opens the Surges and its Stormlight pays for them. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void theBondOpensTheSurges(GameTestHelper helper) {
         floor(helper, 5);
         ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(),
@@ -515,7 +515,7 @@ public final class SurgeTests {
     }
 
     /** Truthwatchers scry from the Third Ideal, more clearly as they rise, among Roshar's cities. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void truthwatchersScryFromTheThird(GameTestHelper helper) {
         Vec3 at = new Vec3(2.5, 2, 2.5);
         ServerPlayer two = radiant(helper, at, middle(2, 2, 5), "truthwatcher", 2, 100, Surge.ILLUMINATION);
@@ -535,7 +535,7 @@ public final class SurgeTests {
     }
 
     /** With no other people met there is no face to wear, and nothing is spent. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "surges")
     public static void disguisesNeedAFaceToWear(GameTestHelper helper) {
         ServerPlayer p = radiant(helper, new Vec3(2.5, 2, 2.5), middle(2, 2, 5), "lightweaver", 2, 100, Surge.ILLUMINATION);
         helper.assertTrue(!use(p, Surge.ILLUMINATION, "disguise") && Surges.state(p).disguise == null, "no face known");
