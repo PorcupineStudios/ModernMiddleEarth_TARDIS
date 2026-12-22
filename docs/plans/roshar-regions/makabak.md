@@ -110,3 +110,6 @@ A storm-proof plant for the Makabak ridge lanes: a squat knob with a stiff open 
 
 ## Funnelwort (pass 175, ours)
 A storm-proof plant for Emul's runoff flats: a low open funnel of broad grooved mustard-green leaves round a dark heart, running the storm water down to it; before a storm the leaves fold up round the heart into a hard cone. Patches of 40 tries, two a chunk. Block stormlight_archive:funnelwort (RockPlantBlock), drawn texture, GameTest funnelwortsDrinkTheRunoff. Shots: /mnt/project-files/stormlight/regions/kr_funnelwort_close_b.jpg, kr_funnelwort_field_b.jpg
+
+## Azir sand flats (pass 192, fifth Azir sub-biome)
+Ours: canon gives Azir a dry west where the storms are weaker, but not its open country. Wind-sorted sand over a third of the pale ground, no Azish scrub or boulders, truthberries and lee vines kept. Weight 14. Portrait: /mnt/project-files/stormlight/biomes/azir_sand_flats.jpg (spot checked in-game); Azir sibling portraits re-centred.
