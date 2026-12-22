@@ -16,7 +16,7 @@ Transportation, Cohesion, Tension.
 - Everything reloads with `/reload`. Changing a block fires the normal break event, so claims and oaths hear of it.
 
 ## Controls (Options > Controls > Stormlight Archive)
-R and G use the order's first and second Surge; V changes the first's mode (sneaking: the second's; or hold V and
+R and C use the order's first and second Surge; B changes the first's mode (sneaking: the second's; or hold B and
 scroll); X lets everything go.
 
 ## What each does

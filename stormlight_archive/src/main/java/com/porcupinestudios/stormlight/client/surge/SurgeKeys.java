@@ -18,9 +18,9 @@ final class SurgeKeys {
     private static final String CATEGORY = "key.categories.stormlight_archive";
     static final KeyMapping[] SURGE = {
         new KeyMapping("key.stormlight_archive.surge_first", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY),
-        new KeyMapping("key.stormlight_archive.surge_second", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY)};
+        new KeyMapping("key.stormlight_archive.surge_second", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, CATEGORY)};
     static final KeyMapping MODE =
-            new KeyMapping("key.stormlight_archive.surge_mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
+            new KeyMapping("key.stormlight_archive.surge_mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
     static final KeyMapping STOP =
             new KeyMapping("key.stormlight_archive.surge_stop", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORY);
 
