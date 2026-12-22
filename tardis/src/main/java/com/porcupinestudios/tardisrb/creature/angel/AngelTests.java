@@ -504,6 +504,64 @@ public final class AngelTests {
         });
     }
 
+    /** The maze, built high in the air: one can walk from the grass down the stair to every cell and the chamber. */
+    @GameTest(template = AREA, batch = "angel_maze", timeoutTicks = 400)
+    public static void theMazeOfTheDeadIsOneMaze(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var shape = new AngelMaze.Shape(7, net.minecraft.util.valueproviders.ConstantInt.of(8), 0.12F, 0.2F, 0.1F,
+                net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                        TardisRB.id("chests/angel_maze")));
+        BlockPos corner = helper.absolutePos(BlockPos.ZERO).above(60);
+        int side = AngelMazePiece.side(7);
+        TestArea.load(helper, BlockPos.ZERO, new BlockPos(side, 0, side));
+        int door = corner.getY() + 14;
+        var piece = new AngelMazePiece(corner, door, 42, shape);
+        helper.onEachTick(() -> {
+            if (!TestArea.ticking(helper, BlockPos.ZERO, new BlockPos(side, 0, side)) || piece.getGenDepth() < 0) {
+                return;
+            }
+            piece.setGenDepth(-1); // once
+            var all = piece.getBoundingBox();
+            // a chunk at a time, as the world does it
+            net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(corner),
+                    new net.minecraft.world.level.ChunkPos(corner.offset(side, 0, side))).forEach(c -> piece.postProcess(
+                            level, level.structureManager(), level.getChunkSource().getGenerator(), level.random,
+                            new net.minecraft.world.level.levelgen.structure.BoundingBox(c.getMinBlockX(), all.minY(),
+                                    c.getMinBlockZ(), c.getMaxBlockX(), all.maxY() + 2, c.getMaxBlockZ()), c, corner));
+            var angels = level.getEntitiesOfClass(WeepingAngel.class, net.minecraft.world.phys.AABB.of(all));
+            java.util.Set<BlockPos> been = new java.util.HashSet<>();
+            java.util.ArrayDeque<BlockPos> next = new java.util.ArrayDeque<>();
+            BlockPos top = corner.offset(3 * 4 + 2, 14, 2 + 1);
+            next.add(top);
+            been.add(top);
+            while (!next.isEmpty()) {
+                BlockPos at = next.poll();
+                for (var d : net.minecraft.core.Direction.values()) {
+                    BlockPos to = at.relative(d);
+                    if (all.isInside(to) && to.getY() < door + 1 && !level.getBlockState(to).isCollisionShapeFullBlock(
+                            level, to) && been.add(to)) {
+                        next.add(to);
+                    }
+                }
+            }
+            int cut = 0;
+            for (int x = 0; x < 7; x++) {
+                for (int z = 0; z < 7; z++) {
+                    cut += been.contains(corner.offset(x * 4 + 1, 2, z * 4 + 2)) ? 0 : 1;
+                }
+            }
+            boolean chest = level.getBlockState(corner.offset(3 * 4 + 3, 2, 3 * 4 + 2)).is(Blocks.CHEST);
+            int count = angels.size();
+            angels.forEach(WeepingAngel::discard);
+            BlockPos.betweenClosed(corner, new BlockPos(all.maxX(), all.maxY(), all.maxZ())).forEach(at ->
+                    level.setBlock(at, Blocks.AIR.defaultBlockState(), 2));
+            helper.assertTrue(cut == 0, "cells cut off: " + cut);
+            helper.assertTrue(chest, "no chest in the chamber");
+            helper.assertTrue(count >= 8, "angels: " + count);
+            helper.succeed();
+        });
+    }
+
     private static net.minecraft.world.entity.decoration.ItemFrame frame(GameTestHelper helper, BlockPos at,
             ItemStack drawing) {
         var frame = new net.minecraft.world.entity.decoration.ItemFrame(helper.getLevel(), helper.absolutePos(at),

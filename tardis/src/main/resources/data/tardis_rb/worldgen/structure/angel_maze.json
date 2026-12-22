@@ -1,0 +1,21 @@
+{
+  "type": "tardis_rb:angel_maze",
+  "biomes": "#tardis_rb:has_angel_maze",
+  "step": "underground_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": []
+    }
+  },
+  "cells": 11,
+  "depth": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 8,
+    "max_inclusive": 18
+  },
+  "angels": 0.12,
+  "lights": 0.22,
+  "fed": 0.15,
+  "loot": "tardis_rb:chests/angel_maze"
+}

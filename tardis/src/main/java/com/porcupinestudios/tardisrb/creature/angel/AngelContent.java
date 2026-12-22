@@ -11,6 +11,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -29,6 +31,10 @@ public final class AngelContent {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TardisRB.MOD_ID);
     private static final DeferredRegister<Feature<?>> FEATURES =
             DeferredRegister.create(Registries.FEATURE, TardisRB.MOD_ID);
+    private static final DeferredRegister<StructureType<?>> STRUCTURES =
+            DeferredRegister.create(Registries.STRUCTURE_TYPE, TardisRB.MOD_ID);
+    private static final DeferredRegister<StructurePieceType> PIECES =
+            DeferredRegister.create(Registries.STRUCTURE_PIECE, TardisRB.MOD_ID);
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, TardisRB.MOD_ID);
 
@@ -69,6 +75,11 @@ public final class AngelContent {
             "angel_victim", () -> AttachmentType.builder(() -> AngelVictim.NONE).serialize(AngelVictim.CODEC,
                     v -> !v.equals(AngelVictim.NONE)).build());
 
+    public static final DeferredHolder<StructureType<?>, StructureType<AngelMaze>> MAZE = STRUCTURES.register(
+            "angel_maze", () -> () -> AngelMaze.CODEC);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> MAZE_PIECE = PIECES.register(
+            "angel_maze", () -> AngelMazePiece::new);
+
     /** Dry the eyes and hold the gaze: angels, and any pack's or mod's mob that should count as one. */
     public static final TagKey<EntityType<?>> ANGELS = entities("weeping_angels");
     /** Mobs whose blow throws a player into the past, as an angel's touch does. */
@@ -105,6 +116,8 @@ public final class AngelContent {
         COMPONENTS.register(modBus);
         ITEMS.register(modBus);
         FEATURES.register(modBus);
+        STRUCTURES.register(modBus);
+        PIECES.register(modBus);
         ATTACHMENTS.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(ANGEL.get(), WeepingAngel.attributes().build()));
         modBus.addListener(AngelNet::payloads);

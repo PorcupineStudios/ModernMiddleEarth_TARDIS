@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "tardis_rb:angel_maze",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 56,
+    "separation": 24,
+    "salt": 719423061
+  }
+}

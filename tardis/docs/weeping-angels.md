@@ -53,6 +53,12 @@ The stack keeps only how far the angel had come and since when nobody has looked
 needs no ticking: it is worked out when it is next in a frame, a pack or on the ground, and there the angel comes out.
 The drawing's four looks are the item property `tardis_rb:grown`.
 
+## The Maze of the Dead (`AngelMaze`, `AngelMazePiece`)
+Structure type `tardis_rb:angel_maze`; its numbers are in `worldgen/structure/angel_maze.json`, how often in
+`structure_set/angel_mazes.json`, the chests in `loot_table/chests/angel_maze.json`. One piece saves only a corner and a
+seed; passages, stones and angels are worked out again for each chunk, so everything random must come from
+`at(x, y, z)`, never from the `random` that `postProcess` is given.
+
 ## Model and textures
 `tools/weeping_angel.py [--preview out.png]` writes the model (`assets/tardis_rb/creature_models/weeping_angel.json`), its three
 textures, the HUD and the icons; change it there. `AngelModel` reads the json as a jar resource. **Never put
@@ -60,5 +66,5 @@ such a file in `assets/<ns>/geo/`**: GeckoLib loads everything in there, and one
 
 ## Checking
 - `AngelTests` (batches `angel_*`): locked while seen, moves unseen, light, kin holding each other, the touch and the
-  way home, the image, the drawing, the garden.
+  way home, the image, the drawing, the garden, the maze.
 - `tools/angel_shots.py <out dir> [first step]`: the headless client; line-ups, a night among waking angels, eyelids.
