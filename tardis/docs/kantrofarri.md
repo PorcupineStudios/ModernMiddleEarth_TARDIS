@@ -35,6 +35,9 @@ dimensions (dreams keep them in). Why it is like this: `docs/plans/kantrofarri.m
 - `ServerPlayer.hurt` does nothing right after a dimension change (`isChangingDimension`), so `Dreams.die` sets the
   health and calls `die` itself.
 - A dream nobody is in is out of date (the place has changed since): `fallAsleep` only shares one somebody is in.
+- A chunk is unloaded, creatures and all, before its dream is cleared. Everything in a dream is marked with the dream's
+  id, and whatever is left of an old one is refused when it loads (`Dreams.belongs`).
+- The loading screen would give a dream away: `DreamClient.Dark` replaces it with black, both ways.
 - Tests: each is its own batch, because players caught within `dream.shared` blocks share a dream.
 - The dream sky is always the Overworld's; a dream of the Nether or a TARDIS interior has the right blocks, biome colours
   and fog but that sky where the roof is open.
