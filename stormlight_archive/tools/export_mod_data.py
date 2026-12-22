@@ -2119,12 +2119,12 @@ GOLDGRASS = state(f"{NS}:goldgrass")
 # leetail: only where rock stands 1-3 blocks to the east, so it trails west of every boulder and step (the lee side of
 # storms out of the east)
 LEETAIL = state(f"{NS}:leetail")
-F["leetails"] = feature("leetails", {"type": "minecraft:random_patch", "config": {"tries": 64, "xz_spread": 7, "y_spread": 2, "feature": {
+F["leetails"] = feature("leetails", {"type": "minecraft:random_patch", "config": {"tries": 40, "xz_spread": 7, "y_spread": 2, "feature": {
     "feature": {"type": "minecraft:simple_block", "config": {"to_place": simple(LEETAIL)}},
     "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
         {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}, {"type": "minecraft:would_survive", "state": LEETAIL},
         {"type": "minecraft:any_of", "predicates": [{"type": "minecraft:solid", "offset": [d, dy, 0]} for d in (1, 2, 3) for dy in (0, 1)]}]}}]}}},
-    on_surface(5))
+    on_surface(2))
 MISTCUP = state(f"{NS}:mistcup")
 F["mistcups"] = feature("mistcups", patch(simple(MISTCUP), 28, 5, MISTCUP), on_surface(2))
 NOOKWORT = state(f"{NS}:nookwort")

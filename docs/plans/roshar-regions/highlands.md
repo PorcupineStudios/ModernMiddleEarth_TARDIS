@@ -72,3 +72,6 @@ labelled as a guess.
     patches a chunk, last in their vegetation.
   - The texture is drawn: overlapping rosettes, dark at the heart and bright at the rim, and it tiles.
   - GameTest stormlichenCrustsTheGround. Shot kr_stormlichen_a.jpg (devscripts/stormlichen_shots.txt).
+- Pass 68 (claude/roshar-pass68-leetail-thinning): leetails were too thick on terraced ground, where every step gives
+  them rock to the east. They now grow in two patches a chunk (was five) with 40 tries (was 64).
+  Shot kr_urithiru_scree_b.jpg (compare _a).
