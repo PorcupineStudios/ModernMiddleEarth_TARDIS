@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "stormlight_archive:item/oathblade_sword"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stormlight_archive:shape": 0.0
+      },
+      "model": "stormlight_archive:item/oathblade_sword"
+    },
+    {
+      "predicate": {
+        "stormlight_archive:shape": 0.25
+      },
+      "model": "stormlight_archive:item/oathblade_spear"
+    },
+    {
+      "predicate": {
+        "stormlight_archive:shape": 0.5
+      },
+      "model": "stormlight_archive:item/oathblade_hammer"
+    },
+    {
+      "predicate": {
+        "stormlight_archive:shape": 0.75
+      },
+      "model": "stormlight_archive:item/oathblade_shield"
+    },
+    {
+      "predicate": {
+        "stormlight_archive:shape": 1.0
+      },
+      "model": "stormlight_archive:item/oathblade_dead"
+    }
+  ]
+}

@@ -1,12 +1,35 @@
 # Knights Radiant: orders, Ideals and oaths (2026-12-21, design)
 
 How a player bonds a spren and grows into a Knight Radiant on Roshar. This fills in phase 6 of
-`docs/plans/stormlight-archive.md` ("Spren and Surgebinding"). Nothing here is built yet. The Windrunners are designed
+`docs/plans/stormlight-archive.md` ("Spren and Surgebinding"). The bond, Ideals and oaths are built for the five orders below (see "As built"). The Windrunners are designed
 first (nor, 2026-12-21), then the Dustbringers, Edgedancers, Truthwatchers and Lightweavers; the other orders follow the same frame and get their
 own sections later.
 
 > **Work in progress.** nor will change this design as play-testing goes. If nor says something that disagrees with
 > this doc, trust nor over the doc and update it.
+
+## As built (2026-12-22)
+Package `radiant/`; every number, quest and line is data in `data/stormlight_archive/radiant/`. Defaults chosen while
+building, all nor's to change:
+- **Deeds.** The game watches what a player does for or to others and names it (`Deeds`). A deed counts once per person
+  since the last Ideal. Ideals, lapses, amends, the spren's interest and standing all ask for deeds.
+- **Trials.** On Roshar, about every ten minutes of play, someone who needs what the player's next Ideal is about appears
+  24 to 48 blocks away (villagers and pillagers until Roshar has its own people).
+- **First Ideal quest**, the same for all five orders: save someone dying by giving up your own food.
+- **Second to Fifth**: Windrunners as designed. Dustbringers: spare a beaten foe; put back blocks broken near homes; defend
+  someone with no other harm done; let go of your Stormlight in a losing fight. Edgedancers: feed two lonely people; hear
+  three people out; stay with someone past saving; give away your last meal. Truthwatchers: hear a victim; pass it on;
+  stay with someone past saving; face someone you hurt (or protect one who hurt you). Lightweavers: own up to a recorded
+  failure each time.
+- **Words.** The game text uses its own wording for every Ideal, including the First, not the books'. Say them in chat or
+  on the oath screen (O). The Blade and Plate are called the Oathblade and Oathplate in game and have their own design.
+- **Edgedancers' unlocks**: both Surges at the Second, then the shared ladder (Blade, Plate, the Fifth Ideal rule).
+- **Lapses**: every 2 strain dims one Ideal; amends count once the player talks with the spren.
+- **Way back after a betrayal**: walk ten minutes in Shadesmar with the dead Blade in hand, protect an enemy, stay with
+  someone past saving, then lay the Blade down in Shadesmar for good. Standing then rises from -1000 to -150.
+- **Rebonding** needs four times the interest for each spren killed.
+- Not built: Skybreakers writing their own code (the order isn't designed), siding with Odium as a betrayal (nothing to
+  side with yet), squires fighting.
 
 ## The rules for every order
 - **A bond is a spren, not a class.** The player meets a spren of one order and earns its interest before any oath.

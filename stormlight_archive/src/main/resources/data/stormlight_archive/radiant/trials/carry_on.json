@@ -1,0 +1,9 @@
+{
+  "deed": "carried_on",
+  "person": "minecraft:villager",
+  "health": 0.2,
+  "call": {
+    "translate": "radiant.stormlight_archive.trial.carry_on",
+    "fallback": "Someone else needs help"
+  }
+}

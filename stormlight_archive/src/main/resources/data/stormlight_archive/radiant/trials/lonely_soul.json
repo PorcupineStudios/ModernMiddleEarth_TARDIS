@@ -1,0 +1,8 @@
+{
+  "deed": "tended_forgotten",
+  "person": "minecraft:villager",
+  "call": {
+    "translate": "radiant.stormlight_archive.trial.lonely_soul",
+    "fallback": "Someone is talking to themselves, all alone"
+  }
+}

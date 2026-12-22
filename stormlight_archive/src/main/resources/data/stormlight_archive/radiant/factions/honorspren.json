@@ -1,0 +1,48 @@
+{
+  "name": {
+    "translate": "spren.stormlight_archive.honorspren.people",
+    "fallback": "Honorspren"
+  },
+  "deeds": {
+    "defended_helpless": 15,
+    "protected_enemy": 25,
+    "succoured_dying": 10,
+    "harmed_helpless": -10,
+    "killed_helpless": -60,
+    "stood_by": -10,
+    "struck_surrendered": -10
+  },
+  "refuse_bond_at": -500,
+  "pit": -800,
+  "way_back_to": -150,
+  "way_back": [
+    {
+      "deed": "walked_deadeye_home",
+      "text": {
+        "translate": "radiant.stormlight_archive.way_back.walk",
+        "fallback": "Walk in Shadesmar for ten minutes with the dead Blade in your hand, so its spren can be among its own"
+      }
+    },
+    {
+      "deed": "protected_enemy",
+      "text": {
+        "translate": "radiant.stormlight_archive.way_back.enemy",
+        "fallback": "Protect someone who has hurt you"
+      }
+    },
+    {
+      "deed": "stayed_with_dying",
+      "text": {
+        "translate": "radiant.stormlight_archive.way_back.stay",
+        "fallback": "Stay with someone past saving, until the end"
+      }
+    },
+    {
+      "deed": "laid_down_blade",
+      "text": {
+        "translate": "radiant.stormlight_archive.way_back.lay_down",
+        "fallback": "In Shadesmar, lay the dead Blade down for good"
+      }
+    }
+  ]
+}

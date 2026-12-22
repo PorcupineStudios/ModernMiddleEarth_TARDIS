@@ -1,0 +1,165 @@
+{
+  "name": {
+    "translate": "radiant.stormlight_archive.edgedancer",
+    "fallback": "Edgedancer"
+  },
+  "spren": "stormlight_archive:cultivationspren",
+  "color": "8fd694",
+  "surges": [
+    "abrasion",
+    "progression"
+  ],
+  "ideals": [
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.edgedancer.ideal.1.words",
+        "fallback": "I choose to live, to lift, and to walk the whole road."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.edgedancer.ideal.1.quest",
+        "fallback": "Someone is dying nearby. Give up your own food to bring them back."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "succoured_dying",
+        "count": 1
+      },
+      "unlocks": [
+        "stormlight"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.edgedancer.ideal.2.words",
+        "fallback": "No one will be lost for want of someone to notice them."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.edgedancer.ideal.2.quest",
+        "fallback": "Find people who live with nobody near them, and bring each of them a meal."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "tended_forgotten",
+        "count": 2
+      },
+      "unlocks": [
+        "abrasion",
+        "progression"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.edgedancer.ideal.3.words",
+        "fallback": "I will be quiet long enough to hear the quiet ones."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.edgedancer.ideal.3.quest",
+        "fallback": "Sit with three people and hear each of them out."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "listened",
+        "count": 3
+      },
+      "unlocks": [
+        "shardblade"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.edgedancer.ideal.4.words",
+        "fallback": "Where I cannot mend, I will still stay."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.edgedancer.ideal.4.quest",
+        "fallback": "Keep someone company who is past saving, until the end."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "stayed_with_dying",
+        "count": 1
+      },
+      "unlocks": [
+        "shardplate"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.edgedancer.ideal.5.words",
+        "fallback": "What I give away is what I am."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.edgedancer.ideal.5.quest",
+        "fallback": "Give your last food to someone while you are hungry yourself."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "shared_last_food",
+        "count": 1
+      },
+      "unlocks": [
+        "fifth_rule"
+      ]
+    }
+  ],
+  "drawn_by": {
+    "tended_forgotten": 1.5,
+    "listened": 0.5,
+    "succoured_dying": 1.5,
+    "stayed_with_dying": 1.5,
+    "killed_helpless": -2,
+    "stood_by": -1
+  },
+  "stormlight": [
+    60,
+    100,
+    150,
+    220,
+    300
+  ],
+  "lapses": [
+    {
+      "deed": "killed_helpless",
+      "strain": 4,
+      "from_ideal": 1,
+      "off_at_fifth": false,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.edgedancer.reproach.killed_helpless",
+        "fallback": "They could not fight back, and you killed them."
+      }
+    },
+    {
+      "deed": "harmed_helpless",
+      "strain": 1,
+      "from_ideal": 1,
+      "off_at_fifth": true,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.edgedancer.reproach.harmed_helpless",
+        "fallback": "They were no danger to you."
+      }
+    },
+    {
+      "deed": "stood_by",
+      "strain": 2,
+      "from_ideal": 2,
+      "off_at_fifth": true,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.edgedancer.reproach.stood_by",
+        "fallback": "You were close enough to help. You watched."
+      }
+    }
+  ],
+  "amends": {
+    "tended_forgotten": 2,
+    "listened": 1,
+    "succoured_dying": 2,
+    "stayed_with_dying": 2
+  },
+  "betrayal": {
+    "deeds": [
+      "killed_charge"
+    ],
+    "own_kind_set_to": -1000,
+    "others": -400
+  }
+}
