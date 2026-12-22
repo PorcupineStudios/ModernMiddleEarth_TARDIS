@@ -4465,7 +4465,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:andesite"
+                              "Name": "minecraft:granite"
                             }
                           }
                         },
@@ -8009,7 +8009,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:dripstone_block"
+                              "Name": "minecraft:brown_terracotta"
                             }
                           }
                         },

@@ -80,3 +80,9 @@ Pass 69 (2026-12-22): re-shot the grey highland portraits after passes 52-68. St
 lichen biomes alike, so it now carpets only the north, Urithiru and Hexi; on the central and Unclaimed hills it is a
 stray patch in about one chunk in three (`stormlichen_sparse`), and the stumpweight groves, the brushland and the
 firemoss flats have none. Sheet: /mnt/project-files/stormlight/biomes/_stormlichen_thinning.jpg.
+
+Pass 72 (2026-12-22): portraits of the remaining biomes re-shot (tag _q). Marat's tor fields had grey andesite on grey
+tuff, which never showed; they now have weathered granite. Hexi's open ripples have dark wind-scoured troughs (brown
+terracotta) where they had tan dripstone. The ripple stripes still dominate both Hexi biomes from above. The Plains'
+rockbud fields and shalebark also look like their parent, because the crem tiles hide any ground patch: left as is,
+since canon's Plains are one even crem waste. Sheet: /mnt/project-files/stormlight/biomes/_marat_hexi_variants.jpg.

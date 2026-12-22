@@ -345,8 +345,10 @@ VARIANT_PATCH = {
     "shattered_plains_rockbud_fields": ("moss_block", 0.15), "shattered_plains_crem_crust": (f"{NS}:crem", 0.35),
     "shattered_plains_shalebark": ("gray_terracotta", 0.35),
     "storm_barrens_pillar_fields": ("blackstone", 0.3), "storm_barrens_ridge_fields": ("tuff", 0.3),
-    "marat_grain_sea": ("moss_block", 0.3), "marat_tor_fields": ("andesite", 0.3),
-    "hexi_grove_hollows": ("moss_block", 0.3), "hexi_open_ripples": ("dripstone_block", 0.3),
+    # pass 72: grey andesite on grey tuff and tan dripstone beside Hexi's pale peach never showed in the portraits:
+    # the tors' weathered granite and the ripples' dark wind-scoured troughs stand apart (both ours)
+    "marat_grain_sea": ("moss_block", 0.3), "marat_tor_fields": ("granite", 0.3),
+    "hexi_grove_hollows": ("moss_block", 0.3), "hexi_open_ripples": ("brown_terracotta", 0.3),
     "iri_dripgrass_fens": ("mud", 0.3), "iri_goldgrass_prairie": ("yellow_terracotta", 0.3),
     "makabak_brushgrass_sea": ("packed_mud", 0.3), "makabak_dropdead_stands": ("white_terracotta", 0.2),
     "northern_firemoss_flats": ("red_terracotta", 0.25), "northern_ridgebark_scrub": ("mud", 0.25),
