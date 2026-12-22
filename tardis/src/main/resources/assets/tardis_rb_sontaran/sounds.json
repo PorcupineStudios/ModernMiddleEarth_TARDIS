@@ -1,0 +1,61 @@
+{
+ "blaster": {
+  "subtitle": "subtitles.tardis_rb_sontaran.blaster",
+  "sounds": [
+   "tardis_rb_sontaran:blaster1",
+   "tardis_rb_sontaran:blaster2"
+  ]
+ },
+ "reload": {
+  "subtitle": "subtitles.tardis_rb_sontaran.reload",
+  "sounds": [
+   "tardis_rb_sontaran:reload1"
+  ]
+ },
+ "vent": {
+  "subtitle": "subtitles.tardis_rb_sontaran.vent",
+  "sounds": [
+   "tardis_rb_sontaran:vent1"
+  ]
+ },
+ "war_cry": {
+  "subtitle": "subtitles.tardis_rb_sontaran.war_cry",
+  "sounds": [
+   "tardis_rb_sontaran:war_cry1",
+   "tardis_rb_sontaran:war_cry2"
+  ]
+ },
+ "grunt": {
+  "subtitle": "subtitles.tardis_rb_sontaran.grunt",
+  "sounds": [
+   "tardis_rb_sontaran:grunt1",
+   "tardis_rb_sontaran:grunt2",
+   "tardis_rb_sontaran:grunt3"
+  ]
+ },
+ "hurt": {
+  "subtitle": "subtitles.tardis_rb_sontaran.hurt",
+  "sounds": [
+   "tardis_rb_sontaran:hurt1",
+   "tardis_rb_sontaran:hurt2"
+  ]
+ },
+ "death": {
+  "subtitle": "subtitles.tardis_rb_sontaran.death",
+  "sounds": [
+   "tardis_rb_sontaran:death1"
+  ]
+ },
+ "baton": {
+  "subtitle": "subtitles.tardis_rb_sontaran.baton",
+  "sounds": [
+   "tardis_rb_sontaran:baton1"
+  ]
+ },
+ "beam": {
+  "subtitle": "subtitles.tardis_rb_sontaran.beam",
+  "sounds": [
+   "tardis_rb_sontaran:beam1"
+  ]
+ }
+}

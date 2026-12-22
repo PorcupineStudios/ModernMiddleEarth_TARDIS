@@ -1,0 +1,11 @@
+{
+  "enemies": [
+    "cybermanmod:humans",
+    "cybermanmod:cybermen",
+    "cybermanmod:daleks",
+    "cybermanmod:time_lords"
+  ],
+  "entity_types": [
+    "tardis_rb:sontaran"
+  ]
+}

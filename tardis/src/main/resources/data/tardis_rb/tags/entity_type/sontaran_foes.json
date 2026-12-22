@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:villager",
+    "minecraft:iron_golem",
+    "minecraft:wandering_trader",
+    "minecraft:pillager",
+    "minecraft:vindicator",
+    "minecraft:evoker",
+    "minecraft:ravager",
+    {
+      "id": "lotr_port:npc",
+      "required": false
+    }
+  ]
+}

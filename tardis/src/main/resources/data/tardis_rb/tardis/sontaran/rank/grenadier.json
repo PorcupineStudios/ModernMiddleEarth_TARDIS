@@ -1,0 +1,20 @@
+{
+  "look": "grenadier",
+  "body": {
+    "health": 30,
+    "armour": 9,
+    "speed": 0.23,
+    "attack": 4,
+    "follow_range": 32,
+    "turn_rate": 4.5,
+    "scale": 1.03
+  },
+  "weapon": "tardis_rb:sontaran_blaster",
+  "offhand": "tardis_rb:sontaran_grenade",
+  "duty": "grenadier",
+  "authority": 2,
+  "weight": 20,
+  "grenades": 4,
+  "honour": 3,
+  "xp": 10
+}
