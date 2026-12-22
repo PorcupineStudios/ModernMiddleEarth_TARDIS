@@ -1,0 +1,32 @@
+# Gritwort (pass 163) close up on Rira mine gravel.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 2000 210 2000
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 3000
+/weather clear
+wait 200
+/fill 1992 196 1992 2008 198 2008 minecraft:stone
+/fill 1992 199 1992 2008 199 2008 minecraft:stone
+/fill 1992 200 1992 2008 205 2008 minecraft:air
+/fill 1995 199 1997 2005 199 2004 minecraft:gravel
+/setblock 1999 200 2000 stormlight_archive:gritwort
+/setblock 2000 200 2000 stormlight_archive:gritwort
+/setblock 2001 200 2001 stormlight_archive:gritwort
+/setblock 1998 200 2002 stormlight_archive:gritwort
+/setblock 2002 200 1999 stormlight_archive:gritwort
+/setblock 2000 200 2002 stormlight_archive:gritwort
+/setblock 2003 200 2003 stormlight_archive:gritwort
+/tp @s 2000 202.2 1995 0 35
+wait 80
+shot kr_gritwort_close
+
+/tp @s -51000 220 -13050
+wait 520
+/execute positioned -51000 100 -13050 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_rira_mine_country
+quit

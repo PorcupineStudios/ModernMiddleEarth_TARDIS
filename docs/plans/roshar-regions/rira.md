@@ -64,3 +64,6 @@ lake, mountains and mines are map work for later; Tidereaders belong to Iri, not
   30%, no flooded hollows or lilies. Portrait: regions/kr_biome_rira_mine_country_s.jpg (first try at one chunk in
   three crowded the ground).
 - All four other Rira portraits (the parent's included) had moved out of their biomes; all moved and re-shot.
+
+## Gritwort (pass 163, ours)
+A storm-proof plant for Rira's mine country: a low grey-green cushion rooted in the gravel round the mines, flecked with caught grit, its leaves pulled down under the loose grit when a storm comes. Patches of 40 tries, four a chunk. Block stormlight_archive:gritwort (RockPlantBlock), drawn texture, GameTest gritwortsCushionTheMineGravel. Shots: /mnt/project-files/stormlight/regions/kr_gritwort_close_b.jpg, kr_gritwort_field_b.jpg

@@ -3064,6 +3064,27 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Gritwort: cushions grow on the gravel round Rira's mines. */
+    @GameTest(template = "empty", batch = "regions_gritwort", timeoutTicks = 60)
+    public static void gritwortsCushionTheMineGravel(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState()
+                    : p.getY() == ground.getY() ? Blocks.GRAVEL.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "gritworts", ground.offset(0, 1, -3 + 2 * i), 9100 + i);
+        }
+        Block cushion = SAContent.GRITWORT.get();
+        int cushions = count(level, ground.above(), 9, p -> level.getBlockState(p).is(cushion));
+        // clear every cushion the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(cushion)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(cushions >= 5, "gritwort on the mine gravel (" + cushions + ")"));
+    }
+
     /** Pikeleaf: sheaves grow on Emul's red rock. */
     @GameTest(template = "empty", batch = "regions_pikeleaf", timeoutTicks = 60)
     public static void pikeleavesStandOnRedRock(GameTestHelper helper) {
