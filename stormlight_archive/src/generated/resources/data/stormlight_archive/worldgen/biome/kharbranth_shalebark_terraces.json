@@ -55,7 +55,7 @@
     [],
     [],
     [
-      "stormlight_archive:kharbranth_boulders"
+      "stormlight_archive:kharbranth_boulders_thick"
     ],
     [],
     [],
@@ -64,9 +64,10 @@
     [],
     [
       "stormlight_archive:stonegrass_sparse",
-      "stormlight_archive:shalebark_terraces",
+      "stormlight_archive:shalebark_clusters",
       "stormlight_archive:rockbuds_sparse",
       "stormlight_archive:vinebuds_sparse",
+      "stormlight_archive:shalebark_terraces",
       "stormlight_archive:shalebark_snails",
       "stormlight_archive:kharbranth",
       "stormlight_archive:hasper_clusters",

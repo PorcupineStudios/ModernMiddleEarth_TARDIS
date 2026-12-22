@@ -134,3 +134,9 @@ Shots kr_<name>_a.jpg (devscripts/variants_7_shots.txt).
 
 Open: in their shots, the Kharbranth terraces' shalebark and the Purelake banks' gnarlroots read thinner than
 intended (the camera spot may be at the variant's edge).
+- Pass 54 (claude/roshar-pass54-thicker-variants): thickened the two variants that read thin in pass 51.
+  - purelake_gnarl_banks: gnarlroots at 3 per chunk, up from 1 in 2.
+  - kharbranth_shalebark_terraces: 4 andesite boulders per chunk, so the shalebark has rock to hang on. It also uses
+    the Plains' shalebark_clusters, plus shalebark_terraces at 20.
+  - Shots kr_*_b/_c.jpg (devscripts/thicker_variants_shots.txt); the before-and-after sheet is
+    _thicker_variants_before_after.jpg.

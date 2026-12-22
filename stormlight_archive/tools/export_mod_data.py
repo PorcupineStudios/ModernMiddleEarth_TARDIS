@@ -190,7 +190,8 @@ VARIANTS = {
     # Kharbranth's shalebark terraces (canon: shalebark grows in shelves like stacked plates, TWoK 3): shalebark thick,
     # no bellblooms
     "kharbranth_shalebark_terraces": {"parent": "kharbranth_cliffs", "weight": 22, "tint": (-6, 6, 2),
-                                      "swap": {"shalebark_wilds": "shalebark_terraces", "bellblooms": None}},
+                                      "swap": {"kharbranth_boulders": "kharbranth_boulders_thick", "shalebark_wilds": "shalebark_clusters",
+                                               "bellblooms": "shalebark_terraces"}},
     # the Reshi coast's frond groves (frondtrees are ours, Reshi Sea storm trees): frondtrees in groves, few tidecups
     "reshi_coast_frond_groves": {"parent": "reshi_coast", "weight": 22, "tint": (-10, 8, -6),
                                  "swap": {"frondtrees_coast": "frondtrees_coast_groves", "tidecups": None}},
@@ -2180,8 +2181,9 @@ def retuned(name, base, **change):
     return placed(name, base, pl)
 F.update({
     "stumpweight_thick": retuned("stumpweight_thick", "stumpweight_groves", noise_level=-0.3, below_noise=3, above_noise=9),
-    "gnarlroot_banks": retuned("gnarlroot_banks", "gnarlroot_shore", chance=2),
-    "shalebark_terraces": retuned("shalebark_terraces", "shalebark_wilds", count=14),
+    "gnarlroot_banks": retuned("gnarlroot_banks", "gnarlroot_shore", type="minecraft:count", count=3),
+    "kharbranth_boulders_thick": retuned("kharbranth_boulders_thick", "kharbranth_boulders", count=4),
+    "shalebark_terraces": retuned("shalebark_terraces", "shalebark_wilds", count=20),
     "frondtrees_coast_groves": retuned("frondtrees_coast_groves", "frondtrees_coast", type="minecraft:count", count=3),
     "spirebud_thickets": retuned("spirebud_thickets", "spirebud_colonies", count=4),
     "vinebuds_tangle": retuned("vinebuds_tangle", "vinebuds", type="minecraft:count", count=4),

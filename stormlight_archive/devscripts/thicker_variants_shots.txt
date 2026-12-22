@@ -1,0 +1,22 @@
+# Pass 54: the two thin pass-51 variants, thickened. Needs renderDistance:18.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s -20300 220 21632
+/gamemode spectator
+/gamerule doDaylightCycle false
+/time set 3000
+/weather clear
+wait 200
+/tp @s -20300 220 21632
+/weather clear
+wait 500
+/execute positioned -20300 100 21632 positioned over world_surface run tp @s ~ ~10 ~ 35 22
+wait 80
+shot kr_kharbranth_shalebark_terraces
+/tp @s -45548 220 7232
+/weather clear
+wait 500
+/execute positioned -45548 100 7232 positioned over world_surface run tp @s ~ ~10 ~ 35 22
+wait 80
+shot kr_purelake_gnarl_banks
+quit
