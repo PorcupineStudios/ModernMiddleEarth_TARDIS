@@ -31,6 +31,7 @@ VATS = [c for i, (rank, look) in enumerate((("trooper", "trooper"), ("medic", "m
                   f"setblock {2 * i - 2} 102 0 tardis_rb:sontaran_clone_vat[half=upper,facing=south]",
                   f'data merge block {2 * i - 2} 101 0 {{growing:"tardis_rb:{rank}",look:"{look}",'
                   f'began:{(0, -45000, -90000)[i]}L,takes:100000}}')]
+SUIT = 'ArmorItems:[{id:"tardis_rb:sontaran_boots",count:1},{id:"tardis_rb:sontaran_greaves",count:1},{id:"tardis_rb:sontaran_cuirass",count:1},{id:"tardis_rb:sontaran_helmet",count:1}]'
 CLEAR = ["kill @e[type=!player]", "fill -16 101 -16 16 112 16 air"]
 # name: (commands, ticks to wait, camera x y z yaw pitch); the stage is a 33x33 lawn with its top at y 101
 SCENES = {
@@ -52,6 +53,14 @@ SCENES = {
     "emitter": ([], 10, (5.5, 100.8, 5.6, 180, 20)),
     "falling": (CLEAR + ["execute positioned 0 101 0 run sontaran sphere"], 50, (0.5, 101.0, 14.0, 180, -40)),
     "vats": (CLEAR + ["kill @e[type=tardis_rb:sontaran_scout_sphere]"] + VATS, 40, (0.5, 101.3, 4.6, 180, 6)),
+    # their armour on a person's body, front and back, beside the four pieces as items
+    "suit": (CLEAR + ["summon armor_stand -0.7 101 0.5 {ShowArms:1b,NoBasePlate:1b,Rotation:[10f,0f]," + SUIT + "}",
+                      "summon armor_stand 0.9 101 0.5 {ShowArms:1b,NoBasePlate:1b,Rotation:[200f,0f]," + SUIT + "}"]
+             + [f"summon item_display {x} 101.4 0.8 {{item:{{id:\"tardis_rb:sontaran_{n}\",count:1}},item_display:\"gui\","
+                f"transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],"
+                f"scale:[0.6f,0.6f,0.6f]}}}}"
+                for x, n in ((-3.1, "helmet"), (-2.2, "cuirass"), (2.3, "greaves"), (3.2, "boots"))], 60,
+             (0.1, 100.7, 3.7, 180, 3)),
     "vat_near": ([], 10, (1.9, 101.1, 2.7, 160, 4)),
 }
 

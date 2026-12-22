@@ -10,6 +10,7 @@ import com.porcupinestudios.tardisrb.creature.sontaran.ai.HeavyBodyControl;
 import com.porcupinestudios.tardisrb.creature.sontaran.ai.OwnerGoal;
 import com.porcupinestudios.tardisrb.creature.sontaran.ai.TendGoal;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.BatonItem;
+import com.porcupinestudios.tardisrb.creature.sontaran.gear.Suit;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.Campaign;
 import java.util.Optional;
 import java.util.UUID;
@@ -316,6 +317,9 @@ public class Sontaran extends PathfinderMob implements Enemy {
             return e instanceof Enemy && !(e instanceof net.minecraft.world.entity.monster.Creeper);
         }
         if (e instanceof Player p) {
+            if (Suit.passes(p, this) && (squad == null || !squad.holdsGrudge(p))) {
+                return false; // one of us, from here
+            }
             return !Honour.respected(p) || squad != null && squad.holdsGrudge(p);
         }
         return e.getType().is(Sontarans.FOES) || !MobVariants.get(e).isNone()
@@ -332,6 +336,9 @@ public class Sontaran extends PathfinderMob implements Enemy {
         super.setTarget(target);
         if (target != null && squad != null && getTarget() == target) {
             squad.report(this, target, false);
+            if (ownerId() == null && target instanceof Player && Suit.whole(target)) {
+                Barks.say(this, "imposter");
+            }
         }
     }
 

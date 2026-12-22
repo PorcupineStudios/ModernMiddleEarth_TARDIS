@@ -37,4 +37,4 @@ duels, orders, clone vats) makes that one fact more interesting.
 4. **Started**: a colonist race for Ring Realms. The race, subrace and relation files are in; how they come to live
    in a colony, their willingness by honour, and their heads wait for the shared colonist hook.
 5. Later: the Rutan Host (their enemy, shapeshifting), osmic projector (soldiers stealing people from other times,
-   on our time travel), Sontaran helmets and armour for players.
+   on our time travel). **Built**: Sontaran armour for players.

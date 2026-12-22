@@ -3,6 +3,7 @@ package com.porcupinestudios.tardisrb.creature.sontaran;
 import com.porcupinestudios.ringbearer.api.gametest.TestArea;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.BlasterItem;
+import com.porcupinestudios.tardisrb.creature.sontaran.gear.Suit;
 import com.porcupinestudios.tardisrb.creature.sontaran.vat.CloneVatBlock;
 import com.porcupinestudios.tardisrb.creature.sontaran.vat.CloneVatBlockEntity;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.Campaign;
@@ -421,5 +422,40 @@ public final class SontaranTests {
         BlockPos abs = helper.absolutePos(at);
         helper.getLevel().getBlockState(abs).useItemOn(with, helper.getLevel(), p, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(abs), Direction.SOUTH, abs, false));
+    }
+
+    /** Their armour fools them from afar, not from near, and its vent is as weak as theirs. */
+    @GameTest(template = EMPTY, batch = VATS)
+    public static void theSuitHasTheirStrengthAndTheirWeakness(GameTestHelper helper) {
+        TestArea.whenLoaded(helper, new BlockPos(-2, 0, -2), new BlockPos(12, 0, 4), 1, () -> {
+            var suit = SontaranData.settings().suit();
+            Player p = player(helper, 1, 1);
+            Sontaran s = soldier(helper, "trooper", 1 + suit.notice() + 1, 1, UUID.randomUUID());
+            face(s);
+            helper.assertFalse(Suit.passes(p, s), "no suit");
+            Sontarans.SUIT.forEach((type, item) -> p.setItemSlot(type.getSlot(), item.get().getDefaultInstance()));
+            helper.assertTrue(Suit.passes(p, s), "fooled from afar");
+            s.setPos(p.position().add(0, 0, 2));
+            helper.assertFalse(Suit.passes(p, s), "not from near");
+            s.discard();
+            p.setYRot(0);
+            p.yBodyRot = 0;
+            float front = wound(helper, p, 0, 2);
+            float back = wound(helper, p, 0, -2);
+            helper.assertTrue(back > front * 1.5f, "vent " + back + ", front " + front);
+            helper.succeed();
+        });
+    }
+
+    /** What a blow of 10 costs this player, from a zombie standing this far off and looking at the neck. */
+    private static float wound(GameTestHelper helper, Player p, double dx, double dz) {
+        var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(helper.getLevel());
+        z.setPos(p.position().add(dx, 0, dz));
+        z.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                p.position().add(0, p.getBbHeight() * 0.8, 0));
+        p.setHealth(p.getMaxHealth());
+        p.invulnerableTime = 0;
+        p.hurt(p.damageSources().mobAttack(z), 10);
+        return p.getMaxHealth() - p.getHealth();
     }
 }

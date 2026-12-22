@@ -1,30 +1,18 @@
 package com.porcupinestudios.tardisrb.creature.sontaran.client;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.creature.sontaran.Poses;
 import com.porcupinestudios.tardisrb.creature.sontaran.Rank;
 import com.porcupinestudios.tardisrb.creature.sontaran.Sontaran;
 import com.porcupinestudios.tardisrb.creature.sontaran.Sontaran.Gesture;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
@@ -69,47 +57,8 @@ public final class SontaranModel extends HierarchicalModel<Sontaran> implements 
         leftLeg = root.getChild("left_leg");
     }
 
-    /** Reads the bones from the jar: layers are made before resource packs load. Parents come before children. */
     public static LayerDefinition layer() {
-        JsonObject json;
-        try (InputStream in = SontaranModel.class.getResourceAsStream(FILE)) {
-            if (in == null) {
-                throw new IllegalStateException("missing " + FILE);
-            }
-            json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-        } catch (IOException e) {
-            throw new IllegalStateException("could not read " + FILE, e);
-        }
-        MeshDefinition mesh = new MeshDefinition();
-        Map<String, PartDefinition> parts = new HashMap<>();
-        for (JsonElement e : json.getAsJsonArray("bones")) {
-            JsonObject bone = e.getAsJsonObject();
-            CubeListBuilder cubes = CubeListBuilder.create();
-            for (JsonElement be : bone.getAsJsonArray("boxes")) {
-                float[] o = floats(be.getAsJsonObject(), "origin");
-                float[] s = floats(be.getAsJsonObject(), "size");
-                float[] uv = floats(be.getAsJsonObject(), "uv");
-                cubes.texOffs((int) uv[0], (int) uv[1]).addBox(o[0], o[1], o[2], s[0], s[1], s[2]);
-            }
-            float[] p = floats(bone, "pivot");
-            float[] r = floats(bone, "rotation");
-            PartDefinition parent = bone.get("parent").isJsonNull() ? mesh.getRoot()
-                    : parts.get(bone.get("parent").getAsString());
-            String name = bone.get("name").getAsString();
-            parts.put(name, parent.addOrReplaceChild(name, cubes, PartPose.offsetAndRotation(p[0], p[1], p[2],
-                    r[0] * Mth.DEG_TO_RAD, r[1] * Mth.DEG_TO_RAD, r[2] * Mth.DEG_TO_RAD)));
-        }
-        float[] t = floats(json, "texture");
-        return LayerDefinition.create(mesh, (int) t[0], (int) t[1]);
-    }
-
-    private static float[] floats(JsonObject o, String key) {
-        var a = o.getAsJsonArray(key);
-        float[] out = new float[a.size()];
-        for (int i = 0; i < out.length; i++) {
-            out[i] = a.get(i).getAsFloat();
-        }
-        return out;
+        return ModelFile.read(FILE, new MeshDefinition());
     }
 
     @Override

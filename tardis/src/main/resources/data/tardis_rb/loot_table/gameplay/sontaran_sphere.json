@@ -78,6 +78,27 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "tardis_rb:sontaran_helmet"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tardis_rb:sontaran_cuirass"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tardis_rb:sontaran_greaves"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "tardis_rb:sontaran_boots"
+        }
+      ]
     }
   ]
 }

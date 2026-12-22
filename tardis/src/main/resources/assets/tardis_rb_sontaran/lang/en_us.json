@@ -109,5 +109,13 @@
   "tardis_rb.sontaran.bark.hatched.0": "I live! Where is the enemy?",
   "tardis_rb.sontaran.bark.hatched.1": "Reporting for war!",
   "tardis_rb.sontaran.bark.hatched_loyal.0": "I am grown! Command me!",
-  "tardis_rb.sontaran.bark.hatched_loyal.1": "A short, unfamiliar commander. I will serve. Who do we destroy?"
+  "tardis_rb.sontaran.bark.hatched_loyal.1": "A short, unfamiliar commander. I will serve. Who do we destroy?",
+  "item.tardis_rb.sontaran_helmet": "Sontaran Helmet",
+  "item.tardis_rb.sontaran_cuirass": "Sontaran Cuirass",
+  "item.tardis_rb.sontaran_greaves": "Sontaran Greaves",
+  "item.tardis_rb.sontaran_boots": "Sontaran Boots",
+  "tardis_rb.sontaran.suit.set": "Whole suit: blows from the front hurt less, and Sontarans mistake you for one from afar",
+  "tardis_rb.sontaran.suit.vent": "The vent at the neck is as weak on you as on them",
+  "tardis_rb.sontaran.bark.imposter.0": "That is no Sontaran! It is far too tall!",
+  "tardis_rb.sontaran.bark.imposter.1": "An imposter in our armour!"
 }

@@ -28,10 +28,11 @@ TEX_W, TEX_H, DETAIL = 128, 96, 2
 
 # ---------------------------------------------------------------- the model
 BONES = []
+SUIT = []      # their armour on a person: bones named <vanilla bone>_<slot>
 
 
-def bone(name, parent, pivot, boxes=(), rot=(0, 0, 0)):
-    BONES.append({"name": name, "parent": parent, "pivot": list(pivot), "rotation": list(rot),
+def bone(name, parent, pivot, boxes=(), rot=(0, 0, 0), into=BONES):
+    into.append({"name": name, "parent": parent, "pivot": list(pivot), "rotation": list(rot),
                   "boxes": [{"origin": list(o), "size": list(s), "role": r} for o, s, r in boxes]})
 
 
@@ -106,11 +107,47 @@ for side, s in (("right", -1), ("left", 1)):
         ((-2, 1, -3.2), (4, 3, 1), "knee"),
     ])
 
+
+def suit(part, slot, boxes):
+    bone(f"{part}_{slot}", part, (0, 0, 0), boxes, into=SUIT)
+
+
+suit("head", "head", [
+    ((-5, -8.5, -5), (10, 9, 10), "helmet"),
+    ((-4.5, -10, -4.5), (9, 2, 9), "helmet_top"),
+    ((-3, -11, -3), (6, 1, 6), "helmet_top"),
+    ((-1, -10, -5.6), (2, 4, 1), "helmet_ridge"),
+    ((-2.5, -2.5, -5.7), (5, 3, 1), "grille"),
+])
+suit("body", "chest", [
+    ((-4.5, -0.3, -2.5), (9, 11, 5), "suit"),
+    ((-4, 1.6, -3.4), (8, 5, 1), "chest"),
+    ((-4, 2.6, 2.4), (8, 6, 1), "back"),
+    ((-6, -1.6, -5.4), (12, 3, 2), "collar"),
+    ((-6, -1.6, 3.4), (12, 3, 2), "collar"),
+    ((-6, -1.6, -3.4), (2, 3, 7), "collar"),
+    ((4, -1.6, -3.4), (2, 3, 7), "collar"),
+    ((-2, -1.4, 5.2), (4, 4, 1), "vent_ring"),
+    ((-1, -0.4, 5.7), (2, 2, 1), "vent"),
+])
+suit("body", "legs", [((-5, 10, -3), (10, 2, 6), "belt"), ((-1.5, 9.5, -3.9), (3, 3, 1), "buckle"),
+                      ((2.5, 9.7, -3.8), (2, 3, 1), "pouch")])
+for side, s in (("right", -1), ("left", 1)):
+    lift = 0.02 * s                                                     # the legs overlap: no two faces in one plane
+    suit(f"{side}_arm", "chest", [
+        ((-3.5 if s < 0 else -1.5, -2.4, -2.5), (5, 9, 5), "sleeve"),
+        ((-4.6 if s < 0 else -0.4, -3.4, -3), (5, 4, 6), "pad"),
+        ((-3.7 if s < 0 else -1.3, 6.4, -2.6), (5, 3, 5), "cuff"),
+    ])
+    suit(f"{side}_leg", "legs", [((-2.5, -0.3 + lift, -2.5 + lift), (5, 8, 5), "trouser"),
+                                 ((-2, 3, -3.2 + lift), (4, 3, 1), "knee")])
+    suit(f"{side}_leg", "feet", [((-2.6, 7.4 + lift, -3.2 + lift), (5, 5, 6), "boot")])
+
 FACES = ("top", "bottom", "west", "north", "east", "south")
 
 
-def pack():
-    boxes = [b for bn in BONES for b in bn["boxes"]]
+def pack(bones):
+    boxes = [b for bn in bones for b in bn["boxes"]]
     for b in boxes:
         w, h, d = b["size"]
         b["_wh"] = (2 * d + 2 * w, d + h)
@@ -408,11 +445,11 @@ def paint_face(role, f, look):
                 f.c[y - 1:y + 1, x - 1:x + 1] *= 0.84
 
 
-def paint_skin(look_name):
+def paint_skin(look_name, bones=BONES):
     look = LOOKS[look_name]
     img = np.zeros((TEX_H * DETAIL, TEX_W * DETAIL, 4), np.uint8)
     rng = np.random.default_rng(sum(map(ord, look_name)) + 1973)
-    for bn in BONES:
+    for bn in bones:
         for b in bn["boxes"]:
             for name, (x, y, w, h) in face_rects(b).items():
                 f = Face(rng, h * DETAIL, w * DETAIL, (0, 0, 0), name)
@@ -442,6 +479,36 @@ MATERIALS = {  # name: base colour, painted as 8x8 tiles on a 32x32 sheet
     "steel": (112, 118, 128), "dark": (44, 46, 54), "grip": (58, 48, 42), "gold": (190, 148, 70),
     "glow": (255, 128, 56), "ribs": (72, 76, 86), "olive": (84, 88, 72), "black": (22, 22, 26),
 }
+
+
+def suit_items():
+    """The four pieces as items: the worn boxes themselves, stood upright, on the worn texture."""
+    names = {"head": "helmet", "chest": "cuirass", "legs": "greaves", "feet": "boots"}
+    at = {"right_arm": (-5, 2, 0), "left_arm": (5, 2, 0), "right_leg": (-1.9, 12, 0), "left_leg": (1.9, 12, 0)}
+    out = {}
+    for slot, name in names.items():
+        boxes = []
+        for bn in SUIT:
+            if bn["name"].endswith("_" + slot):
+                p = at.get(bn["parent"], (0, 0, 0))
+                boxes += [([o + q for o, q in zip(b["origin"], p)], b) for b in bn["boxes"]]
+        lo, hi = (f(o[1] + (b["size"][1] if f is max else 0) for o, b in boxes) for f in (min, max))
+        elements = []
+        for o, b in boxes:                                              # entity x and y point the other way
+            a = [8 - o[0] - b["size"][0], 8 + (lo + hi) / 2 - o[1] - b["size"][1], 8 + o[2]]
+            uv = {k: [x / TEX_W * 16, y / TEX_H * 16, (x + w) / TEX_W * 16, (y + h) / TEX_H * 16]
+                  for k, (x, y, w, h) in face_rects(b).items()}
+            faces = {"north": uv["north"], "south": uv["south"], "east": uv["west"], "west": uv["east"],
+                     "up": uv["top"][2:] + uv["top"][:2], "down": uv["bottom"][2:] + uv["bottom"][:2]}
+            elements.append({"from": [round(v, 3) for v in a],
+                             "to": [round(v + n, 3) for v, n in zip(a, b["size"])],
+                             "faces": {k: {"uv": [round(v, 4) for v in t], "texture": "#0"} for k, t in faces.items()}})
+        size = {"head": 0.95, "chest": 0.78, "legs": 0.95, "feet": 1.15}[slot]
+        out[name] = {"textures": {"0": NS + ":item/sontaran_suit", "particle": NS + ":item/sontaran_suit"},
+                     "elements": elements, "display": display(
+                         {"translation": [0, 2.5, 1], "scale": [0.5, 0.5, 0.5]},
+                         {"rotation": [20, 205, 0], "scale": [size, size, size]})}
+    return out
 
 
 def gear_sheet():
@@ -835,12 +902,16 @@ def save_png(img, *path):
 
 
 def main():
-    pack()
-    save_json({"_comment": "Written by tardis/tools/sontaran.py. Model pixels, y down, -z forward.",
-               "texture": [TEX_W, TEX_H],
-               "bones": [{**{k: b[k] for k in ("name", "parent", "pivot", "rotation")},
-                          "boxes": [{k: x[k] for k in ("origin", "size", "uv")} for x in b["boxes"]]}
-                         for b in BONES]}, NS, "sontaran", "model.json")
+    for file, bones in (("model", BONES), ("suit", SUIT)):
+        pack(bones)
+        save_json({"_comment": "Written by tardis/tools/sontaran.py. Model pixels, y down, -z forward.",
+                   "texture": [TEX_W, TEX_H],
+                   "bones": [{**{k: b[k] for k in ("name", "parent", "pivot", "rotation")},
+                              "boxes": [{k: x[k] for k in ("origin", "size", "uv")} for x in b["boxes"]]}
+                             for b in bones]}, NS, "sontaran", file + ".json")
+    save_png(paint_skin("trooper", SUIT), NS, "textures", "item", "sontaran_suit.png")
+    for name, model in suit_items().items():
+        save_json(model, NS, "models", "item", f"sontaran_{name}.json")
     for look in LOOKS:
         save_png(paint_skin(look), NS, "textures", "entity", "sontaran", look + ".png")
     save_png(paint_glow(), NS, "textures", "entity", "sontaran", "glow.png")

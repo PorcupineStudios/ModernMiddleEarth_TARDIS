@@ -26,6 +26,10 @@ A new rank needs `rank/`, a skin `textures/entity/sontaran/<look>.png` and the l
   `growing == null`, never a negative time. No owner = the Empire's: it feeds itself until its batch is spent. A swagger
   stick takes it over when no Sontaran who can still fight is within 16 blocks. A finished clone waits in the tank while
   the way out is blocked or the owner has `most_loyal` soldiers loaded (only loaded ones are counted).
+- **Their armour on a player** (`gear/Suit`): the whole suit cuts blows from the front and passes for a Sontaran beyond
+  `suit.notice` blocks (not after a grudge); the cuirass has the vent, which takes `suit.vent` times the damage. Bones are
+  in `sontaran/suit.json`, named `<vanilla part>_<slot>`; the item models are the same boxes. It drops from soldiers
+  killed by players and lies in spheres; there is no recipe.
 
 ## Pitfalls
 - GameTests that care who is near use their own batch (`sontarans_vats`): neighbouring tests stand 12 blocks apart.
@@ -34,5 +38,5 @@ A new rank needs `rank/`, a skin `textures/entity/sontaran/<look>.png` and the l
 - The client can't be told to stop drawing a jammed bow, so the emitter also puts it on a short cooldown.
 
 ## Not built
-Rutan Host, osmic projector, helmets and armour for players. Sontaran colonists have the race file, but nothing brings one
+Rutan Host, osmic projector. Sontaran colonists have the race file, but nothing brings one
 to a colony yet, and they would wear ordinary skins.

@@ -29,8 +29,8 @@ public final class ProbicVent {
         return Math.abs(Mth.wrapDegrees(toBlow - (bodyYaw + 180))) <= vent.arc();
     }
 
-    /** Whether this damage is a blow or shot to the vent. Blasts, magic, falls and the like never are. */
-    public static boolean struck(Sontaran target, DamageSource source, SontaranSettings.Vent vent) {
+    /** Whether this damage is a blow or shot to the vent of a Sontaran, or of someone in their armour. Blasts, magic, falls and the like never are. */
+    public static boolean struck(LivingEntity target, DamageSource source, SontaranSettings.Vent vent) {
         Entity direct = source.getDirectEntity();
         if (direct == null || source.is(DamageTypes.THORNS)
                 || source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {

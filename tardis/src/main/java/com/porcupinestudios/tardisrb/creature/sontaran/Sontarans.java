@@ -7,6 +7,8 @@ import com.porcupinestudios.tardisrb.creature.sontaran.gear.BlasterItem;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.Charge;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.Grenade;
 import com.porcupinestudios.tardisrb.creature.sontaran.gear.GrenadeItem;
+import com.porcupinestudios.tardisrb.creature.sontaran.gear.Suit;
+import com.porcupinestudios.tardisrb.creature.sontaran.gear.SuitItem;
 import com.porcupinestudios.tardisrb.creature.sontaran.vat.CloneVatBlock;
 import com.porcupinestudios.tardisrb.creature.sontaran.vat.CloneVatBlockEntity;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.Campaign;
@@ -14,22 +16,30 @@ import com.porcupinestudios.tardisrb.creature.sontaran.war.EmitterBlock;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.EmitterBlockEntity;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.EmitterField;
 import com.porcupinestudios.tardisrb.creature.sontaran.war.ScoutSphere;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -102,6 +112,27 @@ public final class Sontarans {
     public static final DeferredItem<Item> CELL = ITEMS.registerSimpleItem("sontaran_cell");
     public static final DeferredItem<Item> PASTE = ITEMS.registerSimpleItem("sontaran_clone_paste");
 
+    private static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL,
+            TardisRB.MOD_ID);
+    /** Between iron and diamond, and heavier than either. The layer's name is unused: {@link SuitItem} has the texture. */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SUIT_MATERIAL = MATERIALS.register("sontaran",
+            () -> new ArmorMaterial(Map.of(ArmorItem.Type.HELMET, 3, ArmorItem.Type.CHESTPLATE, 7,
+                    ArmorItem.Type.LEGGINGS, 5, ArmorItem.Type.BOOTS, 3), 9, SoundEvents.ARMOR_EQUIP_NETHERITE,
+                    () -> Ingredient.of(Items.IRON_INGOT), List.of(new ArmorMaterial.Layer(TardisRB.id("sontaran"))),
+                    1.5f, 0.05f));
+    /** The four pieces of armour. */
+    public static final Map<ArmorItem.Type, DeferredItem<SuitItem>> SUIT = suit();
+
+    private static Map<ArmorItem.Type, DeferredItem<SuitItem>> suit() {
+        Map<ArmorItem.Type, DeferredItem<SuitItem>> out = new EnumMap<>(ArmorItem.Type.class);
+        Map.of(ArmorItem.Type.HELMET, "helmet", ArmorItem.Type.CHESTPLATE, "cuirass", ArmorItem.Type.LEGGINGS,
+                "greaves", ArmorItem.Type.BOOTS, "boots").entrySet().stream().sorted(Map.Entry.comparingByKey())
+                .forEach(e -> out.put(e.getKey(), ITEMS.registerItem("sontaran_" + e.getValue(),
+                        p -> new SuitItem(SUIT_MATERIAL, e.getKey(), p), new Item.Properties().rarity(Rarity.UNCOMMON)
+                                .durability(e.getKey().getDurability(28)))));
+        return out;
+    }
+
     static {
         ITEMS.registerSimpleBlockItem(EMITTER);
         ITEMS.register("sontaran_clone_vat", () -> new DoubleHighBlockItem(VAT.get(), new Item.Properties()));
@@ -145,11 +176,13 @@ public final class Sontarans {
         ENTITIES.register(modBus);
         BLOCKS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
+        MATERIALS.register(modBus);
         ITEMS.register(modBus);
         SOUNDS.register(modBus);
         TABS.register(modBus);
         COMPONENTS.register(modBus);
         Honour.register(modBus);
+        Suit.register();
         SontaranData.register();
         Squads.register();
         Campaign.register();

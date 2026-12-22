@@ -82,6 +82,12 @@
     "most_loyal": 8,
     "empire_ticks": 900
   },
+  "suit": {
+    "front": 0.8,
+    "vent": 2.0,
+    "slow_ticks": 60,
+    "notice": 7
+  },
   "barks": {
     "war_cry": 2,
     "leader_down": 2,
@@ -105,6 +111,7 @@
     "command.follow": 1,
     "command.attack": 2,
     "hatched": 2,
-    "hatched_loyal": 2
+    "hatched_loyal": 2,
+    "imposter": 2
   }
 }
