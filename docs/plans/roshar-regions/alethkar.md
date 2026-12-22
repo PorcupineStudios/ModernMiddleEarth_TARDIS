@@ -117,3 +117,6 @@ each chunk builds its own columns from one pure plan, so the city is whole howev
   map of Roshar). Its ruins standing out here are our guess.
 - `unclaimed_granite_ruins` (weight 18): Natanatan's toppled granite ruins (`natan_ruins_unclaimed`, about 1 chunk in
   8), no snarlbrush scrub, granite over 25% of the ground. Portrait: regions/kr_biome_unclaimed_granite_ruins_s.jpg.
+
+## Clampleaf (pass 173, ours)
+A storm-proof plant for the Alethi farmland margins: two thick blue-grey leaves opened out either side of a short dark hinge, like a book lying open; before a storm each pair snaps shut into a hard clamshell. Patches of 40 tries, two a chunk (three crowded the fields). Block stormlight_archive:clampleaf (RockPlantBlock), drawn texture, GameTest clampleavesEdgeTheAlethiFields. Shots: /mnt/project-files/stormlight/regions/kr_clampleaf_close_b.jpg, kr_clampleaf_field_b.jpg

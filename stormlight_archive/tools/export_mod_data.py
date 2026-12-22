@@ -83,7 +83,7 @@ VARIANTS = {
     # Alethkar: farm country round towns like Hearthstone (canon: lavis polyp fields feed the town and
     # the army, TWoK 16; the town has a breakwall, the fields don't): lavis farms close together, crem-rich ground, few wild trees
     "alethkar_farmland": {"parent": "alethkar", "weight": 22, "ground": ("stone", 0.25, 0.4, None), "tint": (14, 10, -8),
-                          "swap": {"lavis_farms": "lavis_farms_dense", "markel_trees": "markel_trees_scattered"}},
+                          "swap": {"lavis_farms": "lavis_farms_dense", "markel_trees": "markel_trees_scattered"}, "add": ["clampleaves"]},
     # Alethkar's open stonegrass downs (canon: Roshar's grass pulls into the ground when
     # touched and Alethkar's plants are storm-adapted; "stonegrass" is our name for it): rolling
     # grass, little rock showing, no thickets
@@ -2535,6 +2535,9 @@ BARNACLEBUD = state(f"{NS}:barnaclebud")
 # pass 116: floodwrack (ours) on the Plains' chasm floors: strap leaves hooked into the rock that lie flat in the floods
 FLOODWRACK = state(f"{NS}:floodwrack")
 F["floodwrack"] = feature("floodwrack", patch(simple(FLOODWRACK), 48, 6, FLOODWRACK), on_surface(4))
+# pass 173: clampleaf (ours) on Alethkar's farmland: paired leaves that snap shut into a clamshell before a storm
+CLAMPLEAF = state(f"{NS}:clampleaf")
+F["clampleaves"] = feature("clampleaves", patch(simple(CLAMPLEAF), 40, 6, CLAMPLEAF), on_surface(2))
 # pass 172: spoolwort (ours) on Iri's goldgrass prairie: ribbon leaves that wind into a spool before a storm
 SPOOLWORT = state(f"{NS}:spoolwort")
 F["spoolworts"] = feature("spoolworts", patch(simple(SPOOLWORT), 40, 6, SPOOLWORT), on_surface(3))
@@ -3570,6 +3573,7 @@ RAMPS = {
     "dustplume": [(70, 46, 20), (170, 120, 56), (236, 206, 150)],
     "lanternwort": [(60, 20, 14), (186, 74, 30), (250, 176, 90)],
     "spoolwort": [(54, 16, 20), (152, 48, 44), (226, 128, 104)],
+    "clampleaf": [(28, 40, 56), (84, 116, 144), (176, 204, 222)],
     "floodwrack": [(30, 40, 26), (92, 112, 60), (170, 178, 112)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
@@ -3819,6 +3823,7 @@ THIRD_PARTY = {
     "dustplume": (PPCE, "grass", dict(ramp="dustplume", contrast=1.1), "cross"),
     "lanternwort": (PPCE, "grass", dict(ramp="lanternwort", contrast=1.1), "cross"),
     "spoolwort": (PPCE, "grass", dict(ramp="spoolwort", contrast=1.1), "cross"),
+    "clampleaf": (PPCE, "grass", dict(ramp="clampleaf", contrast=1.1), "cross"),
     "floodwrack": (PPCE, "grass", dict(ramp="floodwrack", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
@@ -4604,6 +4609,21 @@ def _draw_spoolwort(r):
             _pp(im, r, x, y, 0.4 + 0.45 * (s % 3 == 1))
             _pp(im, r, x, y + 1, 0.3)
     return im
+def _draw_clampleaf(r):
+    """Clampleaf: two thick rounded leaves opened out to either side of a short dark hinge, like a book lying open,
+    each leaf with a pale rim and a darker vein."""
+    im = _plant_canvas()
+    for y in range(11, 16):                               # the hinge stalk
+        _pp(im, r, 8, y, 0.08)
+    for side in (-1, 1):                                  # each leaf an oval tilted up and out
+        for i in range(6):
+            for j in range(-2, 3):
+                if abs(j) == 2 and i in (0, 5):
+                    continue
+                x = 8 + side * (1 + i)
+                y = 10 - i // 2 + j
+                _pp(im, r, x, y, 0.85 if abs(j) == 2 or i == 5 else (0.3 if j == 0 else 0.55))
+    return im
 def _draw_clasproot(r):
     """Clasproot: seen from the side, a low flat dome hugging the ground, darker rim roots splayed at its edge, a ring of
     pale buds on top."""
@@ -4760,7 +4780,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "fancomb": _draw_fancomb, "crestwort": _draw_crestwort, "knucklewort": _draw_knucklewort, "rimebulb": _draw_rimebulb, "shellcoil": _draw_shellcoil, "dustplume": _draw_dustplume, "lanternwort": _draw_lanternwort, "spoolwort": _draw_spoolwort, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "fancomb": _draw_fancomb, "crestwort": _draw_crestwort, "knucklewort": _draw_knucklewort, "rimebulb": _draw_rimebulb, "shellcoil": _draw_shellcoil, "dustplume": _draw_dustplume, "lanternwort": _draw_lanternwort, "spoolwort": _draw_spoolwort, "clampleaf": _draw_clampleaf, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

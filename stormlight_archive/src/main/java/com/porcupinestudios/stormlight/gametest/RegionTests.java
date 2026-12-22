@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Clampleaf: leaf pairs grow on the Alethi farm mud. */
+    @GameTest(template = "empty", batch = "regions_clampleaf", timeoutTicks = 60)
+    public static void clampleavesEdgeTheAlethiFields(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.PACKED_MUD.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "clampleaves", ground.offset(0, 1, -3 + 2 * i), 9960 + i);
+        }
+        Block clamp = SAContent.CLAMPLEAF.get();
+        int clamps = count(level, ground.above(), 9, p -> level.getBlockState(p).is(clamp));
+        // clear every leaf pair the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(clamp)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(clamps >= 5, "clampleaf on Alethi farm mud (" + clamps + ")"));
+    }
+
     /** Spoolwort: ribbons grow on the Iri prairie ground. */
     @GameTest(template = "empty", batch = "regions_spoolwort", timeoutTicks = 60)
     public static void spoolwortsRibbonThePrairie(GameTestHelper helper) {

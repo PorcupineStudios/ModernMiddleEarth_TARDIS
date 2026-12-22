@@ -386,6 +386,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> SPOOLWORT = BLOCKS.registerBlock("spoolwort", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Clampleaf (ours; docs/plans/roshar-regions/alethkar.md): pairs of thick blue-grey leaves lying open like a book along
+     *  the Alethi field margins; before a storm each pair snaps shut into a hard clamshell. */
+    public static final DeferredBlock<RockPlantBlock> CLAMPLEAF = BLOCKS.registerBlock("clampleaf", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -721,6 +726,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(DUSTPLUME);
         ITEMS.registerSimpleBlockItem(LANTERNWORT);
         ITEMS.registerSimpleBlockItem(SPOOLWORT);
+        ITEMS.registerSimpleBlockItem(CLAMPLEAF);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
