@@ -508,7 +508,7 @@ VARIANTS = {
     # by the god-priest Tezim, TWoK 46 and 55; camps on the open plain and their colours are ours): Tukari army camps of
     # sand-coloured tents round an orange pavilion, scrub trampled away
     "emul_war_marches": {"parent": "emul_rocklands", "weight": 16, "tint": (8, 0, -8),
-                         "swap": {"azish_scrub": None}, "add": ["tukari_war_camps"]},
+                         "swap": {"azish_scrub": None}, "add": ["tukari_war_camps", "pikeleaves"]},
     # pass 144: Emul's rustcup fields (rustcups are ours, Emul's red-rock storm plant, pass 2): wide fields of the cups
     # where the red rock holds a little soil, no scrub, boulders few
     "emul_rustcup_fields": {"parent": "emul_rocklands", "weight": 16, "tint": (14, 4, -4),
@@ -2533,6 +2533,9 @@ BARNACLEBUD = state(f"{NS}:barnaclebud")
 # pass 116: floodwrack (ours) on the Plains' chasm floors: strap leaves hooked into the rock that lie flat in the floods
 FLOODWRACK = state(f"{NS}:floodwrack")
 F["floodwrack"] = feature("floodwrack", patch(simple(FLOODWRACK), 48, 6, FLOODWRACK), on_surface(4))
+# pass 162: pikeleaf (ours) on Emul's war marches: a sheaf of stiff blades turned edge-on to the storms
+PIKELEAF = state(f"{NS}:pikeleaf")
+F["pikeleaves"] = feature("pikeleaves", patch(simple(PIKELEAF), 40, 6, PIKELEAF), on_surface(4))
 # pass 161: cremwort (ours) on the Marat crem pans: a squat knob that lets the crem set over it into a shell
 CREMWORT = state(f"{NS}:cremwort")
 F["cremworts"] = feature("cremworts", patch(simple(CREMWORT), 40, 6, CREMWORT), on_surface(5))
@@ -3524,6 +3527,7 @@ RAMPS = {
     "clasproot": [(28, 38, 30), (88, 112, 80), (176, 196, 140)],
     "boltcress": [(26, 34, 52), (96, 120, 150), (196, 214, 232)],
     "cremwort": [(70, 84, 48), (176, 160, 128), (226, 214, 188)],
+    "pikeleaf": [(52, 22, 18), (140, 62, 40), (212, 150, 104)],
     "floodwrack": [(30, 40, 26), (92, 112, 60), (170, 178, 112)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
@@ -3762,6 +3766,7 @@ THIRD_PARTY = {
     "clasproot": (PPCE, "grass", dict(ramp="clasproot", contrast=1.1), "cross"),
     "boltcress": (PPCE, "grass", dict(ramp="boltcress", contrast=1.1), "cross"),
     "cremwort": (PPCE, "grass", dict(ramp="cremwort", contrast=1.1), "cross"),
+    "pikeleaf": (PPCE, "grass", dict(ramp="pikeleaf", contrast=1.1), "cross"),
     "floodwrack": (PPCE, "grass", dict(ramp="floodwrack", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
@@ -4394,6 +4399,18 @@ def _draw_cremwort(r):
     for x0 in (5, 8, 10):                                 # the green slits on top
         _pp(im, r, x0, 8, 0.05); _pp(im, r, x0, 9, 0.12)
     return im
+def _draw_pikeleaf(r):
+    """Pikeleaf: a tight upright sheaf of stiff straight blades from a dark base, each blade a narrow spike, the middle
+    ones tallest, pale points."""
+    im = _plant_canvas()
+    for bx, top in ((5, 7), (6, 4), (7, 2), (8, 1), (9, 3), (10, 5), (11, 8)):
+        for y in range(top, 16):
+            f = (15 - y) / max(1, 15 - top)
+            x = bx + (0 if y > 10 else (bx - 8) // 3)        # the outer blades lean out a little near the tip
+            _pp(im, r, x, y, 0.25 + 0.6 * f)
+    for x in (6, 7, 8, 9, 10):
+        _pp(im, r, x, 15, 0.05)
+    return im
 def _draw_clasproot(r):
     """Clasproot: seen from the side, a low flat dome hugging the ground, darker rim roots splayed at its edge, a ring of
     pale buds on top."""
@@ -4550,7 +4567,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

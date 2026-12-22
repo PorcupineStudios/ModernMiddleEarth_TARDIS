@@ -331,6 +331,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> CREMWORT = BLOCKS.registerBlock("cremwort", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Pikeleaf (ours; docs/plans/roshar-regions/variants.md, Emul): a tight sheaf of stiff red-brown blades on Emul's
+     *  war marches, every blade turned edge-on to the storms so the wind slides past instead of tearing it. */
+    public static final DeferredBlock<RockPlantBlock> PIKELEAF = BLOCKS.registerBlock("pikeleaf", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -655,6 +660,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(CLASPROOT);
         ITEMS.registerSimpleBlockItem(BOLTCRESS);
         ITEMS.registerSimpleBlockItem(CREMWORT);
+        ITEMS.registerSimpleBlockItem(PIKELEAF);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

@@ -236,3 +236,6 @@ A fourth Urithiru foothills sub-biome: wind-bared fells below the snowline where
 
 ## Vine isles (pass 160, ours)
 A fourth Uncharted Isles sub-biome (canon says nothing of these isles): low isles smothered in vinebuds (four a chunk) and rockbuds (nine) where the sea spray keeps them wet, the pale spirebuds kept, no ochre ones; rock moss patches. With this every land parent has at least four sub-biomes.
+
+## Pikeleaf (pass 162, ours)
+A storm-proof plant for Emul's war marches: a tight sheaf of stiff red-brown blades, every one turned edge-on to the storms so the wind slides past. Patches of 40 tries, four a chunk. Block stormlight_archive:pikeleaf (RockPlantBlock), drawn texture, GameTest pikeleavesStandOnRedRock. Close-up: /mnt/project-files/stormlight/regions/kr_pikeleaf_close_b.jpg

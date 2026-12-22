@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Pikeleaf: sheaves grow on Emul's red rock. */
+    @GameTest(template = "empty", batch = "regions_pikeleaf", timeoutTicks = 60)
+    public static void pikeleavesStandOnRedRock(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.RED_TERRACOTTA.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "pikeleaves", ground.offset(0, 1, -3 + 2 * i), 9000 + i);
+        }
+        Block sheaf = SAContent.PIKELEAF.get();
+        int sheaves = count(level, ground.above(), 9, p -> level.getBlockState(p).is(sheaf));
+        // clear every sheaf the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(sheaf)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(sheaves >= 5, "pikeleaf on the red rock (" + sheaves + ")"));
+    }
+
     /** Cremwort: knobs grow on the Marat crem pans' clay. */
     @GameTest(template = "empty", batch = "regions_cremwort", timeoutTicks = 60)
     public static void cremwortsCrustOnCremPans(GameTestHelper helper) {
