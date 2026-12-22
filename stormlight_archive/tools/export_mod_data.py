@@ -268,6 +268,10 @@ VARIANTS = {
                                  "swap": {"vinebuds": "vinebuds_tangle", "hinge_trees": "hinge_trees_few"}},
     # the Reshi isles' shell ridges (canon: the isles are the backs of living greatshells, WoR; the ridges of bare shell
     # are ours): carapace spines close set, no frondtrees
+    # pass 150: Reshi village isles (canon: the Reshi live on the isles, some of which are living greatshells, WoR;
+    # the isles crowded with villages are ours): a Reshi village about every ten chunks, the frond trees thinned round them
+    "reshi_village_isles": {"parent": "reshi_isles", "weight": 16, "tint": (4, 4, -6),
+                            "swap": {"reshi_villages": "reshi_villages_isles", "frondtrees": None}},
     "reshi_shell_ridges": {"parent": "reshi_isles", "weight": 22, "tint": (10, 6, 0),
                            "swap": {"carapace_spines": "carapace_spines_thick", "frondtrees": None}, "add": ["shellcaps"]},
     # --- pass 51 (2026-12-22): second variants for the last parents with one
@@ -655,6 +659,7 @@ VARIANT_PATCH = {
     "unclaimed_boulder_downs": (f"{NS}:rock_moss", 0.2),
     "aimia_fabrial_wastes": ("cyan_terracotta", 0.15),
     "horneater_hamlet_slopes": (f"{NS}:horneater_slate", 0.4),
+    "reshi_village_isles": ("packed_mud", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2762,6 +2767,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "reshi_villages_isles": retuned("reshi_villages_isles", "reshi_villages", chance=10),
     "hamlet_pools": retuned("hamlet_pools", "emerald_pools", chance=10),
     "unkalaki_towns_foothills": retuned("unkalaki_towns_foothills", "unkalaki_towns", chance=3),
     "broken_fabrials_often": retuned("broken_fabrials_often", "broken_fabrials", chance=6),

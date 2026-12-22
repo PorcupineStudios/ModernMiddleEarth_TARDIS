@@ -203,3 +203,6 @@ A fourth Aimia sub-biome. Canon: Aimian fabrials kept the land mild until the Sc
 
 ## Hamlet slopes (pass 149)
 A fourth Horneater foothills sub-biome. Canon: Unkalaki villages cluster round vents and warm pools (TWoK 46). Ours: small warm pools on the lower slopes (one about every ten chunks), an Unkalaki hamlet of slate huts round each, few boulders, slate patches. The hamlet feature only builds beside pool water, so the pools come first in the same step; at pools 1 in 3 and towns every chunk it made one endless town.
+
+## Village isles (pass 150)
+A fourth Reshi Isles sub-biome. Canon: the Reshi live on the isles, some of them living greatshells (WoR). Ours: isles crowded with Reshi villages (about one in ten chunks; one in five covered the ground in huts), no frond trees, packed mud patches.

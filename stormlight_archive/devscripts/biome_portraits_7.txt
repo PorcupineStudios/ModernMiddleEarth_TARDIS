@@ -83,9 +83,9 @@ wait 520
 /execute positioned -16082 100 28976 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_thaylen_rime_heath
-/tp @s -34288 220 -13984
+/tp @s -32288 220 -12484
 wait 520
-/execute positioned -34288 100 -13984 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -32288 100 -12484 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_frond_jungle
 /tp @s -12432 220 -496
@@ -223,9 +223,9 @@ wait 520
 /execute positioned -41598 100 -528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_coast_frond_groves
-/tp @s -34962 220 -16192
+/tp @s -31462 220 -11942
 wait 520
-/execute positioned -34962 100 -16192 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -31462 100 -11942 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_shell_ridges
 /tp @s 10250 220 11750
@@ -338,4 +338,9 @@ wait 520
 /execute positioned -16000 100 1750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_horneater_hamlet_slopes
+/tp @s -32000 220 -15500
+wait 520
+/execute positioned -32000 100 -15500 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_reshi_village_isles
 quit

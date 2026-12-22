@@ -13,9 +13,9 @@ wait 520
 /execute positioned -41661 100 131 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_coast_tidecup_strand
-/tp @s -33212 220 -11692
+/tp @s -34212 220 -13942
 wait 520
-/execute positioned -33212 100 -11692 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -34212 100 -13942 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_isles
 /tp @s -31542 220 -11282

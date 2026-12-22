@@ -539,6 +539,10 @@
             "weight": 25
           },
           {
+            "biome": "stormlight_archive:reshi_village_isles",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:reshi_shell_ridges",
             "weight": 22
           }
