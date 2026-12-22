@@ -267,6 +267,10 @@
             "weight": 30
           },
           {
+            "biome": "stormlight_archive:frostlands_ice_pans",
+            "weight": 20
+          },
+          {
             "biome": "stormlight_archive:frostlands_crustspine_brakes",
             "weight": 20
           }

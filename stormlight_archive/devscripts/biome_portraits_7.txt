@@ -62,4 +62,9 @@ wait 520
 /execute positioned -52208 100 14176 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_azir_wind_pavement
+/tp @s -1008 220 18272
+wait 520
+/execute positioned -1008 100 18272 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_frostlands_ice_pans
 quit

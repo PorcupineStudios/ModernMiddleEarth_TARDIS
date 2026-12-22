@@ -107,6 +107,10 @@ VARIANTS = {
     "frostlands_rime_flats": {"parent": "frostlands", "weight": 30, "ground": (f"{NS}:frostland_shale", 0.01, 0.1, None), "tint": (16, 18, 22),
                               "swap": {"frostleaf_stands": None, "frostleaf_litter": None, "frost_snow": "frost_snow_drifts",
                                        "rimefrost": "rimefrost_thick"}},
+    # pass 93: the Frostlands' ice pans (ours; canon: the land is flat, unusually cold, its storms among the strongest):
+    # storm water left in the flat hollows freezes into pans of ice; no frostleaf stands or crustspine, a little snow
+    "frostlands_ice_pans": {"parent": "frostlands", "weight": 20, "tint": (8, 12, 18),
+                            "swap": {"frostleaf_stands": None, "crustspine": None}},
     # crustspine brakes (canon: crustspine seen on the Frostlands caravan route, WoR 15; brakes are our guess)
     "frostlands_crustspine_brakes": {"parent": "frostlands", "weight": 20, "ground": (f"{NS}:frostland_shale", 0.05, 0.25, None), "tint": (-4, -8, -12),
                                      "swap": {"crustspine": "crustspine_brakes", "frostleaf_stands": None}},
@@ -376,6 +380,7 @@ VARIANT_PATCH = {
     "natanatan_hunting_grounds": ("dripstone_block", 0.25), "natanatan_stormbent_thickets": (f"{NS}:rock_moss", 0.3),
     "alethkar_farmland": ("packed_mud", 0.4), "alethkar_vivim_vale": (f"{NS}:rock_moss", 0.25),
     "emul_redrock_badlands": ("red_terracotta", 0.35), "rira_lavis_fields": ("coarse_dirt", 0.3), "azir_wind_pavement": ("smooth_sandstone", 0.3),
+    "frostlands_ice_pans": ("packed_ice", 0.3),
     "misted_mist_dells": (f"{NS}:rock_moss", 0.4), "emul_runoff_flats": ("clay", 0.3),
     "azir_brittle_flats": ("smooth_sandstone", 0.3), "azir_truthberry_scrub": ("orange_terracotta", 0.25),
     "frostlands_crustspine_brakes": ("brown_terracotta", 0.2),

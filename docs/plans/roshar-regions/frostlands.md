@@ -57,3 +57,10 @@ moved to guesses; coastal cities noted.
 
 - Second pass (claude/roshar-pass2-crustspine): crustspine, a canon Frostland plant. Canon (Words of Radiance ch. 13, also 15 and 20 per Coppermind: Shallan sees it from Tvlakv's wagon on the way to the Shattered Plains): common in the southern Frostlands; brittle, twisted, tubular branches that look like sandstone, each tipped with tiny green leaves that pull back into the stalk; tall enough to reach from a wagon seat. Ours: `crustspine` (CrustspineBlock), a stalk two to four blocks high (the height in blocks is ours), one block per segment, built from Pixel Perfection CE's dead bush recoloured to sandstone with green pixels added at the branch ends. The tips draw in when someone comes near (canon gives no trigger; ours is a guess), like the other plants that pull in (a bare model, set only on the client). Our guesses: since it is brittle (canon), anything running or riding through it (faster than `crustspine_snap_speed` in `stormlight/plants.json`, set just above walking pace) snaps the segment it touches, and the stalk above crumbles with no drop; it grows in loose thickets (feature `crustspine`), densest in the Frostlands' southern third and thinning to the north. Checked by the GameTest `crustspineSnapsWhenRunThrough`. Shots: `devscripts/crustspine_shots.txt`.
 - Canon check (2026-12-16): placement, look, brittleness and height fit Coppermind. Fixed: the chapter citation (Fandom has no page for it), the trigger for drawing in marked as a guess, and brittleness marked as canon. Open: canon calls the branches tubular, and ours read as twigs.
+
+## Ice pans (pass 93, 2026-12-22)
+`frostlands_ice_pans` is the Frostlands' third sub-biome. The idea is ours. Canon says the land is flat, unusually cold,
+and has some of the strongest storms. Storm water left in the flat hollows freezes into pans of packed ice covering 30%
+of the ground. There are no frostleaf stands or crustspine. Portrait at (-1008, 18272), added to
+devscripts/biome_portraits_7.txt: /mnt/project-files/stormlight/regions/kr_biome_frostlands_ice_pans_s.jpg. Open
+issue: rockbuds can sit on the ice.
