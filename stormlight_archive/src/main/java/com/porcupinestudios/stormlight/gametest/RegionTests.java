@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Crestwort: combs grow on the Herdaz granite. */
+    @GameTest(template = "empty", batch = "regions_crestwort", timeoutTicks = 60)
+    public static void crestwortsCombTheHerdazGranite(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.GRANITE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "crestworts", ground.offset(0, 1, -3 + 2 * i), 9400 + i);
+        }
+        Block crest = SAContent.CRESTWORT.get();
+        int crests = count(level, ground.above(), 9, p -> level.getBlockState(p).is(crest));
+        // clear every comb the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(crest)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(crests >= 5, "crestwort on Herdaz granite (" + crests + ")"));
+    }
+
     /** Fancomb: fans grow on the Makabak ridge sandstone. */
     @GameTest(template = "empty", batch = "regions_fancomb", timeoutTicks = 60)
     public static void fancombsFanOnRidgeSandstone(GameTestHelper helper) {

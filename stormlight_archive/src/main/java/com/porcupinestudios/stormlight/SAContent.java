@@ -351,6 +351,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> FANCOMB = BLOCKS.registerBlock("fancomb", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Crestwort (ours; docs/plans/roshar-regions/herdaz.md): a rust-red comb of upright scales tucked against the
+     *  Herdaz boulders; before a storm the scales fold down over each other into a flat, hard pile. */
+    public static final DeferredBlock<RockPlantBlock> CRESTWORT = BLOCKS.registerBlock("crestwort", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -679,6 +684,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(GRITWORT);
         ITEMS.registerSimpleBlockItem(FOLDBELL);
         ITEMS.registerSimpleBlockItem(FANCOMB);
+        ITEMS.registerSimpleBlockItem(CRESTWORT);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);

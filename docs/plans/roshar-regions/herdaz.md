@@ -81,3 +81,6 @@ the ground. Portrait at (-12432, -496), added to devscripts/biome_portraits_7.tx
 - `herdaz_moss_crags` (weight 16): granite moss in every chunk (`granite_moss_thick`, count 3), granite over 35% of
   the ground, no lavis farms or clusters. Portrait: regions/kr_biome_herdaz_moss_crags_s.jpg.
 - The crags' and lavis terraces' portraits had moved out of their biomes; both moved and re-shot.
+
+## Crestwort (pass 166, ours)
+A storm-proof plant for the Herdaz boulder fields: a low foot with a rust-red comb of rounded scales stood on edge; before a storm the scales fold down over each other into a flat, hard pile. Patches of 40 tries, two a chunk (four crowded the fields). Block stormlight_archive:crestwort (RockPlantBlock), drawn texture, GameTest crestwortsCombTheHerdazGranite. Shots: /mnt/project-files/stormlight/regions/kr_crestwort_close_b.jpg, kr_crestwort_field_b.jpg
