@@ -188,3 +188,6 @@ stands at (-209040, -23024). The Rira lily fens still show rain, because Rira's 
 
 ## Rustcup fields (pass 144, ours)
 A fourth Emul sub-biome: wide fields of rustcups (our red-rock storm plant) where the red rock holds a little soil; no Azish scrub, no boulders, red sand patches. All ours: canon Emul is rocky war country with no named plant fields.
+
+## Ridge lanes (pass 145, ours)
+A fourth Makabak sub-biome: the Tashikki sandstone ridges crowd together (four a chunk), lined up with the storm, lee vines thick behind them, the brushgrass scoured off between; smooth sandstone ground patches.

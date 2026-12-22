@@ -455,6 +455,11 @@ VARIANTS = {
     "emul_runoff_flats": {"parent": "emul_rocklands", "weight": 25, "tint": (-4, -2, 4),
                           "swap": {"drain_cracks": "drain_cracks_thick", "azish_scrub": None}},
     # Makabak's brushgrass seas (brushgrass ours): grass thick, no drop-deads
+    # pass 145: Makabak's ridge lanes (ours: the Tashikki sandstone ridges crowd together, long low walls of rock lined
+    # up with the storm, lee vines thick in their shelter, the brushgrass scoured off between them)
+    "makabak_ridge_lanes": {"parent": "makabak_plains", "weight": 16, "tint": (12, 6, -2),
+                            "swap": {"tashikk_outcrops": "tashikk_outcrops_thick", "brushgrass_swathes": None,
+                                     "lee_vines": "lee_vines_ridges"}},
     "makabak_brushgrass_sea": {"parent": "makabak_plains", "weight": 20, "tint": (6, 12, -4),
                                "swap": {"brushgrass_swathes": "brushgrass_sea", "dropdeads": None}},
     # Natanatan's hunting grounds (canon: greatshells were hunted in Natanatan; the open grounds are ours): more bones,
@@ -626,6 +631,7 @@ VARIANT_PATCH = {
     "rira_mine_country": ("gravel", 0.3),
     "reshi_coast_fishing_hamlets": ("sand", 0.25),
     "emul_rustcup_fields": ("red_sand", 0.2),
+    "makabak_ridge_lanes": ("smooth_sandstone", 0.2),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2733,6 +2739,8 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "tashikk_outcrops_thick": retuned("tashikk_outcrops_thick", "tashikk_outcrops", count=4),
+    "lee_vines_ridges": retuned("lee_vines_ridges", "lee_vines", count=6),
     "rustcups_thick": retuned("rustcups_thick", "rustcups", count=12),
     "shin_farmsteads_often": retuned("shin_farmsteads_often", "shin_farmsteads", chance=8),
     "reshi_villages_coast": retuned("reshi_villages_coast", "reshi_villages", chance=6),

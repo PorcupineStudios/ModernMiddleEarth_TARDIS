@@ -28,14 +28,14 @@ wait 520
 /execute positioned -19663 100 21398 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_kharbranth_cliffs
-/tp @s -61783 220 15765
+/tp @s -61533 220 14765
 wait 520
-/execute positioned -61783 100 15765 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -61533 100 14765 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_makabak_brushgrass_sea
-/tp @s -61464 220 16196
+/tp @s -61714 220 15196
 wait 520
-/execute positioned -61464 100 16196 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -61714 100 15196 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_makabak_dropdead_stands
 /tp @s -60620 220 14528

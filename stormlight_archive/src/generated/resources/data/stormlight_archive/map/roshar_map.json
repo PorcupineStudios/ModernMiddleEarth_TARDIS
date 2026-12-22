@@ -737,6 +737,10 @@
             "weight": 25
           },
           {
+            "biome": "stormlight_archive:makabak_ridge_lanes",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:makabak_brushgrass_sea",
             "weight": 20
           }
