@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:library_lamp"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.great_library.lit"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.great_library.lit.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tardis_rb:vashta/great_library/returns"
+}

@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:index_volume"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.great_library.returns"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.great_library.returns.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tardis_rb:vashta/great_library/silence"
+}

@@ -24,6 +24,7 @@ Design and reasons: `docs/plans/vashta-nerada.md`.
   `suit.echo_chat: false` turns that off.
 - `HiveMemory` saves only what players changed. Anger is stored with its time and fades by formula.
 - Hive cells ask the biome source for one biome per cell, cached; no chunk is loaded.
+- A structure that is a hive of its own adds itself to `Hives.PLACES`; it is asked before forests and books.
 
 ## Pitfalls
 - `VashtaTuning.get()` on a client falls back to the server's sent numbers; in single player it reads the loader.

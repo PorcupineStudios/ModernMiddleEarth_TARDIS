@@ -76,6 +76,7 @@ public final class TardisRB {
         com.porcupinestudios.tardisrb.time.TimeTravel.register(modBus);
         com.porcupinestudios.tardisrb.time.gear.TimeGear.register(modBus);
         com.porcupinestudios.tardisrb.creature.vashta.VashtaContent.register(modBus);
+        com.porcupinestudios.tardisrb.creature.vashta.library.LibraryContent.register(modBus);
         LOG.info("TARDIS: Ring Bearer loading");
     }
 

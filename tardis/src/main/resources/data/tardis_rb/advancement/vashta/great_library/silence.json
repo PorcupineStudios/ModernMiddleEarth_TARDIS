@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "id": "tardis_rb:readers_ticket"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.great_library.silence"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.great_library.silence.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tardis_rb:vashta/count_the_shadows"
+}

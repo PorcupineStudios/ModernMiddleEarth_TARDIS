@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:dark_oak_sapling"
+    },
+    "title": {
+      "translate": "advancements.tardis_rb.great_library.theirs"
+    },
+    "description": {
+      "translate": "advancements.tardis_rb.great_library.theirs.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "tardis_rb:vashta/great_library/returns"
+}

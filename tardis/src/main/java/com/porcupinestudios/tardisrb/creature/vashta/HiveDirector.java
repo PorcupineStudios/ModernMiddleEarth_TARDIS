@@ -32,6 +32,10 @@ public final class HiveDirector {
     /** The hive whose ground {@code p} stands on. */
     public static Optional<Hives.Hive> hive(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
+        Optional<Hives.Hive> place = Hives.place(level, p.blockPosition());
+        if (place.isPresent()) {
+            return place.filter(h -> h.strength() > 0);
+        }
         Optional<Hives.Hive> forest = Hives.forest(level, p.blockPosition());
         if (forest.isPresent()) {
             return forest;
@@ -82,7 +86,7 @@ public final class HiveDirector {
     }
 
     /** Dark ground between {@code near} and {@code far} blocks off, a few tries. */
-    static Optional<BlockPos> darkSpot(ServerLevel level, Vec3 round, double near, double far) {
+    public static Optional<BlockPos> darkSpot(ServerLevel level, Vec3 round, double near, double far) {
         RandomSource random = level.random;
         for (int tries = 0; tries < 24; tries++) {
             double a = random.nextDouble() * Math.PI * 2, d = near + random.nextDouble() * Math.max(0, far - near);

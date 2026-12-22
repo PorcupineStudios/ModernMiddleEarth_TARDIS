@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "tardis_rb:block/library/lighting_desk",
+    "side": "tardis_rb:block/library/machine_side",
+    "top": "tardis_rb:block/library/machine_top"
+  }
+}

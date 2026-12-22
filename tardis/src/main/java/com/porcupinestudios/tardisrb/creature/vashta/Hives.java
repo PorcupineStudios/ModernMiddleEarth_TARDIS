@@ -42,6 +42,13 @@ public final class Hives {
 
     private record Key(ServerLevel level, long cell, int size) {}
 
+    /**
+     * Places that say themselves what hive they hold (a structure, say), asked before forests and bookshelves are.
+     * An answer of strength 0 means none, whatever the biome and the books say.
+     */
+    public static final java.util.List<java.util.function.BiFunction<ServerLevel, BlockPos, Optional<Hive>>> PLACES =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
     /** Which squares hold a hive: only saves asking the generator the same thing again. */
     private static final Map<Key, Optional<Hive>> CELLS = new LinkedHashMap<>(64, 0.75F, true) {
         @Override
@@ -54,6 +61,11 @@ public final class Hives {
 
     static void clear() {
         CELLS.clear();
+    }
+
+    /** What the first of {@link #PLACES} that knows {@code pos} says. */
+    public static Optional<Hive> place(ServerLevel level, BlockPos pos) {
+        return PLACES.stream().map(p -> p.apply(level, pos)).flatMap(Optional::stream).findFirst();
     }
 
     /** The strongest forest hive at {@code pos}, if its ground reaches here. */
