@@ -27,7 +27,7 @@ Dripgrass ponds; sandstone boulders; goldgrass swathes (thick where a broad nois
 sparse rockbuds.
 
 ## Not built yet
-Lake Iri, the coast, the northern mountains (map); Rall Elorim (its mountain overhang needs terrain); (Cusicesh: pass 46 below);
+Lake Iri, the coast, the northern mountains (map); Rall Elorim (its mountain overhang needs terrain); Cusicesh (built in passes 46-47, then removed: see below);
 (Kasitor: second pass below).
 
 ## Canon review (2026-12-15)
@@ -74,3 +74,7 @@ Cusicesh rises in Kasitor's bay, at (-55080, -11740) north-west of the city.
   capped one block over the water, at the arms' reach. The export takes the spren's place and reach from one
   `CUSICESH` table for both the pedestals and spren/cusicesh.json, so the hands always land on them. GameTest
   `cusiceshPedestalsWaitInTheBay`. Shot kr_cusicesh_close_c.jpg.
+- Removed 2026-12-22 (claude/roshar-pass48-barrens-cliffs): Aaron saw the Cusicesh shot and said "It looks ugly
+  remove it". The spren, its particles and textures, the golden pedestals, their tests and the devscript are gone. The
+  code is on branches claude/roshar-pass46-cusicesh and claude/roshar-pass47-cusicesh-pedestals, to restore or redo
+  if a better look comes up.

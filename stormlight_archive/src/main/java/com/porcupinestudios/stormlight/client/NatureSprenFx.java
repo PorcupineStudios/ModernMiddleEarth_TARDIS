@@ -165,10 +165,6 @@ public final class NatureSprenFx {
                 double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 5));
         e.registerSpriteSet(NatureSpren.FLAMESPREN.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
                 double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 6));
-        e.registerSpriteSet(NatureSpren.CUSICESH.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
-                double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 7));
-        e.registerSpriteSet(NatureSpren.CUSICESH_FACE.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
-                double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 8));
         e.registerSpriteSet(NatureSpren.STEAM.get(), sprites -> (SimpleParticleType t, ClientLevel l, double x,
                 double y, double z, double dx, double dy, double dz) -> new Spren(l, x, y, z, dx, dy, dz, sprites, 4));
     }
@@ -202,8 +198,6 @@ public final class NatureSprenFx {
                 case 4 -> { lifetime = 60 + random.nextInt(50); quadSize = 0.25f + random.nextFloat() * 0.15f; }
                 case 5 -> { lifetime = 20 + random.nextInt(25); quadSize = 0.07f + random.nextFloat() * 0.04f; }
                 case 6 -> { lifetime = 25 + random.nextInt(30); quadSize = 0.13f + random.nextFloat() * 0.06f; }
-                case 7 -> { lifetime = 18 + random.nextInt(14); quadSize = 1.6f + random.nextFloat() * 1.8f; }
-                case 8 -> { lifetime = 5; quadSize = (float) Math.max(0.5, dx); xd = 0; }   // dx carries its size
                 default -> { lifetime = 80 + random.nextInt(120); quadSize = 0.18f; }
             }
             this.alpha = 0;
@@ -214,18 +208,13 @@ public final class NatureSprenFx {
         public void tick() {
             super.tick();
             float t = age / (float) lifetime;
-            alpha = Math.min(1, Math.min(t * 6, (1 - t) * 4)) * (kind == 1 ? 0.75f : kind == 3 ? 0.9f : kind == 4 ? 0.35f
-                    : kind == 7 ? 0.45f : 0.9f);
-            if (kind == 8) {
-                alpha = 0.85f;                      // a face shows whole, then the next takes its place
-            }
+            alpha = Math.min(1, Math.min(t * 6, (1 - t) * 4)) * (kind == 1 ? 0.75f : kind == 3 ? 0.9f : kind == 4 ? 0.35f : 0.9f);
             switch (kind) {
                 case 0 -> { xd = Mth.sin(phase + age * 0.15f) * 0.006; zd = Mth.cos(phase + age * 0.13f) * 0.006; }
                 case 1 -> yd = Mth.sin(phase + age * 0.35f) * 0.05;
                 case 3 -> yd = 0;
                 case 4 -> quadSize += 0.006f;
                 case 5 -> { }                       // keeps the darting velocity it was given
-                case 7 -> { }                       // Cusicesh's light drifts up as it was given
                 case 6 -> {                         // a little dance; a new shape every few ticks (canon: they shift form)
                     xd = Mth.sin(phase + age * 0.6f) * 0.012;
                     zd = Mth.cos(phase + age * 0.5f) * 0.012;

@@ -505,8 +505,6 @@ ROSSEN_DAR = (int((1866 - 2519.2) * 64), int((1843 - 1447) * 64))
 # Dar lies west of Jabom). Neither has a map label: ours stand east along the same coast, each tribe in its own colours.
 JABOM = (-36000, 25560)
 JA_DRAN = (-33000, 25440)
-# Cusicesh's foot in Kasitor's bay (spren/cusicesh.json and its golden pedestals both read these)
-CUSICESH = {"x": -55080, "z": -11740, "radius": 7.5, "arm_reach": 15}
 KHARBRANTH = (round((2224.3 - 2519.2) * 64), round((1796.8 - 1447.0) * 64))   # its map label; the city faces the nearest shore
 AKINAH = (-75885, -96)
 SESEMALEX = (round((1734.3 - 2519.2) * 64), round((1742.7 - 1447.0) * 64))
@@ -1711,11 +1709,6 @@ F.update({
         "wares": [state("minecraft:decorated_pot", {"facing": "north", "cracked": "false", "waterlogged": "false"}),
                   state("minecraft:barrel", {"facing": "up", "open": "false"}), state("minecraft:blue_carpet"), state("minecraft:white_carpet"), state("minecraft:flower_pot")], "style": "domed", "stagger": 8}},
         [{"type": f"{NS}:near_point", "x": JA_DRAN[0], "z": JA_DRAN[1], "radius": 91}]),
-    # the golden pedestals where Cusicesh's hands rest (canon, Coppermind via search), at its arms' reach in the bay
-    "cusicesh_pedestals": feature("cusicesh_pedestals", {"type": f"{NS}:cusicesh_pedestals", "config": {
-        "x": CUSICESH["x"], "z": CUSICESH["z"], "reach": CUSICESH["radius"] * 0.8 + CUSICESH["arm_reach"],
-        "gold": state("minecraft:gold_block"), "cap": state("minecraft:gold_block"),
-        "above": 1}}, [{"type": f"{NS}:near_point", "x": CUSICESH["x"], "z": CUSICESH["z"], "radius": 48}]),
     # Kharbranth, the City of Bells (canon TWoK 3; docs/plans/roshar-regions/kharbranth.md): a crack in a sheltering
     # mountain, open to the harbour, daub houses up its terraces, bells, the Conclave in the rock and the Palanaeum under it
     "kharbranth": feature("kharbranth", {"type": f"{NS}:kharbranth", "config": {
@@ -2216,7 +2209,7 @@ PLAINS_FEATURES = {
     "steen_coast": steps(lakes=[F["stormwater_cracks"]], veg=[F["rockbuds_sparse"], F["breachtree_groves"], F["fourleaf"], F["winterwort"], F["vinebuds_sparse"],
                                                                            F["steen_harbours"]]),
     "uncharted_isles": steps(local=[F["spirebud_colonies"], F["spirebud_ochre"]], veg=[F["rockbuds_field"], F["vinebuds"]]),
-    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["shell_crystals"], F["shellfood_beds"], F["thaylen_city"], F["kasitor"], F["cusicesh_pedestals"], F["rossen_dar"], F["jabom"], F["ja_dran"], F["kharbranth"]]),
+    "shallow_sea": steps(local=[F["shell_beds"]], veg=[F["sea_fronds"], F["shell_crystals"], F["shellfood_beds"], F["thaylen_city"], F["kasitor"], F["rossen_dar"], F["jabom"], F["ja_dran"], F["kharbranth"]]),
     "ocean": steps(local=[F["shell_beds_deep"]], veg=[F["shell_crystals_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"], F["urithiru"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"], F["urithiru"]]),
@@ -4314,51 +4307,6 @@ for y in range(16):
         d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5 / 8
         _st.putpixel((x, y), (240, 244, 248, int(255 * max(0.0, 1 - d) ** 1.4)))
 _st.save(os.path.join(ASSETS, "textures", "particle", "warm_steam.png"))
-# Cusicesh (canon, TWoK Interlude 5; Coppermind via search): a translucent column of water, deep blue at the core and
-# paler at the skin, its face cycling through human faces. Body: soft blobs of blue light; faces: six pale faces.
-for _f in range(4):
-    _cb = np.zeros((16, 16, 4), np.uint8)
-    _cr = np.random.default_rng(9700 + _f)
-    for _y in range(16):
-        for _x in range(16):
-            _d = math.hypot(_x - 7.5 + _cr.normal(0, 0.4), _y - 7.5 + _cr.normal(0, 0.4)) / 7.5
-            if _d < 1:
-                _k = 1 - _d
-                _cb[_y, _x] = (int(40 + 150 * _d), int(110 + 110 * _d), 255, int(255 * min(1, _k * 1.6) * 0.8))
-    Image.fromarray(_cb, "RGBA").save(os.path.join(ASSETS, "textures", "particle", f"cusicesh_{_f}.png"))
-write(os.path.join(ASSETS, "particles", "cusicesh.json"), {"textures": [f"{NS}:cusicesh_{f}" for f in range(4)]})
-_FACES = [  # (eye row, eye gap, eye width, mouth row, mouth width, brow, hair, jaw width)
-    (6, 2, 1, 11, 3, 0, 1, 5), (6, 3, 1, 11, 2, 1, 0, 4), (7, 2, 2, 12, 4, 0, 2, 5),
-    (6, 2, 1, 12, 2, 1, 2, 4), (7, 3, 1, 11, 3, 1, 1, 5), (6, 2, 2, 11, 4, 0, 0, 4)]
-for _f, (_er, _eg, _ew, _mr, _mw, _br, _hr, _jw) in enumerate(_FACES):
-    _cf = np.zeros((16, 16, 4), np.uint8)
-    for _y in range(16):
-        for _x in range(16):
-            _w = 6 if _y < 9 else _jw + (13 - _y) * 0.4
-            if abs(_x - 7.5) <= _w and 1 <= _y <= 14:
-                _edge = abs(_x - 7.5) > _w - 1.2 or _y in (1, 14)
-                _cf[_y, _x] = (150, 215, 255, 230) if _edge else (90, 170, 245, 170)
-            if _hr and _y <= _hr and abs(_x - 7.5) <= 6.5:
-                _cf[_y, _x] = (200, 235, 255, 230)
-    for _sx in (-1, 1):
-        for _dx in range(_ew):
-            _ex = int(7.5 + _sx * (_eg + 0.5 + _dx))
-            _cf[_er, _ex] = (230, 250, 255, 255)
-            if _br:
-                _cf[_er - 2, _ex] = (190, 230, 255, 240)
-    for _dx in range(-(_mw // 2), _mw - _mw // 2):
-        _cf[_mr, 8 + _dx] = (220, 245, 255, 250)
-    _cf[9, 7] = _cf[9, 8] = (170, 225, 255, 230)                 # the nose
-    Image.fromarray(_cf, "RGBA").save(os.path.join(ASSETS, "textures", "particle", f"cusicesh_face_{_f}.png"))
-write(os.path.join(ASSETS, "particles", "cusicesh_face.json"), {"textures": [f"{NS}:cusicesh_face_{f}" for f in range(len(_FACES))]})
-write(os.path.join(ASSETS, "spren", "cusicesh.json"), {
-    "_comment": "Cusicesh, Kasitor's great spren (spren/Cusicesh.java): x, z its foot in the bay; rise_time the day time it begins to rise "
-                "(0 is sunrise; canon has it rise at the same hour every morning); show_ticks how long it stays, rise_ticks of that spent "
-                "rising and sinking; height, radius, arm_reach in blocks; view_range how far off it is drawn; body_per_tick, arm_per_tick "
-                "particles each tick; face_size the face's size, face_ticks how often the face changes",
-    "x": CUSICESH["x"], "z": CUSICESH["z"], "rise_time": 1767, "show_ticks": 600, "rise_ticks": 100, "height": 52, "radius": CUSICESH["radius"],
-    "arm_reach": CUSICESH["arm_reach"], "view_range": 512, "body_per_tick": 110, "arm_per_tick": 14, "face_size": 9, "face_ticks": 4})
-credits.append(f"| `{NS}:cusicesh` and `cusicesh_face` particles | drawn by tools/export_mod_data.py | this project |")
 # flamespren (canon, Coppermind: small figures of fire that dance in flames and keep changing shape): four frames of a
 # tiny flame-figure, each a different pose; the particle picks a new one every few ticks
 _FL_POSES = (  # tiny dancing figures, 8x8: head, flame body, arms in a new pose each frame (# body, o head, + arm)

@@ -2785,54 +2785,6 @@ public final class RegionTests {
         });
     }
 
-    /** Iri: Cusicesh rises from Kasitor's bay at its hour each morning, rests its hands on the water, and is gone by night. */
-    @GameTest(template = "empty", batch = "regions_cusicesh", timeoutTicks = 20)
-    public static void cusiceshRisesEachMorning(GameTestHelper helper) {
-        var s = com.porcupinestudios.stormlight.spren.Cusicesh.Settings.DEFAULT;
-        double before = com.porcupinestudios.stormlight.spren.Cusicesh.risen(s, s.riseTime() - 10);
-        double up = com.porcupinestudios.stormlight.spren.Cusicesh.risen(s, 24000L * 3 + s.riseTime() + s.showTicks() / 2);
-        double night = com.porcupinestudios.stormlight.spren.Cusicesh.risen(s, 14000);
-        double rising = com.porcupinestudios.stormlight.spren.Cusicesh.risen(s, s.riseTime() + s.riseTicks() / 2);
-        double[] hand = com.porcupinestudios.stormlight.spren.Cusicesh.arm(s, 2, 1, s.height());
-        double[] shoulder = com.porcupinestudios.stormlight.spren.Cusicesh.arm(s, 2, 0, s.height());
-        helper.succeedIf(() -> {
-            helper.assertTrue(before == 0 && night == 0, "under the water before its hour and at night");
-            helper.assertTrue(up == 1, "fully risen mid-show, any day (" + up + ")");
-            helper.assertTrue(rising > 0.3 && rising < 0.7, "half risen half way up (" + rising + ")");
-            helper.assertTrue(Math.abs(hand[1]) < 0.01 && shoulder[1] > s.height() * 0.5, "its arms leave the body high and the hands rest on the water");
-        });
-    }
-
-    /** Iri: four golden pedestals stand out of the bay at Cusicesh's arms' reach, one under each hand. */
-    @GameTest(template = "empty", batch = "regions_cusicesh_pedestals", timeoutTicks = 60)
-    public static void cusiceshPedestalsWaitInTheBay(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos ground = meadow(helper);
-        int sea = level.getSeaLevel();
-        var c = new com.porcupinestudios.stormlight.world.CusiceshPedestalsFeature.Config(ground.getX(), ground.getZ(), 8,
-                Blocks.GOLD_BLOCK.defaultBlockState(), Blocks.GOLD_BLOCK.defaultBlockState(), 1);
-        var feature = new com.porcupinestudios.stormlight.world.CusiceshPedestalsFeature();
-        for (int cx = (ground.getX() - 12) >> 4; cx <= (ground.getX() + 12) >> 4; cx++) {
-            for (int cz = (ground.getZ() - 12) >> 4; cz <= (ground.getZ() + 12) >> 4; cz++) {
-                feature.place(new net.minecraft.world.level.levelgen.feature.FeaturePlaceContext<>(java.util.Optional.empty(), level,
-                        level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(1), new BlockPos(cx << 4, sea, cz << 4), c));
-            }
-        }
-        int capped = 0;
-        for (int n = 0; n < 4; n++) {
-            int[] h = com.porcupinestudios.stormlight.world.CusiceshPedestalsFeature.hand(c, n);
-            if (level.getBlockState(new BlockPos(h[0], sea, h[1])).is(Blocks.GOLD_BLOCK)) capped++;
-        }
-        for (int n = 0; n < 4; n++) {
-            int[] h = com.porcupinestudios.stormlight.world.CusiceshPedestalsFeature.hand(c, n);
-            for (BlockPos p : BlockPos.betweenClosed(h[0] - 2, sea - 40, h[1] - 2, h[0] + 2, sea + 2, h[1] + 2)) {
-                if (level.getBlockState(p).is(Blocks.GOLD_BLOCK)) level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
-            }
-        }
-        int k = capped;
-        helper.succeedIf(() -> helper.assertTrue(k == 4, "a golden cap over the water under each of the four hands (" + k + ")"));
-    }
-
     /** The Storm Barrens: their crumbling cliffs form on whichever side the sea lies (here the north), in basalt. */
     @GameTest(template = "empty", batch = "regions_barrens_cliffs", timeoutTicks = 60)
     public static void stormBarrensCliffsCrumbleAnySide(GameTestHelper helper) {

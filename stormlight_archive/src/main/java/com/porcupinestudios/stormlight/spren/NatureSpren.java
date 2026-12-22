@@ -46,11 +46,6 @@ public final class NatureSpren {
     /** Flamespren: little dancing figures of light in fires that keep changing shape (canon, Coppermind). */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FLAMESPREN =
             PARTICLES.register("flamespren", () -> new SimpleParticleType(false));
-    /** Cusicesh, Kasitor's great spren (spren/Cusicesh): the soft blue light of its body, and its changing face. */
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CUSICESH =
-            PARTICLES.register("cusicesh", () -> new SimpleParticleType(true));
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CUSICESH_FACE =
-            PARTICLES.register("cusicesh_face", () -> new SimpleParticleType(true));
     /** Not a spren: steam off the Horneater Peaks' warm crater lakes. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEAM =
             PARTICLES.register("warm_steam", () -> new SimpleParticleType(false));
