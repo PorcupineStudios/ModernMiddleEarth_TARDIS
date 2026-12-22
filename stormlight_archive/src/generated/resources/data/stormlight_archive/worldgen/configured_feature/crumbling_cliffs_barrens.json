@@ -1,0 +1,27 @@
+{
+  "type": "stormlight_archive:crumbling_coast",
+  "config": {
+    "stack": {
+      "Name": "minecraft:basalt",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "band": {
+      "Name": "minecraft:blackstone"
+    },
+    "rubble": {
+      "Name": "minecraft:smooth_basalt"
+    },
+    "storm_side": "east",
+    "any_side": true,
+    "shore_reach": 12,
+    "min_stacks": 2,
+    "max_stacks": 5,
+    "min_height": 6,
+    "max_height": 15,
+    "spread": 8,
+    "notch_chance": 0.55,
+    "rubble_tries": 18
+  }
+}

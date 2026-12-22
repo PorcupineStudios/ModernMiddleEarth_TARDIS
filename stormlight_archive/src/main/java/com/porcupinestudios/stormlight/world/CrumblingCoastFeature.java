@@ -17,12 +17,12 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
  * Natanatan's crumbling east coast ({@code stormlight_archive:crumbling_coast}; docs/plans/roshar-regions/natanatan.md).
  * Canon (Fandom: Highstorm): the storms are fiercest in the east, and their winds leave crumbling cliffs and jagged
  * rock there. The land stays flat, so ours is what the storms leave of a coast that faces them: where the sea lies to the
- * {@code storm_side} of the spot, jagged rock stacks stand in the shallows, banded and notched where the waves bit them,
+ * {@code storm_side} of the spot (or on any side, with {@code any_side}), jagged rock stacks stand in the shallows, banded and notched where the waves bit them,
  * a broken shelf of fallen slabs runs along the waterline, and loose rubble is strewn on the shore behind it.
  */
 public class CrumblingCoastFeature extends Feature<CrumblingCoastFeature.Config> {
     public record Config(BlockState stack, BlockState band, BlockState rubble, Direction stormSide, int shoreReach,
-            int minStacks, int maxStacks, int minHeight, int maxHeight, int spread, float notchChance, int rubbleTries)
+            int minStacks, int maxStacks, int minHeight, int maxHeight, int spread, float notchChance, int rubbleTries, boolean anySide)
             implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockState.CODEC.fieldOf("stack").forGetter(Config::stack),
@@ -36,7 +36,8 @@ public class CrumblingCoastFeature extends Feature<CrumblingCoastFeature.Config>
                 Codec.intRange(2, 20).fieldOf("max_height").forGetter(Config::maxHeight),
                 Codec.intRange(1, 12).fieldOf("spread").forGetter(Config::spread),
                 Codec.floatRange(0, 1).fieldOf("notch_chance").forGetter(Config::notchChance),
-                Codec.intRange(0, 64).fieldOf("rubble_tries").forGetter(Config::rubbleTries)).apply(i, Config::new));
+                Codec.intRange(0, 64).fieldOf("rubble_tries").forGetter(Config::rubbleTries),
+                Codec.BOOL.optionalFieldOf("any_side", false).forGetter(Config::anySide)).apply(i, Config::new));
     }
 
     public CrumblingCoastFeature() {
@@ -55,9 +56,15 @@ public class CrumblingCoastFeature extends Feature<CrumblingCoastFeature.Config>
         }
         Direction sea = c.stormSide();
         int shore = -1;                                   // how far seaward the water starts
-        for (int d = 1; d <= c.shoreReach() && shore < 0; d++) {
-            if (wet(level, base.relative(sea, d).below())) {
-                shore = d;
+        for (Direction dir : c.anySide() ? Direction.Plane.HORIZONTAL.stream().toList() : java.util.List.of(sea)) {
+            for (int d = 1; d <= c.shoreReach(); d++) {      // any_side: the nearest sea in the four directions
+                if (wet(level, base.relative(dir, d).below())) {
+                    if (shore < 0 || d < shore) {
+                        shore = d;
+                        sea = dir;
+                    }
+                    break;
+                }
             }
         }
         if (shore < 0) {

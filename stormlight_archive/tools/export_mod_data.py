@@ -1937,6 +1937,12 @@ F.update({
         "stack": state("minecraft:tuff"), "band": state("minecraft:granite"), "rubble": state("minecraft:cobbled_deepslate"),
         "storm_side": "east", "shore_reach": 12, "min_stacks": 1, "max_stacks": 4, "min_height": 4, "max_height": 11,
         "spread": 7, "notch_chance": 0.45, "rubble_tries": 14}}, rare_surface(1)),
+    # the Storm Barrens' crumbling sea cliffs (stormbarrens.md; canon: the storms leave the east crumbling cliffs and jagged
+    # rock): basalt stacks banded with blackstone wherever this strip meets the sea, taller and closer set than Natanatan's
+    "crumbling_cliffs_barrens": feature("crumbling_cliffs_barrens", {"type": f"{NS}:crumbling_coast", "config": {
+        "stack": state("minecraft:basalt", {"axis": "y"}), "band": state("minecraft:blackstone"), "rubble": state("minecraft:smooth_basalt"),
+        "storm_side": "east", "any_side": True, "shore_reach": 12, "min_stacks": 2, "max_stacks": 5, "min_height": 6, "max_height": 15,
+        "spread": 8, "notch_chance": 0.55, "rubble_tries": 18}}, rare_surface(1)),
     "natan_boulders": feature("natan_boulders", {"type": "minecraft:forest_rock", "config": {"state": state("minecraft:granite")}}, rare_surface(3)),
     "hunted_greatshells": feature("hunted_greatshells", {"type": f"{NS}:greatshell_remains", "config": {
         "block": state(f"{NS}:dead_carapace"), "min_length": 9, "max_length": 18, "broken_chance": 0.6}}, rare_surface(30)),
@@ -2214,7 +2220,7 @@ PLAINS_FEATURES = {
     "ocean": steps(local=[F["shell_beds_deep"]], veg=[F["shell_crystals_deep"]]),
     "urithiru_peaks": steps(veg=[F["deep_snow"], F["urithiru"]]),
     "urithiru_foothills": steps(veg=[F["rockbuds_sparse"], F["frost_snow"], F["urithiru"]]),
-    "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"]], veg=[F["stonebiters"], F["storm_ports"]]),
+    "storm_barrens": steps(local=[F["storm_ridges"], F["storm_pillars"], F["crumbling_cliffs_barrens"]], veg=[F["stonebiters"], F["storm_ports"]]),
     "natanatan": steps(local=[F["natan_boulders"], F["crumbling_coast"], F["hunted_greatshells"]],
                        veg=[F["rockbuds_sparse"], F["shalebark_sparse"], F["prickletac_tuff"], F["stormbent_forest"], F["stormbent_lone"],
                             F["stormbent_undergrowth"], F["stormbent_creepers"], F["natan_ruins"]]),

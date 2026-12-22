@@ -2832,4 +2832,29 @@ public final class RegionTests {
         int k = capped;
         helper.succeedIf(() -> helper.assertTrue(k == 4, "a golden cap over the water under each of the four hands (" + k + ")"));
     }
+
+    /** The Storm Barrens: their crumbling cliffs form on whichever side the sea lies (here the north), in basalt. */
+    @GameTest(template = "empty", batch = "regions_barrens_cliffs", timeoutTicks = 60)
+    public static void stormBarrensCliffsCrumbleAnySide(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (int dz = -14; dz <= -3; dz++) {
+            for (int dx = -10; dx <= 10; dx++) {
+                for (int dy = 0; dy >= -3; dy--) {
+                    level.setBlock(ground.offset(dx, dy, dz), Blocks.WATER.defaultBlockState(), 2);
+                }
+            }
+        }
+        boolean placed = false;
+        for (int i = 0; i < 4 && !placed; i++) {
+            placed = place(level, "crumbling_cliffs_barrens", ground.offset(0, 1, 0), 5200 + i)
+                    && count(level, ground, 14, p -> p.getZ() <= ground.getZ() - 3 && p.getY() > ground.getY()
+                            && level.getBlockState(p).is(Blocks.BASALT)) > 0;
+        }
+        boolean ok = placed;
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-24, -6, -24), ground.offset(24, 18, 24))) {   // the stacks reach past this plot
+            level.setBlock(p, p.getY() < helper.absolutePos(BlockPos.ZERO).getY() ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(ok, "basalt stacks stand in the northern water"));
+    }
 }
