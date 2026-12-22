@@ -129,7 +129,7 @@ public final class RadiantData {
     }
 
     public static final Codec<RadiantData> CODEC = RecordCodecBuilder.create(i -> i.group(
-            Core.CODEC.forGetter(RadiantData::core), Record.CODEC.forGetter(RadiantData::deedbook))
+            Core.CODEC.forGetter(RadiantData::core), Deedbook.CODEC.forGetter(RadiantData::deedbook))
             .apply(i, RadiantData::migrate));
 
     private Core core() {
