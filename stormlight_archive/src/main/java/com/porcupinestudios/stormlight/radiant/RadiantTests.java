@@ -22,7 +22,10 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The Radiants' done-whens: Ideals earned by deeds, lapses and amends, betrayal and the way back, Blade and Plate. */
+/**
+ * The Radiants' done-whens: Ideals earned by deeds, lapses and amends, betrayal and the way back, Blade and Plate.
+ * In a batch of their own: one puts a survival player in the level, which another test's chasmfiend would hunt.
+ */
 @GameTestHolder(StormlightArchive.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class RadiantTests {
@@ -51,7 +54,7 @@ public final class RadiantTests {
         Deeds.done(p, deed, UUID.randomUUID());
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "radiant")
     public static void theFirstIdealNeedsItsQuest(GameTestHelper h) {
         h.assertTrue(RadiantDefs.orders().size() == 5 && RadiantDefs.factions().size() == 9
                 && RadiantDefs.trials().size() == 10, "data missing: " + RadiantDefs.orders().keySet() + " "
@@ -73,7 +76,7 @@ public final class RadiantTests {
     }
 
     /** Every order can be climbed to the Fifth by its own quests, and never without them. */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "radiant")
     public static void everyOrderClimbsByItsQuests(GameTestHelper h) {
         RadiantDefs.orders().forEach((id, order) -> {
             ServerPlayer p = sworn(h, id, 0);
@@ -102,7 +105,7 @@ public final class RadiantTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "radiant")
     public static void lapsesDimAndAmendsMend(GameTestHelper h) {
         ServerPlayer p = sworn(h, WINDRUNNER, 4);
         deed(p, "stood_by");
@@ -118,7 +121,7 @@ public final class RadiantTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "radiant")
     public static void betrayalKillsTheSprenAndTheWayBackIsLong(GameTestHelper h) {
         ServerPlayer p = sworn(h, WINDRUNNER, 5);
         deed(p, "killed_charge");
@@ -139,7 +142,7 @@ public final class RadiantTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "radiant")
     public static void theBondIsSaved(GameTestHelper h) {
         ServerPlayer p = sworn(h, WINDRUNNER, 2);
         deed(p, "stood_by");
@@ -152,7 +155,7 @@ public final class RadiantTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "radiant")
     public static void foodGivenUpSavesTheDying(GameTestHelper h) {
         h.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
         ServerPlayer p = player(h);
@@ -167,7 +170,7 @@ public final class RadiantTests {
     }
 
     /** Someone set upon, and a player who steps in: through the real events, with a player in the world. */
-    @GameTest(template = "empty", timeoutTicks = 200)
+    @GameTest(template = "empty", batch = "radiant", timeoutTicks = 200)
     public static void steppingInDefendsTheHelpless(GameTestHelper h) {
         h.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
         var server = h.getLevel().getServer();
@@ -192,7 +195,7 @@ public final class RadiantTests {
         });
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "radiant")
     public static void theBladeIsOnlyItsOwners(GameTestHelper h) {
         ServerPlayer p = sworn(h, WINDRUNNER, 3);
         p.getInventory().clearContent();
@@ -211,7 +214,7 @@ public final class RadiantTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "radiant")
     public static void plateTakesTheBlowUntilItBreaks(GameTestHelper h) {
         ServerPlayer p = sworn(h, WINDRUNNER, 4);
         Plate.toggle(p);
@@ -225,7 +228,7 @@ public final class RadiantTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = "radiant")
     public static void stormlightComesOutOfSpheres(GameTestHelper h) {
         ServerPlayer p = sworn(h, WINDRUNNER, 1);
         p.getInventory().clearContent();
