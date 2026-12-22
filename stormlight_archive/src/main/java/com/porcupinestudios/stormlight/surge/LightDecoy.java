@@ -48,6 +48,7 @@ public class LightDecoy extends PathfinderMob {
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
         setHealth(health);
         setCustomName(player.getName());
+        setCustomNameVisible(true); // as a player's is
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (slot != EquipmentSlot.BODY) {
                 setItemSlot(slot, player.getItemBySlot(slot).copy());
