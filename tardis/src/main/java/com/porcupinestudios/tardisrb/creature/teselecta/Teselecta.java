@@ -94,6 +94,8 @@ public class Teselecta extends PathfinderMob {
     private double powerDebt;
     private int scanTicks;
     private int beamTicks;
+    /** What the crew adds to the reactor, worked out once a second. */
+    private double crewPower;
     private long beamAskedUntil;
     @Nullable
     private UUID vessel;
@@ -182,6 +184,11 @@ public class Teselecta extends PathfinderMob {
             powerDebt -= whole;
             setPower(power() - whole);
         }
+    }
+
+    /** What is left of a cost or a time after the crew's savings on it. */
+    private double without(String saving) {
+        return Math.clamp(1 - vessel().gives(saving), 0.1, 1);
     }
 
     public boolean offline() {
@@ -319,12 +326,11 @@ public class Teselecta extends PathfinderMob {
             tell(by, "teselecta.wrong_size");
             return false;
         }
-        if (!d.isNone() && !spend(TeselectaTuning.get().power().shift(), by)) {
+        if (!d.isNone() && !spend((int) (TeselectaTuning.get().power().shift() * without(TeselectaTuning.Post.SHIFT)), by)) {
             return false;
         }
         Disguises.apply(this, d.isNone() ? d : d.withStyle(TILES));
-        playSound(SoundEvents.COPPER_TRAPDOOR_CLOSE, 0.7F, 1.7F);
-        playSound(SoundEvents.BEACON_AMBIENT, 0.6F, 1.9F);
+        playSound(TeselectaSounds.TILES.get(), 0.9F, 0.95F + random.nextFloat() * 0.1F);
         return true;
     }
 
@@ -374,7 +380,7 @@ public class Teselecta extends PathfinderMob {
         }
         entityData.set(SCAN, target.getId());
         scanTicks = 0;
-        playSound(SoundEvents.NOTE_BLOCK_BIT.value(), 0.4F, 1.8F);
+        playSound(TeselectaSounds.SCAN.get(), 0.7F, 1);
     }
 
     private void tickScan() {
@@ -390,7 +396,7 @@ public class Teselecta extends PathfinderMob {
             entityData.set(SCAN, 0);
             return;
         }
-        if (++scanTicks < TeselectaTuning.get().shape().scanTicks()) {
+        if (++scanTicks < TeselectaTuning.get().shape().scanTicks() * without(TeselectaTuning.Post.SCAN)) {
             return;
         }
         entityData.set(SCAN, 0);
@@ -416,7 +422,7 @@ public class Teselecta extends PathfinderMob {
         if (entityData.get(BEAM) != target.getId()) {
             entityData.set(BEAM, target.getId());
             beamTicks = 0;
-            playSound(SoundEvents.BEACON_ACTIVATE, 0.8F, 1.6F);
+            playSound(TeselectaSounds.BEAM_START.get(), 1, 1);
         }
         beamAskedUntil = level().getGameTime() + 6;
     }
@@ -451,12 +457,12 @@ public class Teselecta extends PathfinderMob {
             return;
         }
         if (!free(pilot)) {
-            drain(t.power().beam());
+            drain(t.power().beam() * without(TeselectaTuning.Post.BEAM));
         }
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 3, false, false), this);
         if (beamTicks++ % Math.max(1, t.weapons().beamEvery()) == 0) {
             target.hurt(TeselectaContent.hell(level(), this, pilot), (float) t.weapons().beamDamage());
-            playSound(SoundEvents.BEACON_AMBIENT, 0.8F, 1.7F);
+            playSound(TeselectaSounds.BEAM.get(), 1, 0.97F + random.nextFloat() * 0.06F);
         }
     }
 
@@ -476,7 +482,7 @@ public class Teselecta extends PathfinderMob {
         if (spend(t.power().miniaturise(), by)) {
             setScanTarget(target);
             Fleet.shrink(this, target);
-            playSound(SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1, 1.6F);
+            playSound(TeselectaSounds.SHRINK.get(), 1, 1);
         }
     }
 
@@ -497,7 +503,12 @@ public class Teselecta extends PathfinderMob {
             return;
         }
         if (tickCount % 20 == 1) {
-            vessel(); // where it is, for whoever is inside
+            Fleet.Vessel v = vessel(); // where it is, for whoever is inside
+            crewPower = v.gives(TeselectaTuning.Post.POWER);
+            double mend = v.gives(TeselectaTuning.Post.MEND);
+            if (mend > 0 && !offline() && getHealth() < getMaxHealth()) {
+                heal((float) mend);
+            }
         }
         tickScan();
         tickBeam();
@@ -507,7 +518,7 @@ public class Teselecta extends PathfinderMob {
         if (still && level().isDay() && level().canSeeSky(blockPosition().above())) {
             drain(-p.daylight());
         }
-        drain(-p.reactor());
+        drain(-p.reactor() - crewPower);
         if (pilot != null && !free(pilot) && !still) {
             drain(p.piloted());
         }
@@ -575,8 +586,7 @@ public class Teselecta extends PathfinderMob {
         Disguises.clear(this);
         getNavigation().stop();
         ejectPassengers();
-        playSound(SoundEvents.BEACON_DEACTIVATE, 1.5F, 0.6F);
-        playSound(SoundEvents.IRON_GOLEM_DAMAGE, 1, 0.6F);
+        playSound(TeselectaSounds.STOP.get(), 1.5F, 1);
         if (level() instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY(0.6), getZ(), 25, 0.3, 0.6, 0.3, 0.02);
         }
@@ -590,7 +600,7 @@ public class Teselecta extends PathfinderMob {
     /** Starts a mended machine; one that was adrift is now whoever's who did it. */
     void restart(@Nullable Player by) {
         entityData.set(OFFLINE, false);
-        playSound(SoundEvents.BEACON_POWER_SELECT, 1.2F, 1);
+        playSound(TeselectaSounds.START.get(), 1.2F, 1);
         if (crew() == Crew.ADRIFT) {
             claim(by);
             tell(by, "teselecta.claimed");

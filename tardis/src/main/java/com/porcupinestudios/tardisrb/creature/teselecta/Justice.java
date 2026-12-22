@@ -155,6 +155,7 @@ public final class Justice {
         m.setMission(new Mission(kind, target));
         Disguises.apply(m, localShape(m, player));
         level.addFreshEntity(m);
+        Fleet.get(player.server).muster(m.vessel());
         TardisRB.LOG.debug("[teselecta] {} sent for {} at {}", kind, player.getScoreboardName(), at);
         return m;
     }

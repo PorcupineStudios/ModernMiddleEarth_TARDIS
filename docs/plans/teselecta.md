@@ -42,6 +42,16 @@ security, the reactor, records, the wardrobe and the bridge, whose two windows a
 follow the head, scaled so the world outside is giant).
 - **Wristbands** are the whole of its security. Without one the antibodies warn you, then kill you, and the receiver
   won't let you out. Officers carry one: earn it, lift it from behind while sneaking, or take it.
+- **The crew work their posts**: each officer has one, walks to it, faces its desk and works, and takes a break now and
+  then. Their work counts for the ship: the engineer makes power and mends the hull, the gunner and tailor save
+  power on the beam and shape changes, the archivist halves the time a scan takes, the guard keeps one more antibody. An officer lost is that work lost.
+  Any desk shows how the ship is and who mans what.
+- **Quiet ways to beat a crew**: an officer at a desk has their back to you, so that is when a wristband can be lifted,
+  unless another officer sees it and raises the alarm. With the engineer away from the reactor, sneak and use it bare
+  handed to let out a quarter of the power; at nothing the ship shuts down and everyone aboard is put out beside it.
+- **A crew of your own**: aboard your own ship, use a wristband on a villager or wandering trader to hire them into the
+  first free post. They keep their looks and name. Use them to move them on to the next post; sneaking, to let them go,
+  as they were and with the band back. Antibodies leave someone you could hire alone while you are beside them.
 - **Taking a ship**: aboard with a wristband and no officer left, the security post makes you its captain.
 
 ## Justice (`Justice`, `JusticeRecords`)
@@ -60,7 +70,7 @@ wristband.
 
 ## Data
 `data/tardis_rb/tardis/teselecta/tuning.json` (every number, fuel and repair tables), `crime/*.json`, entity tags
-`war_criminals`, `not_miniaturised`. All reload with `/reload`.
+`war_criminals`, `not_miniaturised`, `teselecta_recruits` (who can be hired). All reload with `/reload`.
 
 ## Not in this slice
-Copying vehicles (the show's motorbike), crew as working people, other TARDIS mod races' own crimes, custom sounds.
+Copying vehicles (the show's motorbike), other TARDIS mod races' own crimes.

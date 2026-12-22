@@ -101,7 +101,7 @@ final class TeselectaRenderers {
 
         @Override
         public ResourceLocation getTextureLocation(JusticeOfficer o) {
-            return o.captain() ? SKINS[0] : SKINS[1 + Math.floorMod(o.rank() - 1, SKINS.length - 1)];
+            return o.captain() ? SKINS[0] : SKINS[1 + Math.floorMod(o.getUUID().hashCode(), SKINS.length - 1)];
         }
     }
 

@@ -36,7 +36,7 @@ public class CoreItem extends Item {
         m.setPower(TeselectaTuning.get().power().max() / 2);
         context.getLevel().addFreshEntity(m);
         m.claim(context.getPlayer());
-        context.getLevel().playSound(null, p, SoundEvents.BEACON_POWER_SELECT, SoundSource.NEUTRAL, 1, 1.2F);
+        context.getLevel().playSound(null, p, TeselectaSounds.START.get(), SoundSource.NEUTRAL, 1, 1);
         context.getItemInHand().consume(1, context.getPlayer());
         return InteractionResult.CONSUME;
     }

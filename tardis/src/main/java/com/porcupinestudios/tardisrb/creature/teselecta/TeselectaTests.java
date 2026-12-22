@@ -11,6 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Pig;
@@ -289,7 +290,7 @@ public final class TeselectaTests {
         Fleet.Vessel v = m.vessel();
         ServerLevel inside = fleet.ensure(m.getServer(), v).orElseThrow();
         TeselectaTuning.Inside t = TeselectaTuning.get().inside();
-        for (BlockPos p : List.of(t.receiver(), t.helm().south(), t.crew().get(0), t.crew().get(3), t.docks().get(0))) {
+        for (BlockPos p : List.of(t.receiver(), t.helm().south(), t.docks().get(0))) {
             BlockPos at = v.corner().offset(p);
             helper.assertTrue(inside.getBlockState(at).getCollisionShape(inside, at).isEmpty()
                     && inside.getBlockState(at.above()).getCollisionShape(inside, at.above()).isEmpty(),
@@ -301,12 +302,113 @@ public final class TeselectaTests {
         ServerPlayer p = player(helper, 3, 3);
         p.getInventory().add(new ItemStack(TeselectaContent.WRISTBAND.get()));
         List<LivingEntity> crew = fleet.aboard(m.getServer(), v);
-        helper.assertTrue(crew.size() == t.crew().size(), "officers at their posts: " + crew);
+        helper.assertTrue(crew.size() == TeselectaTuning.get().crew().posts().size(), "officers at their posts: " + crew);
         StationBlock.security(p, v, ItemStack.EMPTY);
         helper.assertTrue(m.crew() == Teselecta.Crew.JUSTICE, "not while they are aboard");
-        crew.forEach(e -> e.discard());
+        crew.forEach(e -> e.kill());
+        helper.assertTrue(v.crew().isEmpty(), "a dead crew does no work");
         StationBlock.security(p, v, ItemStack.EMPTY);
         helper.assertTrue(m.crew() == Teselecta.Crew.OWNED && v.allows(p.getUUID()), "then she's yours");
+        goHome(p);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void everyPostCanBeWorkedAt(GameTestHelper helper) {
+        Teselecta m = machine(helper, 2, 2);
+        ServerLevel inside = Fleet.get(m.getServer()).ensure(m.getServer(), m.vessel()).orElseThrow();
+        for (TeselectaTuning.Post p : TeselectaTuning.get().crew().posts()) {
+            BlockPos at = m.vessel().corner().offset(p.at());
+            BlockPos desk = m.vessel().corner().offset(p.desk());
+            helper.assertTrue(inside.getBlockState(at).getCollisionShape(inside, at).isEmpty()
+                    && inside.getBlockState(at.above()).getCollisionShape(inside, at.above()).isEmpty()
+                    && !inside.getBlockState(at.below()).getCollisionShape(inside, at.below()).isEmpty(),
+                    "somewhere to stand for the " + p.id());
+            helper.assertTrue(inside.getBlockState(desk).getBlock() instanceof StationBlock,
+                    "a station in front of the " + p.id() + ": " + inside.getBlockState(desk));
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 400)
+    public static void crewWalkToTheirPosts(GameTestHelper helper) {
+        Teselecta m = machine(helper, 2, 2);
+        m.setCrew(Teselecta.Crew.JUSTICE);
+        java.util.UUID id = java.util.UUID.randomUUID();
+        while (JusticeOfficer.intoRound(id, helper.getLevel().getGameTime()) > 200) {
+            id = java.util.UUID.randomUUID(); // one whose shift has just begun
+        }
+        m.vessel().crew().put("engineer", new Fleet.Member(id, null));
+        ServerLevel inside = Fleet.get(m.getServer()).ensure(m.getServer(), m.vessel()).orElseThrow();
+        BlockPos at = m.vessel().corner().offset(TeselectaTuning.get().crew().post("engineer").at());
+        keepGoing(inside, at);
+        Entity engineer = inside.getEntity(id);
+        engineer.moveTo(Vec3.atBottomCenterOf(at.offset(-3, 0, -5)));
+        helper.succeedWhen(() -> helper.assertTrue(engineer.distanceToSqr(Vec3.atBottomCenterOf(at)) < 0.7,
+                "at the reactor: " + engineer.position().subtract(Vec3.atBottomCenterOf(at))));
+    }
+
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void aCrewOfYourOwn(GameTestHelper helper) {
+        Teselecta m = machine(helper, 2, 2);
+        ServerPlayer p = player(helper, 3, 3);
+        m.claim(p);
+        Fleet fleet = Fleet.get(m.getServer());
+        Fleet.Vessel v = m.vessel();
+        ServerLevel inside = fleet.ensure(m.getServer(), v).orElseThrow();
+        helper.assertTrue(v.crew().isEmpty() && v.gives(TeselectaTuning.Post.BEAM) == 0, "an empty ship");
+        Vec3 at = Vec3.atBottomCenterOf(v.corner().offset(TeselectaTuning.get().inside().receiver()));
+        inside.getChunkAt(BlockPos.containing(at));
+        Villager hand = EntityType.VILLAGER.create(inside);
+        hand.setCustomName(net.minecraft.network.chat.Component.literal("Rita"));
+        hand.moveTo(at);
+        inside.addFreshEntity(hand);
+        helper.assertTrue(!Fleet.cleared(hand, v), "a stranger on their own");
+        p.teleportTo(inside, at.x + 1, at.y, at.z, 0, 0);
+        helper.assertTrue(Fleet.cleared(hand, v), "but not beside their host");
+        TeselectaContent.hire(p, v, hand, new ItemStack(TeselectaContent.WRISTBAND.get()));
+        helper.assertTrue(v.crew().size() == 1 && v.crew().containsKey("gunner"), "the first free post: " + v.crew());
+        helper.assertTrue(v.gives(TeselectaTuning.Post.BEAM) > 0, "whose work counts");
+        JusticeOfficer o = (JusticeOfficer) inside.getEntity(v.crew().get("gunner").officer());
+        helper.assertTrue(o != null && Disguises.get(o).type().getPath().equals("villager"), "looking like themselves");
+        fleet.reassign(v, o);
+        helper.assertTrue(o.post().equals("tailor") && v.crew().containsKey("tailor") && v.crew().size() == 1,
+                "moved on: " + v.crew());
+        m.setPower(5000);
+        m.shift(Disguises.of(EntityType.VILLAGER), null);
+        helper.assertTrue(m.power() == 5000 - TeselectaTuning.get().power().shift() * 6 / 10,
+                "a wardrobe officer saves power: " + m.power());
+        CompoundTag saved = fleet.save(new CompoundTag(), inside.registryAccess());
+        helper.assertTrue(saved.toString().contains("Rita") && saved.toString().contains("tailor"), "saved");
+        fleet.evacuate(v, net.minecraft.network.chat.Component.empty());
+        helper.assertTrue(v.crew().isEmpty(), "everyone out");
+        List<Villager> out = helper.getLevel().getEntitiesOfClass(Villager.class, m.getBoundingBox().inflate(3),
+                e -> e.hasCustomName() && e.getCustomName().getString().equals("Rita"));
+        helper.assertTrue(out.size() == 1, "and Rita is Rita again: " + out);
+        goHome(p);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void sabotageBringsHerDown(GameTestHelper helper) {
+        Teselecta m = machine(helper, 2, 2);
+        m.setCrew(Teselecta.Crew.JUSTICE);
+        Fleet fleet = Fleet.get(m.getServer());
+        Fleet.Vessel v = m.vessel();
+        ServerLevel inside = fleet.ensure(m.getServer(), v).orElseThrow();
+        ServerPlayer p = player(helper, 3, 3);
+        p.setShiftKeyDown(true);
+        TeselectaTuning.Post post = TeselectaTuning.get().crew().post("engineer");
+        Vec3 at = Vec3.atBottomCenterOf(v.corner().offset(post.at()));
+        p.teleportTo(inside, at.x, at.y, at.z, 0, 0);
+        StationBlock.reactor(p, v, ItemStack.EMPTY);
+        helper.assertTrue(m.power() == TeselectaTuning.get().power().max(), "not under the engineer's nose");
+        inside.getEntity(v.crew().get("engineer").officer()).kill();
+        for (int i = 0; i < 4; i++) {
+            StationBlock.reactor(p, v, ItemStack.EMPTY);
+        }
+        helper.assertTrue(m.offline() && m.crew() == Teselecta.Crew.ADRIFT, "out of power, she shuts down");
+        helper.assertTrue(p.level() == helper.getLevel() && p.distanceTo(m) < 4, "and you are outside, beside her");
         goHome(p);
         helper.succeed();
     }
@@ -316,7 +418,7 @@ public final class TeselectaTests {
         ServerPlayer p = player(helper, 1, 1);
         JusticeRecords.get(p.server).set(p.getUUID(), p.server.overworld().getGameTime(), -500);
         JusticeOfficer captain = helper.spawnWithNoFreeWill(TeselectaContent.OFFICER.get(), new BlockPos(3, 2, 3));
-        captain.setRank(0);
+        captain.setPost(JusticeOfficer.CAPTAIN);
         captain.mobInteract(p, InteractionHand.MAIN_HAND);
         captain.mobInteract(p, InteractionHand.MAIN_HAND);
         helper.assertTrue(p.getInventory().countItem(TeselectaContent.CORE.get()) == 1, "one commission, once");

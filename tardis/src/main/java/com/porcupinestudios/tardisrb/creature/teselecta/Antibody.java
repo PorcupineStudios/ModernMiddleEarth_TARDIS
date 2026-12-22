@@ -99,7 +99,7 @@ public class Antibody extends Mob {
                     if (t instanceof ServerPlayer p) {
                         p.displayClientMessage(Component.translatable("teselecta.say.antibody"), false);
                     }
-                    playSound(SoundEvents.VAULT_ACTIVATE, 1, 1.5F);
+                    playSound(TeselectaSounds.ANTIBODY_WARN.get(), 1, 1);
                 }
             }
         }
@@ -112,11 +112,11 @@ public class Antibody extends Mob {
         warned++;
         if (warned == tune.warningTicks()) {
             entityData.set(KILLING, true);
-            playSound(SoundEvents.BEACON_ACTIVATE, 0.8F, 2);
+            playSound(TeselectaSounds.ANTIBODY_WARN.get(), 1, 1.25F);
         }
         if (killing() && warned % 15 == 0 && distanceTo(t) < 7 && hasLineOfSight(t)) {
             t.hurt(TeselectaContent.antibody(level(), this), (float) tune.antibodyDamage());
-            playSound(SoundEvents.GUARDIAN_ATTACK, 0.5F, 1.9F);
+            playSound(TeselectaSounds.ANTIBODY_BEAM.get(), 0.7F, 1);
         }
     }
 
@@ -170,7 +170,7 @@ public class Antibody extends Mob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.BEACON_AMBIENT;
+        return TeselectaSounds.ANTIBODY_HUM.get();
     }
 
     @Override
