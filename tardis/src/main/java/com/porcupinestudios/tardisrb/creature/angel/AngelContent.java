@@ -32,6 +32,14 @@ public final class AngelContent {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, TardisRB.MOD_ID);
 
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, TardisRB.MOD_ID);
+
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>,
+            net.minecraft.core.component.DataComponentType<Likeness>> LIKENESS = COMPONENTS.registerComponentType(
+                    "angel_likeness", b -> b.persistent(Likeness.CODEC)
+                            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(Likeness.CODEC)));
+
     public static final DeferredHolder<EntityType<?>, EntityType<WeepingAngel>> ANGEL = ENTITIES.register(
             "weeping_angel", () -> EntityType.Builder.<WeepingAngel>of(WeepingAngel::new, MobCategory.MONSTER)
                     .sized(0.8F, 2.1F).eyeHeight(1.82F).clientTrackingRange(8).updateInterval(1).fireImmune()
@@ -46,6 +54,11 @@ public final class AngelContent {
             DetectorItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<AngelMirrorItem> MIRROR = ITEMS.registerItem("angel_mirror",
             AngelMirrorItem::new, new Item.Properties().durability(180));
+    public static final DeferredItem<SketchbookItem> SKETCHBOOK = ITEMS.registerItem("sketchbook",
+            SketchbookItem::new, new Item.Properties().durability(12));
+    /** Whatever holds the image of an angel becomes an angel. */
+    public static final DeferredItem<AngelDrawing> DRAWING = ITEMS.registerItem("angel_drawing",
+            AngelDrawing::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<DeferredSpawnEggItem> EGG = ITEMS.register("weeping_angel_spawn_egg",
             () -> new DeferredSpawnEggItem(ANGEL, 0x8F918C, 0x4E524C, new Item.Properties()));
 
@@ -89,6 +102,7 @@ public final class AngelContent {
 
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
+        COMPONENTS.register(modBus);
         ITEMS.register(modBus);
         FEATURES.register(modBus);
         ATTACHMENTS.register(modBus);
@@ -100,6 +114,7 @@ public final class AngelContent {
                 e.accept(DUST.get());
                 e.accept(DETECTOR.get());
                 e.accept(MIRROR.get());
+                e.accept(SKETCHBOOK.get());
                 e.accept(EGG.get());
             }
         });
@@ -107,5 +122,6 @@ public final class AngelContent {
         AngelGaze.register();
         AngelTouch.register();
         AngelTricks.register();
+        AngelDrawing.register();
     }
 }

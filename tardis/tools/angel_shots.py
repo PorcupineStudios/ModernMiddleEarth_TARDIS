@@ -49,6 +49,14 @@ def functions():
                   AT.format(x=0.5, z=2.5, fed=1.0, pose=3, yaw=180),
                   "tp @a 0.5 101 -0.2 0 0"], 60),
         ("blink", [], 60), ("image", [], 200), ("image2", [], 300), ("image3", [], 300),
+        ("pages", [clear, "time set 3000", "fill -5 101 -3 5 104 -3 stripped_dark_oak_log[axis=x]",
+                   *[f"summon item_frame {2 * i - 3} 102 -2 {{Facing:3b,Item:{{id:'tardis_rb:angel_drawing',count:1,"
+                     f"components:{{'tardis_rb:angel_likeness':{{real:1b,grown:{g}f,since:-1L,ticks:6000}}}}}}}}"
+                     for i, g in enumerate((0, .3, .55, .8))],
+                   "give @a tardis_rb:sketchbook", "gamemode creative @a", "tp @a 0.5 101 1.2 180 0"], 120),
+        ("garden", ["kill @e[type=!player]", "fill -5 101 -3 5 104 -3 air",
+                    "place feature tardis_rb:angel_garden 0 101 0", "tp @a 0.5 104 12.5 180 25"], 120),
+        ("garden2", ["tp @a 1.5 101 0.5 -120 0"], 100),
         ("night", hunt, 60),
         ("night2", [], 60), ("night3", [], 60), ("night4", [], 60), ("night5", [], 100), ("night6", [], 200),
         ("night7", [], 200), ("night8", [], 200), ("night9", [], 100), ("taken", [], 200),
@@ -118,7 +126,7 @@ def main():
                     taken.add(n)
                     if n in KEYS:
                         hold(KEYS[n], True)
-                    time.sleep(4 if n in ["build", "poses", "hunger"] else 1)
+                    time.sleep(4 if n in ["build", "poses", "hunger", "pages", "garden"] else 1)
                     subprocess.run(["import", "-window", "root", os.path.join(out, n + ".png")], env=env)
                     if n in KEYS:
                         hold(KEYS[n], False)

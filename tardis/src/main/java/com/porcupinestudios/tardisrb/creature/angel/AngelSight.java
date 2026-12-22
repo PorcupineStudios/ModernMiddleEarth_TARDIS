@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -76,8 +77,8 @@ public final class AngelSight {
         VIEWS.remove(p);
     }
 
-    /** Whether a player sees any part of an angel. */
-    public static boolean sees(ServerPlayer p, LivingEntity angel, double range) {
+    /** Whether a player sees any part of an angel (or of a frame with one's likeness). */
+    public static boolean sees(ServerPlayer p, Entity angel, double range) {
         long now = p.level().getGameTime();
         if (p.level() != angel.level() || p.isSpectator() || !p.isAlive() || p.isSleeping()
                 || p.distanceToSqr(angel) > range * range) {
@@ -113,7 +114,7 @@ public final class AngelSight {
     }
 
     /** Whether there is light enough at the angel for this player to make it out. */
-    private static boolean lit(ServerPlayer p, LivingEntity angel, Vec3 eye) {
+    private static boolean lit(ServerPlayer p, Entity angel, Vec3 eye) {
         AngelTuning.Sight s = AngelTuning.get().sight();
         if (p.hasEffect(MobEffects.NIGHT_VISION) || eye.distanceToSqr(angel.getEyePosition()) < s.darkReach()
                 * s.darkReach()) {
@@ -126,7 +127,7 @@ public final class AngelSight {
     }
 
     /** Whether nothing opaque stands between two points (glass doesn't). */
-    static boolean clear(LivingEntity who, Vec3 from, Vec3 to) {
+    static boolean clear(Entity who, Vec3 from, Vec3 to) {
         return who.level().clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, who))
                 .getType() == HitResult.Type.MISS;
     }

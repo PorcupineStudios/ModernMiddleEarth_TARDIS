@@ -465,7 +465,53 @@ def icons(stone):
         ".kCAWAAAvAaaack.", ".kCAAAAAAAaadck.", ".kCAAAvAAaaadck.", "..kcAAAAaaadck..", "..kcaaaaaaddck..",
         "...kcaavaddck...", "....kkccccbk....", "......kccbk.....", ".......kCbk.....", ".......kCbk.....",
         "........kk......"], m)
+    b = {'k': (44, 30, 22), 'b': (108, 70, 44), 'B': (140, 96, 60), 'w': (228, 220, 196), 'W': (246, 240, 222),
+         'g': (178, 170, 150), 'c': (40, 40, 42), 'd': (92, 90, 88), 'o': (196, 142, 72)}
+    out['sketchbook'] = rows([
+        ".............oo.", "..kkkkkkkkk.ocko", ".kbBBBBBBBBkcok.", ".kbwWWWWWWWcok..", ".kbwWWdWWWcoWk..",
+        ".kbwWdddWcoWwk..", ".kbwWWdWWcWWwk..", ".kbwWdddWWWWwk..", ".kbwddddddWWwk..", ".kbwdWddWdWWwk..",
+        ".kbwWWddWWWWwk..", ".kbwWdddWWWWwk..", ".kbwWddddWWWgk..", ".kbbgggggggggk..", "..kkkkkkkkkkkk..",
+        "................"], b)
     return out
+
+
+def drawing(skin, pose, view, scale, top, worn):
+    """A page, 64 by 64, with the angel on it in charcoal: the figure's light and dark, hatched, rubbed at the edges."""
+    n = 64
+    big = splat(skin, POSES[pose], view, scale * 4, (n * 4, n * 4), top).astype(float)
+    figure = (np.abs(big - np.array((74, 88, 104))).sum(2) > 2).astype(float)
+    tone = big.mean(2)
+    cell = lambda a: a.reshape(n, 4, n, 4).mean((1, 3))
+    cover, tone = cell(figure), cell(tone * figure) / np.maximum(cell(figure), 1e-3)
+    inside = cover > 0.4
+    lo, hi = np.percentile(tone[inside], (4, 96))
+    tone = np.clip((tone - lo) / (hi - lo), 0, 1)
+    y, x = np.mgrid[0:n, 0:n]
+    grain = np.random.default_rng(7).random((n, n))
+    paper = np.array((226, 212, 180)) - (grain[..., None] * 12) - worn * 26 * (
+        np.hypot(x - 31.5, y - 31.5) / 45)[..., None] ** 2
+    edge = inside & ~(np.roll(inside, 1, 0) & np.roll(inside, -1, 0) & np.roll(inside, 1, 1) & np.roll(inside, -1, 1))
+    dark = np.where(inside, 0.12 + 0.72 * (1 - tone) ** 1.2, 0)
+    dark += np.where(inside & (tone < 0.6) & ((x + y) % 3 == 0), 0.18, 0)          # hatching in the shade
+    dark = np.where(edge, np.maximum(dark, 0.72), dark)
+    # loose strokes round it, more the further it has come
+    near = np.zeros((n, n), bool)
+    for d in range(1, 4 + int(worn * 5)):
+        near |= np.roll(inside, d, 1) | np.roll(inside, -d, 1)
+    dark += np.where(near & ~inside & ((x * 2 + y) % 5 == 0) & (grain > 0.35), 0.16 + 0.3 * worn, 0)
+    dark = np.clip(dark * (0.86 + 0.28 * grain), 0, 0.94)[..., None]
+    page = paper * (1 - dark) + np.array((34, 32, 34)) * dark
+    out = np.zeros((n, n, 4), np.uint8)
+    out[..., :3], out[..., 3] = np.clip(page, 0, 255), 255
+    rim = np.minimum.reduce([x - 5, 58 - x, y - 1, 62 - y])
+    ragged = (grain > 0.8) & (rim == 0)
+    out[(rim < 0) | ragged] = 0
+    out[rim == 0, :3] = out[rim == 0, :3] * 0.82
+    return out
+
+
+DRAWINGS = (('weeping', 22, 0.88, 47, 0.0), ('watching', -16, 0.94, 47, 0.3), ('reaching', 24, 1.5, 48, 0.65),
+            ('screaming', 0, 3.1, 46.5, 1.0))
 
 
 def splat(img, bones_pose, view, scale, size, top=48):
@@ -529,7 +575,7 @@ def main():
     os.makedirs(os.path.join(ASSETS, 'textures/gui/angel'), exist_ok=True)
     os.makedirs(os.path.join(ASSETS, 'textures/item'), exist_ok=True)
     os.makedirs(os.path.join(ASSETS, 'models/item'), exist_ok=True)
-    os.makedirs(os.path.join(ASSETS, 'geo'), exist_ok=True)
+    os.makedirs(os.path.join(ASSETS, 'creature_models'), exist_ok=True)
     with open(os.path.join(ASSETS, 'creature_models/weeping_angel.json'), 'w') as f:
         json.dump(model(), f, separators=(',', ':'))
         f.write('\n')
@@ -545,10 +591,24 @@ def main():
             json.dump({'parent': 'minecraft:item/handheld' if name == 'angel_mirror' else 'minecraft:item/generated',
                        'textures': {'layer0': f'tardis_rb:item/{name}'}}, f, indent=2)
             f.write('\n')
+    pages = [drawing(skins['whole'], *d) for d in DRAWINGS]
+    for i, page in enumerate(pages):
+        name = 'angel_drawing' + (f'_{i}' if i else '')
+        Image.fromarray(page).save(os.path.join(ASSETS, f'textures/item/{name}.png'))
+        # in an item frame it fills the frame
+        body = {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'tardis_rb:item/{name}'},
+                'display': {'fixed': {'rotation': [0, 180, 0], 'scale': [1.4, 1.4, 1]}}}
+        if not i:
+            body['overrides'] = [{'predicate': {'tardis_rb:grown': at}, 'model': f'tardis_rb:item/{name}_{k}'}
+                                 for k, at in ((1, 0.25), (2, 0.5), (3, 0.75))]
+        with open(os.path.join(ASSETS, f'models/item/{name}.json'), 'w') as f:
+            json.dump(body, f, indent=2)
+            f.write('\n')
     with open(os.path.join(ASSETS, 'models/item/weeping_angel_spawn_egg.json'), 'w') as f:
         json.dump({'parent': 'minecraft:item/template_spawn_egg'}, f, indent=2)
         f.write('\n')
     if args.preview:
+        Image.fromarray(np.concatenate(pages, 1)).resize((1536, 384), 0).save(args.preview.replace('.png', '_pages.png'))
         w, h = 300, 470
         close = [splat(skins[k], POSES[p], v, 26, (450, 470), 45) for k, p, v in (
             ('whole', 'watching', 12), ('whole', 'screaming', -14), ('weathered', 'watching', -20),

@@ -454,4 +454,62 @@ public final class AngelTests {
             });
         });
     }
+
+    /** A drawing of an angel comes on unseen until one climbs out; watched it waits, and a statue's never moves. */
+    @GameTest(template = AREA, batch = "angel_drawing", timeoutTicks = 400)
+    public static void theDrawingBecomesAnAngel(GameTestHelper helper) {
+        scene(helper, s -> {
+            var level = helper.getLevel();
+            WeepingAngel a = s.angel(12, 12, 0);
+            WeepingAngel carved = s.angel(12, 9, 0);
+            a.setNoAi(true);
+            carved.setStatue(true);
+            // drawn by hand first
+            ServerPlayer p = s.player(8, 12, 12, 12);
+            ItemStack book = new ItemStack(AngelContent.SKETCHBOOK.get());
+            p.setItemInHand(InteractionHand.MAIN_HAND, book);
+            book.use(level, p, InteractionHand.MAIN_HAND);
+            var quick = new AngelTuning.Drawing(16, 80, 40, 0.15F);
+            s.run(AngelTuning.get().drawing().drawTicks() + 5, i -> { }, () -> {
+                helper.assertTrue(p.getInventory().hasAnyMatching(i -> i.is(AngelContent.DRAWING.get())),
+                        "drew nothing");
+                p.getInventory().clearContent();
+                a.discard();
+                for (int z : new int[] {4, 8}) {
+                    helper.setBlock(2, 3, z, Blocks.STONE);
+                }
+                var real = frame(helper, new BlockPos(3, 3, 4), SketchbookItem.drawing(level, a, quick));
+                var stone = frame(helper, new BlockPos(3, 3, 8), SketchbookItem.drawing(level, carved, quick));
+                carved.discard();
+                Vec3 at = s.at(9, 6);
+                p.teleportTo(at.x, at.y, at.z);
+                s.look(p, 3, 6);
+                s.run(80, i -> { }, () -> {
+                    helper.assertTrue(real.getItem().is(AngelContent.DRAWING.get()), "it came though it was seen");
+                    s.look(p, 20, 6);
+                    s.run(60, i -> p.setHealth(p.getMaxHealth()), () -> {
+                        var out = level.getEntitiesOfClass(WeepingAngel.class, p.getBoundingBox().inflate(16));
+                        s.angels.addAll(out);
+                        boolean gone = real.getItem().isEmpty();
+                        boolean kept = stone.getItem().is(AngelContent.DRAWING.get());
+                        real.discard();
+                        stone.discard();
+                        helper.assertTrue(gone, "nothing came of the drawing");
+                        helper.assertTrue(kept, "a drawing of a statue came alive");
+                        helper.assertTrue(out.size() == 1, "angels out: " + out.size());
+                        s.done();
+                    });
+                });
+            });
+        });
+    }
+
+    private static net.minecraft.world.entity.decoration.ItemFrame frame(GameTestHelper helper, BlockPos at,
+            ItemStack drawing) {
+        var frame = new net.minecraft.world.entity.decoration.ItemFrame(helper.getLevel(), helper.absolutePos(at),
+                net.minecraft.core.Direction.EAST);
+        frame.setItem(drawing);
+        helper.getLevel().addFreshEntity(frame);
+        return frame;
+    }
 }

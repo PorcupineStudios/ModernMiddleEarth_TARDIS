@@ -48,6 +48,11 @@ Statue (places a harmless one, pose chosen by where you click), Timey-Wimey Dete
 itself: it holds one without eyes, but wears), quantum dust. `AngelGarden` is the ruined garden feature, biomes
 `#has_angel_garden`, rarity in its placed feature.
 
+## Drawings (`SketchbookItem`, `AngelDrawing`, `Likeness`)
+The stack keeps only how far the angel had come and since when nobody has looked (game time), so a drawing in a chest
+needs no ticking: it is worked out when it is next in a frame, a pack or on the ground, and there the angel comes out.
+The drawing's four looks are the item property `tardis_rb:grown`.
+
 ## Model and textures
 `tools/weeping_angel.py [--preview out.png]` writes the model (`assets/tardis_rb/creature_models/weeping_angel.json`), its three
 textures, the HUD and the icons; change it there. `AngelModel` reads the json as a jar resource. **Never put
@@ -55,5 +60,5 @@ such a file in `assets/<ns>/geo/`**: GeckoLib loads everything in there, and one
 
 ## Checking
 - `AngelTests` (batches `angel_*`): locked while seen, moves unseen, light, kin holding each other, the touch and the
-  way home, the image.
+  way home, the image, the drawing, the garden.
 - `tools/angel_shots.py <out dir> [first step]`: the headless client; line-ups, a night among waking angels, eyelids.

@@ -92,5 +92,11 @@
     "mirror": 8,
     "mirror_wear": 20,
     "detector": 40
+  },
+  "drawing": {
+    "range": 16,
+    "draw_ticks": 80,
+    "grow_ticks": 6000,
+    "born": 0.15
   }
 }

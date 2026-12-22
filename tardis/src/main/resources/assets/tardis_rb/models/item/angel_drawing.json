@@ -1,0 +1,40 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "tardis_rb:item/angel_drawing"
+  },
+  "display": {
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        1.4,
+        1.4,
+        1
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tardis_rb:grown": 0.25
+      },
+      "model": "tardis_rb:item/angel_drawing_1"
+    },
+    {
+      "predicate": {
+        "tardis_rb:grown": 0.5
+      },
+      "model": "tardis_rb:item/angel_drawing_2"
+    },
+    {
+      "predicate": {
+        "tardis_rb:grown": 0.75
+      },
+      "model": "tardis_rb:item/angel_drawing_3"
+    }
+  ]
+}

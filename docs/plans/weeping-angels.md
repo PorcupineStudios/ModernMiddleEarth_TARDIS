@@ -33,11 +33,14 @@ the angels themselves are looking. Losing doesn't kill you: it strands you in th
 10. **Drawn to time.** Carrying charged cells or parking a TARDIS brings a hungry angel after you at night.
 11. **A mirror.** Held up to an angel it shows the angel itself, which holds it without your eyes, but the glass wears.
     Made with the quantum dust a broken angel leaves.
+12. **Images.** Whatever holds the image of an angel becomes an angel. A sketchbook held up to one makes a drawing. While
+    nobody sees it the figure lowers its hands, reaches out and climbs out of the page, in a frame, a pack or a chest.
+    Tear it up or burn it in time. A drawing of a statue never changes, which tells the two apart; a drawing hung where
+    someone will look away is a trap.
 
 Status: all of it is built (`creature/angel`). What is tested and how: `tardis/docs/weeping-angels.md`.
 
 ## Later
-- Images: a picture of an angel becomes an angel.
 - The Maze of the Dead (catacombs of statues) and Winter Quay (a hotel that feeds on the same people for ever).
 - Two-headed Aplan statues, cherubs that put lights out and giggle.
 - Rescue: a TARDIS landing in the past a stranded friend is in (each crew's past is its own world today).

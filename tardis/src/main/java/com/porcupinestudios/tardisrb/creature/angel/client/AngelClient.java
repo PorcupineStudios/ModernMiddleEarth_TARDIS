@@ -77,6 +77,12 @@ public final class AngelClient {
 
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(AngelContent.DRAWING.get(),
+                TardisRB.id("grown"), (stack, level, holder, seed) -> {
+                    var likeness = stack.get(AngelContent.LIKENESS.get());
+                    var world = level != null ? level : Minecraft.getInstance().level;
+                    return likeness == null || world == null ? 0 : likeness.at(world.getGameTime());
+                }));
         AngelNet.gazeHandler = g -> {
             gaze = g;
             forced = g.blink();

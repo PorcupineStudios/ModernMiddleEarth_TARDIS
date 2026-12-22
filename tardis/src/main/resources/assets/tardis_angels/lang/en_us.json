@@ -11,8 +11,8 @@
   "key.tardis_rb.blink": "Blink (hold: keep eyes shut)",
   "key.tardis_rb.wink_left": "Shut left eye (hold)",
   "key.tardis_rb.wink_right": "Shut right eye (hold)",
-  "tardis_angels.taken": "You blinked. The air is different: it is %s days before the angel touched you.",
-  "tardis_angels.slow_path": "A TARDIS or a Time Watch could take you home. Or live it out: %s nights in a bed, at any hour. What you build here will still be standing when your friends look for you.",
+  "tardis_angels.taken": "You blinked. The air is different. Days until the angel touches you: %s.",
+  "tardis_angels.slow_path": "A TARDIS or a Time Watch could take you home. Or live it out, asleep in a bed at any hour, night after night (%s). What you build here will still be standing when your friends look for you.",
   "tardis_angels.night": "Another day goes by the slow way. %s to go.",
   "tardis_angels.home": "The slow path comes round. This is the day you left.",
   "tardis_angels.drinking": "The lights dim. Something outside is drinking from the TARDIS.",
@@ -36,6 +36,12 @@
   "tardis_angels.voice.3": "I can't see anything. Could you bring a light, %s?",
   "tardis_angels.voice.4": "%s, turn round.",
   "tardis_angels.voice.5": "I didn't feel a thing. It was quick.",
+  "item.tardis_rb.sketchbook": "Sketchbook",
+  "item.tardis_rb.sketchbook.tip": "Hold it up to an angel, or a statue of one.",
+  "item.tardis_rb.angel_drawing": "Drawing of an Angel",
+  "item.tardis_rb.angel_drawing.tip": "Sneak and use to tear it up.",
+  "tardis_angels.no_subject": "There is no angel there to draw.",
+  "tardis_angels.climbed_out": "That which holds the image of an angel becomes itself an angel.",
   "item.tardis_rb.angel_mirror": "Silvered Mirror",
   "tardis_angels.hint": "Don't blink. If you must: %s left eye, %s both, %s right eye"
 }

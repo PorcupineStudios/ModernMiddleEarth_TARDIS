@@ -154,7 +154,7 @@ public final class AngelGaze {
         }
         l.said = count;
         if (next >= 2) {
-            climbOut(p, t);
+            climbOut(p, t.born());
             l.said = 11;
             return 0;
         }
@@ -177,7 +177,7 @@ public final class AngelGaze {
     }
 
     /** At nothing left to count, it is there. */
-    static void climbOut(ServerPlayer p, AngelTuning.Image t) {
+    static void climbOut(ServerPlayer p, float fed) {
         ServerLevel level = p.serverLevel();
         WeepingAngel a = AngelContent.ANGEL.get().create(level);
         if (a == null) {
@@ -194,7 +194,7 @@ public final class AngelGaze {
             }
         }
         a.moveTo(at.x, at.y, at.z, p.getYRot() + 180, 0);
-        a.setFed(t.born());
+        a.setFed(fed);
         a.wake();
         a.setAngelPose(AngelPose.SCREAMING);
         level.addFreshEntity(a);

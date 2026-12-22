@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * the angels between get the share their hunger leaves them.
  */
 public record AngelTuning(Sight sight, Eyes eyes, Image image, Body body, Touch touch, Hunger hunger, Tricks tricks,
-        Hunts hunts, Gear gear) {
+        Hunts hunts, Gear gear, Drawing drawing) {
 
     /** A value from starved to fed. */
     public record Range(double starved, double fed) {
@@ -259,8 +259,29 @@ public record AngelTuning(Sight sight, Eyes eyes, Image image, Body body, Touch 
                 .apply(i, Gear::new));
     }
 
+    /**
+     * Drawings of angels.
+     *
+     * @param range blocks from which one can be drawn
+     * @param drawTicks ticks it takes, looking at it all the while
+     * @param growTicks ticks unseen until the angel climbs out of a drawing
+     * @param born how well fed it comes (0-1)
+     */
+    public record Drawing(double range, int drawTicks, int growTicks, float born) {
+        static final Drawing DEFAULT = new Drawing(16, 80, 6000, 0.15F);
+        static final Codec<Drawing> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.DOUBLE.optionalFieldOf("range", DEFAULT.range).forGetter(Drawing::range),
+                Codec.intRange(1, 72_000).optionalFieldOf("draw_ticks", DEFAULT.drawTicks)
+                        .forGetter(Drawing::drawTicks),
+                Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("grow_ticks", DEFAULT.growTicks)
+                        .forGetter(Drawing::growTicks),
+                Codec.floatRange(0, 1).optionalFieldOf("born", DEFAULT.born).forGetter(Drawing::born))
+                .apply(i, Drawing::new));
+    }
+
     static final AngelTuning DEFAULT = new AngelTuning(Sight.DEFAULT, Eyes.DEFAULT, Image.DEFAULT, Body.DEFAULT,
-            Touch.DEFAULT, Hunger.DEFAULT, Tricks.DEFAULT, Hunts.DEFAULT, Gear.DEFAULT);
+            Touch.DEFAULT, Hunger.DEFAULT, Tricks.DEFAULT, Hunts.DEFAULT, Gear.DEFAULT,
+            Drawing.DEFAULT);
     public static final Codec<AngelTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sight.CODEC.optionalFieldOf("sight", Sight.DEFAULT).forGetter(AngelTuning::sight),
             Eyes.CODEC.optionalFieldOf("eyes", Eyes.DEFAULT).forGetter(AngelTuning::eyes),
@@ -270,7 +291,8 @@ public record AngelTuning(Sight sight, Eyes eyes, Image image, Body body, Touch 
             Hunger.CODEC.optionalFieldOf("hunger", Hunger.DEFAULT).forGetter(AngelTuning::hunger),
             Tricks.CODEC.optionalFieldOf("tricks", Tricks.DEFAULT).forGetter(AngelTuning::tricks),
             Hunts.CODEC.optionalFieldOf("hunts", Hunts.DEFAULT).forGetter(AngelTuning::hunts),
-            Gear.CODEC.optionalFieldOf("gear", Gear.DEFAULT).forGetter(AngelTuning::gear))
+            Gear.CODEC.optionalFieldOf("gear", Gear.DEFAULT).forGetter(AngelTuning::gear),
+            Drawing.CODEC.optionalFieldOf("drawing", Drawing.DEFAULT).forGetter(AngelTuning::drawing))
             .apply(i, AngelTuning::new));
 
     private static final CodecJsonLoader<AngelTuning> LOADER = new CodecJsonLoader<>("tardis/angel", CODEC);
