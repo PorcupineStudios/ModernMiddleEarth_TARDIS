@@ -1,0 +1,101 @@
+name: Stormlight screenshots
+
+# Runs the Stormlight Archive's real client on a virtual screen with a dev script (stormlight_archive/devscripts/, the
+# one a push changed or the one asked for) in a new Roshar world, and keeps the pictures as the run's artifact.
+# It fails if the client crashes, so it also checks that the client side starts at all. LOTR's: screenshots.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'Dev script in stormlight_archive/devscripts/ to run'
+        default: surge_shots.txt
+  push:
+    paths:
+      - 'stormlight_archive/devscripts/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stormlight-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Pick the script
+        env:
+          ASKED: ${{ inputs.script }}
+        run: |
+          s=$ASKED
+          if [ -z "$s" ]; then
+            s=$(git diff --name-only HEAD~1 HEAD -- stormlight_archive/devscripts | head -1 | xargs -r basename)
+          fi
+          echo "SCRIPT=${s:-surge_shots.txt}" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Virtual screen
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb x11-xserver-utils libgl1-mesa-dri libglu1-mesa
+          pip install -q nbtlib
+      - name: A Roshar world
+        timeout-minutes: 20
+        run: |
+          mkdir -p stormlight_archive/run
+          echo "eula=true" > stormlight_archive/run/eula.txt
+          printf 'online-mode=false\nlevel-name=shots\nlevel-seed=1173\nmax-tick-time=-1\n' > stormlight_archive/run/server.properties
+          touch /tmp/console
+          tail -f /tmp/console | timeout 18m ./gradlew :stormlight_archive:runServer --stacktrace > world.log 2>&1 &
+          for i in $(seq 200); do
+            sleep 5
+            grep -q 'Done (' world.log && break
+          done
+          echo stop >> /tmp/console
+          for i in $(seq 24); do
+            sleep 5
+            grep -q 'All dimensions are saved' world.log && break
+          done
+          tail -15 world.log
+          test -f stormlight_archive/run/shots/level.dat
+      - name: Make it a save the client opens with cheats
+        run: |
+          mkdir -p stormlight_archive/run/saves
+          cp -r stormlight_archive/run/shots stormlight_archive/run/saves/shots
+          rm -f stormlight_archive/run/saves/shots/session.lock
+          python3 - <<'PY'
+          import nbtlib
+          f = nbtlib.load('stormlight_archive/run/saves/shots/level.dat')
+          d = f['Data']
+          d['allowCommands'] = nbtlib.Byte(1)
+          d['confirmedExperimentalSettings'] = nbtlib.Byte(1)
+          d['GameType'] = nbtlib.Int(1)
+          f.save()
+          PY
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\ntutorialStep:none\njoinedFirstServer:true\n' > stormlight_archive/run/options.txt
+      - name: Run the client and the script
+        timeout-minutes: 15
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          export JAVA_TOOL_OPTIONS="-Dstormlight_archive.devscript=../devscripts/$SCRIPT"
+          xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +extension RANDR" \
+            ./gradlew :stormlight_archive:runClient -PquickPlay=shots -PwindowSize=1280x720 --stacktrace > client.log 2>&1 || true
+          grep -E 'devscript|/ERROR\]|/FATAL\]|Exception' client.log | tail -80
+          grep -q '\[devscript\] quit' client.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stormlight-screenshots
+          path: |
+            stormlight_archive/run/screenshots/
+            stormlight_archive/run/crash-reports/
+            client.log
+            world.log

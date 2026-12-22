@@ -13,7 +13,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * folder>}; with {@code -PquickPlay=<save>} the client opens the save and runs it once the player is in. One step per
  * line: {@code wait <ticks>}, {@code /<command>}, {@code goto_biome <id>} (singleplayer: the nearest column of a biome), {@code clack} (chulls nearby clack), {@code hud on|off}, {@code map} (the shared map key, as if pressed), {@code mouse <x> <y>}
  * (window pixels), {@code click <x> <y>} (GUI-scaled, in the open screen), {@code key <glfw key>} (in the open screen),
- * {@code scroll <n>} (in the open screen), {@code shot <name>} ({@code screenshots/<name>.png}), {@code quit};
+ * {@code scroll <n>} (in the open screen), {@code surge <slot> down|up|mode} and {@code surge stop} (the Surge keys),
+ * {@code forward on|off} (the walking key), {@code where} (logs place and speed), {@code shot <name>} ({@code screenshots/<name>.png}), {@code quit};
  * {@code #} starts a comment.
  */
 final class DevScript {
@@ -78,6 +79,11 @@ final class DevScript {
                         mc.player.getHealth(), Math.round(mc.player.getX()), Math.round(mc.player.getY()),
                         Math.round(mc.player.getZ()), com.porcupinestudios.ringbearer.api.client.ClientWeather.wall());
                 case "bolt" -> HighstormSky.devStrike(); // a flash and bolt in the highstorm's wall now
+                case "surge" -> // surge <slot> down|up|mode, surge stop: as the Surge keys do
+                    com.porcupinestudios.stormlight.client.surge.ClientSurges.dev(w);
+                case "forward" -> mc.options.keyUp.setDown("on".equals(w[1]));
+                case "where" -> StormlightArchive.LOG.info("[devscript] at {}, moving {}", mc.player.position(),
+                        mc.player.getDeltaMovement());
                 case "map" -> com.porcupinestudios.ringbearer.api.client.MapKey.request();
                 case "mouse" -> mouse(mc, Double.parseDouble(w[1]), Double.parseDouble(w[2]));
                 case "click" -> {

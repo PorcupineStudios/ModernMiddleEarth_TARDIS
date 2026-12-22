@@ -18,6 +18,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * What this client knows of the Surges: the player's own loadout, how each player in sight moves, the fields in the
@@ -133,5 +134,12 @@ public final class ClientSurges implements SurgeNet.Client {
     @Override
     public void foresight(SurgeNet.Foresight p) {
         SurgeHud.foresee(p);
+    }
+
+    /** A dev script's step (client/DevScript): {@code surge stop}, or {@code surge <slot> down|up|mode}. */
+    public static void dev(String[] step) {
+        int slot = "stop".equals(step[1]) ? SurgeNet.Use.STOP : Integer.parseInt(step[1]);
+        PacketDistributor.sendToServer(step.length > 2 && "mode".equals(step[2]) ? new SurgeNet.Cycle(slot, 1)
+                : new SurgeNet.Use(slot, step.length < 3 || "down".equals(step[2])));
     }
 }
