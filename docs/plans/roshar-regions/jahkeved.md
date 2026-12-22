@@ -108,3 +108,6 @@ emberblooms. Portrait at (-25584, 11616), added to devscripts/biome_portraits_7.
 
 ## Shellcoil (pass 169, ours)
 A storm-proof plant for the jella woods: one olive frond arched over the wood floor from a short dark stalk, its tip still half curled; before a storm it rolls up from the tip into a hard spiral like a snail's shell. Patches of 40 tries, three a chunk. Block stormlight_archive:shellcoil (RockPlantBlock), drawn texture, GameTest shellcoilsUncurlInTheJellaWoods. Shots: /mnt/project-files/stormlight/regions/kr_shellcoil_close_b.jpg, kr_shellcoil_field_b.jpg (the fronds sit low under the tall growth there)
+
+## Dustplume (pass 170, ours)
+A storm-proof plant for the quarry hills: three thin stems from one low tuft, each tipped with a soft ochre plume; before a storm the plumes fold down and seal under a chalky crust, so a patch looks like spilled quarry dust. Patches of 40 tries, three a chunk. Block stormlight_archive:dustplume (RockPlantBlock), drawn texture, GameTest dustplumesFeatherTheQuarryHills. Shots: /mnt/project-files/stormlight/regions/kr_dustplume_close_b.jpg, kr_dustplume_field_b.jpg (the devscript checks the spot is quarry hills before the shot)

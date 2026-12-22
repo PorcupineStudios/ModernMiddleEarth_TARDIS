@@ -3064,6 +3064,26 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(buds >= 5, "barnaclebuds on the sea rock (" + buds + ")"));
     }
 
+    /** Dustplume: plumes grow on the quarry-hill calcite. */
+    @GameTest(template = "empty", batch = "regions_dustplume", timeoutTicks = 60)
+    public static void dustplumesFeatherTheQuarryHills(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            level.setBlock(p, p.getY() > ground.getY() ? Blocks.AIR.defaultBlockState() : Blocks.CALCITE.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "dustplumes", ground.offset(0, 1, -3 + 2 * i), 9800 + i);
+        }
+        Block plume = SAContent.DUSTPLUME.get();
+        int plumes = count(level, ground.above(), 9, p -> level.getBlockState(p).is(plume));
+        // clear every plume the patches threw, even past the plot, so a neighbouring test's ground stays clean
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-16, -2, -16), ground.offset(16, 4, 16))) {
+            if (level.getBlockState(p).is(plume)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        helper.succeedIf(() -> helper.assertTrue(plumes >= 5, "dustplume on quarry calcite (" + plumes + ")"));
+    }
+
     /** Shellcoil: fronds grow on the jella-wood andesite. */
     @GameTest(template = "empty", batch = "regions_shellcoil", timeoutTicks = 60)
     public static void shellcoilsUncurlInTheJellaWoods(GameTestHelper helper) {

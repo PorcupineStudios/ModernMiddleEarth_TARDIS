@@ -481,7 +481,7 @@ VARIANTS = {
     "jah_keved_quarry_hills": {"parent": "jah_keved", "weight": 16, "tint": (6, 4, 6),
                                "swap": {"davar_quarries": "davar_quarries_often", "veden_quarry_stone": "veden_quarry_stone_thick",
                                         "jella_trees": None, "markel_trees_common": None, "snarlbrush_thickets": None,
-                                        "lavis_farms": None}},
+                                        "lavis_farms": None}, "add": ["dustplumes"]},
     "jah_keved_emberbloom_meadows": {"parent": "jah_keved", "weight": 20, "tint": (12, 2, -6),
                                      "swap": {"emberblooms": "emberblooms_thick", "jella_trees": None, "markel_trees_common": None}},
     # --- pass 6 (2026-12-21): second variants for the biomes that had one
@@ -2535,6 +2535,9 @@ BARNACLEBUD = state(f"{NS}:barnaclebud")
 # pass 116: floodwrack (ours) on the Plains' chasm floors: strap leaves hooked into the rock that lie flat in the floods
 FLOODWRACK = state(f"{NS}:floodwrack")
 F["floodwrack"] = feature("floodwrack", patch(simple(FLOODWRACK), 48, 6, FLOODWRACK), on_surface(4))
+# pass 170: dustplume (ours) on Jah Keved's quarry hills: ochre plumes that fold under a chalky crust before a storm
+DUSTPLUME = state(f"{NS}:dustplume")
+F["dustplumes"] = feature("dustplumes", patch(simple(DUSTPLUME), 40, 6, DUSTPLUME), on_surface(3))
 # pass 169: shellcoil (ours) in Jah Keved's jella woods: a frond that rolls into a hard spiral before a storm
 SHELLCOIL = state(f"{NS}:shellcoil")
 F["shellcoils"] = feature("shellcoils", patch(simple(SHELLCOIL), 40, 6, SHELLCOIL), on_surface(3))
@@ -3558,6 +3561,7 @@ RAMPS = {
     "knucklewort": [(36, 28, 44), (118, 98, 136), (196, 182, 210)],
     "rimebulb": [(22, 52, 58), (70, 150, 146), (200, 240, 232)],
     "shellcoil": [(40, 46, 18), (112, 124, 52), (196, 200, 118)],
+    "dustplume": [(70, 46, 20), (170, 120, 56), (236, 206, 150)],
     "floodwrack": [(30, 40, 26), (92, 112, 60), (170, 178, 112)],
     "nookwort": [(70, 30, 30), (132, 62, 52), (200, 120, 96)],
     "stormlichen": [(110, 52, 22), (196, 110, 38), (236, 196, 92)],
@@ -3804,6 +3808,7 @@ THIRD_PARTY = {
     "knucklewort": (PPCE, "grass", dict(ramp="knucklewort", contrast=1.1), "cross"),
     "rimebulb": (PPCE, "grass", dict(ramp="rimebulb", contrast=1.1), "cross"),
     "shellcoil": (PPCE, "grass", dict(ramp="shellcoil", contrast=1.1), "cross"),
+    "dustplume": (PPCE, "grass", dict(ramp="dustplume", contrast=1.1), "cross"),
     "floodwrack": (PPCE, "grass", dict(ramp="floodwrack", contrast=1.1), "cross"),
     "nookwort": (PPCE, "grass", dict(ramp="nookwort", contrast=1.1), "cross"),
     "stormlichen": (PPCE, "grass", dict(ramp="stormlichen", contrast=1.1), "texture"),
@@ -4546,6 +4551,21 @@ def _draw_shellcoil(r):
         if t < 0.6:                                       # leaflets on the outside of the arc
             _pp(im, r, round(9 + math.cos(a) * (rad + 1) - 0.5), round(8 - math.sin(a) * (rad + 1)), 0.6)
     return im
+def _draw_dustplume(r):
+    """Dustplume: three thin dark stems from one low tuft, each ending in a soft feathery plume, barbs pale at the
+    tips."""
+    im = _plant_canvas()
+    for x in range(6, 10):                                # the tuft
+        _pp(im, r, x, 15, 0.12)
+    for sx, top, lean in ((5, 5, -1), (8, 3, 0), (11, 6, 1)):
+        for y in range(top + 4, 15):                      # stem
+            _pp(im, r, sx + (lean if y < 11 else 0), y, 0.15)
+        cx = sx + lean
+        for y in range(top, top + 5):                     # plume: barbs either side of the tip
+            w = 1 if y in (top, top + 4) else 2
+            for x in range(cx - w, cx + w + 1):
+                _pp(im, r, x, y, 0.5 + 0.12 * abs(x - cx) + 0.08 * (top + 4 - y))
+    return im
 def _draw_clasproot(r):
     """Clasproot: seen from the side, a low flat dome hugging the ground, darker rim roots splayed at its edge, a ring of
     pale buds on top."""
@@ -4702,7 +4722,7 @@ PLANT_DRAW_MORE = {"longroot": _draw_longroot, "fourleaf": _draw_fourleaf, "trut
                    "marat_grain": _draw_marat_grain, "glassfern": _draw_glassfern, "glassfern_black": _draw_glassfern,
                    "glassfern_rose": _draw_glassfern, "glassfern_amber": _draw_glassfern}
 PLANT_DRAW = {"knobweed": _draw_knobweed, "blackbane": _draw_blackbane, "frillbloom": _draw_frillbloom,
-              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "fancomb": _draw_fancomb, "crestwort": _draw_crestwort, "knucklewort": _draw_knucklewort, "rimebulb": _draw_rimebulb, "shellcoil": _draw_shellcoil, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
+              "winterwort": _draw_winterwort, "goldgrass": _draw_goldgrass, "bellbloom": _draw_bellbloom, "leetail": _draw_leetail, "mistcup": _draw_mistcup, "rimeknot": _draw_rimeknot, "rustcup": _draw_rustcup, "barnaclebud": _draw_barnaclebud, "shellcap": _draw_shellcap, "clasproot": _draw_clasproot, "boltcress": _draw_boltcress, "cremwort": _draw_cremwort, "pikeleaf": _draw_pikeleaf, "gritwort": _draw_gritwort, "foldbell": _draw_foldbell, "fancomb": _draw_fancomb, "crestwort": _draw_crestwort, "knucklewort": _draw_knucklewort, "rimebulb": _draw_rimebulb, "shellcoil": _draw_shellcoil, "dustplume": _draw_dustplume, "floodwrack": _draw_floodwrack, "stonefist": _draw_stonefist, "nookwort": _draw_nookwort, "stormlichen": _draw_stormlichen, "fulgurite": _draw_fulgurite,
               **PLANT_DRAW_MORE}
 for name, draw in PLANT_DRAW.items():
     Image.fromarray(draw(THIRD_PARTY[name][2].get("ramp")), "RGBA").save(os.path.join(tex, name + ".png"))

@@ -1,0 +1,33 @@
+# Dustplume (pass 170) close up on quarry calcite.
+wait 100
+hud off
+/execute in stormlight_archive:roshar run tp @s 2000 210 2000
+/gamemode spectator
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 3000
+/weather clear
+wait 200
+/fill 1992 196 1992 2008 198 2008 minecraft:stone
+/fill 1992 199 1992 2008 199 2008 minecraft:stone
+/fill 1992 200 1992 2008 205 2008 minecraft:air
+/fill 1995 199 1997 2005 199 2004 minecraft:calcite
+/setblock 1999 200 2000 stormlight_archive:dustplume
+/setblock 2000 200 2000 stormlight_archive:dustplume
+/setblock 2001 200 2001 stormlight_archive:dustplume
+/setblock 1998 200 2002 stormlight_archive:dustplume
+/setblock 2002 200 1999 stormlight_archive:dustplume
+/setblock 2000 200 2002 stormlight_archive:dustplume
+/setblock 2003 200 2003 stormlight_archive:dustplume
+/tp @s 2000 202.2 1995 0 35
+wait 80
+shot kr_dustplume_close
+
+/tp @s -27250 220 12250
+wait 520
+/execute positioned -27250 100 12250 positioned over world_surface run tp @s ~ ~4 ~ 35 30
+wait 80
+/execute positioned -27250 100 12250 positioned over world_surface if biome ~ ~ ~ stormlight_archive:jah_keved_quarry_hills run say BIOMECHECK yes
+shot kr_dustplume_field
+quit

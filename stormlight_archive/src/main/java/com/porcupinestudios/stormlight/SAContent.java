@@ -371,6 +371,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> SHELLCOIL = BLOCKS.registerBlock("shellcoil", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Dustplume (ours; docs/plans/roshar-regions/jahkeved.md): ochre feathery plumes on Jah Keved's quarry hills; before a
+     *  storm they fold down and seal under a chalky crust, so a patch looks like spilled quarry dust. */
+    public static final DeferredBlock<RockPlantBlock> DUSTPLUME = BLOCKS.registerBlock("dustplume", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     /** Floodwrack (ours; docs/plans/roshar-regions/shattered-plains.md): a low mat of strap leaves on the Shattered Plains'
      *  chasm floors, hooked into the rock by its roots; when a storm floods the chasms it lies flat with the current. */
     public static final DeferredBlock<RockPlantBlock> FLOODWRACK = BLOCKS.registerBlock("floodwrack", RockPlantBlock::new,
@@ -703,6 +708,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(KNUCKLEWORT);
         ITEMS.registerSimpleBlockItem(RIMEBULB);
         ITEMS.registerSimpleBlockItem(SHELLCOIL);
+        ITEMS.registerSimpleBlockItem(DUSTPLUME);
         ITEMS.registerSimpleBlockItem(FLOODWRACK);
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
