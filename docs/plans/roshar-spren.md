@@ -38,6 +38,8 @@ stars going dim.
   own cities (Lasting Integrity and others) are not built.
 - **A companion lives in its player's saved data**, so it crosses realms, survives a death or a new login, and is never
   doubled. It can hide from everyone else. A deadeye's body stays in Shadesmar, because in Roshar it is the Blade.
+- **A flying companion** hovers at the right edge of its player's view and stays put while they turn, so they can look
+  at it and speak to it; it moves on when they do.
 - **Right click to talk.** Each kind has five lines of its own (ours, not the books'); names are ours too.
 - **Voices** are Minecraft's own sounds for now (a bee's hum for Cryptics, a grindstone for peakspren).
 - Numbers: `data/stormlight_archive/spren/*.json` (reloadable), sizes in `creature/spren.json` (read at startup).

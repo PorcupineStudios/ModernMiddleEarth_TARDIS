@@ -84,6 +84,27 @@ public final class SprenTests {
                 "still " + spren.distanceTo(player) + " away"));
     }
 
+    /** Or a player could never look at it to speak to it. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aFlyingCompanionStaysWhenItsPlayerTurns(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var at = helper.absolutePos(new BlockPos(4, 2, 4)).getBottomCenter();
+        player.moveTo(at.x, at.y, at.z);
+        RadiantSpren spren = helper.spawn(RadiantSprens.type(SprenKind.HONORSPREN), new BlockPos(5, 3, 5));
+        spren.setCompanion(player);
+        helper.runAfterDelay(100, () -> {
+            var before = spren.position();
+            player.setYRot(180);
+            player.yBodyRot = 180;
+            helper.runAfterDelay(40, () -> {
+                helper.assertTrue(spren.position().distanceTo(before) < 0.5,
+                        "it moved " + spren.position().distanceTo(before) + " when they turned");
+                helper.succeed();
+            });
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void aCompanionCrossesRealmsAndIsNeverDoubled(GameTestHelper helper) {
         floor(helper);

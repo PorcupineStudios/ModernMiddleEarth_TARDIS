@@ -721,7 +721,7 @@ def export_data(res, write, lang):
         "_comment": "Every intelligent spren. Reloads with /reload. spawn_chance: of each try the biome allows; spawn_nearby: "
                     "no more than this many within spawn_radius. Distances in blocks. Written by tools/spren.py.",
         "spawn_chance": 0.15, "spawn_nearby": 3, "spawn_radius": 64, "follow_near": 2.5, "follow_far": 5.0,
-        "teleport_distance": 24.0, "fly_speed": 0.09, "hover_side": 0.9, "hover_height": 1.5, "wander_radius": 6.0,
+        "teleport_distance": 24.0, "fly_speed": 0.09, "hover_side": 1.0, "hover_ahead": 0.9, "hover_height": 1.5, "wander_radius": 6.0,
         "wander_ticks": 60, "deadeye_speed": 0.6, "talk_cooldown": 40, "voice_chance": 0.004})
     every = [f"{NS}:{k}" for k in KINDS]
     write(os.path.join(data, "tags", "entity_type", "radiant_spren.json"), {"values": every})

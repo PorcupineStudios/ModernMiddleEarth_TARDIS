@@ -97,6 +97,10 @@ public class RadiantSpren extends PathfinderMob {
     private Vec3 wanderTo;
     private int wanderFor;
     @Nullable
+    private Vec3 besideFrom; // where its player stood when it chose its place beside them
+    @Nullable
+    private Vec3 beside;
+    @Nullable
     private SprenTrail trail;
 
     public RadiantSpren(EntityType<? extends RadiantSpren> type, Level level) {
@@ -411,7 +415,7 @@ public class RadiantSpren extends PathfinderMob {
     /** Appears by its player: living spren at their side, a deadeye a little way off. */
     void arrive(ServerPlayer player) {
         double angle = random.nextDouble() * Math.PI * 2;
-        double off = isDeadeye() ? 4 : 1;
+        double off = isDeadeye() ? 4 : inPerson() ? 2 : 1;
         for (int i = 0; i < 8; i++) {
             Vec3 at = player.position().add(Math.cos(angle) * off, flying() ? 1.2 : 0, Math.sin(angle) * off);
             if (player.level().noCollision(getDimensions(getPose()).makeBoundingBox(at))
@@ -444,17 +448,21 @@ public class RadiantSpren extends PathfinderMob {
         }
     }
 
-    /** Eases toward its companion's shoulder, or from place to place round where it was met. */
+    /** Eases to its companion's side, or from place to place round where it was met. */
     private void drift() {
         ServerPlayer player = companion();
         Vec3 goal;
         if (player != null) {
-            double yaw = Math.toRadians(player.yBodyRot);
-            double side = SprenTuning.num("hover_side", 0.9);
-            // to the right and a little behind, so it is not in the way of what they are doing
-            goal = player.position().add(-Math.cos(yaw) * side + Math.sin(yaw) * 0.4,
-                    SprenTuning.num("hover_height", 1.5) + Math.sin(tickCount * 0.09) * 0.12,
-                    -Math.sin(yaw) * side - Math.cos(yaw) * 0.4);
+            // at the right edge of their view; it picks a new place only when they walk on, so they can turn to it
+            if (besideFrom == null || besideFrom.distanceToSqr(player.position()) > 1) {
+                besideFrom = player.position();
+                double yaw = Math.toRadians(player.yBodyRot);
+                double side = SprenTuning.num("hover_side", 1.0);
+                double ahead = SprenTuning.num("hover_ahead", 0.9);
+                beside = besideFrom.add(-Math.cos(yaw) * side - Math.sin(yaw) * ahead,
+                        SprenTuning.num("hover_height", 1.5), -Math.sin(yaw) * side + Math.cos(yaw) * ahead);
+            }
+            goal = beside.add(0, Math.sin(tickCount * 0.09) * 0.12, 0);
             getLookControl().setLookAt(player);
         } else {
             if (home == null) {
