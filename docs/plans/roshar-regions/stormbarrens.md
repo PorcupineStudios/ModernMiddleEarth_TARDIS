@@ -54,3 +54,8 @@ question), and canon names granite for Natanatan; a granite try looked garish, s
   - The guess: the Storm Barrens, nearest the Origin, take more of the storms' lightning than anywhere.
   - The texture is drawn: a crooked forking tube with dark rims and pale glassy sides.
   - Shots kr_fulgurites_a.jpg and kr_fulgurite_close_a.jpg (devscripts/fulgurite_shots.txt).
+
+## Stonefist (pass 86)
+The Barrens had only stonebiters and fulgurites. Stonefist (ours) is a low, shut bulb of shell plates with pale seams.
+It grows only hard in the lee of rock, with solid rock 1-2 blocks east, the side the storms come from. It never grows
+on the open flats. It is in all three Barrens biomes (feature `stonefists`, appended last). GameTest stonefistsHideInTheLee.

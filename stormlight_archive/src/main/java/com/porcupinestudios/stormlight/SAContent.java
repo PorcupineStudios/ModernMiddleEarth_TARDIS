@@ -304,6 +304,11 @@ public final class SAContent {
     public static final DeferredBlock<RockPlantBlock> RUSTCUP = BLOCKS.registerBlock("rustcup", RockPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).instabreak().noCollission().noOcclusion().replaceable()
                     .sound(SoundType.AZALEA_LEAVES).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Stonefist (ours; docs/plans/roshar-regions/stormbarrens.md): a shut bulb of shell plates in the Storm Barrens, only
+     *  hard in the lee of rock; it opens a crack between storms and seldom more. */
+    public static final DeferredBlock<RockPlantBlock> STONEFIST = BLOCKS.registerBlock("stonefist", RockPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_GRAY).instabreak().noCollission().noOcclusion().replaceable()
+                    .sound(SoundType.DECORATED_POT).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<UnderwaterPlantBlock> DRIPGRASS = BLOCKS.registerBlock("dripgrass", UnderwaterPlantBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.SEAGRASS).mapColor(MapColor.PLANT));
     /** Natanatan (docs/plans/roshar-regions/natanatan.md): stormbent trees, combed west by the storms. */
@@ -615,6 +620,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(MISTCUP);
         ITEMS.registerSimpleBlockItem(RIMEKNOT);
         ITEMS.registerSimpleBlockItem(RUSTCUP);
+        ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
         ITEMS.registerSimpleBlockItem(STORMLICHEN);
         ITEMS.registerSimpleBlockItem(FULGURITE);

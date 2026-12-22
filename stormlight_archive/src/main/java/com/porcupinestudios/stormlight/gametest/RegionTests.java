@@ -3047,6 +3047,27 @@ public final class RegionTests {
         helper.succeedIf(() -> helper.assertTrue(cups >= 5, "rustcups on the red rock (" + cups + ")"));
     }
 
+    /** Stonefist: bulbs only in the lee (west) of a rock wall, none out on the open ground. */
+    @GameTest(template = "empty", batch = "regions_stonefist", timeoutTicks = 60)
+    public static void stonefistsHideInTheLee(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = meadow(helper);
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-9, -3, -9), ground.offset(9, 4, 9))) {
+            boolean wall = p.getX() == ground.getX() && p.getY() <= ground.getY() + 2;
+            level.setBlock(p, p.getY() <= ground.getY() || wall ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+        for (int i = 0; i < 4; i++) {
+            place(level, "stonefists", ground.offset(0, 1, -6 + 4 * i), 8600 + i);
+        }
+        Block fist = SAContent.STONEFIST.get();
+        int lee = count(level, ground.above(), 9, p -> level.getBlockState(p).is(fist) && p.getX() >= ground.getX() - 2 && p.getX() < ground.getX());
+        int open = count(level, ground.above(), 9, p -> level.getBlockState(p).is(fist) && (p.getX() < ground.getX() - 2 || p.getX() > ground.getX()));
+        helper.succeedIf(() -> {
+            helper.assertTrue(lee >= 4, "stonefists in the wall's lee (" + lee + ")");
+            helper.assertTrue(open == 0, "none in the open (" + open + ")");
+        });
+    }
+
     /** Iri's strands: sand and shingle only where the golden ground meets water. */
     @GameTest(template = "empty", batch = "regions_iri_strands", timeoutTicks = 60)
     public static void iriStrandsLineTheWater(GameTestHelper helper) {
