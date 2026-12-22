@@ -63,9 +63,9 @@ wait 520
 /execute positioned -44659 100 6715 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_stagm_beds
-/tp @s -41848 220 2972
+/tp @s -41848 220 972
 wait 520
-/execute positioned -41848 100 2972 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41848 100 972 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_coast
 quit

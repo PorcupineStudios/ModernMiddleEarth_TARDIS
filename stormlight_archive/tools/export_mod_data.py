@@ -373,6 +373,11 @@ VARIANTS = {
     # shed carapace washing up on the mainland is ours): spines of old carapace along a sandy strand, no trees
     "reshi_coast_carapace_strand": {"parent": "reshi_coast", "weight": 18, "tint": (10, 6, 0),
                                     "swap": {"frondtrees_coast": None}, "add": ["carapace_spines_strand"]},
+    # pass 142: the Reshi coast's fishing hamlets (canon: the Reshi are an island people of the Reshi Sea, WoR; their
+    # hamlets on the facing mainland shore are ours): Reshi villages in about one chunk in six, frondtrees kept few,
+    # tidecups and haspers by the water, sand worn bare around the houses
+    "reshi_coast_fishing_hamlets": {"parent": "reshi_coast", "weight": 16, "tint": (4, 6, 2),
+                                    "swap": {"frondtrees_coast": None}, "add": ["reshi_villages_coast"]},
     "reshi_coast_tidecup_strand": {"parent": "reshi_coast", "weight": 25, "tint": (8, 8, -2),
                                    "swap": {"tidecups": "tidecups_thick", "frondtrees_coast": None}},
     # the Misted foothills' open slopes (canon: the Misted Mountains wall Shinovar off; slopes ours): grass and soil
@@ -611,6 +616,7 @@ VARIANT_PATCH = {
     "thaylen_vine_ledges": ("mossy_cobblestone", 0.2),
     "steen_town_country": ("dirt_path", 0.12),
     "rira_mine_country": ("gravel", 0.3),
+    "reshi_coast_fishing_hamlets": ("sand", 0.25),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2718,6 +2724,7 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "reshi_villages_coast": retuned("reshi_villages_coast", "reshi_villages", chance=6),
     # the base mines only near Rira's mining district; mine country carries its own mines wherever it lies
     "rira_mines_often": placed("rira_mines_often", "rira_mines", [{"type": "minecraft:rarity_filter", "chance": 6},
         {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "MOTION_BLOCKING"}, {"type": "minecraft:biome"}]),

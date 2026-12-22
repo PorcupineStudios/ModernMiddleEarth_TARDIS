@@ -599,6 +599,10 @@
             "weight": 18
           },
           {
+            "biome": "stormlight_archive:reshi_coast_fishing_hamlets",
+            "weight": 16
+          },
+          {
             "biome": "stormlight_archive:reshi_coast_tidecup_strand",
             "weight": 25
           }

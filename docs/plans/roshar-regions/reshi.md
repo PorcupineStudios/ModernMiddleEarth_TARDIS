@@ -73,3 +73,10 @@ devscripts/biome_portraits_7.txt: /mnt/project-files/stormlight/regions/kr_biome
   tiles, the orange of the shell it grows on. Before a storm the scales close down flat; two on top lift half open in
   calm air. Feature `shellcaps` (40 tries, spread 6, 5 patches a chunk), only in `reshi_shell_ridges`.
 - GameTest `shellcapsGrowOnShellRidges`. Shots: regions/kr_shellcap_close_b.jpg, and the shell ridges' portrait.
+
+## Sub-biome: Reshi coast fishing hamlets (pass 142, 2026-12-22)
+- Canon: the Reshi are an island people of the Reshi Sea (WoR). Their hamlets on the facing mainland shore are ours.
+- `reshi_coast_fishing_hamlets` (weight 16): Reshi villages in about one chunk in six (`reshi_villages_coast`,
+  chance 6), no frondtrees, tidecups and haspers kept, sand over 25%.
+  Portrait: regions/kr_biome_reshi_coast_fishing_hamlets_s.jpg.
+- The coast's, carapace strand's and frond groves' portraits had moved out of their biomes; all moved and re-shot.

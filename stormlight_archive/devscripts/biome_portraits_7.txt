@@ -153,9 +153,9 @@ wait 520
 /execute positioned -44688 100 7184 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_wading_flats
-/tp @s -41104 220 1040
+/tp @s -42104 220 2540
 wait 520
-/execute positioned -41104 100 1040 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -42104 100 2540 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_coast_carapace_strand
 /tp @s -41104 220 13584
@@ -218,9 +218,9 @@ wait 520
 /execute positioned -44032 100 6804 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_purelake_gnarl_banks
-/tp @s -41348 220 -278
+/tp @s -41598 220 -528
 wait 520
-/execute positioned -41348 100 -278 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned -41598 100 -528 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_reshi_coast_frond_groves
 /tp @s -34962 220 -16192
@@ -298,4 +298,9 @@ wait 520
 /execute positioned -51000 100 -13050 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_rira_mine_country
+/tp @s -40750 220 1750
+wait 520
+/execute positioned -40750 100 1750 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+wait 80
+shot kr_biome_reshi_coast_fishing_hamlets
 quit
