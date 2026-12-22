@@ -218,3 +218,6 @@ A fourth Kharbranth cliffs sub-biome. Canon: haspers are shellfish that cling to
 
 ## Ridge waters (pass 154)
 A fourth Purelake sub-biome. Canon: rock breaks the surface more near the shores, and stone ridges with crevices shelter rafts in a storm, with holy grottos among them (TWoK Interlude 1). Ours: a stretch thick with them, outcrops in half the chunks, grottos about one in twelve, no stagm.
+
+## Lee gardens (pass 155, ours)
+A fourth Storm Barrens sub-biome: where the basalt ridges crowd close their lee sides shelter all the life the Barrens have; stonefists (ten a chunk) and stonebiters (two patches a chunk) thick in every lee, no pillars; coarse dirt patches where a little soil gathers.

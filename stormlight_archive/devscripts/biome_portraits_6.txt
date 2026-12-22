@@ -33,19 +33,19 @@ wait 520
 /execute positioned -67196 100 11538 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_steen_winterwort_downs
-/tp @s 12339 220 -6208
+/tp @s 7589 220 -9708
 wait 520
-/execute positioned 12339 100 -6208 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 7589 100 -9708 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_storm_barrens
-/tp @s 10231 220 -7030
+/tp @s 7981 220 -9030
 wait 520
-/execute positioned 10231 100 -7030 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 7981 100 -9030 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_storm_barrens_pillar_fields
-/tp @s 7731 220 -9664
+/tp @s 10481 220 -7664
 wait 520
-/execute positioned 7731 100 -9664 positioned over world_surface run tp @s ~ ~22 ~ 35 18
+/execute positioned 10481 100 -7664 positioned over world_surface run tp @s ~ ~22 ~ 35 18
 wait 80
 shot kr_biome_storm_barrens_ridge_fields
 /tp @s -17234 220 27566

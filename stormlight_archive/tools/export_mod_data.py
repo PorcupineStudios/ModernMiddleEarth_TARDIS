@@ -532,6 +532,11 @@ VARIANTS = {
     # the Storm Barrens' ridge fields (our guess for the land nearest the Origin): storm ridge after storm ridge, no pillars
     "storm_barrens_ridge_fields": {"parent": "storm_barrens", "weight": 25, "tint": (-2, -4, 0),
                                    "swap": {"storm_ridges": "storm_ridges_thick", "storm_pillars": None}},
+    # pass 155: the Storm Barrens' lee gardens (ours, like stonefists and stonebiters): where the ridges crowd close,
+    # their lee sides shelter all the life the Barrens have; stonefists and stonebiters thick in every lee, no pillars
+    "storm_barrens_lee_gardens": {"parent": "storm_barrens", "weight": 16, "tint": (-4, 0, -6),
+                                  "swap": {"storm_ridges": "storm_ridges_thick", "storm_pillars": None,
+                                           "stonefists": "stonefists_thick", "stonebiters": "stonebiters_thick"}},
     # pass 125: the Storm Barrens' fulgurite flats (our guess: highstorm lightning strikes hardest nearest the Origin;
     # fulgurites are ours): low flats with no ridges, pillars or stonebiters, glassy fulgurites four times as thick,
     # scorched basalt patches
@@ -683,6 +688,7 @@ VARIANT_PATCH = {
     "central_scalespray_stands": ("mud", 0.2),
     "northern_lichen_moors": ("gravel", 0.2),
     "kharbranth_hasper_crags": ("tuff", 0.25),
+    "storm_barrens_lee_gardens": ("coarse_dirt", 0.15),
 }
 GROUND.update({v: d.get("ground", GROUND[d["parent"]]) for v, d in VARIANTS.items()})
 ROUGH = {b: 0 for b in GROUND}
@@ -2790,6 +2796,8 @@ F.update({
     "dark_spire_fields": retuned("dark_spire_fields", "dark_spires", chance=4),
     "misted_rills": retuned("misted_rills", "drain_cracks", count=3),
     "fulgurites_thick": retuned("fulgurites_thick", "fulgurites", count=8),
+    "stonefists_thick": retuned("stonefists_thick", "stonefists", count=10),
+    "stonebiters_thick": retuned("stonebiters_thick", "stonebiters", type="minecraft:count", count=2),
     "lake_outcrops_often": retuned("lake_outcrops_often", "lake_outcrops", chance=2),
     "purelake_grottos_often": retuned("purelake_grottos_often", "purelake_grottos", chance=12),
     "stormlichen_moors": retuned("stormlichen_moors", "stormlichen", count=9),
