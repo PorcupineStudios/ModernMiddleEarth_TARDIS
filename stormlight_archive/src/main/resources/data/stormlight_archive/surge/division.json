@@ -1,0 +1,15 @@
+{
+  "_comment": "Division: unmake (hold: blocks go to nothing, creatures burn through where you touch them) and smelt (hold: a furnace in the hand). ticks_per_hardness is how long a block takes, heat_per_second how fast control slips (it is lost past 1), scorch_chance how likely each unmaking then burns you and what is near, spill how often a neighbouring block goes too.",
+  "base": { "modes": ["unmake", "smelt"], "range": 5, "cost": 0.4, "cost_per_hardness": 0.3, "min_ticks": 2, "ticks_per_hardness": 2.5, "max_ticks": 60,
+    "damage": 5, "hit_ticks": 10, "hit_cost": 2, "armor_wear": 12, "smelt_cost": 1, "smelt_ticks": 8,
+    "heat_per_second": 0, "cool_per_second": 0.35, "scorch_chance": 0, "scorch_damage": 2, "scorch_fire_radius": 2, "spill": 0 },
+  "ideals": { "3": { "ticks_per_hardness": 1.8, "damage": 7 }, "4": { "ticks_per_hardness": 1.2, "damage": 9 }, "5": { "ticks_per_hardness": 0.8, "damage": 12 } },
+  "orders": {
+    "dustbringer": {
+      "set": { "heat_per_second": 0.3, "scorch_chance": 0.35, "spill": 0.3 },
+      "ideals": { "3": { "heat_per_second": 0.18, "scorch_chance": 0.2, "spill": 0.15 }, "4": { "heat_per_second": 0.12, "scorch_chance": 0.12, "spill": 0 }, "5": { "heat_per_second": 0.02, "scorch_chance": 0.02 } }
+    },
+    "skybreaker": {}
+  },
+  "lesser": { "damage": 3, "ticks_per_hardness": 4 }
+}

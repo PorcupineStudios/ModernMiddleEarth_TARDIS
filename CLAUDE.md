@@ -45,6 +45,12 @@ session couldn't open them; the index says how to bring them in):
   `<ns>/ringbearer/navigation/*.json`): crushing plants, steps that grow with size, and the client steering the body along
   its path between position updates (`api/docs/large-navigation.md`). LOTR's spiders, mûmak, dragon, stone giant and
   Great Goblin and Stormlight's big chulls use them.
+- **race**: player races for every mod (moved from the LOTR port 2026-12-22): data `<ns>/ringbearer/races/*.json` (size,
+  attributes, body, skins), bodies registered on the client (`client/race/RaceBodies`), disguises that lay another
+  race's look and size over the real one, and which races a player has discovered. LOTR keeps the picker and what a race
+  means to its factions (`player/LotrRaces`). How: `api/docs/races.md`.
+- **scry**: seeing far places and people, vague or clear, and battles of wills (moved from the palantíri 2026-12-22).
+  Each way of seeing is a `ScryArt` (LOTR's `palantir/PalantirArt`). How: `api/docs/scrying.md`.
 - **weather**: the simulated weather model (moved from the LOTR port 2026-12-10): a world registers a `WeatherWorld`
   (its map, settings file, save name) and gets storms, wind, rain shadows, local weather, time-travel replays and
   storm walls (Roshar's highstorms). How: `api/docs/weather.md`.
@@ -121,6 +127,10 @@ mod's `gradle.properties` (`mod_version`).
   releases.
 
 ## Rules for every task
+- Shared systems go in `api` (nor 2026-12-21): any system that more than one mod or feature can build on (scrying, the
+  Radiants' Surges, weather, maps, rigs...) lives in `api` once, and each mod adds a tier or modifier layer on top in
+  its own data, never a second copy. When a system built inside one mod turns out to be useful to another, move its
+  core into `api` first (how: `api/docs/README.md`).
 - Tuning data (repairs, costs, research, quests, trades) loads through reload listeners so `/reload` and KubeJS apply
   it live; datapack registries only for what world generation needs (dimensions, biomes, planets).
 - Every number and list a pack maker might tune goes in data files, never Java constants.

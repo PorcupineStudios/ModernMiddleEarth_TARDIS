@@ -1,0 +1,9 @@
+{
+  "_comment": "How strongly a target holds to being what it is: an id or a #tag; the first match wins, else default.",
+  "default": 15,
+  "wills": {
+    "minecraft:air": 0, "minecraft:obsidian": 70, "minecraft:crying_obsidian": 80, "minecraft:ancient_debris": 90, "minecraft:netherite_block": 95,
+    "#c:ores": 45, "#c:storage_blocks": 50, "#c:ingots": 40, "#c:gems": 55,
+    "#minecraft:logs": 30, "#minecraft:leaves": 25, "#minecraft:planks": 12, "#minecraft:dirt": 8, "#minecraft:sand": 8, "#c:cobblestones": 10, "#c:stones": 12, "#c:foods": 12
+  }
+}

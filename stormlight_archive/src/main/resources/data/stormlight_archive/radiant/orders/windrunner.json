@@ -1,0 +1,189 @@
+{
+  "name": {
+    "translate": "radiant.stormlight_archive.windrunner",
+    "fallback": "Windrunner"
+  },
+  "spren": "stormlight_archive:honorspren",
+  "color": "7fc4ff",
+  "surges": [
+    "adhesion",
+    "gravitation"
+  ],
+  "ideals": [
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.windrunner.ideal.1.words",
+        "fallback": "I choose to live, to lift, and to walk the whole road."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.windrunner.ideal.1.quest",
+        "fallback": "Someone is dying nearby. Give up your own food to bring them back."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "succoured_dying",
+        "count": 1
+      },
+      "unlocks": [
+        "stormlight"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.windrunner.ideal.2.words",
+        "fallback": "Where someone has no shield, I will be one."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.windrunner.ideal.2.quest",
+        "fallback": "Stand up for someone helpless, in a fight you could have walked away from."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "defended_helpless",
+        "count": 1
+      },
+      "unlocks": [
+        "adhesion",
+        "gravitation"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.windrunner.ideal.3.words",
+        "fallback": "My shield is not only for my friends."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.windrunner.ideal.3.quest",
+        "fallback": "Protect someone who has hurt you, when letting them fall would be easy."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "protected_enemy",
+        "count": 1
+      },
+      "unlocks": [
+        "shardblade",
+        "squires"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.windrunner.ideal.4.words",
+        "fallback": "My arms are not wide enough for everyone, and still I will open them."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.windrunner.ideal.4.quest",
+        "fallback": "You will lose someone you tried to save. Help the next one anyway."
+      },
+      "condition": {
+        "type": "ringbearer_api:all",
+        "conditions": [
+          {
+            "type": "stormlight_archive:deed",
+            "deed": "lost_someone",
+            "count": 1
+          },
+          {
+            "type": "stormlight_archive:deed",
+            "deed": "carried_on",
+            "count": 1
+          }
+        ]
+      },
+      "unlocks": [
+        "shardplate"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.windrunner.ideal.5.words",
+        "fallback": "I am one of the people I have sworn to keep safe."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.windrunner.ideal.5.quest",
+        "fallback": "Leave a fight you cannot win, and rest until you are whole."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "walked_away",
+        "count": 1
+      },
+      "unlocks": [
+        "fifth_rule"
+      ]
+    }
+  ],
+  "drawn_by": {
+    "defended_helpless": 1.5,
+    "succoured_dying": 1.5,
+    "protected_enemy": 1,
+    "killed_helpless": -2,
+    "stood_by": -1
+  },
+  "stormlight": [
+    60,
+    100,
+    150,
+    220,
+    300
+  ],
+  "lapses": [
+    {
+      "deed": "killed_helpless",
+      "strain": 4,
+      "from_ideal": 1,
+      "off_at_fifth": false,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.windrunner.reproach.killed_helpless",
+        "fallback": "They could not fight back, and you killed them."
+      }
+    },
+    {
+      "deed": "harmed_helpless",
+      "strain": 1,
+      "from_ideal": 1,
+      "off_at_fifth": true,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.windrunner.reproach.harmed_helpless",
+        "fallback": "They were no danger to you."
+      }
+    },
+    {
+      "deed": "stood_by",
+      "strain": 2,
+      "from_ideal": 2,
+      "off_at_fifth": true,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.windrunner.reproach.stood_by",
+        "fallback": "You were close enough to help. You watched."
+      }
+    },
+    {
+      "deed": "struck_surrendered",
+      "strain": 1,
+      "from_ideal": 1,
+      "off_at_fifth": true,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.windrunner.reproach.struck_surrendered",
+        "fallback": "They had given up."
+      }
+    }
+  ],
+  "amends": {
+    "defended_helpless": 2,
+    "succoured_dying": 2,
+    "protected_enemy": 3,
+    "carried_on": 1
+  },
+  "betrayal": {
+    "deeds": [
+      "killed_charge"
+    ],
+    "own_kind_set_to": -1000,
+    "others": -400
+  },
+  "squire_surges": [
+    "adhesion",
+    "gravitation"
+  ]
+}

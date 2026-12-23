@@ -14,7 +14,7 @@ import org.slf4j.Logger;
 
 /**
  * Shared API of the Ring Bearer pack: what more than one mod needs (time and history, the recorder and paradoxes,
- * weather and exposure, worlds, maps, rigs and large navigation, mob variants, conditions and providers). Every mod
+ * weather and exposure, worlds, maps, player races, scrying, rigs and large navigation, mob variants, conditions and providers). Every mod
  * depends on it, and it depends on none of them. The package map: api/docs/README.md.
  */
 @Mod(RingBearerApi.MOD_ID)
@@ -31,6 +31,8 @@ public final class RingBearerApi {
         com.porcupinestudios.ringbearer.api.weather.Weathers.init(modBus); // the simulated weather (api/docs/weather.md)
         com.porcupinestudios.ringbearer.api.exposure.Rooms.register(); // rooms and shelter (api/docs/exposure.md)
         com.porcupinestudios.ringbearer.api.map.MapKeyNet.register(modBus);
+        com.porcupinestudios.ringbearer.api.race.Races.register(modBus); // races and disguises (api/docs/races.md)
+        com.porcupinestudios.ringbearer.api.scry.Scrying.register(modBus); // seeing far places (api/docs/scrying.md)
         com.porcupinestudios.ringbearer.api.rig.Rigs.register(modBus);
         com.porcupinestudios.ringbearer.api.navigation.SizeProfile.register();
         com.porcupinestudios.ringbearer.api.navigation.PathSync.register(modBus);

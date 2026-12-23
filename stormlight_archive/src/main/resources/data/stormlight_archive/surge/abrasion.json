@@ -1,0 +1,9 @@
+{
+  "_comment": "Abrasion: slide (on and off; sprint while sliding for a boost) and slick (the ground under others). Speeds in blocks per tick, turn in degrees per tick, drag the share of speed lost a tick, downhill how much of a drop becomes speed, launch how much of a climb carries you off a ramp.",
+  "base": { "modes": ["slide", "slick"], "cost": 1, "cost_per_second": 0.4, "start_push": 0.35, "drag": 0.004, "turn": 4.0, "downhill": 0.8, "launch": 1.0, "max_speed": 1.4,
+    "boost_cost": 3, "boost": 0.45, "boost_cooldown_seconds": 1.5,
+    "slick_cost": 8, "slick_range": 12, "slick_radius": 3, "slick_seconds": 8, "fall_seconds": 1.5, "fall_chance": 0.06 },
+  "ideals": { "3": { "max_speed": 1.7, "slick_radius": 4 }, "4": { "max_speed": 2.0, "slick_radius": 5 }, "5": { "max_speed": 2.4, "cost_per_second": 0.25 } },
+  "orders": { "dustbringer": {}, "edgedancer": { "set": { "cost_per_second": 0.25, "turn": 7.0, "drag": 0.002 } } },
+  "lesser": { "max_speed": 0.9, "slick_radius": 2 }
+}

@@ -1,0 +1,154 @@
+{
+  "name": {
+    "translate": "radiant.stormlight_archive.lightweaver",
+    "fallback": "Lightweaver"
+  },
+  "spren": "stormlight_archive:cryptic",
+  "color": "c9a6ff",
+  "surges": [
+    "illumination",
+    "transformation"
+  ],
+  "ideals": [
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.lightweaver.ideal.1.words",
+        "fallback": "I choose to live, to lift, and to walk the whole road."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.lightweaver.ideal.1.quest",
+        "fallback": "Someone is dying nearby. Give up your own food to bring them back."
+      },
+      "condition": {
+        "type": "stormlight_archive:deed",
+        "deed": "succoured_dying",
+        "count": 1
+      },
+      "unlocks": [
+        "stormlight"
+      ]
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.lightweaver.ideal.2.words",
+        "fallback": "A truth of your own."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.lightweaver.ideal.2.quest",
+        "fallback": "Your spren wants a truth, not a vow. Tell it one way you have failed someone."
+      },
+      "condition": {
+        "type": "stormlight_archive:spoken_truths",
+        "count": 1
+      },
+      "unlocks": [
+        "illumination",
+        "transformation"
+      ],
+      "truth": true
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.lightweaver.ideal.3.words",
+        "fallback": "A truth of your own."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.lightweaver.ideal.3.quest",
+        "fallback": "Tell another truth: a failure you have not owned up to yet."
+      },
+      "condition": {
+        "type": "stormlight_archive:spoken_truths",
+        "count": 2
+      },
+      "unlocks": [
+        "shardblade"
+      ],
+      "truth": true
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.lightweaver.ideal.4.words",
+        "fallback": "A truth of your own."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.lightweaver.ideal.4.quest",
+        "fallback": "Tell another truth. They do not get easier."
+      },
+      "condition": {
+        "type": "stormlight_archive:spoken_truths",
+        "count": 3
+      },
+      "unlocks": [
+        "shardplate"
+      ],
+      "truth": true
+    },
+    {
+      "words": {
+        "translate": "radiant.stormlight_archive.lightweaver.ideal.5.words",
+        "fallback": "A truth of your own."
+      },
+      "quest": {
+        "translate": "radiant.stormlight_archive.lightweaver.ideal.5.quest",
+        "fallback": "Tell one last truth, and stop hiding from the rest."
+      },
+      "condition": {
+        "type": "stormlight_archive:spoken_truths",
+        "count": 4
+      },
+      "unlocks": [
+        "fifth_rule"
+      ],
+      "truth": true
+    }
+  ],
+  "drawn_by": {
+    "succoured_dying": 1,
+    "listened": 1,
+    "faced_victim": 2,
+    "lost_someone": 1,
+    "stood_by": 0.5,
+    "carried_on": 1
+  },
+  "stormlight": [
+    60,
+    100,
+    150,
+    220,
+    300
+  ],
+  "lapses": [
+    {
+      "deed": "killed_helpless",
+      "strain": 4,
+      "from_ideal": 1,
+      "off_at_fifth": false,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.lightweaver.reproach.killed_helpless",
+        "fallback": "They could not fight back, and you killed them."
+      }
+    },
+    {
+      "deed": "harmed_helpless",
+      "strain": 1,
+      "from_ideal": 1,
+      "off_at_fifth": true,
+      "reproach": {
+        "translate": "radiant.stormlight_archive.lightweaver.reproach.harmed_helpless",
+        "fallback": "They were no danger to you."
+      }
+    }
+  ],
+  "amends": {
+    "faced_victim": 3,
+    "listened": 1,
+    "succoured_dying": 2
+  },
+  "betrayal": {
+    "deeds": [
+      "killed_charge"
+    ],
+    "own_kind_set_to": -1000,
+    "others": -400
+  }
+}

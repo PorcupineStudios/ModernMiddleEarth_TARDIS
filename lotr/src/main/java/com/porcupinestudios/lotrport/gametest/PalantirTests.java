@@ -1,10 +1,11 @@
 package com.porcupinestudios.lotrport.gametest;
 
 import com.porcupinestudios.lotrport.LotrPort;
-import com.porcupinestudios.lotrport.palantir.Gazes;
+import com.porcupinestudios.lotrport.palantir.PalantirArt;
 import com.porcupinestudios.lotrport.palantir.Palantiri;
-import com.porcupinestudios.lotrport.palantir.Vision;
-import com.porcupinestudios.lotrport.palantir.WillBattle;
+import com.porcupinestudios.ringbearer.api.scry.Scrying;
+import com.porcupinestudios.ringbearer.api.scry.Vision;
+import com.porcupinestudios.ringbearer.api.scry.WillBattle;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -50,20 +51,20 @@ public final class PalantirTests {
         ServerPlayer gazer = withStone(helper, QUIET);
         ServerPlayer seen = withStone(helper, null);
         try {
-            helper.assertTrue(Gazes.start(gazer, Gazes.Target.player(seen.getUUID())), "couldn't gaze");
-            Vision vague = Gazes.visionNow(gazer).orElseThrow();
+            helper.assertTrue(Scrying.start(gazer, PalantirArt.ID, Scrying.Target.player(seen.getUUID())), "couldn't gaze");
+            Vision vague = Scrying.visionNow(gazer).orElseThrow();
             helper.assertTrue(!vague.clear(), "a player without a stone was seen clearly");
             helper.assertTrue(vague.figures().stream().allMatch(f -> f.name().isEmpty() && f.detail().isEmpty()),
                     "a vague vision carried names");
 
             seen.setItemInHand(InteractionHand.MAIN_HAND, Palantiri.stack(ANOR));
-            Vision clear = Gazes.visionNow(gazer).orElseThrow();
+            Vision clear = Scrying.visionNow(gazer).orElseThrow();
             helper.assertTrue(clear.clear() && clear.clarity() >= 0.99f, "a stone-bearer wasn't seen clearly");
             helper.assertTrue(named(clear, seen), "the clear vision didn't name the one seen");
             helper.assertTrue(clear.size() > vague.size(), "the clear vision isn't finer than the vague one");
         } finally {
-            Gazes.resetForTest(gazer);
-            Gazes.resetForTest(seen);
+            Scrying.resetForTest(gazer);
+            Scrying.resetForTest(seen);
         }
         helper.succeed();
     }
@@ -73,24 +74,24 @@ public final class PalantirTests {
         ServerPlayer attacker = withStone(helper, QUIET);
         ServerPlayer defender = withStone(helper, ANOR);
         try {
-            Gazes.start(attacker, Gazes.Target.player(defender.getUUID()));
-            helper.assertTrue(!Gazes.inBattle(attacker), "a battle began before anyone resisted");
-            Gazes.use(defender, defender.getMainHandItem()); // takes up the stone against the gaze
-            helper.assertTrue(Gazes.inBattle(attacker) && Gazes.inBattle(defender), "resisting began no battle");
-            helper.assertTrue(Gazes.lead(attacker).orElseThrow() == 0.0, "the battle didn't start even");
+            Scrying.start(attacker, PalantirArt.ID, Scrying.Target.player(defender.getUUID()));
+            helper.assertTrue(!Scrying.inBattle(attacker), "a battle began before anyone resisted");
+            Scrying.use(defender, PalantirArt.INSTANCE); // takes up the stone against the gaze
+            helper.assertTrue(Scrying.inBattle(attacker) && Scrying.inBattle(defender), "resisting began no battle");
+            helper.assertTrue(Scrying.lead(attacker).orElseThrow() == 0.0, "the battle didn't start even");
 
-            Gazes.settleForTest(defender, WillBattle.Side.DEFENDER);
-            helper.assertTrue(!Gazes.inBattle(defender), "the battle didn't end");
-            helper.assertTrue(Gazes.cooldown(attacker) > 0, "the loser can gaze again at once");
+            Scrying.settleForTest(defender, WillBattle.Side.DEFENDER);
+            helper.assertTrue(!Scrying.inBattle(defender), "the battle didn't end");
+            helper.assertTrue(Scrying.cooldown(attacker) > 0, "the loser can gaze again at once");
             helper.assertTrue(attacker.hasEffect(MobEffects.DARKNESS), "the loser wasn't hurt (loser_effects)");
-            helper.assertTrue(!Gazes.start(attacker, Gazes.Target.player(defender.getUUID())),
+            helper.assertTrue(!Scrying.start(attacker, PalantirArt.ID, Scrying.Target.player(defender.getUUID())),
                     "the loser could gaze during the cooldown");
             attacker.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); // even without a stone...
-            Vision won = Gazes.visionNow(defender).orElseThrow();
+            Vision won = Scrying.visionNow(defender).orElseThrow();
             helper.assertTrue(won.clear() && named(won, attacker), "the winner doesn't see the loser clearly");
         } finally {
-            Gazes.resetForTest(attacker);
-            Gazes.resetForTest(defender);
+            Scrying.resetForTest(attacker);
+            Scrying.resetForTest(defender);
         }
         helper.succeed();
     }
@@ -100,21 +101,21 @@ public final class PalantirTests {
         ServerPlayer gazer = withStone(helper, QUIET);
         ServerPlayer seen = withStone(helper, null);
         try {
-            Gazes.start(gazer, Gazes.Target.player(seen.getUUID()));
-            Gazes.seizeByEyeForTest(gazer);
-            helper.assertTrue(Gazes.inBattle(gazer), "the Eye seized nothing");
-            Gazes.settleForTest(gazer, WillBattle.Side.DEFENDER);
-            helper.assertTrue(Gazes.cooldown(gazer) == 0, "beating the Eye was punished");
-            Vision v = Gazes.visionNow(gazer).orElseThrow();
+            Scrying.start(gazer, PalantirArt.ID, Scrying.Target.player(seen.getUUID()));
+            Scrying.seizeForTest(gazer, PalantirArt.eye());
+            helper.assertTrue(Scrying.inBattle(gazer), "the Eye seized nothing");
+            Scrying.settleForTest(gazer, WillBattle.Side.DEFENDER);
+            helper.assertTrue(Scrying.cooldown(gazer) == 0, "beating the Eye was punished");
+            Vision v = Scrying.visionNow(gazer).orElseThrow();
             helper.assertTrue(v.clear(), "beating the Eye didn't make visions clear");
 
-            Gazes.seizeByEyeForTest(gazer);
-            Gazes.settleForTest(gazer, WillBattle.Side.ATTACKER);
-            helper.assertTrue(Gazes.cooldown(gazer) > 0 && Gazes.visionNow(gazer).isEmpty(),
+            Scrying.seizeForTest(gazer, PalantirArt.eye());
+            Scrying.settleForTest(gazer, WillBattle.Side.ATTACKER);
+            helper.assertTrue(Scrying.cooldown(gazer) > 0 && Scrying.visionNow(gazer).isEmpty(),
                     "losing to the Eye didn't cast the gazer out");
         } finally {
-            Gazes.resetForTest(gazer);
-            Gazes.resetForTest(seen);
+            Scrying.resetForTest(gazer);
+            Scrying.resetForTest(seen);
         }
         helper.succeed();
     }

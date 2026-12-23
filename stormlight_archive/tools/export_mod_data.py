@@ -3252,6 +3252,8 @@ sound_lang.update(_fl)
 fauna_tool.export_data(RES, write, lang)
 write(os.path.join(ASSETS, "sounds.json"), sound_entries)
 lang.update(sound_lang)
+import surges as surges_tool  # the Surges' names
+lang.update(surges_tool.LANG)
 # the chull's numbers (read at startup by entity/CreatureStats), its food (a tag, reloadable)
 write(os.path.join(DATA, "creature", "chull.json"), {
     "_comment": "Read at startup (attributes can't change while the game runs). Written by tools/export_mod_data.py.",
@@ -3294,5 +3296,10 @@ write(os.path.join(ASSETS, "models", "item", "marat_disc_spawn_egg.json"), {"par
 write(os.path.join(ASSETS, "models", "item", "chull_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 
 lang[f"block.{NS}.frostleaf_fallen"] = "Fallen Frostleaf"
+import radiant_art  # the Oathblade and Oathplate
+radiant_art.main()
+# the Radiants' names and lines (radiant/): written by hand, not from the tables above
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "radiant_lang.json"), encoding="utf-8") as f:
+    lang.update(json.load(f))
 write(os.path.join(ASSETS, "lang", "en_us.json"), dict(sorted(lang.items())))
 print("wrote", RES)

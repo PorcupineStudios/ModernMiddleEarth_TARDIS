@@ -1,0 +1,163 @@
+# The Surges: Windrunner (coat, pull, lashed up), Edgedancer sliding, Lightweaver (wall, double), Truthwatcher's sight,
+# a storm foreseen, and a Soulcasting's rhythm.
+wait 100
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 4000
+/fill ~-14 ~-1 ~-14 ~14 ~-1 ~14 minecraft:smooth_stone
+/fill ~-14 ~ ~-14 ~14 ~8 ~14 minecraft:air
+/kill @e[type=!player]
+/summon minecraft:armor_stand ~ ~ ~ {Invisible:1b,Marker:1b,Tags:["home"]}
+/gamemode survival @s
+/stormlight radiant bond stormlight_archive:windrunner 5
+/stormlight radiant fill
+wait 40
+/tp @s ~ ~ ~ 0 35
+wait 10
+surge 0 down
+wait 5
+surge 0 up
+wait 30
+shot surge_coat
+surge 1 mode
+wait 5
+/tp @s ~ ~ ~ 0 20
+wait 5
+surge 1 down
+wait 3
+surge 1 up
+wait 20
+shot surge_pull
+surge 1 mode
+wait 5
+/tp @s ~ ~ ~ 0 -80
+wait 5
+surge 1 down
+wait 3
+surge 1 up
+wait 15
+where
+shot surge_lashed
+wait 15
+where
+# let go up there it falls, and would die of it
+/gamemode creative @s
+surge stop
+wait 20
+where
+# up onto a ceiling, and a walk along it
+/tp @s @e[tag=home,limit=1]
+wait 10
+/gamemode survival @s
+/fill ~-6 ~8 ~-6 ~6 ~8 ~14 minecraft:smooth_stone
+/stormlight radiant fill
+/tp @s ~ ~ ~ 0 -90
+wait 10
+surge 1 down
+wait 3
+surge 1 up
+wait 40
+where
+/tp @s ~ ~ ~ 0 0
+wait 5
+forward on
+wait 20
+where
+shot surge_ceiling
+forward off
+surge stop
+wait 40
+where
+/tp @s @e[tag=home,limit=1]
+/fill ~-6 ~8 ~-6 ~6 ~8 ~14 minecraft:air
+/gamemode creative @s
+/tp @s @e[tag=home,limit=1]
+/stormlight radiant reset
+/stormlight radiant bond stormlight_archive:edgedancer 5
+wait 40
+/tp @s ~ ~ ~-12 0 10
+wait 10
+surge 0 down
+wait 3
+surge 0 up
+forward on
+wait 25
+where
+wait 10
+where
+shot surge_slide
+forward off
+surge stop
+wait 20
+/tp @s @e[tag=home,limit=1]
+/tp @s ~ ~ ~ 0 25
+surge 0 mode
+wait 10
+surge 0 down
+wait 3
+surge 0 up
+wait 20
+shot surge_slick
+/tp @s @e[tag=home,limit=1]
+/stormlight radiant reset
+/stormlight radiant bond stormlight_archive:lightweaver 5
+wait 40
+/setblock ~ ~-1 ~7 minecraft:bricks
+/tp @s ~ ~ ~ 0 13
+wait 10
+surge 0 down
+wait 3
+surge 0 up
+wait 5
+surge 0 mode
+wait 10
+surge 0 down
+wait 3
+surge 0 up
+/tp @s ~-3 ~ ~-3 -20 5
+wait 20
+shot surge_illusions
+surge stop
+/tp @s @e[tag=home,limit=1]
+/stormlight radiant reset
+/stormlight radiant bond stormlight_archive:truthwatcher 5
+/summon minecraft:pig ~2 ~ ~5 {NoAI:1b,active_effects:[{id:"minecraft:invisibility",duration:9999,show_particles:0b}]}
+/summon stormlight_archive:chasmfiend ~-9 ~ ~22 {NoAI:1b}
+/setblock ~4 ~ ~8 minecraft:chest{LootTable:"minecraft:chests/simple_dungeon"}
+wait 40
+/tp @s ~ ~ ~ 0 8
+# from the second mode, where the Lightweaver left Illumination, round to sight
+surge 1 mode
+surge 1 mode
+wait 5
+surge 1 down
+wait 3
+surge 1 up
+wait 25
+shot surge_sight
+surge 1 mode
+surge 1 mode
+wait 5
+surge 1 down
+wait 3
+surge 1 up
+wait 30
+shot surge_foresight
+wait 140
+/stormlight radiant reset
+/kill @e[type=stormlight_archive:chasmfiend]
+/kill @e[type=minecraft:item]
+/stormlight radiant bond stormlight_archive:lightweaver 2
+/setblock ~ ~1 ~3 minecraft:dirt
+/tp @s ~ ~ ~ 0 0
+wait 40
+surge 1 down
+wait 3
+surge 1 up
+wait 25
+shot surge_soulcast_rhythm
+wait 30
+shot surge_soulcast_after
+wait 100
+quit

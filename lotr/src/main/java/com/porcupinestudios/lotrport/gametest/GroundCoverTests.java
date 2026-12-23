@@ -2,7 +2,6 @@ package com.porcupinestudios.lotrport.gametest;
 
 import com.porcupinestudios.lotrport.LotrConfig;
 import com.porcupinestudios.lotrport.LotrPort;
-import com.porcupinestudios.lotrport.registry.LotrRegistries;
 import com.porcupinestudios.lotrport.player.RaceClimate;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -97,7 +96,7 @@ public final class GroundCoverTests {
     public static void racesDontFreezeOverBodyTemperature(GameTestHelper helper) {
         helper.assertTrue(LotrConfig.TEMPERATURE.get(), "body temperature is off by default");
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        player.setData(LotrRegistries.RACE, "lotr_port:hobbit");
+        player.setData(com.porcupinestudios.ringbearer.api.race.Races.RACE, "lotr_port:hobbit");
         RaceClimate.check(player);
         helper.assertTrue(RaceClimate.feel(player) == RaceClimate.Feel.COMFORTABLE,
                 "the race's own frost runs beside body temperature");

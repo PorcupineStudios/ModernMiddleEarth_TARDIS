@@ -146,6 +146,11 @@ public final class ApiConfig {
             .comment("How many of a player's latest deaths the map keeps as death points (0 keeps none).")
             .defineInRange("map.deathPoints", 5, 0, 100);
 
+    public static final ModConfigSpec.DoubleValue RACE_DISCOVER_RANGE = BUILDER
+            .comment("How close, in blocks, a player must see someone of a race to have discovered it (illusions may be",
+                    "limited to races the player has discovered). 0: races are never discovered by sight.")
+            .defineInRange("races.discoverRange", 16.0, 0.0, 64.0);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ApiConfig() {}

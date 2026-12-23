@@ -12,7 +12,7 @@ import com.porcupinestudios.lotrport.faction.Faction;
 import com.porcupinestudios.lotrport.faction.Factions;
 import com.porcupinestudios.lotrport.faction.Pledges;
 import com.porcupinestudios.lotrport.faction.Realms;
-import com.porcupinestudios.lotrport.player.Races;
+import com.porcupinestudios.lotrport.player.LotrRaces;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
@@ -66,7 +66,7 @@ public final class Kingdoms {
         }
         Optional<ResourceLocation> culture = Pledges.pledge(player).filter(p -> Realms.get(server).get(p).isEmpty());
         if (culture.isEmpty()) {
-            culture = Races.of(player).map(Races.all()::get).flatMap(d -> d.factions().stream().findFirst());
+            culture = LotrRaces.of(player).flatMap(d -> d.factions().stream().findFirst());
         }
         int colour = color.orElseGet(() -> 0);
         if (color.isEmpty()) {

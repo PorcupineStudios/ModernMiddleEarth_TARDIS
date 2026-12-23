@@ -1,0 +1,87 @@
+{
+  "bonding": {
+    "interest": 3,
+    "after_betrayal": 4,
+    "lapse_step": 2,
+    "max_strain": 10,
+    "lapse_standing": -15,
+    "ideal_standing": 100
+  },
+  "stormlight": {
+    "sphere": 25,
+    "intake": 20,
+    "leak": 0.25,
+    "heal": 1,
+    "heal_cost": 2,
+    "speed": 0.1
+  },
+  "blade": {
+    "shapes": {
+      "sword": {
+        "damage": 14,
+        "speed": 1.6,
+        "reach": 0.5
+      },
+      "spear": {
+        "damage": 11,
+        "speed": 1.8,
+        "reach": 1.5
+      },
+      "hammer": {
+        "damage": 19,
+        "speed": 0.8
+      },
+      "shield": {
+        "damage": 5,
+        "speed": 1.4
+      }
+    },
+    "dead": {
+      "damage": 12,
+      "speed": 1.4,
+      "reach": 0.5
+    },
+    "dead_ticks": 200
+  },
+  "plate": {
+    "strength": 80,
+    "absorb": 0.85,
+    "regrow": 0.01,
+    "regrow_cost": 0.5,
+    "remake": 0.25,
+    "attack": 4,
+    "speed": 0.15,
+    "jump": 0.12
+  },
+  "squires": {
+    "range": 64,
+    "max": 4,
+    "capacity": 0.4
+  },
+  "deeds": {
+    "dying": 0.35,
+    "saved": 0.7,
+    "food": 8,
+    "safe_ticks": 200,
+    "near": 24,
+    "stand_by": 16,
+    "stand_by_ticks": 100,
+    "beaten": 0.25,
+    "surrender": 0.5,
+    "mercy_ticks": 600,
+    "listen_ticks": 300,
+    "harm_blocks": 8,
+    "homes": 16,
+    "walk_away": 32,
+    "losing": 0.4,
+    "walk_home_ticks": 12000
+  },
+  "trials": {
+    "every": 12000,
+    "near": 24,
+    "far": 48,
+    "dimensions": [
+      "stormlight_archive:roshar"
+    ]
+  }
+}

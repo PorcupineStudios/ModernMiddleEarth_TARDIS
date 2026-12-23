@@ -1,0 +1,11 @@
+{
+  "_comment": "Progression: heal (hold, on whoever you look at, else yourself) and grow (plants round where you look). heal is health per pulse, pulse_ticks between pulses. deep: 1 cures the effects in tag stormlight_archive:progression_cures, 2 also lifts one curse from worn or held gear per cure_ticks of healing.",
+  "base": { "modes": ["heal", "grow"], "range": 5, "heal": 1, "pulse_ticks": 10, "cost_per_health": 1.0, "deep": 0, "still": 0, "cure_cost": 6, "cure_ticks": 60,
+    "grow_cost": 1, "grow_range": 6, "grow_radius": 2, "grow_steps": 1 },
+  "ideals": { "3": { "heal": 1.5, "grow_radius": 3 }, "4": { "heal": 2, "grow_steps": 2 }, "5": { "heal": 3, "cost_per_health": 0.7 } },
+  "orders": {
+    "edgedancer": { "set": { "pulse_ticks": 5, "range": 6 } },
+    "truthwatcher": { "set": { "pulse_ticks": 30, "heal": 2, "still": 1 }, "ideals": { "3": { "heal": 5 }, "4": { "heal": 9, "deep": 2 }, "5": { "heal": 14 } } }
+  },
+  "lesser": { "heal": 0.5, "grow_radius": 1, "deep": 0 }
+}

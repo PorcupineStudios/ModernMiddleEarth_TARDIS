@@ -1,0 +1,11 @@
+{
+  "_comment": "How Adhesion holds each creature: held (stuck fast), slowed, rips_free (tears loose with a stagger and breaks the coat), breaks_free (held a while, half as long each time it is caught). By body volume (width x width x height, blocks) unless overrides names the type or a #tag; the first match wins.",
+  "held_up_to_volume": 4,
+  "slowed_up_to_volume": 20,
+  "overrides": {
+    "#c:bosses": "breaks_free",
+    "minecraft:warden": "breaks_free",
+    "minecraft:player": "breaks_free",
+    "stormlight_archive:chasmfiend": "rips_free"
+  }
+}

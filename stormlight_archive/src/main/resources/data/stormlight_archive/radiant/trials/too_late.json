@@ -1,0 +1,11 @@
+{
+  "deed": "lost_someone",
+  "person": "minecraft:villager",
+  "health": 0.15,
+  "doomed": true,
+  "doomed_ticks": 2400,
+  "call": {
+    "translate": "radiant.stormlight_archive.trial.too_late",
+    "fallback": "Someone badly hurt is calling out"
+  }
+}

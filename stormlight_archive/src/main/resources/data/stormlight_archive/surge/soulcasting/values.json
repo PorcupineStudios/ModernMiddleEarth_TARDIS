@@ -1,0 +1,11 @@
+{
+  "_comment": "How valuable a material is, in tiers: a block or item id, or a #tag (of blocks or items); the first match wins, else default.",
+  "default": 1,
+  "values": {
+    "minecraft:air": 0, "minecraft:fire": 0, "minecraft:water": 0,
+    "minecraft:netherite_block": 10, "minecraft:diamond_block": 9, "minecraft:emerald_block": 9, "minecraft:gold_block": 8, "minecraft:iron_block": 6,
+    "minecraft:netherite_ingot": 9, "minecraft:diamond": 7, "minecraft:emerald": 7, "#c:ingots/gold": 5, "#c:ingots": 4, "#c:ores": 4, "#c:raw_materials": 4,
+    "#c:foods": 2, "minecraft:honeycomb_block": 2, "minecraft:honeycomb": 2, "minecraft:blaze_powder": 3, "minecraft:glass": 1, "#minecraft:logs": 1, "minecraft:wheat": 1,
+    "#minecraft:dirt": 0, "#c:cobblestones": 0, "#c:stones": 0, "#minecraft:sand": 0
+  }
+}

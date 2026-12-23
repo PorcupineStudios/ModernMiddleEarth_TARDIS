@@ -1,0 +1,16 @@
+{
+  "_comment": "Illumination, light shaped by will. Truthwatchers see (sight: the invisible, unopened loot, weak points, illusions; share 1 shows it to allies near; foresight: the next highstorm). From the Third they scry: far places and people, hazy and cheap to lose hold of, sharper by Ideal (scry is the API's ScrySettings). Lightweavers show (decoy, wall, and disguise as a race they have met; disguise_known_only 0 allows any).",
+  "base": { "modes": [], "cost": 2 },
+  "orders": {
+    "truthwatcher": {
+      "set": { "modes": ["sight"], "sight_range": 16, "cost_per_second": 0.4, "share": 0, "share_range": 24, "weak_from": 1.2 },
+      "ideals": { "3": { "sight_range": 24, "share": 1, "modes": ["sight", "scry"], "scry_range": 1500, "scry_cost_per_second": 1.5,
+          "scry": { "vague_clarity": 0.35, "vague": { "radius": 32, "step": 4, "max_figures": 16 }, "full": { "radius": 24, "step": 1 }, "vague_offset": 32, "refresh_ticks": 20, "exhaustion_per_second": 0, "sense_chance": 0.25 } }, "4": { "sight_range": 32, "scry_range": 6000, "scry": { "vague_clarity": 0.55, "vague": { "radius": 32, "step": 2, "max_figures": 32 }, "full": { "radius": 28, "step": 1 }, "vague_offset": 16, "refresh_ticks": 20, "exhaustion_per_second": 0, "sense_chance": 0.15 } }, "5": { "sight_range": 48, "modes": ["sight", "scry", "foresight"], "scry_range": 30000, "scry_cost_per_second": 1, "scry": { "vague_clarity": 0.8, "vague": { "radius": 32, "step": 1, "max_figures": 48 }, "full": { "radius": 32, "step": 1 }, "vague_offset": 0, "refresh_ticks": 20, "exhaustion_per_second": 0, "sense_chance": 0.05 }, "foresight_cost": 10, "foresight_days": 12 } }
+    },
+    "lightweaver": {
+      "set": { "modes": ["decoy", "wall", "disguise"], "disguise_cost": 8, "disguise_cost_per_second": 0.3, "disguise_known_only": 1, "decoy_cost": 12, "decoy_seconds": 15, "decoy_draw": 16, "decoys": 1, "decoy_health": 1,
+        "wall_cost": 10, "wall_range": 10, "wall_seconds": 60, "wall_width": 3, "wall_height": 3, "walls": 1 },
+      "ideals": { "3": { "decoys": 2, "decoy_seconds": 25, "wall_seconds": 180, "walls": 2 }, "4": { "decoys": 3, "wall_width": 5, "wall_height": 4, "walls": 3 }, "5": { "decoys": 4, "decoy_seconds": 45, "wall_seconds": 600, "wall_width": 7, "wall_height": 5, "walls": 5 } }
+    }
+  }
+}

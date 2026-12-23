@@ -108,4 +108,9 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           printf '# UI screenshots\n\nFrom %s at %s (workflow run %s).\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" > README.md
           git add -A && git commit -q -m "Screenshots of $GITHUB_REF_NAME at $GITHUB_SHA"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-screenshots
+          # Two branches' runs can push at the same moment; the loser tries again
+          for i in 1 2 3; do
+            git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-screenshots && exit 0
+            sleep 5
+          done
+          exit 1

@@ -35,7 +35,7 @@ public final class LotrConfig {
             .define("npc.orcSkirmishes", true);
 
     public static final ModConfigSpec.BooleanValue RACE_PICKER = BUILDER
-            .comment("Ask each player to choose a race (data/<ns>/player_race/*.json) the first time they are in",
+            .comment("Ask each player to choose a race (data/<ns>/ringbearer/races/*.json) the first time they are in",
                     "Middle-earth. /lotr_race opens the picker by hand.")
             .define("race.picker", true);
 
@@ -44,12 +44,12 @@ public final class LotrConfig {
             .define("race.allowChange", false);
 
     public static final ModConfigSpec.BooleanValue RACE_SPAWN_AT_HOME = BUILDER
-            .comment("A player's first race sends them to that race's home waypoint (player_race \"spawn\") and sets",
+            .comment("A player's first race sends them to that race's home waypoint (ringbearer/races \"spawn\") and sets",
                     "their respawn there. Off: they stay where they are (the race still sets starting alignment).")
             .define("race.spawnAtHome", false);
 
     public static final ModConfigSpec.BooleanValue RACE_TEMPERATURE = BUILDER
-            .comment("Races feel the temperature in Middle-earth (player_race \"temperature\": comfortable range,",
+            .comment("Races feel the temperature in Middle-earth (ringbearer/races \"temperature\": comfortable range,",
                     "insulation, heat tolerance): past it they get hungry faster, then frost (cold) or Weakness",
                     "(heat). Turn off when another mod (Cold Sweat, Tough As Nails) does temperature. Has no effect",
                     "while survival.temperature (body temperature, which counts each race itself) is on.")
