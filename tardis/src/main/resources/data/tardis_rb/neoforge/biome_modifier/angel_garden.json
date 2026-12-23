@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#tardis_rb:has_angel_garden",
+  "features": "tardis_rb:angel_garden",
+  "step": "surface_structures"
+}

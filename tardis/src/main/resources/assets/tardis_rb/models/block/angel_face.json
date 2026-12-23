@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "tardis_rb:block/angel_face",
+    "side": "tardis_rb:block/angel_face_side",
+    "top": "tardis_rb:block/angel_face_side"
+  }
+}
