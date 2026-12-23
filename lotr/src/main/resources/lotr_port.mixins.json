@@ -6,8 +6,6 @@
   "mixins": [
     "NoiseGeneratorMixin",
     "AnimalGenerationMixin",
-    "RaceHungerMixin",
-    "RaceCrouchMixin",
     "CraftedModifierMixin",
     "ModifierGlintMixin",
     "WorldGenRegionMixin",
@@ -17,7 +15,7 @@
     "IceMeltMixin"
   ],
   "client": [
-    "PlayerSkinMixin",
+    "PlayerCapeMixin",
     "TitleScreenMixin",
     "ShieldItemMixin",
     "BiomeColourMixin",

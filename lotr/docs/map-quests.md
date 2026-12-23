@@ -72,7 +72,7 @@ _Part of the LOTR port's notes, moved here from `lotr/CLAUDE.md` on 2026-11-27 (
   (reloadable) gives the achievement ones (25/50/100/200 achievements, single achievements for alcoholic, troll
   chieftain, mallorn ent); a shield with no rule is for operators (LOTR's exclusive ones). `/lotr_shield` opens it.
 - **Capes**: LOTR only put capes on NPCs; here players wear them. LOTR's cape textures use vanilla's cape layout, so
-  a worn cape replaces the player's cape (`mixin/PlayerSkinMixin`; race players get `client/CapeLayer`). Rules:
+  a worn cape replaces the player's cape (`mixin/PlayerCapeMixin`; race players get the API's `client/race/CapeLayer`). Rules:
   `data/lotr_port/cape_unlock/*.json` (faction + alignment: soldiers' capes 500, captains' 1000, champion 1500,
   traders' 250; Gandalf's two operator only; `galadhrimSmith` hidden, LOTR has no texture for it). Cape textures
   are mapped by our ids in `lotr_port_legacy_extra.tsv`. `client/CapeScreen`, `/lotr_cape`.

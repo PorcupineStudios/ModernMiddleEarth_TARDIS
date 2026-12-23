@@ -60,8 +60,7 @@ public final class Palantiri {
             e.addListener(STONES);
             e.addListener(SETTINGS);
         });
-        Gazes.register();
-        PalantirNet.register(modBus);
+        com.porcupinestudios.ringbearer.api.scry.Scrying.register(PalantirArt.INSTANCE);
     }
 
     public static PalantirSettings settings() {

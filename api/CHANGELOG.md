@@ -7,6 +7,11 @@ All notable changes to this mod. Format: [Keep a Changelog](https://keepachangel
 First release (0.1.0) in development. Nothing has been released yet.
 
 ### Added
+- Player races, moved from the LOTR port: size, attributes, bodies and skins as data any mod can add to
+  (`data/<ns>/ringbearer/races/`), disguises as another race at any size, and the races a player has discovered
+  (`api/docs/races.md`).
+- Scrying, moved from LOTR's palantíri: gazes, vague and clear visions, battles of wills, for any mod's own way of
+  seeing (`api/docs/scrying.md`).
 - Climbing with weight (gait `climb_surge`): while more of a climber's feet than usual are off the rock its body sags
   back down the wall, and once they grip it pulls itself up past where it was and settles.
 - Falling (gait `fall_reach`, `land_give`): once a rig has dropped further than its legs reach, its feet let go and

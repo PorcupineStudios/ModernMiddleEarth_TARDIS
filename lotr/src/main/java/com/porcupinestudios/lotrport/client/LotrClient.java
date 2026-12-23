@@ -2,6 +2,7 @@ package com.porcupinestudios.lotrport.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.porcupinestudios.lotrport.LotrPort;
+import com.porcupinestudios.ringbearer.api.client.race.RaceBodies;
 import com.porcupinestudios.lotrport.net.HudNet;
 import com.porcupinestudios.lotrport.net.MapNet;
 import com.porcupinestudios.lotrport.net.QuestNet;
@@ -121,10 +122,6 @@ public final class LotrClient {
         ShieldDesigns.init();
         com.porcupinestudios.lotrport.progress.TitleNet.listHandler = LotrTitlesScreen::show;
         com.porcupinestudios.lotrport.progress.ShieldNet.capeHandler = CapeScreen::show;
-        com.porcupinestudios.lotrport.palantir.PalantirNet.openHandler = PalantirScreen::open;
-        com.porcupinestudios.lotrport.palantir.PalantirNet.visionHandler = PalantirScreen::see;
-        com.porcupinestudios.lotrport.palantir.PalantirNet.battleHandler = PalantirScreen::battle;
-        com.porcupinestudios.lotrport.palantir.PalantirNet.closedHandler = PalantirScreen::closed;
         com.porcupinestudios.lotrport.social.FellowshipNet.stateHandler = FellowshipScreen::show;
         com.porcupinestudios.ringbearer.api.weather.WeatherNet.stormsHandler = com.porcupinestudios.lotrport.client.vfx.SkyStorms::receive;
         com.porcupinestudios.ringbearer.api.weather.WeatherNet.mapHandler = WeatherMapLayer::receive;
@@ -332,7 +329,13 @@ public final class LotrClient {
                 () -> LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0f), 64, 64));
         for (String kind : NpcModels.KINDS) {
             event.registerLayerDefinition(NpcModels.layer(kind), () -> NpcModels.tall(kind));
+            // players and the disguised are drawn on the same bodies (the API's client/race/RaceRenderer)
+            RaceBodies.register(LotrPort.id(kind), new RaceBodies.Body(NpcModels.layer(kind),
+                    root -> NpcModels.model(kind, root), true, NpcModels::fitArmor));
         }
+        RaceBodies.register(LotrPort.id("classic"), new RaceBodies.Body(NPC_LAYER, HumanoidModel::new, false,
+                RaceBodies.Fit.NONE)); // LOTR's 64x32 skins
+        RaceBodies.addLayer(ShieldLayer::new); // a worn LOTR shield on the back
     }
 
     @SubscribeEvent
