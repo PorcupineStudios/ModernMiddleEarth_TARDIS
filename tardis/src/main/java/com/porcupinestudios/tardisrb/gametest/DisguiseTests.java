@@ -2,6 +2,7 @@ package com.porcupinestudios.tardisrb.gametest;
 
 import com.porcupinestudios.ringbearer.api.disguise.Disguise;
 import com.porcupinestudios.ringbearer.api.disguise.Disguises;
+import com.porcupinestudios.ringbearer.api.gametest.TestArea;
 import com.porcupinestudios.tardisrb.TardisRB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -62,18 +63,21 @@ public final class DisguiseTests {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 120)
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 400)
     public static void golemHuntsWhatLooksLikeAZombie(GameTestHelper helper) {
-        IronGolem golem = helper.spawn(EntityType.IRON_GOLEM, new BlockPos(1, 2, 1));
-        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(3, 2, 3));
-        Disguises.apply(pig, Disguises.of(EntityType.ZOMBIE));
-        helper.onEachTick(() -> {
-            if (golem.getTarget() != null && golem.getTarget() != pig) {
-                golem.setTarget(null); // a real zombie in a test next door
-            }
+        // the golem only looks about once its chunk ticks
+        TestArea.whenLoaded(helper, BlockPos.ZERO, new BlockPos(4, 0, 4), 1, () -> {
+            IronGolem golem = helper.spawn(EntityType.IRON_GOLEM, new BlockPos(1, 2, 1));
+            Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(3, 2, 3));
+            Disguises.apply(pig, Disguises.of(EntityType.ZOMBIE));
+            helper.onEachTick(() -> {
+                if (golem.getTarget() != null && golem.getTarget() != pig) {
+                    golem.setTarget(null); // a real zombie in a test next door
+                }
+            });
+            helper.succeedWhen(() -> helper.assertTrue(golem.getTarget() == pig || pig.isDeadOrDying(),
+                    "the golem goes for the pig that looks like a zombie, not " + golem.getTarget()));
         });
-        helper.succeedWhen(() -> helper.assertTrue(golem.getTarget() == pig || pig.isDeadOrDying(),
-                "the golem goes for the pig that looks like a zombie, not " + golem.getTarget()));
     }
 
     @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 100)
