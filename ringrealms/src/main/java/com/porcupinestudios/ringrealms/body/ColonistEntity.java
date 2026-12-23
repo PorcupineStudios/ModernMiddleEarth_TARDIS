@@ -296,7 +296,8 @@ public class ColonistEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide && tickCount % 100 == 0 && colonist().map(c -> !c.alive).orElse(true)) {
+        // a freed stranger stays a minute before going their own way
+        if (!level().isClientSide && tickCount % (newcomer != null ? 1200 : 100) == 0 && colonist().map(c -> !c.alive).orElse(true)) {
             discard();
         }
     }

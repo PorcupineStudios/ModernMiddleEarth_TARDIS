@@ -41,6 +41,8 @@ session couldn't open them; the index says how to bring them in):
   look (skin painted at runtime from its own model and texture), name and behaviour. How: `api/docs/mob-variants.md`.
 - **disguise**: any living thing, players included, looking, sounding and being hunted like another creature (the
   Teselecta, Zygons); change styles, seers. How: `api/docs/disguises.md`.
+- **people**: people whose life is saved data (Ring Realms' colonists): taking one, giving them back, made-up
+  strangers. An entity id is not a colonist: use `People.idOf`. How: `api/docs/people.md`.
 - **rig** and **navigation**: big creatures for every mod. Rigs (`rig/RigDriver`, `RigHost`, `client/rig/RigRenderer`,
   data `<ns>/rig/*.json`): procedural bodies with IK legs on the real ground, springy chains, keyframed actions, part
   hitboxes, hiding as blocks, sitting (`api/docs/rigs.md`). Navigation (`navigation/LargeNavigation`, data

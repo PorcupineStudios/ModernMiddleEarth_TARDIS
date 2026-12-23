@@ -97,6 +97,7 @@ public final class RRContent {
         com.porcupinestudios.ringrealms.sim.ColonyConditions.register(modBus);
         com.porcupinestudios.ringrealms.sim.CreateCompat.register(modBus);
         ColonyTicker.register();
+        com.porcupinestudios.ringrealms.sim.Taken.register(modBus);
         com.porcupinestudios.ringrealms.sim.Remeasure.register();
         com.porcupinestudios.ringrealms.sim.Planning.register();
         com.porcupinestudios.ringrealms.net.PlaqueLabels.register();

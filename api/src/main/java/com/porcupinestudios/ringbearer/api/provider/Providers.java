@@ -34,8 +34,14 @@ public final class Providers {
     private static List<java.util.function.Predicate<net.minecraft.world.entity.Entity>> recordedEntities = List.of();
     private static java.util.Map<net.minecraft.resources.ResourceLocation, com.porcupinestudios.ringbearer.api.age.TimelineClock> timelineClocks = java.util.Map.of();
     private static List<MapProvider> maps = List.of();
+    private static List<com.porcupinestudios.ringbearer.api.people.PeopleProvider> people = List.of();
 
     private Providers() {}
+
+    /** Mods whose people live as data ({@link com.porcupinestudios.ringbearer.api.people.People} asks them). */
+    public static List<com.porcupinestudios.ringbearer.api.people.PeopleProvider> people() {
+        return people;
+    }
 
     public static void register(IEventBus modBus) {
         modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
@@ -67,6 +73,7 @@ public final class Providers {
             recordedEntities = List.copyOf(builder.recordedEntities);
             timelineClocks = java.util.Map.copyOf(builder.timelineClocks);
             maps = List.copyOf(builder.maps);
+            people = List.copyOf(builder.people);
         }));
     }
 
@@ -319,6 +326,7 @@ public final class Providers {
         final List<TemperatureProvider> temperatures = new ArrayList<>();
         final List<TownsProvider> towns = new ArrayList<>();
         final List<RoadProvider> roads = new ArrayList<>();
+        final List<com.porcupinestudios.ringbearer.api.people.PeopleProvider> people = new ArrayList<>();
         final List<SeasonProvider> seasons = new ArrayList<>();
         final List<DayModelProvider> dayModels = new ArrayList<>();
         final List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = new ArrayList<>();

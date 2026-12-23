@@ -157,6 +157,10 @@ public final class Assign {
             if (!c.alive || c.job == null) {
                 continue;
             }
+            if (c.held != null && !c.held.secret()) {
+                c.job = null; // known to be gone: someone else does their work
+                continue;
+            }
             int n = have.getOrDefault(c.job, 0);
             if (n < want.getOrDefault(c.job, 0) && allowed(c, c.job) && !c.is(Colonist.PRISONER)) {
                 have.put(c.job, n + 1);
