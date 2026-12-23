@@ -26,6 +26,7 @@ public final class TeselectaNet {
 
     /** Set by the client. */
     public static Consumer<Readout> onReadout = r -> {};
+    public static Consumer<Chair> onChair = c -> {};
     public static Consumer<Wardrobe> onWardrobe = w -> {};
 
     private TeselectaNet() {}
@@ -38,6 +39,12 @@ public final class TeselectaNet {
                     obey(player, p.order(), p.arg());
                 }
             }));
+            r.playToServer(Drive.TYPE, Drive.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+                if (ctx.player() instanceof ServerPlayer player) {
+                    Conn.orders(player, p);
+                }
+            }));
+            r.playToClient(Chair.TYPE, Chair.CODEC, (p, ctx) -> ctx.enqueueWork(() -> onChair.accept(p)));
             r.playToClient(Readout.TYPE, Readout.CODEC, (p, ctx) -> ctx.enqueueWork(() -> onReadout.accept(p)));
             r.playToClient(Tuning.TYPE, Tuning.CODEC, (p, ctx) -> ctx.enqueueWork(() -> TeselectaTuning.set(
                     com.google.gson.JsonParser.parseString(p.json()).getAsJsonObject())));
@@ -67,14 +74,14 @@ public final class TeselectaNet {
             }
             case WARDROBE -> openWardrobe(player, m);
             default -> {
-                if (pilot) {
+                if (pilot || Conn.seated(player)) {
                     fly(player, m, order);
                 }
             }
         }
     }
 
-    private static void fly(ServerPlayer pilot, Teselecta m, Order order) {
+    static void fly(ServerPlayer pilot, Teselecta m, Order order) {
         TeselectaTuning t = TeselectaTuning.get();
         switch (order) {
             case TOGGLE -> m.toggleShape(pilot);
@@ -82,7 +89,7 @@ public final class TeselectaNet {
             case SCAN -> aim(pilot, m, t.shape().scanRange(), l -> m.startScan(l, pilot));
             case MINIATURISE -> aim(pilot, m, t.weapons().shrinkRange(), l -> m.miniaturise(l, pilot));
             case BEAM -> {
-                LivingEntity l = m.aimed(pilot, t.weapons().beamRange());
+                LivingEntity l = m.aimed(eyes(pilot, m), t.weapons().beamRange());
                 if (l != null) {
                     m.beam(l);
                 }
@@ -91,8 +98,13 @@ public final class TeselectaNet {
         }
     }
 
+    /** Whose eyes do the aiming: the pilot's, or from the bridge the machine's own. */
+    private static LivingEntity eyes(ServerPlayer by, Teselecta m) {
+        return by.getVehicle() == m ? by : m;
+    }
+
     private static void aim(ServerPlayer pilot, Teselecta m, double range, Consumer<LivingEntity> then) {
-        LivingEntity l = m.aimed(pilot, range);
+        LivingEntity l = m.aimed(eyes(pilot, m), range);
         if (l == null) {
             Teselecta.tell(pilot, "teselecta.no_target");
         } else {
@@ -101,7 +113,11 @@ public final class TeselectaNet {
     }
 
     static void sendReadout(ServerPlayer to, List<Component> lines) {
-        PacketDistributor.sendToPlayer(to, new Readout(lines));
+        if (to.getVehicle() instanceof Teselecta || Conn.seated(to)) {
+            PacketDistributor.sendToPlayer(to, new Readout(lines));
+        } else {
+            lines.forEach(l -> to.displayClientMessage(l, false)); // at a panel: no visor to show it
+        }
     }
 
     static void openWardrobe(ServerPlayer to, Teselecta m) {
@@ -120,6 +136,76 @@ public final class TeselectaNet {
 
         @Override
         public Type<Tuning> type() {
+            return TYPE;
+        }
+    }
+
+    /** Into or out of the captain's chair; {@code manned}: {@link Conn#manned}. */
+    public record Chair(boolean on, int manned) implements CustomPacketPayload {
+        public static final Type<Chair> TYPE = new Type<>(TardisRB.id("teselecta_chair"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Chair> CODEC = StreamCodec.of((b, p) -> {
+            b.writeBoolean(p.on);
+            b.writeVarInt(p.manned);
+        }, b -> new Chair(b.readBoolean(), b.readVarInt()));
+
+        @Override
+        public Type<Chair> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * The captain's orders this tick, from the chair. {@code flags}: jump, run, use, hit, let go, looking (not at a
+     * panel), leave.
+     */
+    public record Drive(int ahead, int turn, float yaw, float pitch, int flags) implements CustomPacketPayload {
+        public static final Type<Drive> TYPE = new Type<>(TardisRB.id("teselecta_drive"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Drive> CODEC = StreamCodec.of((b, p) -> {
+            b.writeByte(p.ahead);
+            b.writeByte(p.turn);
+            b.writeFloat(p.yaw);
+            b.writeFloat(p.pitch);
+            b.writeByte(p.flags);
+        }, b -> new Drive(b.readByte(), b.readByte(), b.readFloat(), b.readFloat(), b.readByte()));
+
+        public static int flags(boolean... on) {
+            int f = 0;
+            for (int i = 0; i < on.length; i++) {
+                f |= on[i] ? 1 << i : 0;
+            }
+            return f;
+        }
+
+        boolean jump() {
+            return (flags & 1) != 0;
+        }
+
+        boolean run() {
+            return (flags & 2) != 0;
+        }
+
+        boolean use() {
+            return (flags & 4) != 0;
+        }
+
+        boolean hit() {
+            return (flags & 8) != 0;
+        }
+
+        boolean letGo() {
+            return (flags & 16) != 0;
+        }
+
+        boolean looking() {
+            return (flags & 32) != 0;
+        }
+
+        boolean leave() {
+            return (flags & 64) != 0;
+        }
+
+        @Override
+        public Type<Drive> type() {
             return TYPE;
         }
     }

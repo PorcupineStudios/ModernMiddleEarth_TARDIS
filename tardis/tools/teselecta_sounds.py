@@ -114,6 +114,18 @@ def shrink():
     return room(fade(out * (0.7 + 0.3 * np.sin(2 * np.pi * (6 + 18 * x / s) * x)), 0.08, 0.12), wet=0.3)
 
 
+def tractor():
+    """The ride in: a held chord that climbs and narrows, with a pulse that quickens."""
+    s = 3.0
+    x = t(s)
+    up = 2 ** (1.6 * (x / s) ** 2)
+    pulse = 0.65 + 0.35 * np.sin(2 * np.pi * np.cumsum(4 + 14 * (x / s) ** 2) / RATE)
+    out = sum(tone(f * up * (1 + 0.003 * np.sin(2 * np.pi * (2 + i) * x)), s) / (i + 1.5)
+              for i, f in enumerate((110, 165, 277, 415))) * pulse
+    out += noise(s, 800, 5000) * (x / s) ** 2 * 0.35 * pulse + tone(55, s) * 0.3
+    return room(fade(out, 0.25, 0.15), wet=0.3)
+
+
 def receive():
     s = 1.5
     x = t(s)
@@ -195,6 +207,7 @@ SOUNDS = {
     "shrink": [shrink()], "receive": [receive()], "start": [start()], "stop": [stop()],
     "station": [station(0), station(1), station(2)], "alarm": [alarm()], "sabotage": [sabotage()],
     "antibody_hum": [antibody_hum()], "antibody_warn": [antibody_warn()], "antibody_beam": [antibody_beam()],
+    "tractor": [tractor()],
 }
 
 

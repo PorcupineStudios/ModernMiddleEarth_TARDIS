@@ -372,6 +372,72 @@ def screens():
     save(dial, "block", "teselecta", "screen_dials.png")
 
 
+# each button's sign, 7 by 7
+SIGNS = {
+    "step": "...#...|..###..|.#.#.#.|...#...|...#...|...#...|.......",
+    "run": "...#...|..###..|.#.#.#.|...#...|..###..|.#.#.#.|...#...",
+    "back": ".......|...#...|...#...|...#...|.#.#.#.|..###..|...#...",
+    "side_left": ".......|..#....|.#.....|######.|.#.....|..#....|.......",
+    "side_right": ".......|....#..|.....#.|.######|.....#.|....#..|.......",
+    "turn_left": "..#....|.#.....|######.|.#....#|..#...#|......#|...###.",
+    "turn_right": "....#..|.....#.|.######|#....#.|#...#..|#......|.###...",
+    "jump": "...#...|..###..|.#####.|.......|..###..|.......|#######",
+    "look_left": ".......|..####.|.#....#|#.##..#|.#....#|..####.|.......",
+    "look_right": ".......|.####..|#....#.|#..##.#|#....#.|.####..|.......",
+    "look_up": "...#...|.##.##.|#..#..#|#.....#|#.....#|.#####.|.......",
+    "look_down": ".......|.#####.|#.....#|#.....#|#..#..#|.##.##.|...#...",
+    "level": ".......|.......|##.#.##|..#.#..|##.#.##|.......|.......",
+    "square": "...#...|...#...|.#####.|##.#.##|.#####.|...#...|...#...",
+    "use": "..#....|..#....|..###..|#.####.|.######|..####.|..####.",
+    "break": "#...#..|.#.#...|..#..#.|.#.#.#.|#...#..|...#.#.|..#...#",
+    "hold": ".......|#.....#|#..#..#|#.###.#|#..#..#|.#####.|.......",
+    "gather": "#..#..#|.#.#.#.|..###..|#######|..###..|.#.#.#.|#..#..#",
+    "scan": "##...##|#.....#|.......|#######|.......|#.....#|##...##",
+    "shape": "..##...|..##...|.####..|...#.##|..#..##|...####|....##.",
+    "speak": "...#...|..##..#|####.#.|####.#.|..##..#|...#...|.......",
+    "beam": "#......|.#....#|..#..#.|...##..|..#..#.|.#....#|#......",
+    "shrink": "#.....#|.#...#.|..#.#..|...#...|..#.#..|.#...#.|#.....#",
+    "autopilot": "..###..|.#...#.|#..#..#|#..##.#|#.....#|.#...#.|..###..",
+}
+
+
+def panels():
+    """A top for each panel, drawn from the same rows of buttons the game reads."""
+    rows = json.load(open(os.path.join(DATA, "tardis", "teselecta", "tuning.json")))["controls"]["panels"]
+    for n, (name, grid) in enumerate(sorted(rows.items())):
+        rnd = random.Random(600 + n)
+        size = 64  # sharper than a block: the signs must read
+        img = Image.new("RGBA", (size, size))
+        tiles(img, 0, 0, size, size, DARK, rnd, 0.5, 4)
+        k = size / 16
+        x0, x1, y0, y1 = (int(v * k) for v in (1, 15, 2, 15))
+        for r, row in enumerate(grid):
+            for c, act in enumerate(row):
+                a, b = x0 + (x1 - x0) * c // len(row), x0 + (x1 - x0) * (c + 1) // len(row) - 1
+                t, u = y0 + (y1 - y0) * r // len(grid), y0 + (y1 - y0) * (r + 1) // len(grid) - 1
+                for x in range(a + 1, b):
+                    for y in range(t + 1, u):
+                        d = min(x - a - 1, b - 1 - x, y - t - 1, u - 1 - y)
+                        ramp = BRONZE if d == 0 else STEEL if d == 1 else TEAL
+                        v = (0.75 if y < (t + u) / 2 else 0.35) if d < 2 else 0.1 + 0.06 * (y % 2)
+                        img.putpixel((x, y), tuple(shade(ramp, v)) + (255,))
+                sign = SIGNS[act].split("|")
+                ox, oy = (a + b) // 2 - 3, (t + u) // 2 - 3
+                for y, line in enumerate(sign):
+                    for x, ch in enumerate(line):
+                        if ch == "#":
+                            img.putpixel((ox + x, oy + y), TEAL[4 if (x + y) % 5 == 0 else 3] + (255,))
+        save(img, "block", "teselecta", f"panel_{name}.png")
+        PARTS[f"panel_{name}"] = T + f"panel_{name}"
+        top = cuboid((0, 10, 0), (16, 12, 16), "steel", up=f"panel_{name}")
+        top["faces"]["up"]["uv"] = [0, 0, 16, 16]
+        model(name, [cuboid((2, 0, 2), (14, 1.5, 14), "dark"), cuboid((4, 1.5, 4), (12, 10, 12), "steel"),
+                     cuboid((3.5, 3, 6.5), (12.5, 8, 9.5), "bronze"), cuboid((1, 8.5, 1), (15, 10, 15), "dark"), top,
+                     *[cuboid((x, 9, 15.2), (x + 1.5, 12.3, 16.2), "bronze") for x in (0.5, 14)],
+                     cuboid((1, 12, 0.2), (15, 13, 1.4), "bronze")])
+        oriented(name, 0.6)
+
+
 T = "tardis_rb:block/teselecta/"
 
 
@@ -419,6 +485,15 @@ def desk(screen, extra=()):
             cuboid((15, 9.5, 7.8), (16, 20.5, 10), "bronze", ("x", -22.5, (8, 10, 9))), *extra]
 
 
+def oriented(name, scale):
+    """The blockstate and item of a station, turned to face whoever uses it."""
+    turns = {"south": 0, "west": 90, "north": 180, "east": 270}
+    write_json(ASSETS, f"blockstates/teselecta_{name}.json", {"variants": {
+        f"facing={f}": {"model": f"{T}{name}", **({"y": y} if y else {})} for f, y in turns.items()}})
+    write_json(ASSETS, f"models/item/teselecta_{name}.json", {"parent": f"{T}{name}", "display": {"gui": {
+        "rotation": [30, 225 - 180, 0], "translation": [0, -2, 0], "scale": [scale] * 3}}})
+
+
 def models():
     # models face south; the blockstate turns them
     model("helm", [cuboid((5, 0, 5), (11, 1.5, 11), "dark"), cuboid((7, 1.5, 7), (9, 6, 9), "steel"),
@@ -447,13 +522,11 @@ def models():
     model("receiver", [cuboid((0, 0, 0), (16, 1, 16), "dark"), cuboid((1, 1, 1), (15, 1.6, 15), "bronze"),
                        cuboid((3, 1.6, 3), (13, 2, 13), "core"),
                        *[cuboid((x, 1, z), (x + 2, 2.6, z + 2), "steel") for x in (0, 14) for z in (0, 14)]])
-    turns = {"south": 0, "west": 90, "north": 180, "east": 270}
     for s in ("helm", "wardrobe", "records", "security", "reactor", "receiver", "desk"):
-        write_json(ASSETS, f"blockstates/teselecta_{s}.json", {"variants": {
-            f"facing={f}": {"model": f"{T}{s}", **({"y": y} if y else {})} for f, y in turns.items()}})
-        write_json(ASSETS, f"models/item/teselecta_{s}.json", {"parent": f"{T}{s}", "display": {"gui": {
-            "rotation": [30, 225 - 180, 0], "translation": [0, -2, 0],
-            "scale": [0.42, 0.42, 0.42] if s in ("helm", "wardrobe", "reactor") else [0.56, 0.56, 0.56]}}})
+        oriented(s, 0.42 if s in ("helm", "wardrobe", "reactor") else 0.56)
+    panels()
+    write_json(ASSETS, "models/block/teselecta/station_top.json", {"textures": {"particle": T + "part_steel"}})
+    write_json(ASSETS, "blockstates/teselecta_station_top.json", {"variants": {"": {"model": T + "station_top"}}})
     cubes = {"plate": ["plate_0"] * 6 + ["plate_1"] * 6 + ["plate_2"], "plate_dark": ["plate_dark_0", "plate_dark_1"],
              "floor": ["floor"], "light": ["light"], "eye_glass": ["eye_glass"]}
     for name, looks in cubes.items():
@@ -584,8 +657,11 @@ def interior():
             cells[(x, 3, z)] = "minecraft:waxed_copper_bulb[lit=true,powered=false]"
         for z in (9, 10):
             cells[(x, 2, z)] = "minecraft:iron_bars[north=true,south=true,east=false,west=false]"
-    for x in (4, 5, 6, 14, 15, 16):
+    for x in (4, 5, 15, 16):
         cells[(x, 1, 4)] = station("desk", "south")
+    # the panels she is worked from, under the windows
+    for x, name in ((8, "legs"), (10, "neck"), (12, "hands"), (14, "systems")):
+        cells[(x, 1, 5)] = station(name, "south")
     for z in (7, 9):
         cells[(3, 1, z)] = station("desk", "east")
         cells[(17, 1, z)] = station("desk", "west")
@@ -609,6 +685,9 @@ def interior():
         for z in (28, 32):
             cells[(x, 4, z)] = "minecraft:waxed_exposed_copper_grate"
             cells[(x, 3, z)] = f"minecraft:waxed_copper_trapdoor[facing={face},half=top,open=false,powered=false]"
+    for (x, y, z), state in list(cells.items()):  # the tall ones can be used by their upper half too
+        if any(state.startswith(f"tardis_rb:teselecta_{s}[") for s in ("helm", "wardrobe", "reactor")):
+            cells[(x, y + 1, z)] = "tardis_rb:teselecta_station_top"
     write_structure(os.path.join(DATA, "structure", "teselecta", "interior.nbt"), cells)
 
 

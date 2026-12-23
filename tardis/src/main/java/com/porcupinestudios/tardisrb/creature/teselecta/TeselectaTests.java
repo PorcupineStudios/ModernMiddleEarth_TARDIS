@@ -36,6 +36,11 @@ public final class TeselectaTests {
 
     private static Teselecta machine(GameTestHelper helper, int x, int z) {
         Teselecta m = helper.spawn(TeselectaContent.TESELECTA.get(), new BlockPos(x, 2, z));
+        BlockPos down = m.blockPosition();
+        while (m.level().getBlockState(down.below()).isAir() && down.getY() > m.level().getMinBuildHeight()) {
+            down = down.below();
+        }
+        m.setPos(m.getX(), down.getY(), m.getZ()); // on its feet from the start
         m.setHealth(m.getMaxHealth());
         m.setPower(TeselectaTuning.get().power().max());
         return m;
@@ -155,7 +160,7 @@ public final class TeselectaTests {
         helper.assertTrue(m.mobInteract(p, InteractionHand.MAIN_HAND)
                 == net.minecraft.world.InteractionResult.PASS && !m.isVehicle(), "a stranger can't get in");
         m.claim(p);
-        m.mobInteract(p, InteractionHand.MAIN_HAND);
+        m.board(p);
         helper.assertTrue(m.getControllingPassenger() == p, "its captain is at the controls");
         m.positionRider(p);
         helper.assertTrue(Math.abs(p.getEyeY() - m.getEyeY()) < 0.01, "looking out of its eyes");
@@ -340,7 +345,7 @@ public final class TeselectaTests {
         while (JusticeOfficer.intoRound(id, helper.getLevel().getGameTime()) > 200) {
             id = java.util.UUID.randomUUID(); // one whose shift has just begun
         }
-        m.vessel().crew().put("engineer", new Fleet.Member(id, null));
+        m.vessel().crew().put("engineer", Fleet.Member.officer(id));
         ServerLevel inside = Fleet.get(m.getServer()).ensure(m.getServer(), m.vessel()).orElseThrow();
         BlockPos at = m.vessel().corner().offset(TeselectaTuning.get().crew().post("engineer").at());
         keepGoing(inside, at);
@@ -367,13 +372,14 @@ public final class TeselectaTests {
         inside.addFreshEntity(hand);
         helper.assertTrue(!Fleet.cleared(hand, v), "a stranger on their own");
         p.teleportTo(inside, at.x + 1, at.y, at.z, 0, 0);
-        helper.assertTrue(Fleet.cleared(hand, v), "but not beside their host");
         TeselectaContent.hire(p, v, hand, new ItemStack(TeselectaContent.WRISTBAND.get()));
-        helper.assertTrue(v.crew().size() == 1 && v.crew().containsKey("gunner"), "the first free post: " + v.crew());
-        helper.assertTrue(v.gives(TeselectaTuning.Post.BEAM) > 0, "whose work counts");
-        JusticeOfficer o = (JusticeOfficer) inside.getEntity(v.crew().get("gunner").officer());
+        helper.assertTrue(v.crew().size() == 1 && v.crew().containsKey("helmsman"), "the first free post: " + v.crew());
+        helper.assertTrue(v.gives(TeselectaTuning.Post.LEGS) > 0, "whose work counts");
+        JusticeOfficer o = (JusticeOfficer) inside.getEntity(v.crew().get("helmsman").officer());
         helper.assertTrue(o != null && Disguises.get(o).type().getPath().equals("villager"), "looking like themselves");
-        fleet.reassign(v, o);
+        for (int i = 0; i < 4; i++) {
+            fleet.reassign(v, o);
+        }
         helper.assertTrue(o.post().equals("tailor") && v.crew().containsKey("tailor") && v.crew().size() == 1,
                 "moved on: " + v.crew());
         m.setPower(5000);
@@ -427,5 +433,213 @@ public final class TeselectaTests {
         JusticeRecords.get(p.server).set(p.getUUID(), 0, 0);
         goHome(p);
         helper.succeed();
+    }
+
+    // ---- worked from the bridge
+
+    /** Whoever presses the buttons, aboard; the machine is kept listening however long the chunks take. */
+    private static ServerPlayer operator(GameTestHelper helper, Teselecta m) {
+        ServerPlayer p = player(helper, 5, 5);
+        m.claim(p);
+        keepGoing(helper.getLevel(), m.blockPosition());
+        helper.onEachTick(() -> m.controls().hold());
+        return p;
+    }
+
+    private static Villager colonist(ServerLevel level, Vec3 at, String name, ServerPlayer leader) {
+        Villager v = EntityType.VILLAGER.create(level);
+        v.moveTo(at);
+        v.setNoAi(true);
+        level.addFreshEntity(v);
+        v.setCustomName(net.minecraft.network.chat.Component.literal(name));
+        return v;
+    }
+
+    private static void fullBody(Fleet.Vessel v) {
+        for (String post : List.of("helmsman", "lookout", "handler")) {
+            v.crew().put(post, Fleet.Member.officer(java.util.UUID.randomUUID()));
+        }
+    }
+
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 900)
+    public static void legsAndNeckAnswerTheirButtons(GameTestHelper helper) {
+        Teselecta m = machine(helper, 1, 1);
+        ServerPlayer p = operator(helper, m);
+        m.setYRot(0);
+        m.yBodyRot = 0;
+        m.setYHeadRot(0);
+        Vec3 from = m.position();
+        int power = m.power();
+        m.controls().press(p, Controls.Act.STEP, ItemStack.EMPTY);
+        helper.assertTrue(m.power() == power - TeselectaTuning.get().controls().orderPower(), "an order costs power");
+        int[] stage = new int[1];
+        helper.succeedWhen(() -> {
+            if (stage[0] == 0) {
+                double walked = m.getZ() - from.z;
+                helper.assertTrue(walked > 0.8 && !m.controls().walking(), "a step forward, and it ends: " + walked);
+                m.controls().press(p, Controls.Act.TURN_RIGHT, ItemStack.EMPTY);
+                m.controls().press(p, Controls.Act.LOOK_DOWN, ItemStack.EMPTY);
+                m.controls().press(p, Controls.Act.LOOK_LEFT, ItemStack.EMPTY);
+                stage[0] = 1;
+            }
+            TeselectaTuning.Working t = TeselectaTuning.get().controls();
+            helper.assertTrue(Math.abs(m.yBodyRot - t.turnStep()) < 0.1 && Math.abs(m.getXRot() - t.lookStep()) < 0.1
+                    && Math.abs(m.getYHeadRot() - t.turnStep() + t.lookStep()) < 0.1,
+                    "feet, head and eyes each where they were told: " + m.yBodyRot + " " + m.getYHeadRot() + " "
+                            + m.getXRot());
+            goHome(p);
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 900)
+    public static void handsUseBreakAndGather(GameTestHelper helper) {
+        Teselecta m = machine(helper, 2, 1);
+        ServerPlayer p = operator(helper, m);
+        m.setYRot(0);
+        m.yBodyRot = 0;
+        m.setYHeadRot(0);
+        BlockPos ahead = BlockPos.containing(m.getEyePosition()).south(2);
+        ServerLevel level = helper.getLevel();
+        level.setBlockAndUpdate(ahead, Blocks.OAK_FENCE_GATE.defaultBlockState());
+        m.controls().press(p, Controls.Act.USE, ItemStack.EMPTY);
+        helper.assertTrue(level.getBlockState(ahead).getValue(net.minecraft.world.level.block.FenceGateBlock.OPEN),
+                "its hand opens a gate");
+        level.setBlockAndUpdate(ahead, Blocks.DIRT.defaultBlockState());
+        ItemStack stick = new ItemStack(net.minecraft.world.item.Items.STICK);
+        p.setItemInHand(InteractionHand.MAIN_HAND, stick);
+        m.controls().press(p, Controls.Act.HOLD, stick);
+        helper.assertTrue(m.getMainHandItem().is(net.minecraft.world.item.Items.STICK)
+                && p.getMainHandItem().isEmpty(), "it holds what you gave it");
+        m.controls().press(p, Controls.Act.BREAK, ItemStack.EMPTY);
+        helper.spawnItem(net.minecraft.world.item.Items.APPLE, new BlockPos(2, 2, 2));
+        m.controls().press(p, Controls.Act.GATHER, ItemStack.EMPTY);
+        ServerLevel inside = level.getServer().getLevel(Fleet.DIMENSION);
+        BlockPos bay = m.vessel().corner().offset(TeselectaTuning.get().inside().receiver());
+        keepGoing(inside, bay);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(level.getBlockState(ahead).isAir(), "the block comes down");
+            var there = inside.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(bay).inflate(4));
+            for (var item : List.of(net.minecraft.world.item.Items.APPLE, net.minecraft.world.item.Items.DIRT)) {
+                helper.assertTrue(there.stream().anyMatch(i -> i.getItem().is(item)), item + " in the bay: " + there);
+            }
+            helper.assertTrue(m.getMainHandItem().is(net.minecraft.world.item.Items.STICK), "still holding the stick");
+            goHome(p);
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 900)
+    public static void anEmptyShipIsWorkedFromItsBridge(GameTestHelper helper) {
+        Teselecta m = machine(helper, 2, 2);
+        ServerPlayer p = operator(helper, m);
+        ServerLevel inside = Fleet.get(m.getServer()).ensure(m.getServer(), m.vessel()).orElseThrow();
+        helper.assertTrue(!Conn.whole(m.vessel()), "nobody aboard");
+        m.mobInteract(p, InteractionHand.MAIN_HAND);
+        TractorBeam beam = TractorBeam.on(p);
+        helper.assertTrue(beam != null && !m.isVehicle(), "drawn in, not at the controls");
+        p.hurt(helper.getLevel().damageSources().magic(), 5);
+        p.stopRiding();
+        helper.assertTrue(TractorBeam.on(p) == beam && p.getHealth() == p.getMaxHealth(), "no getting off, no harm");
+        float[] least = {p.getScale()};
+        boolean[] seated = new boolean[1];
+        helper.onEachTick(() -> least[0] = Math.min(least[0], p.getScale()));
+        helper.succeedWhen(() -> {
+            if (!seated[0]) {
+                helper.assertTrue(p.level() == inside, "aboard: " + p.position() + " in " + p.level().dimension()
+                        + ", on " + TractorBeam.on(p) + ", least " + least[0] + ", machine " + m.position());
+                helper.assertTrue(least[0] < 0.1F && p.getScale() == 1, "tiny at the eye, full size in there: " + least[0]);
+                seated[0] = true;
+                m.vessel().crew().put("helmsman", Fleet.Member.officer(java.util.UUID.randomUUID()));
+                Fleet.get(m.getServer()).takeHelm(p, m.vessel());
+                helper.assertTrue(Conn.seated(p) && p.level() == inside, "the chair, with only the legs manned");
+                TeselectaNet.Drive on = new TeselectaNet.Drive(1, 0, 180, 60, (byte) 0);
+                float pitch = m.getXRot();
+                Conn.orders(p, on);
+                helper.assertTrue(m.controls().walking() && m.getXRot() == pitch, "it walks when told, but nobody looks");
+                p.teleportTo(p.getX(), p.getY(), p.getZ() + 6);
+                Conn.orders(p, on);
+                helper.assertTrue(!Conn.seated(p), "walking off is getting up");
+                fullBody(m.vessel());
+                Fleet.get(m.getServer()).takeHelm(p, m.vessel());
+            }
+            helper.assertTrue(m.getControllingPassenger() == p, "a whole body's crew: one with the machine");
+            p.stopRiding();
+            goHome(p);
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 900)
+    public static void theBeamSetsYouDownAndLetsGo(GameTestHelper helper) {
+        Teselecta m = machine(helper, 2, 2);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer p = operator(helper, m);
+        Fleet fleet = Fleet.get(m.getServer());
+        fleet.enter(p, m.vessel());
+        fleet.beamOut(p, m.vessel());
+        helper.assertTrue(p.level() == level && p.getScale() < 0.1F, "at the eye, tiny");
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(5, 2, 1));
+        int[] stage = new int[1];
+        helper.succeedWhen(() -> {
+            if (stage[0] == 0) {
+                helper.assertTrue(TractorBeam.on(p) == null && p.getScale() == 1 && p.distanceTo(m) < 3
+                        && p.distanceTo(m) > 0.5, "set down beside it, full size: " + p.position().subtract(m.position())
+                                + ", " + p.getScale());
+                stage[0] = 1;
+                helper.assertTrue(TractorBeam.in(m, pig, 1, () -> { }), "the pig next");
+                m.shutDown();
+            }
+            helper.assertTrue(TractorBeam.on(pig) == null && pig.getScale() == 1 && pig.level() == level,
+                    "a dead machine lets go: " + pig.getScale());
+            goHome(p);
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 900)
+    public static void colonistsServeAndComeHome(GameTestHelper helper) {
+        Teselecta m = machine(helper, 2, 2);
+        ServerPlayer p = operator(helper, m);
+        Fleet fleet = Fleet.get(m.getServer());
+        Fleet.Vessel v = m.vessel();
+        ServerLevel inside = fleet.ensure(m.getServer(), v).orElseThrow();
+        Villager one = colonist(helper.getLevel(), helper.absoluteVec(new Vec3(4.5, 2, 4.5)), "Ada", p);
+        TestPeople.Life ada = TestPeople.make(one, "Ada", p.getUUID(), java.util.Map.of("hauling", 10.0));
+        Villager two = colonist(helper.getLevel(), helper.absoluteVec(new Vec3(1.5, 2, 4.5)), "Bo", p);
+        TestPeople.Life bo = TestPeople.make(two, "Bo", java.util.UUID.randomUUID(), java.util.Map.of());
+        TeselectaContent.hire(p, v, two, new ItemStack(TeselectaContent.WRISTBAND.get()));
+        helper.assertTrue(TractorBeam.on(two) == null && bo.held == null, "someone else's people don't follow you");
+        TeselectaContent.hire(p, v, one, new ItemStack(TeselectaContent.WRISTBAND.get()));
+        helper.assertTrue(TractorBeam.on(one) != null, "yours are beamed aboard");
+        keepGoing(inside, v.corner().offset(TeselectaTuning.get().inside().receiver()));
+        int[] stage = new int[1];
+        helper.succeedWhen(() -> {
+            if (stage[0] == 0) {
+                helper.assertTrue(v.crew().containsKey("helmsman") && ada.held != null && !ada.held.secret()
+                        && one.isRemoved(), "Ada has the wheel, and her colony knows");
+                stage[0] = 1;
+                helper.assertTrue(v.gives(TeselectaTuning.Post.LEGS)
+                        == 1 + 10 * TeselectaTuning.get().crew().skillBonus(), "skill tells: "
+                                + v.gives(TeselectaTuning.Post.LEGS));
+                helper.assertTrue(com.porcupinestudios.ringbearer.api.people.People.isHeld(m.getServer(),
+                        ada.person.id()), "the ship says it has her");
+                fleet.enter(two, v);
+                helper.assertTrue(two.isRemoved() && bo.held != null && v.captives().size() == 1, "Bo is taken");
+            }
+            if (stage[0] == 1) { // once their bodies can be found there
+                Entity captive = inside.getEntity(v.captives().keySet().iterator().next());
+                Entity hired = inside.getEntity(v.crew().get("helmsman").officer());
+                helper.assertTrue(captive != null && hired != null, "both have bodies aboard");
+                stage[0] = 2;
+                helper.assertTrue(((JusticeOfficer) captive).captive()
+                        && captive.getCustomName().getString().equals("Bo"), "and Bo is himself in there");
+                helper.assertTrue(!Fleet.cleared((LivingEntity) captive, v), "but not welcome");
+                CompoundTag saved = fleet.save(new CompoundTag(), inside.registryAccess());
+                helper.assertTrue(saved.toString().contains("captives"), "saved");
+                fleet.dismiss(v, (JusticeOfficer) hired);
+                captive.kill();
+            }
+            helper.assertTrue(ada.held == null && ada.back != null && !ada.rescued, "Ada goes home");
+            helper.assertTrue(bo.died != null && v.captives().isEmpty(), "a death aboard is a death");
+            goHome(p);
+        });
     }
 }

@@ -109,8 +109,11 @@
       ],
       "width": 6,
       "height": 4,
-      "scale": 0.0625
-    }
+      "scale": 0.0625,
+      "tilt": 18
+    },
+    "beam_in": 60,
+    "beam_out": 40
   },
   "law": {
     "enabled": true,
@@ -126,8 +129,9 @@
     "give_up_ticks": 6000,
     "spawn_distance": 32,
     "shapes": [
-      "minecraft:villager",
-      "minecraft:wandering_trader"
+      "minecraft:sheep",
+      "minecraft:cow",
+      "minecraft:goat"
     ]
   },
   "crew": {
@@ -135,6 +139,8 @@
     "break_ticks": 500,
     "notice_range": 9,
     "sabotage": 0.25,
+    "skill_bonus": 0.05,
+    "hire_range": 24,
     "posts": [
       {
         "id": "captain",
@@ -155,6 +161,57 @@
         }
       },
       {
+        "id": "helmsman",
+        "at": [
+          8,
+          1,
+          6
+        ],
+        "desk": [
+          8,
+          1,
+          5
+        ],
+        "skill": "hauling",
+        "gives": {
+          "legs": 1
+        }
+      },
+      {
+        "id": "lookout",
+        "at": [
+          10,
+          1,
+          6
+        ],
+        "desk": [
+          10,
+          1,
+          5
+        ],
+        "skill": "guarding",
+        "gives": {
+          "neck": 1
+        }
+      },
+      {
+        "id": "handler",
+        "at": [
+          12,
+          1,
+          6
+        ],
+        "desk": [
+          12,
+          1,
+          5
+        ],
+        "skill": "building",
+        "gives": {
+          "hands": 1
+        }
+      },
+      {
         "id": "gunner",
         "at": [
           5,
@@ -166,6 +223,7 @@
           1,
           4
         ],
+        "skill": "guarding",
         "gives": {
           "beam_saving": 0.35
         }
@@ -182,6 +240,7 @@
           1,
           19
         ],
+        "skill": "weaving",
         "gives": {
           "shift_saving": 0.4
         }
@@ -198,6 +257,7 @@
           1,
           19
         ],
+        "skill": "scholarship",
         "gives": {
           "scan_saving": 0.5
         }
@@ -214,6 +274,7 @@
           1,
           25
         ],
+        "skill": "law",
         "gives": {
           "antibodies": 1
         }
@@ -230,11 +291,72 @@
           1,
           34
         ],
+        "skill": "machining",
         "gives": {
           "power": 0.4,
           "mend": 0.4
         }
       }
     ]
+  },
+  "controls": {
+    "panels": {
+      "legs": [
+        [
+          "turn_left",
+          "step",
+          "run",
+          "turn_right"
+        ],
+        [
+          "side_left",
+          "back",
+          "jump",
+          "side_right"
+        ]
+      ],
+      "neck": [
+        [
+          "look_left",
+          "look_up",
+          "look_right"
+        ],
+        [
+          "level",
+          "look_down",
+          "square"
+        ]
+      ],
+      "hands": [
+        [
+          "use",
+          "break"
+        ],
+        [
+          "hold",
+          "gather"
+        ]
+      ],
+      "systems": [
+        [
+          "scan",
+          "shape",
+          "speak"
+        ],
+        [
+          "beam",
+          "shrink",
+          "autopilot"
+        ]
+      ]
+    },
+    "stride_ticks": 24,
+    "turn_step": 15,
+    "look_step": 7.5,
+    "turn_rate": 5,
+    "reach": 4.5,
+    "gather": 2.5,
+    "beam_ticks": 30,
+    "order_power": 2
   }
 }

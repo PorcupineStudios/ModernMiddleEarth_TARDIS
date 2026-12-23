@@ -8,11 +8,13 @@ import javax.annotation.Nullable;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
@@ -64,6 +66,11 @@ public final class TeselectaContent {
             "justice_officer", () -> EntityType.Builder.of(JusticeOfficer::new, MobCategory.MISC).sized(0.6F, 1.8F)
                     .eyeHeight(1.62F).clientTrackingRange(8).build("justice_officer"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<TractorBeam>> TRACTOR = ENTITIES.register(
+            "teselecta_tractor_beam", () -> EntityType.Builder.<TractorBeam>of(TractorBeam::new, MobCategory.MISC)
+                    .sized(0.2F, 0.2F).clientTrackingRange(8).updateInterval(Integer.MAX_VALUE).noSave().noSummon()
+                    .fireImmune().build("teselecta_tractor_beam"));
+
     public static final TagKey<EntityType<?>> NOT_MINIATURISED =
             TagKey.create(Registries.ENTITY_TYPE, TardisRB.id("not_miniaturised"));
 
@@ -101,6 +108,18 @@ public final class TeselectaContent {
     public static final DeferredBlock<StationBlock> RECEIVER = station("teselecta_receiver",
             Block.box(0, 0, 0, 16, 2, 16), 10, StationBlock::receiver);
 
+    /** The upper half of the tall ones; only ever placed with the ship. */
+    public static final DeferredBlock<StationTop> STATION_TOP = BLOCKS.register("teselecta_station_top",
+            () -> new StationTop(hull(0).noOcclusion().noCollission()));
+
+    /** The panels the machine is worked from: a part of the body each, and its systems. */
+    public static final List<DeferredBlock<PanelBlock>> PANELS = List.of(panel("legs"), panel("neck"), panel("hands"),
+            panel("systems"));
+
+    private static DeferredBlock<PanelBlock> panel(String name) {
+        return BLOCKS.register("teselecta_" + name, () -> new PanelBlock(hull(6).noOcclusion(), name));
+    }
+
     /** A desk with nothing of its own to do: it reads out how the ship and her crew stand. */
     public static final DeferredBlock<StationBlock> DESK = station("teselecta_desk", Block.box(0, 0, 0, 16, 15, 16), 5,
             StationBlock::desk);
@@ -127,6 +146,7 @@ public final class TeselectaContent {
                 RECORDS, SECURITY, REACTOR, RECEIVER, DESK)) {
             TAB_ITEMS.add(ITEMS.registerSimpleBlockItem(b));
         }
+        PANELS.forEach(b -> TAB_ITEMS.add(ITEMS.registerSimpleBlockItem(b)));
         TABS.register("teselecta", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.tardis_rb.teselecta"))
                 .icon(() -> new ItemStack(CORE.get()))
@@ -147,6 +167,11 @@ public final class TeselectaContent {
             e.put(ANTIBODY.get(), Antibody.attributes().build());
             e.put(OFFICER.get(), JusticeOfficer.attributes().build());
         });
+        if (net.neoforged.neoforge.gametest.GameTestHooks.isGametestEnabled()) {
+            modBus.addListener((com.porcupinestudios.ringbearer.api.provider.RegisterProvidersEvent e) ->
+                    e.people(new TestPeople()));
+        }
+        com.porcupinestudios.ringbearer.api.people.People.addHolder((server, id) -> Fleet.get(server).holds(id));
         IEventBus game = NeoForge.EVENT_BUS;
         game.addListener((AddReloadListenerEvent e) -> {
             e.addListener(new MergedJsonLoader("tardis/teselecta", "tuning", TeselectaTuning::set));
@@ -159,6 +184,16 @@ public final class TeselectaContent {
         game.addListener((ServerTickEvent.Post e) -> {
             Fleet.tick(e.getServer());
             Justice.tick(e.getServer());
+        });
+        game.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
+            Conn.forget(e.getEntity().getUUID());
+            TractorBeam.abort(e.getEntity());
+        });
+        game.addListener((net.neoforged.neoforge.event.entity.EntityMountEvent e) -> {
+            if (e.isDismounting() && !e.getLevel().isClientSide && e.getEntityBeingMounted() instanceof TractorBeam b
+                    && b.holds() && e.getEntityMounting().isAlive()) {
+                e.setCanceled(true);
+            }
         });
         game.addListener((ServerStoppedEvent e) -> Fleet.forgetRun());
         game.addListener(Justice::onDeath);
@@ -182,6 +217,11 @@ public final class TeselectaContent {
 
     /** Whoever is at the controls is inside the hull: a blow at them lands on it. */
     private static void onDamage(LivingIncomingDamageEvent e) {
+        if (TractorBeam.on(e.getEntity()) != null
+                && !e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            e.setCanceled(true); // neither here nor there
+            return;
+        }
         if (!(e.getEntity().getVehicle() instanceof Teselecta m) || m.offline()
                 || e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return;
@@ -206,30 +246,47 @@ public final class TeselectaContent {
         }
     }
 
+    /** A wristband held out to somebody: aboard, or outside within reach of a ship of the player's. */
     private static void onHire(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract e) {
-        if (!e.getItemStack().is(WRISTBAND.get()) || !(e.getTarget() instanceof net.minecraft.world.entity.Mob mob)
-                || !mob.getType().is(RECRUITS) || !e.getLevel().dimension().equals(Fleet.DIMENSION)) {
+        if (!e.getItemStack().is(WRISTBAND.get()) || !(e.getTarget() instanceof Mob mob)
+                || mob instanceof JusticeOfficer || !(e.getEntity() instanceof ServerPlayer p) || !Fleet.hireable(mob)) {
             return;
         }
-        e.setCanceled(true);
-        e.setCancellationResult(net.minecraft.world.InteractionResult.sidedSuccess(e.getLevel().isClientSide));
-        if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
-            Fleet.at(e.getLevel(), mob.blockPosition()).filter(v -> v.allows(p.getUUID()) && v.captain() != null)
-                    .ifPresentOrElse(v -> hire(p, v, mob, e.getItemStack()),
-                            () -> p.displayClientMessage(Component.translatable("teselecta.not_yours"), true));
+        boolean aboard = e.getLevel().dimension().equals(Fleet.DIMENSION);
+        java.util.Optional<Fleet.Vessel> ship = aboard ? Fleet.at(e.getLevel(), mob.blockPosition())
+                : mob.level().getEntitiesOfClass(Teselecta.class,
+                        mob.getBoundingBox().inflate(TeselectaTuning.get().crew().hireRange()),
+                        m -> !m.offline() && m.vessel().allows(p.getUUID())).stream()
+                        .min(java.util.Comparator.comparingDouble(mob::distanceToSqr)).map(Teselecta::vessel);
+        if (!aboard && ship.isEmpty()) {
+            return; // nothing to do with a ship
         }
+        e.setCanceled(true);
+        e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        ship.filter(v -> v.allows(p.getUUID()) && v.captain() != null).ifPresentOrElse(
+                v -> hire(p, v, mob, e.getItemStack()),
+                () -> p.displayClientMessage(Component.translatable("teselecta.not_yours"), true));
     }
 
-    static void hire(net.minecraft.server.level.ServerPlayer p, Fleet.Vessel v, net.minecraft.world.entity.Mob mob,
-            ItemStack band) {
-        JusticeOfficer o = mob.isBaby() ? null : Fleet.get(p.server).hire(v, mob);
-        if (o == null) {
+    static void hire(ServerPlayer p, Fleet.Vessel v, Mob mob, ItemStack band) {
+        if (!Fleet.follows(com.porcupinestudios.ringbearer.api.people.People.of(mob), p)) {
+            p.displayClientMessage(Component.translatable("teselecta.not_your_people", mob.getDisplayName()), true);
+            return;
+        }
+        String post = Fleet.freePost(v).map(TeselectaTuning.Post::id).orElse(null);
+        if (post == null || mob.isBaby() || TractorBeam.on(mob) != null) {
+            p.displayClientMessage(Component.translatable("teselecta.no_post"), true);
+            return;
+        }
+        Fleet fleet = Fleet.get(p.server);
+        Teselecta ship = mob.level().dimension().equals(Fleet.DIMENSION) ? null : v.machine(p.server).orElse(null);
+        if (ship == null ? fleet.hire(v, mob) == null : !TractorBeam.in(ship, mob, 1, () -> fleet.hire(v, mob))) {
             p.displayClientMessage(Component.translatable("teselecta.no_post"), true);
             return;
         }
         band.consume(1, p);
-        p.displayClientMessage(Component.translatable("teselecta.hired", Component.translatable("teselecta.post."
-                + o.post())), true);
+        p.displayClientMessage(Component.translatable("teselecta.hired",
+                Component.translatable("teselecta.post." + post)), true);
     }
 
     private static void onJoin(EntityJoinLevelEvent e) {
@@ -240,7 +297,8 @@ public final class TeselectaContent {
             m.tune();
         } else if (e.loadedFromDisk() && e.getEntity() instanceof JusticeOfficer o
                 && e.getLevel().dimension().equals(Fleet.DIMENSION)
-                && Fleet.at(e.getLevel(), o.blockPosition()).map(v -> v.postOf(o.getUUID()) == null).orElse(true)) {
+                && Fleet.at(e.getLevel(), o.blockPosition()).map(v -> v.postOf(o.getUUID()) == null
+                        && !v.captives().containsKey(o.getUUID())).orElse(true)) {
             e.setCanceled(true); // sent home, or left from the plot's last machine, while the inside wasn't loaded
         } else if (e.loadedFromDisk() && e.getEntity() instanceof Portal p && EyeWindows.TAG.equals(p.portalTag)
                 && !EyeWindows.ours(p)) {

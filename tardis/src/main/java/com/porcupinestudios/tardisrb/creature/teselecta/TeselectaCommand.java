@@ -84,7 +84,9 @@ final class TeselectaCommand {
             m.setCrew(Teselecta.Crew.ADRIFT);
         } else {
             m.setPower(TeselectaTuning.get().power().max());
-            m.remember(Disguises.of(net.minecraft.world.entity.EntityType.VILLAGER));
+            if (s.getPlayer() != null) {
+                m.remember(Justice.localShape(m, s.getPlayer()));
+            }
             m.claim(s.getPlayer());
         }
         s.sendSuccess(() -> Component.translatable("teselecta.command.spawned"), true);
