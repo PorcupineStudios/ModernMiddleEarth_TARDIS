@@ -62,6 +62,7 @@ session couldn't open them; the index says how to bring them in):
   `docs/plans/world-structure.md`.
 - **provider**: crash sites and start dimension, researchers, destinations, power sources, the wind at a place (for
   sails and windmills: `Providers.wind`), the air temperature in degrees C (`Providers.temperature`; LOTR's seasons),
+  towns and made-up newcomers for impostors (`Providers.town`/`stranger`; Ring Realms answers with its colonies),
   roads near a place and their wear (`Providers.road`/`travelled`, for Ring Realms' caravans; LOTR answers with
   `road/CaravanRoads`), world maps (`MapProvider`: the one map key, M, `client/MapKey`, opens the map of where the
   player is: Middle-earth's, Roshar's, Shadesmar's, any mod's that registers one); registered on the mod bus.

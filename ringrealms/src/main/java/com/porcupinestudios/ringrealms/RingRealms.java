@@ -23,6 +23,8 @@ public final class RingRealms {
         container.registerConfig(ModConfig.Type.CLIENT, RRClientConfig.SPEC);
         RRContent.register(modBus);
         Defs.register();
+        modBus.addListener((com.porcupinestudios.ringbearer.api.provider.RegisterProvidersEvent e) -> e.towns(
+                new com.porcupinestudios.ringrealms.sim.Towns()));
     }
 
     public static ResourceLocation id(String path) {
