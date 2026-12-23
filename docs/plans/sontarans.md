@@ -34,7 +34,31 @@ duels, orders, clone vats) makes that one fact more interesting.
 1. **Built**: soldiers, ranks, vent, squads, weapons, honour and duels.
 2. **Built**: scout sphere, campaign, cordolaine emitter.
 3. **Built**: clone vats and loyal Sontarans.
-4. **Started**: a colonist race for Ring Realms. The race, subrace and relation files are in; how they come to live
-   in a colony, their willingness by honour, and their heads wait for the shared colonist hook.
+4. **Built, first part**: a colonist race for Ring Realms (below). Their willingness by honour and their own head
+   wait for the shared colonist hook.
 5. **Built**: the Rutans in their own shape. Later: their shapeshifting (on the shared disguises), osmic projector (soldiers stealing people from other times,
    on our time travel). **Built**: Sontaran armour for players.
+
+## As colonists
+| Upside | Downside |
+|---|---|
+| The best guards there are, strong carriers, quarrymen and builders | Half as good on a farm or in a kitchen, poor with animals and books |
+| Sleep five hours and work fifteen | Two hours off a day, and peace bores them faster than anyone |
+| Eat little, ask little for beauty, comfort or company | Refuse to judge, trade or weave |
+| Very hard to corrupt | Live about thirty years |
+
+Three batches come: troopers (guarding), nurses (medicine, ashamed of it) and engineers (machining). They are rare
+newcomers. All of it is data.
+
+## Beyond invading: ideas, not built
+1. **War games** (recommended first). Loyal and colonist Sontarans need a fight. A drill yard where they spar with each
+   other, your guards and you: it feeds their boredom, trains guards, and wins you honour. Without one, they start
+   brawls.
+2. **Mercenary contracts.** With enough honour, a commander sells a squad for a set time: guard a caravan, hold a wall,
+   clear a lair. Paid in blaster cells or worthy enemies, not coin. Send them somewhere dull and they leave.
+3. **The Rutan front.** Both sides land in the same region and fight over it whether you are there or not. Help one,
+   play them off against each other, or broker a truce that neither thanks you for.
+4. **Rise through the ranks.** Honour becomes a career: trials set by a commander, a rank, a squad of your own, and in
+   the end a challenge to the general for the whole fleet.
+5. **The deserter.** Now and then a lone Sontaran who lost his squad asks for shelter. Take him in and he is a
+   colonist with a story; his old commander comes looking.

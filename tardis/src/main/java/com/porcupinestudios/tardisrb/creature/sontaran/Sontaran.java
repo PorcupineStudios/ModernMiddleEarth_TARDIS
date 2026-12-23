@@ -83,9 +83,6 @@ public class Sontaran extends PathfinderMob implements Enemy {
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(Sontaran.class,
             EntityDataSerializers.OPTIONAL_UUID);
 
-    /** Ticks without an enemy before the helmet comes off. */
-    private static final int HELMET_TICKS = 160;
-
     /** Eased pose weights, for the model; client only. */
     public final Poses poses = new Poses();
 
@@ -96,7 +93,14 @@ public class Sontaran extends PathfinderMob implements Enemy {
     private int stunTicks;
     private int ventGuard;
     private int gestureTicks;
-    private int calmTicks = HELMET_TICKS;
+    /** Ticks since the last fight, and into this one. */
+    private int calmTicks = 1000;
+    private int fightTicks;
+    /** Ticks until a wound is forgotten, and until a helmet that was knocked off goes back on. */
+    private int hurtTicks;
+    private int bareTicks;
+    /** Its owner's word on the helmet: off for good. */
+    private boolean bareheaded;
     private int grenades;
     private boolean staying;
     private boolean general;
@@ -383,8 +387,9 @@ public class Sontaran extends PathfinderMob implements Enemy {
         }
         boolean fighting = getTarget() != null || order().fights();
         calmTicks = fighting ? 0 : calmTicks + 1;
+        fightTicks = fighting ? fightTicks + 1 : 0;
         boolean duelling = squad != null && squad.duel() != null && squad.duel().champion() == this;
-        entityData.set(HELMET, calmTicks < HELMET_TICKS && !duelling && order() != Order.WITHDRAW);
+        entityData.set(HELMET, !duelling && order() != Order.WITHDRAW && wantsHelmet());
         var rules = SontaranData.settings().squad();
         if (calmTicks > rules.restTicks() && tickCount % 20 == 0 && getHealth() < getMaxHealth()) {
             heal(rules.restHeal());
@@ -403,6 +408,23 @@ public class Sontaran extends PathfinderMob implements Enemy {
                 }
             }
         }
+    }
+
+    /** Whether the helmet should be on: a while into a fight, or, for officers and the proud, only once hurt. */
+    private boolean wantsHelmet() {
+        var rules = SontaranData.settings().helmet();
+        hurtTicks = Math.max(0, hurtTicks - 1);
+        bareTicks = Math.max(0, bareTicks - 1);
+        if (bareheaded || bareTicks > 0) {
+            return false;
+        }
+        boolean proud = rank().map(r -> r.helmet() == Rank.Helmet.HURT).orElse(false)
+                || Math.floorMod(getUUID().getLeastSignificantBits(), 1000) < rules.bare() * 1000;
+        if (proud) {
+            return hurtTicks > 0;
+        }
+        return hurtTicks > 0 || (fightTicks > 0 ? hasHelmet() || fightTicks > rules.after()
+                : hasHelmet() && calmTicks < rules.off());
     }
 
     /** A loyal soldier fights whom its owner fights. */
@@ -483,6 +505,12 @@ public class Sontaran extends PathfinderMob implements Enemy {
         if (!hurt) {
             return false;
         }
+        if (aimed) {
+            hurtTicks = rules.helmet().off();
+        }
+        if (struck) {
+            bareTicks = rules.helmet().knocked();
+        }
         if (struck && ventGuard == 0 && isAlive()) {
             ventGuard = rules.vent().stunTicks() + rules.vent().guardTicks();
             stun(rules.vent().stunTicks());
@@ -562,6 +590,15 @@ public class Sontaran extends PathfinderMob implements Enemy {
         ItemStack held = player.getItemInHand(hand);
         boolean challenge = player.isSecondaryUseActive() && ownerId() == null
                 && (held.getItem() instanceof BatonItem || held.is(net.minecraft.tags.ItemTags.SWORDS));
+        if (!challenge && held.isEmpty() && hand == InteractionHand.MAIN_HAND && player.isSecondaryUseActive()
+                && player.getUUID().equals(ownerId())) {
+            if (!level().isClientSide) {
+                bareheaded = !bareheaded;
+                player.displayClientMessage(Component.translatable("tardis_rb.sontaran.helmet."
+                        + (bareheaded ? "off" : "auto"), getDisplayName()), true);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (!challenge) {
             return super.mobInteract(player, hand);
         }
@@ -622,6 +659,7 @@ public class Sontaran extends PathfinderMob implements Enemy {
         tag.putInt("grenades", grenades);
         tag.putInt("stun", stunTicks);
         tag.putBoolean("staying", staying);
+        tag.putBoolean("bareheaded", bareheaded);
         tag.putBoolean("general", general);
         if (ownerId() != null) {
             tag.putUUID("owner", ownerId());
@@ -652,6 +690,7 @@ public class Sontaran extends PathfinderMob implements Enemy {
             grenades = tag.getInt("grenades");
             stun(tag.getInt("stun"));
             staying = tag.getBoolean("staying");
+        bareheaded = tag.getBoolean("bareheaded");
             general = tag.getBoolean("general");
         }
     }

@@ -121,5 +121,19 @@
   "entity.tardis_rb.rutan": "Rutan",
   "item.tardis_rb.rutan_spawn_egg": "Rutan Spawn Egg",
   "death.attack.tardis_rb.rutan_shock": "%1$s was electrocuted by a Rutan",
-  "death.attack.tardis_rb.rutan_shock.player": "%1$s was electrocuted by %2$s"
+  "death.attack.tardis_rb.rutan_shock.player": "%1$s was electrocuted by %2$s",
+  "tardis_rb.sontaran.helmet.off": "%s will keep their helmet off",
+  "tardis_rb.sontaran.helmet.auto": "%s will wear their helmet in battle",
+  "tardis_rb.sontaran.colonist.greet.1": "%1$s! I have counted your walls. There are too few.",
+  "tardis_rb.sontaran.colonist.greet.2": "Commander %1$s. Nobody has attacked today. I am sorry.",
+  "tardis_rb.sontaran.colonist.work.1": "I was bred for war. I have been given a list.",
+  "tardis_rb.sontaran.colonist.work.2": "This task will be conquered!",
+  "tardis_rb.sontaran.colonist.leisure.1": "What is the military purpose of sitting?",
+  "tardis_rb.sontaran.colonist.leisure.2": "I have finished resting. It was a waste of a minute.",
+  "tardis_rb.sontaran.colonist.bored.1": "Peace is unbearable. Let me fight the chickens.",
+  "tardis_rb.sontaran.colonist.bored.2": "I request an enemy. Any size.",
+  "tardis_rb.sontaran.colonist.nurse.1": "I nurse the enemy's wounds. It is my shame. Hold still.",
+  "tardis_rb.sontaran.colonist.nurse.2": "You will recover. That is an order.",
+  "tardis_rb.sontaran.colonist.guard.1": "Nothing will pass. I hope something tries.",
+  "tardis_rb.sontaran.colonist.guard.2": "Sontar-ha! ... It was a sheep."
 }

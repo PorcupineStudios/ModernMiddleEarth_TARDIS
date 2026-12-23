@@ -1,0 +1,13 @@
+{
+  "race": "tardis_rb:sontaran",
+  "name": "Engineer batch",
+  "weight": 2,
+  "skill_bonus": {
+    "machining": 6,
+    "smithing": 4,
+    "building": 2
+  },
+  "skins": [
+    "tardis_rb:textures/entity/sontaran/colonist/engineer.png"
+  ]
+}

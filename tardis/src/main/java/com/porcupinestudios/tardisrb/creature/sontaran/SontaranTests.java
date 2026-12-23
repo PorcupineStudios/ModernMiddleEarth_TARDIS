@@ -458,4 +458,21 @@ public final class SontaranTests {
         p.hurt(p.damageSources().mobAttack(z), 10);
         return p.getMaxHealth() - p.getHealth();
     }
+
+    /** Faces are seen: nobody wears a helmet on arrival, officers only once hurt, and a vent blow knocks it off. */
+    @GameTest(template = "arena", batch = "sontarans_helmets", timeoutTicks = 500)
+    public static void helmetsComeOff(GameTestHelper helper) {
+        TestArea.whenLoaded(helper, BlockPos.ZERO, new BlockPos(25, 0, 19), 1, () -> {
+            Sontaran officer = soldier(helper, "commander", 6, 10, UUID.randomUUID());
+            helper.assertFalse(officer.hasHelmet(), "bareheaded on arrival");
+            Player p = player(helper, 6, 13);
+            boolean[] worn = {false};
+            officer.hurt(officer.damageSources().playerAttack(p), 1);
+            helper.succeedWhen(() -> {
+                worn[0] |= officer.hasHelmet();
+                helper.assertTrue(worn[0], "on once hurt");
+                helper.assertFalse(officer.hasHelmet(), "off again");
+            });
+        });
+    }
 }

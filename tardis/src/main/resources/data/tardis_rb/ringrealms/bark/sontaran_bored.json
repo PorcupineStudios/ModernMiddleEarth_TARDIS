@@ -1,0 +1,11 @@
+{
+  "lines": [
+    "tardis_rb.sontaran.colonist.bored.1",
+    "tardis_rb.sontaran.colonist.bored.2"
+  ],
+  "races": [
+    "tardis_rb:sontaran"
+  ],
+  "weight": 4,
+  "thought": "ringrealms:bored"
+}

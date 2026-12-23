@@ -8,7 +8,7 @@ import java.util.Map;
  * Every number of the Sontarans that isn't a rank's: {@code data/<ns>/tardis/sontaran/settings.json}, merged over all
  * namespaces, so a pack changes one number by shipping only that key.
  */
-public record SontaranSettings(Vent vent, Squad squad, Honour honour, Duel duel, Blaster blaster, Grenade grenade,
+public record SontaranSettings(Vent vent, Helmet helmet, Squad squad, Honour honour, Duel duel, Blaster blaster, Grenade grenade,
         Baton baton, Sphere sphere, Vat vat, Suit suit, double emitterRadius, Map<String, Integer> barks) {
 
     /**
@@ -22,6 +22,21 @@ public record SontaranSettings(Vent vent, Squad squad, Honour honour, Duel duel,
                 Codec.FLOAT.fieldOf("front").forGetter(Vent::front),
                 Codec.INT.fieldOf("stun_ticks").forGetter(Vent::stunTicks),
                 Codec.INT.fieldOf("guard_ticks").forGetter(Vent::guardTicks)).apply(i, Vent::new));
+    }
+
+    /**
+     * When faces are seen.
+     *
+     * @param after ticks a fight lasts before helmets go on
+     * @param off ticks after a fight, or after its last wound, that one comes off
+     * @param knocked ticks a blow to the vent leaves it off
+     * @param bare the share of soldiers who fight bareheaded, as officers do
+     */
+    public record Helmet(int after, int off, int knocked, float bare) {
+        static final Codec<Helmet> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("after").forGetter(Helmet::after), Codec.INT.fieldOf("off").forGetter(Helmet::off),
+                Codec.INT.fieldOf("knocked").forGetter(Helmet::knocked),
+                Codec.floatRange(0, 1).fieldOf("bare").forGetter(Helmet::bare)).apply(i, Helmet::new));
     }
 
     /** How squads think. Distances in blocks, times in ticks. */
@@ -128,6 +143,7 @@ public record SontaranSettings(Vent vent, Squad squad, Honour honour, Duel duel,
 
     public static final Codec<SontaranSettings> CODEC = RecordCodecBuilder.create(i -> i.group(
             Vent.CODEC.fieldOf("vent").forGetter(SontaranSettings::vent),
+            Helmet.CODEC.fieldOf("helmet").forGetter(SontaranSettings::helmet),
             Squad.CODEC.fieldOf("squad").forGetter(SontaranSettings::squad),
             Honour.CODEC.fieldOf("honour").forGetter(SontaranSettings::honour),
             Duel.CODEC.fieldOf("duel").forGetter(SontaranSettings::duel),

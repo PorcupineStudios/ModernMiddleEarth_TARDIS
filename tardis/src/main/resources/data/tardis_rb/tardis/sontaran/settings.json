@@ -8,6 +8,12 @@
     "stun_ticks": 100,
     "guard_ticks": 80
   },
+  "helmet": {
+    "after": 120,
+    "off": 60,
+    "knocked": 240,
+    "bare": 0.3
+  },
   "squad": {
     "think_ticks": 20,
     "range": 48,

@@ -481,6 +481,77 @@ MATERIALS = {  # name: base colour, painted as 8x8 tiles on a 32x32 sheet
 }
 
 
+def colonist_skin(look_name, seed):
+    """A Sontaran on the player's body (Ring Realms draws colonists so): bare head, no neck to speak of, the suit."""
+    look = LOOKS[look_name]
+    suit, plate, trim = (np.array(look[k], float) for k in ("suit", "plate", "trim"))
+    dark = np.array(look["skin"], float) * 0.36
+    rng = np.random.default_rng(seed)
+    img = np.zeros((128, 128, 4), np.uint8)
+    parts = {"head": ((0, 0), (8, 8, 8)), "body": ((16, 16), (8, 12, 4)), "right_arm": ((40, 16), (4, 12, 4)),
+             "left_arm": ((32, 48), (4, 12, 4)), "right_leg": ((0, 16), (4, 12, 4)), "left_leg": ((16, 48), (4, 12, 4))}
+    for part, (uv, size) in parts.items():
+        for name, (x, y, w, h) in face_rects({"uv": uv, "size": size}).items():
+            f = Face(rng, h * 2, w * 2, (0, 0, 0), name)
+            side = name not in ("top", "bottom")
+            if part == "head":
+                skin(f, look)
+                f.light(1.12, 0.8)
+                if name == "north":
+                    fold(f, 3, 3, 13, -1)
+                    f.c[5, 2:14] *= 0.74                                # the heavy brow
+                    for x0 in (3, 9):                                   # small, deep, close eyes
+                        f.c[6:9, x0 - 1:x0 + 5] *= 0.66
+                        f.c[7, x0:x0 + 4] = (206, 196, 170)
+                        f.c[7, x0 + 1:x0 + 3] = (40, 26, 16)
+                    f.c[8:11, 7:9] *= 1.12
+                    f.dot(11, 6, dark)
+                    f.dot(11, 9, dark)
+                    f.c[13, 3:13] = dark                                # the wide lipless mouth
+                    f.dot(14, 2, dark)
+                    f.dot(14, 13, dark)
+                elif name in ("west", "east"):
+                    fold(f, 9, 3, 13, 1)
+                    f.c[6:10, 7:10] *= 0.8
+                elif name == "south":
+                    for k in (5, 9, 12):
+                        fold(f, k, 2, 14, 1)
+            else:
+                paint_face({"body": "suit"}.get(part, "trouser" if "leg" in part else "sleeve"), f, look)
+                if side:
+                    if part == "body":
+                        f.c[:4] = plate * np.linspace(1.35, 0.95, 4)[:, None, None]
+                        f.c[4] *= 0.5
+                        if name in ("north", "south"):
+                            f.c[6:15, 2:14] = plate
+                            f.c[6:15, 2:14] *= rng.uniform(0.93, 1.07, (9, 12, 1))
+                            f.c[6, 2:14] *= 1.25
+                            f.c[14, 2:14] *= 0.6
+                            f.c[7:14, 7] *= 0.55
+                        if name == "north":
+                            f.c[8, 3:6] = (232, 110, 66)
+                        if name == "south":
+                            f.c[1:4, 7:9] = (255, 146, 64)              # the vent
+                        f.c[19:22] = (52, 46, 42)
+                        f.c[19, ::3] = trim
+                    elif "arm" in part:
+                        f.c[:6] = plate * np.linspace(1.3, 0.75, 6)[:, None, None]
+                        f.c[16:20] = plate * np.linspace(1.15, 0.8, 4)[:, None, None]
+                        f.c[17] = trim
+                        f.c[20:] = suit * 0.72
+                    else:
+                        f.c[14:] = suit * 0.75
+                        f.c[14] *= 1.6
+                        f.c[-2:] = (20, 19, 21)
+                        if name == "north":
+                            f.c[5:9, 1:7] = plate
+                            f.c[8, 1:7] *= 0.65
+            x0, y0 = x * 2, y * 2
+            img[y0:y0 + f.h, x0:x0 + f.w, :3] = np.clip(f.c, 0, 255).astype(np.uint8)
+            img[y0:y0 + f.h, x0:x0 + f.w, 3] = 255
+    return Image.fromarray(img)
+
+
 def suit_items():
     """The four pieces as items: the worn boxes themselves, stood upright, on the worn texture."""
     names = {"head": "helmet", "chest": "cuirass", "legs": "greaves", "feet": "boots"}
@@ -930,6 +1001,8 @@ def main():
         save_json(model, NS, "models", "item", f"sontaran_{name}.json")
     for look in LOOKS:
         save_png(paint_skin(look), NS, "textures", "entity", "sontaran", look + ".png")
+    for name, look, seed in (("trooper", "trooper", 5), ("medic", "medic", 6), ("engineer", "grenadier", 7)):
+        save_png(colonist_skin(look, seed), NS, "textures", "entity", "sontaran", "colonist", name + ".png")
     save_png(paint_glow(), NS, "textures", "entity", "sontaran", "glow.png")
     save_png(gear_sheet(), NS, "textures", "item", "sontaran_gear.png")
     for name, (elements, disp) in gear_models().items():

@@ -11,7 +11,7 @@ and sounds `tools/sontaran.py`, pictures `tools/sontaran_shots.py` (needs `tardi
 | `rank/<id>.json` | a rank: look, body, weapon, duty, authority, weight (0 = never picked at random) |
 | `campaign.json` | invasion stages: spheres, crews, beamed waves, emitter, `vat` (soldiers the first sphere's vat is good for) |
 | `clone/<id>.json` | what a vat grows: rank, pattern item (shown to the vat, not used up), paste, cells, ticks |
-| `ringrealms/race/sontaran.json` | the colonist race for Ring Realms, with a subrace and relations; weight 0 |
+| `ringrealms/race/sontaran.json` | the colonist race for Ring Realms (small weight: rare newcomers), with three batches (`subrace/`), its own day (`schedule/`), lines (`bark/`) and relations |
 
 A new rank needs `rank/`, a skin `textures/entity/sontaran/<look>.png` and the lang key `<ns>.sontaran.rank_name.<id>`.
 
@@ -22,6 +22,10 @@ A new rank needs `rank/`, a skin `textures/entity/sontaran/<look>.png` and the l
 - **Loyal** soldiers have an owner, and their squad id is the owner's UUID. The swagger stick commands them.
 - **Campaign** (`war/Campaign`): one saved record per level. `/sontaran campaign start [stage]` to try it.
 - **Emitter**: found through `EmitterField`, filled in the block entity's `onLoad`, which runs a tick after placing.
+- **Helmets** (`Sontaran.wantsHelmet`, `helmet` in settings): bare on arrival and in peace, on some seconds into a
+  fight; a rank with `"helmet": "hurt"` (commander, general, medic) and a share of soldiers (`bare`, by UUID) only
+  once hurt; a blow to the vent knocks it off; the owner sneaks with an empty hand to keep it off or give it back.
+- **Colonist skins** are on the player's body (`colonist_skin` in `sontaran.py`), as Ring Realms draws colonists.
 - **Clone vat** (`vat/`): saves when the clone began and how long it takes, so it grows while unloaded. "Idle" is
   `growing == null`, never a negative time. No owner = the Empire's: it feeds itself until its batch is spent. A swagger
   stick takes it over when no Sontaran who can still fight is within 16 blocks. A finished clone waits in the tank while
@@ -50,5 +54,5 @@ A new rank needs `rank/`, a skin `textures/entity/sontaran/<look>.png` and the l
 - The client can't be told to stop drawing a jammed bow, so the emitter also puts it on a short cooldown.
 
 ## Not built
-Rutan shapeshifting, osmic projector. Sontaran colonists have the race file, but nothing brings one
-to a colony yet, and they would wear ordinary skins.
+Rutan shapeshifting, osmic projector. Colonists: willingness by honour and their own 3D head wait for the shared
+colonist hook; how a colony with Sontarans balances out over years has not been played.

@@ -1,0 +1,11 @@
+{
+  "lines": [
+    "tardis_rb.sontaran.colonist.work.1",
+    "tardis_rb.sontaran.colonist.work.2"
+  ],
+  "races": [
+    "tardis_rb:sontaran"
+  ],
+  "weight": 4,
+  "activity": "work"
+}

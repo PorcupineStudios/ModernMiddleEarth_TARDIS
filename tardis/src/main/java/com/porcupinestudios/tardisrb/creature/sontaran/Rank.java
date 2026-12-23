@@ -15,16 +15,32 @@ import net.minecraft.world.item.Items;
  * @param turnRate how fast its body can turn, degrees a tick: what lets a quick player get behind it
  * @param authority who leads: the highest in a squad does, and from {@code duel.authority} up it accepts duels
  * @param weight how often it is picked when a squad is filled at random (0 = only when named)
+ * @param helmet whether it puts its helmet on for a fight, or only once it is hurt
  * @param honour what beating one face to face is worth
  */
 public record Rank(String look, Body body, Item weapon, Item offhand, Duty duty, int authority, int weight, int grenades,
-        int honour, int xp) {
+        Helmet helmet, int honour, int xp) {
 
     /** What a soldier does besides fighting. */
     public enum Duty implements StringRepresentable {
         SOLDIER, GRENADIER, MEDIC, COMMANDER;
 
         public static final Codec<Duty> CODEC = StringRepresentable.fromEnum(Duty::values);
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    /** When the helmet goes on. */
+    public enum Helmet implements StringRepresentable {
+        /** Some seconds into any fight. */
+        BATTLE,
+        /** Only for a while after it is hurt: officers want to be seen. */
+        HURT;
+
+        public static final Codec<Helmet> CODEC = StringRepresentable.fromEnum(Helmet::values);
 
         @Override
         public String getSerializedName() {
@@ -55,6 +71,7 @@ public record Rank(String look, Body body, Item weapon, Item offhand, Duty duty,
             Codec.INT.fieldOf("authority").forGetter(Rank::authority),
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("weight").forGetter(Rank::weight),
             ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("grenades", 0).forGetter(Rank::grenades),
+            Helmet.CODEC.optionalFieldOf("helmet", Helmet.BATTLE).forGetter(Rank::helmet),
             Codec.INT.fieldOf("honour").forGetter(Rank::honour),
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("xp").forGetter(Rank::xp)
     ).apply(i, Rank::new));

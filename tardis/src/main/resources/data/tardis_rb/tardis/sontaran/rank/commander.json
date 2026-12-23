@@ -16,5 +16,6 @@
   "weight": 6,
   "grenades": 1,
   "honour": 10,
-  "xp": 20
+  "xp": 20,
+  "helmet": "hurt"
 }
