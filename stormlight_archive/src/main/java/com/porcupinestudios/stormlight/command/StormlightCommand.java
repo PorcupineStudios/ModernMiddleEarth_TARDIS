@@ -29,6 +29,7 @@ public final class StormlightCommand {
                 .then(Commands.literal("realm")
                         .requires(s -> s.hasPermission(SAConfig.REALM_COMMAND_LEVEL.get()))
                         .executes(StormlightCommand::realm))
+                .then(com.porcupinestudios.stormlight.radiant.RadiantCommand.build())
                 .then(Commands.literal("where").executes(StormlightCommand::where))
                 .then(Commands.literal("lee").executes(StormlightCommand::lee)
                         .then(Commands.literal("show").requires(s -> s.hasPermission(2))

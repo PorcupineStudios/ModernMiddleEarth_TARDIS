@@ -121,6 +121,10 @@ mod's `gradle.properties` (`mod_version`).
   releases.
 
 ## Rules for every task
+- Shared systems go in `api` (nor 2026-12-21): any system that more than one mod or feature can build on (scrying, the
+  Radiants' Surges, weather, maps, rigs...) lives in `api` once, and each mod adds a tier or modifier layer on top in
+  its own data, never a second copy. When a system built inside one mod turns out to be useful to another, move its
+  core into `api` first (how: `api/docs/README.md`).
 - Tuning data (repairs, costs, research, quests, trades) loads through reload listeners so `/reload` and KubeJS apply
   it live; datapack registries only for what world generation needs (dimensions, biomes, planets).
 - Every number and list a pack maker might tune goes in data files, never Java constants.

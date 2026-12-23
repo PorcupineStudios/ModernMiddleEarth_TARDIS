@@ -3294,5 +3294,10 @@ write(os.path.join(ASSETS, "models", "item", "marat_disc_spawn_egg.json"), {"par
 write(os.path.join(ASSETS, "models", "item", "chull_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 
 lang[f"block.{NS}.frostleaf_fallen"] = "Fallen Frostleaf"
+import radiant_art  # the Oathblade and Oathplate
+radiant_art.main()
+# the Radiants' names and lines (radiant/): written by hand, not from the tables above
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "radiant_lang.json"), encoding="utf-8") as f:
+    lang.update(json.load(f))
 write(os.path.join(ASSETS, "lang", "en_us.json"), dict(sorted(lang.items())))
 print("wrote", RES)

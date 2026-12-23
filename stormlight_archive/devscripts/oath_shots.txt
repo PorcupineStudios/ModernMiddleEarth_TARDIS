@@ -1,0 +1,192 @@
+# A Windrunner's bond, earned by playing: the keys, the oath screen, two Ideals through their quests (food for the
+# dying, a fight for the helpless), then Stormlight, the Blade's shapes, Plate, and the end of a bond. The log says what
+# the spren says. The GUI at 1280x720 is 427x240.
+wait 100
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 4000
+/weather clear
+/gamemode survival
+/give @s minecraft:bread 32
+/give @s minecraft:netherite_sword
+/effect give @s minecraft:resistance infinite 4 true
+wait 140
+press key.stormlight_archive.oaths
+wait 20
+shot oath_01_no_bond
+key 79
+# the world sets a trial by itself: a quarter of a Minecraft day after the first login
+/tick sprint 3200
+wait 400
+health
+/execute at @e[tag=stormlight_archive.trial,type=minecraft:villager] run tp @s ~ ~ ~ 180 10
+wait 40
+health
+shot oath_02_a_call
+/kill @e[type=!player]
+wait 30
+# a clear floor, high over the city
+/fill ~-15 200 ~-15 ~15 200 ~15 minecraft:smooth_stone
+/tp @s ~ 201 ~ 0 20
+/gamerule sendCommandFeedback false
+wait 40
+/stormlight radiant trial stormlight_archive:dying_stranger
+wait 20
+/execute as @e[type=minecraft:villager] run data merge entity @s {NoAI:1b}
+/execute at @e[type=minecraft:villager,limit=1,sort=nearest] run tp @s ~ ~ ~2 180 20
+wait 20
+press key.use
+wait 10
+press key.use
+wait 10
+press key.use
+wait 20
+shot oath_03_fed
+/kill @e[type=!player]
+wait 30
+/stormlight radiant trial stormlight_archive:dying_stranger
+wait 20
+/execute as @e[type=minecraft:villager] run data merge entity @s {NoAI:1b}
+/execute at @e[type=minecraft:villager,limit=1,sort=nearest] run tp @s ~ ~ ~2 180 20
+wait 20
+press key.use
+wait 10
+press key.use
+wait 10
+press key.use
+wait 20
+shot oath_04_drawn
+press key.stormlight_archive.oaths
+wait 20
+shot oath_05_courted
+click 213 224
+wait 20
+shot oath_06_bonded
+key 79
+wait 10
+# the First Ideal, said aloud; then the Second's words before their quest
+say I choose to live, to lift, and to walk the whole road!
+wait 20
+say where someone has no shield i will be one
+wait 20
+shot oath_07_first_sworn
+/kill @e[type=!player]
+wait 30
+# the Second: a fight for someone helpless
+/stormlight radiant trial stormlight_archive:ambushed_traveller
+press key.hotbar.2
+wait 20
+shot oath_08_ambush
+/execute at @e[type=minecraft:pillager,limit=1,sort=nearest] run tp @s ~ ~ ~1.5 180 25
+wait 15
+press key.attack
+wait 20
+/execute at @e[type=minecraft:pillager,limit=1,sort=nearest] run tp @s ~ ~ ~1.5 180 25
+wait 15
+press key.attack
+wait 20
+/execute at @e[type=minecraft:pillager,limit=1,sort=nearest] run tp @s ~ ~ ~1.5 180 25
+wait 15
+press key.attack
+wait 20
+/execute at @e[type=minecraft:pillager,limit=1,sort=nearest] run tp @s ~ ~ ~1.5 180 25
+wait 15
+press key.attack
+wait 20
+/execute at @e[type=minecraft:pillager,limit=1,sort=nearest] run tp @s ~ ~ ~1.5 180 25
+wait 15
+press key.attack
+wait 20
+/execute at @e[type=minecraft:pillager,limit=1,sort=nearest] run tp @s ~ ~ ~1.5 180 25
+wait 15
+press key.attack
+wait 20
+/execute at @e[type=minecraft:pillager,limit=1,sort=nearest] run tp @s ~ ~ ~1.5 180 25
+wait 15
+press key.attack
+wait 20
+wait 40
+press key.stormlight_archive.oaths
+wait 20
+shot oath_09_second_ready
+click 60 224
+wait 20
+shot oath_10_second_sworn
+key 79
+wait 10
+# Stormlight from spheres
+/clear
+/kill @e[type=!player]
+/stormlight radiant bond stormlight_archive:windrunner 4
+/give @s stormlight_archive:diamond_mark[stormlight_archive:stormlight=99999999L] 6
+wait 20
+press key.stormlight_archive.breathe
+wait 160
+shot oath_11_breathed
+press key.stormlight_archive.blade
+wait 20
+shot oath_12_sword
+hold key.sneak on
+wait 5
+press key.use
+wait 20
+shot oath_13_spear
+press key.use
+wait 20
+shot oath_14_hammer
+press key.use
+wait 20
+shot oath_15_shield
+hold key.sneak off
+press key.stormlight_archive.plate
+wait 10
+/effect clear @s
+/tp @s ~ ~ ~ 20 5
+press key.togglePerspective
+wait 20
+shot oath_16_plate_back
+press key.togglePerspective
+wait 20
+shot oath_17_plate_front
+/damage @s 30 minecraft:generic
+wait 5
+shot oath_18_plate_cracked
+hold key.use on
+wait 20
+shot oath_19_shield_up
+hold key.use off
+wait 5
+hold key.sneak on
+wait 5
+press key.use
+wait 20
+shot oath_20_sword_front
+press key.stormlight_archive.breathe
+wait 10
+hold key.sneak off
+shot oath_21_released
+press key.togglePerspective
+/tp @s ~ ~ ~ 0 0
+/stormlight radiant bond stormlight_archive:lightweaver 1
+wait 20
+press key.stormlight_archive.oaths
+wait 20
+shot oath_22_lightweaver
+key 79
+wait 5
+/stormlight radiant bond stormlight_archive:dustbringer 4
+wait 10
+press key.stormlight_archive.oaths
+wait 20
+click 290 224
+wait 5
+shot oath_23_sure
+click 290 224
+wait 20
+shot oath_24_after
+key 79
+wait 5
+press key.stormlight_archive.blade
+wait 230
+shot oath_25_dead_blade
+quit
