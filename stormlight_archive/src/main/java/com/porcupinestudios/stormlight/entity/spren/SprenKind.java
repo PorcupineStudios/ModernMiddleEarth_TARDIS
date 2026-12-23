@@ -57,6 +57,11 @@ public enum SprenKind {
         return flies;
     }
 
+    /** Whether its Roshar form is a flat thing that glides over the faces of blocks, walls and ceilings too. */
+    public boolean glides() {
+        return this == CRYPTIC;
+    }
+
     /** How many different bodies it has. */
     public int looks() {
         return looks;

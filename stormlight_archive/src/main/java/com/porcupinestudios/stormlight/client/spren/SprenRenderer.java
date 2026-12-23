@@ -15,10 +15,12 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 
 /**
  * Draws one kind of intelligent spren in the form it has where it is: a person in Shadesmar ({@link #person}), and in
@@ -36,7 +38,7 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
     SprenRenderer(EntityRendererProvider.Context context, SprenKind kind) {
         super(context);
         this.kind = kind;
-        bodies = new SprenModel[kind.looks()];
+        bodies = new SprenModel[kind == SprenKind.CRYPTIC ? 0 : kind.looks()]; // a Cryptic is drawn, not a rig (SprenRobe)
         for (int i = 0; i < bodies.length; i++) {
             bodies[i] = new SprenModel(context.bakeLayer(SprenClient.layer(kind.id() + "_" + i)));
         }
@@ -60,7 +62,7 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
 
     @Override
     public ResourceLocation getTextureLocation(RadiantSpren spren) {
-        return SprenClient.texture(kind.id() + "_" + spren.look() + (spren.isDeadeye() ? "_dead" : ""));
+        return kind == SprenKind.CRYPTIC ? SprenClient.texture("white") : SprenClient.texture(kind.id() + "_" + spren.look() + (spren.isDeadeye() ? "_dead" : ""));
     }
 
     @Override
@@ -79,6 +81,10 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
     // ---------------------------------------------------------------- Shadesmar
 
     private void person(RadiantSpren spren, float age, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (kind == SprenKind.CRYPTIC) {
+            robe(spren, age, partial, pose, buffers, light);
+            return;
+        }
         pose.pushPose();
         body(spren, partial, spren.bodyHeight(true), pose);
         SprenModel model = bodies[spren.look()];
@@ -112,17 +118,6 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
                     pose.popPose();
                 }
             }
-            case CRYPTIC -> {
-                model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(skin)), light, overlay, -1);
-                if (!dead) {
-                    sheen(model, 0xB8B4E0, 0.35f, light, overlay, pose, buffers);
-                }
-                pose.pushPose();
-                model.toHead(pose);
-                pose.translate(0, -3.8f / 16, 0);
-                SprenFigures.symbol(spren, age, pose, buffers);
-                pose.popPose();
-            }
             case INKSPREN -> {
                 model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(skin)), light, overlay, -1);
                 if (!dead) {
@@ -145,6 +140,28 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
                     dead ? light : lit(light, 11), overlay, -1);
             default -> model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(skin)), light, overlay, -1);
         }
+        pose.popPose();
+    }
+
+    /** From the world's axes to those of a body turned to a yaw. */
+    private static Vec3 turned(Vec3 v, float yaw) {
+        double a = Math.toRadians(yaw);
+        return own(v, new Vec3(Math.cos(a), 0, Math.sin(a)), SoftShapes.UP, new Vec3(-Math.sin(a), 0, Math.cos(a)));
+    }
+
+    /** A Cryptic: a robe of glass facets and, over it, its pattern. */
+    private void robe(RadiantSpren spren, float age, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        float yaw = Mth.rotLerp(partial, spren.yBodyRotO, spren.yBodyRot);
+        pose.mulPose(Axis.YP.rotationDegrees(-yaw));
+        fall(spren, partial, pose);
+        double s = spren.bodyHeight(true) / MODEL_HEIGHT * spren.getScale();
+        pose.scale((float) s, (float) s, (float) s);
+        Vec3 eye = turned(entityRenderDispatcher.camera.getPosition().subtract(spren.getPosition(partial)), yaw).scale(1 / s);
+        double walk = Math.min(1, spren.walkAnimation.speed(partial));
+        SprenRobe.draw(new WorldBrush(pose.last(), buffers, eye, light, 1), new SprenRobe.Stance(spren.look(), spren.isDeadeye(),
+                (age + spren.getId() * 37 % 1000) / 20.0, Math.sin(spren.walkAnimation.position(partial) * 0.6662), walk));
+        SprenFigures.symbol(spren, age, SprenRobe.HEAD, SprenRobe.HEAD_RADIUS, eye, pose.last(), buffers);
         pose.popPose();
     }
 
@@ -181,13 +198,17 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
     /** From the entity's feet to a model's own space, turned as the body is and scaled to a height in blocks. */
     private static void body(RadiantSpren spren, float partial, float height, PoseStack pose) {
         pose.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(partial, spren.yBodyRotO, spren.yBodyRot)));
+        fall(spren, partial, pose);
+        float s = height / MODEL_HEIGHT * spren.getScale();
+        pose.scale(-s, -s, s);
+        pose.translate(0, -1.501f, 0);
+    }
+
+    private static void fall(RadiantSpren spren, float partial, PoseStack pose) {
         if (spren.deathTime > 0) {
             float f = Math.min(1, Mth.sqrt((spren.deathTime + partial - 1) / 20 * 1.6f));
             pose.mulPose(Axis.ZP.rotationDegrees(f * 90));
         }
-        float s = height / MODEL_HEIGHT * spren.getScale();
-        pose.scale(-s, -s, s);
-        pose.translate(0, -1.501f, 0);
     }
 
     private static void animate(SprenModel model, RadiantSpren spren, float age, float partial) {
@@ -204,51 +225,43 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
         if (trail == null) {
             return; // not ticked yet
         }
+        SprenLooks.Look look = SprenLooks.of(kind);
         Vec3 here = spren.getPosition(partial);
-        Vec3 eye = entityRenderDispatcher.camera.getPosition().subtract(here);
-        PoseStack.Pose at = pose.last();
-        switch (kind) {
-            case CRYPTIC -> SprenFigures.pattern(spren, trail, age, at, buffers);
-            case ASHSPREN -> SprenFigures.cracks(spren, trail, age, here, at, buffers);
-            case CULTIVATIONSPREN -> SprenFigures.vine(spren, trail, age, partial, here, eye, at, buffers, light);
-            case MISTSPREN -> SprenFigures.shimmer(spren, trail, age, partial, eye, at, buffers);
-            case REACHER -> SprenFigures.comet(spren, trail, age, partial, here, eye, at, buffers);
-            case HIGHSPREN -> SprenFigures.slit(spren, trail, age, partial, eye, at, buffers);
-            case HONORSPREN -> {
-                // a small person of light, trailing a ribbon as windspren do
-                Vec3 middle = new Vec3(0, spren.getBbHeight() * 0.5, 0);
-                SprenFigures.tail(spren, trail, partial, here, eye, middle, 14, 0.05, 0xBFE4FF, 0.7, at, buffers);
-                SprenFigures.glow(at, buffers, middle, 0.45, 0x5AA4E8, 0.45, eye);
-                figure(spren, age, partial, pose, buffers.getBuffer(RenderType.entityTranslucent(getTextureLocation(spren))),
-                        LightTexture.FULL_BRIGHT, FastColor.ARGB32.color(225, 0xFFFFFF));
-            }
-            case INKSPREN -> { // the same as in Shadesmar, only small
-                SprenModel model = figure(spren, age, partial, pose,
-                        buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(spren))), light, -1);
-                pose.pushPose();
-                body(spren, partial, spren.bodyHeight(false), pose);
-                sheen(model, 0, 0.3f, lit(light, 5), OverlayTexture.NO_OVERLAY, pose, buffers);
-                pose.popPose();
-            }
-            case PEAKSPREN -> {
-                SprenModel model = figure(spren, age, partial, pose,
-                        buffers.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(spren))), light, -1);
-                pose.pushPose();
-                body(spren, partial, spren.bodyHeight(false), pose);
-                molten(model, spren, age, pose, buffers);
-                pose.popPose();
-            }
+        if (look.figure().equals("pattern")) {
+            SprenFigures.pattern(spren, trail, look, age, here, pose.last(), buffers, light);
+            return;
         }
+        if (kind == SprenKind.ASHSPREN) {
+            SprenFigures.cracks(spren, trail, age, here, pose.last(), buffers);
+        }
+        double yaw = Math.toRadians(Mth.rotLerp(partial, spren.yBodyRotO, spren.yBodyRot));
+        // its own space: forward, up and across, turned onto the wall when it climbs one
+        Vec3 up = SoftShapes.UP;
+        Vec3 ahead = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+        if (trail.surface() != Direction.UP) {
+            up = Vec3.atLowerCornerOf(trail.surface().getNormal());
+            ahead = SoftShapes.UP;
+        }
+        Vec3 across = up.cross(ahead);
+        Vec3 foot = SprenFigures.footing(spren, trail);
+        double s = look.height() * spren.getScale();
+        pose.pushPose();
+        pose.translate(foot.x, foot.y, foot.z);
+        pose.mulPose(new Matrix4f((float) across.x, (float) across.y, (float) across.z, 0, (float) up.x, (float) up.y, (float) up.z, 0,
+                (float) ahead.x, (float) ahead.y, (float) ahead.z, 0, 0, 0, 0, 1));
+        pose.scale((float) s, (float) s, (float) s);
+        Vec3 eye = own(entityRenderDispatcher.camera.getPosition().subtract(here).subtract(foot), across, up, ahead).scale(1 / s);
+        Vec3 flow = own(trail.flow(partial), across, up, ahead);
+        double stride = Math.min(1, trail.flow(partial).length() * 2.5);
+        var moment = new SprenWisps.Moment((age + spren.getId() * 37 % 1000) / 20.0, flow, trail.walked(partial) / s * 7, stride, trail.still(partial),
+                spren.getId());
+        // by day a halo only bleaches what is behind it
+        double day = LightTexture.sky(light) / 15.0 * Mth.clamp(Mth.cos(spren.level().getSunAngle(partial)) * 3 + 0.5, 0, 1);
+        SprenLooks.FIGURES.get(look.figure()).draw(new WorldBrush(pose.last(), buffers, eye, light, look.halo() * (1 - 0.6 * day)), moment, look.tint());
+        pose.popPose();
     }
 
-    /** Its Shadesmar body, small. */
-    private SprenModel figure(RadiantSpren spren, float age, float partial, PoseStack pose, VertexConsumer to, int light, int color) {
-        SprenModel model = bodies[spren.look()];
-        pose.pushPose();
-        body(spren, partial, spren.bodyHeight(false), pose);
-        animate(model, spren, age, partial);
-        model.renderToBuffer(pose, to, light, OverlayTexture.NO_OVERLAY, color);
-        pose.popPose();
-        return model;
+    private static Vec3 own(Vec3 v, Vec3 across, Vec3 up, Vec3 ahead) {
+        return new Vec3(v.dot(across), v.dot(up), v.dot(ahead));
     }
 }

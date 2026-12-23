@@ -30,23 +30,133 @@ public final class SprenShapes {
         return from + (int) (hash(seed, i) * (to - from + 1));
     }
 
-    private static double smooth(double f) {
-        return f * f * (3 - 2 * f);
-    }
-
-    /** How long one figure lasts before it has turned into the next, in units of {@code t}. */
-    private static final double FIGURE = 3.0;
-
     /**
-     * A Cryptic's pattern at time {@code t} (seconds, about): stars within stars, with smaller figures turning on every
-     * point, always on the way from one figure to the next.
+     * A Cryptic's pattern at time {@code t} (seconds, about): a wheel of curling arms, ribbed like ferns, with thin
+     * beaded stems between them that end in spirals. It is never still: the arms wind and unwind, a wave runs along
+     * them, the spirals roll up and open. A wide faint line is smoke, for the shading behind the drawn ones.
      */
     public static void pattern(long seed, double t, Lines out) {
-        double at = t / FIGURE;
-        int k = (int) Math.floor(at);
-        double f = smooth(at - k);
-        figure(seed, k, t, 1 - f, 0.82 + 0.18 * (1 - f), out);
-        figure(seed, k + 1, t, f, 0.82 + 0.18 * f, out);
+        int n = pick(seed, 0, 7, 9);
+        double hand = hash(seed, 1) < 0.5 ? -1 : 1;
+        double spin = hand * t * 0.12 + hash(seed, 2) * 6;
+        double wind = 0.95 + 0.35 * Math.sin(t * 0.37 + hash(seed, 3) * 6);
+        for (int i = 0; i < n; i++) {
+            double at = spin + i * 2 * Math.PI / n;
+            // a great arm: an S, thick in its first half
+            int steps = 9;
+            double[] px = new double[steps + 1];
+            double[] py = new double[steps + 1];
+            double reach = 0.90 + 0.08 * Math.sin(t * 0.8 + i * 2.4);
+            for (int k = 0; k <= steps; k++) {
+                double f = k / (double) steps;
+                double a = at + hand * wind * (1.15 * Math.sin(f * 2.6) - 0.45 * f * f) + 0.07 * Math.sin(t * 1.7 - f * 6 + i * 1.3);
+                px[k] = Math.cos(a) * reach * f;
+                py[k] = Math.sin(a) * reach * f;
+            }
+            for (int k = 0; k < steps; k++) {
+                double f = (k + 0.5) / steps;
+                out.line(px[k], py[k], px[k + 1], py[k + 1], 0.8 + 2.6 * Math.sin(Math.PI * Math.min(1, f * 1.15)) * (1 - f * 0.6), 1);
+                double dx = px[k + 1] - px[k];
+                double dy = py[k + 1] - py[k];
+                double l = Math.max(1e-6, Math.hypot(dx, dy));
+                double sx = -dy / l * hand;
+                double sy = dx / l * hand;
+                if (k > 1) { // ribs off its hollow side, bent toward the tip
+                    double rib = 0.17 * Math.sin(Math.PI * Math.min(1, f * 1.05)) * (0.85 + 0.15 * Math.sin(t * 2 + k + i));
+                    double mx = px[k] + sx * rib * 0.6 + dx / l * rib * 0.12;
+                    double my = py[k] + sy * rib * 0.6 + dy / l * rib * 0.12;
+                    out.line(px[k], py[k], mx, my, 0.55, 0.8);
+                    out.line(mx, my, px[k] + sx * rib + dx / l * rib * 0.5, py[k] + sy * rib + dy / l * rib * 0.5, 0.4, 0.7);
+                }
+                if (k > 0 && k % 2 == 1 && k < steps - 1) { // the smoke
+                    out.line(px[k] + sx * 0.06, py[k] + sy * 0.06, px[k + 2] + sx * 0.05, py[k + 2] + sy * 0.05, 11 * (1 - f * 0.8), 0.18 * (1 - f));
+                }
+            }
+            // a thin stem between two arms, beads along it and a spiral at its end
+            double b = at + Math.PI / n + hand * 0.10 * Math.sin(t * 0.6 + i);
+            double x = 0;
+            double y = 0;
+            for (int k = 1; k <= 5; k++) {
+                double f = k / 5.0;
+                double a = b + hand * wind * 0.55 * f;
+                double nx = Math.cos(a) * 0.66 * f;
+                double ny = Math.sin(a) * 0.66 * f;
+                out.line(x, y, nx, ny, 1.3 - 0.8 * f, 0.9);
+                if (k > 2) {
+                    double bx = nx - Math.sin(a) * 0.035 * hand;
+                    double by = ny + Math.cos(a) * 0.035 * hand;
+                    out.line(bx - 0.012, by, bx + 0.012, by, 1.7, 0.9);
+                }
+                x = nx;
+                y = ny;
+            }
+            double from = b + hand * wind * 0.55;
+            double turns = (1.35 + 0.35 * Math.sin(t * 0.9 + i * 1.9)) * 2 * Math.PI;
+            double big = 0.085;
+            double cx = x + Math.cos(from) * big;
+            double cy = y + Math.sin(from) * big;
+            for (int k = 1; k <= 9; k++) {
+                double f = k / 9.0;
+                double a = from + Math.PI + hand * turns * f;
+                double nx = cx + Math.cos(a) * big * (1 - 0.8 * f);
+                double ny = cy + Math.sin(a) * big * (1 - 0.8 * f);
+                out.line(x, y, nx, ny, 0.8 - 0.3 * f, 0.9);
+                x = nx;
+                y = ny;
+            }
+        }
+    }
+
+    /**
+     * What a Cryptic has for a head in Shadesmar: a rosette of loops, and round it long thorned lines that curl away like
+     * a wheel turning.
+     */
+    public static void crown(long seed, double t, Lines out) {
+        int n = pick(seed, 0, 11, 13);
+        double hand = hash(seed, 1) < 0.5 ? -1 : 1;
+        double spin = hand * t * 0.25;
+        for (int i = 0; i < n; i++) {
+            double at = spin + i * 2 * Math.PI / n;
+            double x = Math.cos(at) * 0.10;
+            double y = Math.sin(at) * 0.10;
+            double curl = 1.25 + 0.30 * Math.sin(t * 0.5 + i * 0.5);
+            for (int k = 1; k <= 8; k++) {
+                double f = k / 8.0;
+                double a = at + hand * curl * f * f;
+                double r = 0.10 + 0.88 * Math.sin(f * 1.45) * (0.94 + 0.06 * Math.sin(t * 1.1 + i * 2.1));
+                double nx = Math.cos(a) * r;
+                double ny = Math.sin(a) * r;
+                out.line(x, y, nx, ny, 1.5 - 0.9 * f, 1);
+                if (k > 2) { // a thorn on each side by turns
+                    double l = Math.max(1e-6, Math.hypot(nx - x, ny - y));
+                    double s = k % 2 == 0 ? 0.045 : -0.045;
+                    out.line(nx, ny, nx - (ny - y) / l * s + (nx - x) / l * 0.03, ny + (nx - x) / l * s + (ny - y) / l * 0.03, 0.8, 1);
+                }
+                x = nx;
+                y = ny;
+            }
+            // two rows of petals, turning against each other
+            petal(-spin * 0.7 + i * 2 * Math.PI / n, 0.50 + 0.03 * Math.sin(t + i), 0.10, 0.9, out);
+            petal(spin * 0.6 + (i + 0.5) * 2 * Math.PI / n, 0.28, 0.06, 0.75, out);
+        }
+    }
+
+    private static void petal(double angle, double length, double half, double width, Lines out) {
+        double c = Math.cos(angle);
+        double s = Math.sin(angle);
+        for (int side = -1; side <= 1; side += 2) {
+            double x = 0;
+            double y = 0;
+            for (int k = 1; k <= 5; k++) {
+                double f = k / 5.0;
+                double w = side * half * Math.sin(Math.PI * Math.pow(f, 1.6));
+                double nx = c * length * f - s * w;
+                double ny = s * length * f + c * w;
+                out.line(x, y, nx, ny, width, 0.9);
+                x = nx;
+                y = ny;
+            }
+        }
     }
 
     private static void figure(long seed, int k, double t, double strength, double size, Lines out) {

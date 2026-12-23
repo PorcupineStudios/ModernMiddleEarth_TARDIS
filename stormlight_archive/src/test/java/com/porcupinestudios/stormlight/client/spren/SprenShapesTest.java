@@ -22,18 +22,19 @@ class SprenShapesTest {
         for (int seed = 0; seed < 20; seed++) {
             for (double t = 0; t < 12; t += 0.37) {
                 int[] n = {0};
-                SprenShapes.pattern(seed, t, (x0, y0, x1, y1, w, s) -> {
+                SprenShapes.Lines check = (x0, y0, x1, y1, w, s) -> {
                     n[0]++;
                     assertTrue(Math.hypot(x0, y0) < 1.12 && Math.hypot(x1, y1) < 1.12, "off the disc");
                     assertTrue(s >= 0 && s <= 1, "strength " + s);
-                });
-                assertTrue(n[0] > 30 && n[0] < 300, n[0] + " lines");
+                };
+                SprenShapes.pattern(seed, t, check);
+                assertTrue(n[0] > 150 && n[0] < 450, n[0] + " lines");
+                SprenShapes.crown(seed, t, check);
+                double[] a = weight(seed, t);
+                double[] b = weight(seed, t + 0.01);
+                assertEquals(a[0], b[0], 0.3);
+                assertEquals(a[1], b[1], 0.3);
             }
-            // across the change from one figure to the next, its lines carry on where they were
-            double[] a = weight(seed, 2.9999);
-            double[] b = weight(seed, 3.0001);
-            assertEquals(a[0], b[0], 0.1);
-            assertEquals(a[1], b[1], 0.1);
         }
     }
 
@@ -61,13 +62,14 @@ class SprenShapesTest {
 
     @Test
     void picturesToLookAt() throws Exception {
-        BufferedImage sheet = new BufferedImage(SIZE * 6, SIZE * 3, BufferedImage.TYPE_INT_RGB);
+        BufferedImage sheet = new BufferedImage(SIZE * 6, SIZE * 4, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = sheet.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setColor(new Color(150, 140, 130));
         g.fillRect(0, 0, sheet.getWidth(), sheet.getHeight());
         for (int c = 0; c < 6; c++) {
-            SprenShapes.pattern(7, c * 0.7, ink(g, c, 0));
+            SprenShapes.pattern(c / 3, c * 0.9, ink(g, c, 0));
+            SprenShapes.crown(7, c * 0.9, ink(g, c, 3));
             SprenShapes.brokenPattern(c, ink(g, c, 1));
             SprenShapes.cracks(3 + c / 3, 0.2 + 0.16 * c, ink(g, c, 2));
         }

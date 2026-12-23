@@ -94,9 +94,4 @@ public class SprenModel extends EntityModel<RadiantSpren> {
     void showTrunk(boolean show) {
         root.getChild("body").visible = show;
     }
-
-    /** Moves to where the head turns, for what is drawn in its place. */
-    void toHead(PoseStack pose) {
-        head.translateAndRotate(pose);
-    }
 }

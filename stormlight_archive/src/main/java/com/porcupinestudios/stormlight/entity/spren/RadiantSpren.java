@@ -83,6 +83,9 @@ public class RadiantSpren extends PathfinderMob {
     private static final EntityDataAccessor<Optional<UUID>> COMPANION =
             SynchedEntityData.defineId(RadiantSpren.class, EntityDataSerializers.OPTIONAL_UUID);
 
+    private static final EntityDataAccessor<Direction> FACE =
+            SynchedEntityData.defineId(RadiantSpren.class, EntityDataSerializers.DIRECTION);
+
     /** Set by the client: whether this client's player must not see a spren. */
     public static Predicate<RadiantSpren> hiddenHere = s -> false;
 
@@ -102,6 +105,8 @@ public class RadiantSpren extends PathfinderMob {
     private Vec3 beside;
     @Nullable
     private SprenTrail trail;
+    @Nullable
+    private SprenGlide glide;
 
     public RadiantSpren(EntityType<? extends RadiantSpren> type, Level level) {
         super(type, level);
@@ -123,6 +128,7 @@ public class RadiantSpren extends PathfinderMob {
         builder.define(DEADEYE, false);
         builder.define(PRIVATE, false);
         builder.define(COMPANION, Optional.empty());
+        builder.define(FACE, Direction.UP);
     }
 
     @Override
@@ -304,6 +310,9 @@ public class RadiantSpren extends PathfinderMob {
         if (FORM.equals(key)) {
             refreshDimensions();
         }
+        if (FACE.equals(key)) {
+            setBoundingBox(makeBoundingBox());
+        }
     }
 
     /** Through the air: the flying kinds in Roshar. */
@@ -311,9 +320,54 @@ public class RadiantSpren extends PathfinderMob {
         return kind().flies() && !inPerson();
     }
 
+    /** Flat on the faces of blocks, whichever way they look: a Cryptic in Roshar ({@link SprenGlide}). */
+    public boolean gliding() {
+        return kind().glides() && !inPerson();
+    }
+
+    /** The way the face it lies on looks; up for all that don't glide. */
+    public Direction face() {
+        return gliding() ? entityData.get(FACE) : Direction.UP;
+    }
+
+    /** Puts it on a face. */
+    void lie(Vec3 at, Direction face) {
+        entityData.set(FACE, face);
+        setPos(at);
+    }
+
+    /** Where it was met, which it keeps near. */
+    Vec3 home() {
+        if (home == null) {
+            home = position();
+        }
+        return home;
+    }
+
+    private SprenGlide glide() {
+        if (glide == null) {
+            glide = new SprenGlide(this);
+        }
+        return glide;
+    }
+
+    /** On a wall it is as thin as on the ground, but upright, so it can still be looked at and spoken to. */
+    @Override
+    protected AABB makeBoundingBox() {
+        Direction face = getType() == null || entityData == null ? Direction.UP : face();
+        if (face == Direction.UP) {
+            return super.makeBoundingBox();
+        }
+        double half = getBbWidth() / 2;
+        double thin = getBbHeight() / 2;
+        Vec3 out = Vec3.atLowerCornerOf(face.getNormal());
+        return AABB.ofSize(position().add(out.scale(thin)), Math.abs(out.x) * 2 * (thin - half) + 2 * half,
+                Math.abs(out.y) * 2 * (thin - half) + 2 * half, Math.abs(out.z) * 2 * (thin - half) + 2 * half);
+    }
+
     @Override
     public boolean onClimbable() {
-        return !inPerson() && !kind().flies() && horizontalCollision || super.onClimbable();
+        return !inPerson() && !kind().flies() && !gliding() && horizontalCollision || super.onClimbable();
     }
 
     @Override
@@ -365,15 +419,19 @@ public class RadiantSpren extends PathfinderMob {
             if (companionId() != null && !stayWithCompanion()) {
                 return;
             }
-            setNoGravity(flying());
+            if (!gliding()) {
+                glide().letGo();
+            }
+            setNoGravity(flying() || glide().holding());
         }
-        noPhysics = flying() && companionId() != null; // slips through what it can't get round
+        noPhysics = flying() && companionId() != null // slips through what it can't get round
+                || gliding() && !level().isClientSide && glide().holding();
         super.tick();
         if (level().isClientSide && !inPerson()) {
             if (trail == null) {
                 trail = new SprenTrail();
             }
-            trail.tick(position(), tickCount, Math.sqrt(distanceToSqr(xo, yo, zo)), kind().flies() ? Direction.UP : surface());
+            trail.tick(position(), tickCount, position().subtract(xo, yo, zo), gliding() ? face() : kind().flies() ? Direction.UP : surface());
         } else if (level().isClientSide && kind() == SprenKind.ASHSPREN && !isDeadeye() && random.nextInt(5) == 0) {
             level().addParticle(ParticleTypes.WHITE_ASH, getRandomX(0.6), getRandomY(), getRandomZ(0.6), 0, 0, 0);
         }
@@ -431,7 +489,7 @@ public class RadiantSpren extends PathfinderMob {
     @Override
     protected void updateControlFlags() {
         super.updateControlFlags();
-        if (flying()) { // drift() steers instead of the goals
+        if (flying() || gliding()) { // drift() or its glide steers instead of the goals
             goalSelector.setControlFlag(Goal.Flag.MOVE, false);
             goalSelector.setControlFlag(Goal.Flag.JUMP, false);
         }
@@ -442,6 +500,8 @@ public class RadiantSpren extends PathfinderMob {
         super.customServerAiStep();
         if (flying()) {
             drift();
+        } else if (gliding()) {
+            glide().tick();
         }
         if (!isDeadeye() && random.nextDouble() < SprenTuning.num("voice_chance", 0.004)) {
             voice(0.25f);
@@ -467,12 +527,9 @@ public class RadiantSpren extends PathfinderMob {
             Vec3 to = player.position().subtract(position()); // always on the move, so its body turns only with its yaw
             setYRot(Mth.approachDegrees(getYRot(), (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f, 12));
         } else {
-            if (home == null) {
-                home = position();
-            }
             if (wanderTo == null || --wanderFor <= 0) {
                 double r = SprenTuning.num("wander_radius", 6);
-                Vec3 to = home.add((random.nextDouble() * 2 - 1) * r, random.nextDouble() * 2, (random.nextDouble() * 2 - 1) * r);
+                Vec3 to = home().add((random.nextDouble() * 2 - 1) * r, random.nextDouble() * 2, (random.nextDouble() * 2 - 1) * r);
                 wanderTo = level().noCollision(this, getBoundingBox().move(to.subtract(position()))) ? to : position();
                 wanderFor = (int) SprenTuning.num("wander_ticks", 60) / 2 + random.nextInt((int) SprenTuning.num("wander_ticks", 60) + 1);
             }
@@ -491,6 +548,10 @@ public class RadiantSpren extends PathfinderMob {
 
     @Override
     public void travel(Vec3 input) {
+        if (gliding() && glide().holding()) {
+            calculateEntityAnimation(false);
+            return; // its glide has moved it already
+        }
         if (!flying()) {
             super.travel(input);
             return;
@@ -656,6 +717,7 @@ public class RadiantSpren extends PathfinderMob {
         if (settled) {
             tag.putInt("Look", entityData.get(LOOK));
         }
+        tag.putString("Face", face().getSerializedName());
         if (companionId() != null) {
             tag.putUUID("Companion", companionId());
         }
@@ -672,6 +734,8 @@ public class RadiantSpren extends PathfinderMob {
         entityData.set(DEADEYE, tag.getBoolean(DEADEYE_KEY));
         entityData.set(PRIVATE, tag.getBoolean(PRIVATE_KEY));
         ofBond = tag.getBoolean(BOND_KEY);
+        Direction face = Direction.byName(tag.getString("Face"));
+        entityData.set(FACE, face == null ? Direction.UP : face);
         entityData.set(COMPANION, tag.hasUUID("Companion") ? Optional.of(tag.getUUID("Companion")) : Optional.empty());
         if (tag.contains("Look")) {
             entityData.set(LOOK, tag.getInt("Look"));

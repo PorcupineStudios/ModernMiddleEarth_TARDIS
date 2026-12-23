@@ -10,6 +10,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 
 /** The intelligent spren as seen: their rigs ({@code models/entity/spren}, from tools/spren.py) and renderer. */
 public final class SprenClient {
@@ -19,7 +20,7 @@ public final class SprenClient {
     public static void init(IEventBus modBus) {
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
             for (SprenKind kind : SprenKind.values()) {
-                for (int look = 0; look < kind.looks(); look++) {
+                for (int look = 0; kind != SprenKind.CRYPTIC && look < kind.looks(); look++) { // a Cryptic is drawn (SprenRobe)
                     rig(e, kind.id() + "_" + look);
                 }
             }
@@ -31,6 +32,7 @@ public final class SprenClient {
                 e.registerEntityRenderer(RadiantSprens.type(kind), c -> new SprenRenderer(c, kind));
             }
         });
+        modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(new SprenLooks()));
         RadiantSpren.hiddenHere = SprenClient::hidden;
     }
 

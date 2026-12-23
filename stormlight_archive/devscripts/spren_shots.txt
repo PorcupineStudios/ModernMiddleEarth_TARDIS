@@ -37,6 +37,9 @@ shot spren_shadesmar_3
 /execute in stormlight_archive:shadesmar run tp @s 1.5 140 3.1 0 5
 wait 40
 shot spren_shadesmar_mist
+/execute in stormlight_archive:shadesmar run tp @s -1.5 140 2.4 0 3
+wait 20
+shot spren_shadesmar_cryptic
 /kill @e[type=#stormlight_archive:radiant_spren]
 wait 5
 /execute in stormlight_archive:shadesmar run summon stormlight_archive:inkspren 2.25 140 5 {NoAI:1b,Rotation:[180f,0f],Look:0}
@@ -75,11 +78,12 @@ wait 5
 /weather clear
 wait 300
 /execute in stormlight_archive:roshar run fill -12 199 -4 12 199 12 minecraft:smooth_stone
-/execute in stormlight_archive:roshar run summon stormlight_archive:honorspren 1.2 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
-/execute in stormlight_archive:roshar run summon stormlight_archive:highspren 0.0 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
-/execute in stormlight_archive:roshar run summon stormlight_archive:ashspren -1.2 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
-/execute in stormlight_archive:roshar run tp @s 0 199.5 0.9 0 36
-wait 140
+/execute in stormlight_archive:roshar run fill -12 199 3 12 199 12 minecraft:grass_block
+/execute in stormlight_archive:roshar run summon stormlight_archive:honorspren 0.95 200 2.3 {NoAI:1b,Rotation:[190f,0f],Look:0}
+/execute in stormlight_archive:roshar run summon stormlight_archive:highspren 0.0 200 2.3 {NoAI:1b,Rotation:[190f,0f],Look:0}
+/execute in stormlight_archive:roshar run summon stormlight_archive:ashspren -0.95 200 2.3 {NoAI:1b,Rotation:[190f,0f],Look:0}
+/execute in stormlight_archive:roshar run tp @s 0 199.2 0.5 0 27
+wait 100
 shot spren_roshar_1
 /time set 18000
 wait 40
@@ -87,11 +91,11 @@ shot spren_roshar_1_night
 /time set 1000
 /kill @e[type=#stormlight_archive:radiant_spren]
 wait 5
-/execute in stormlight_archive:roshar run summon stormlight_archive:cultivationspren 1.2 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
-/execute in stormlight_archive:roshar run summon stormlight_archive:mistspren 0.0 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
-/execute in stormlight_archive:roshar run summon stormlight_archive:cryptic -1.2 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
-/execute in stormlight_archive:roshar run tp @s 0 199.5 0.9 0 36
-wait 140
+/execute in stormlight_archive:roshar run summon stormlight_archive:cultivationspren 0.95 200 2.3 {NoAI:1b,Rotation:[190f,0f],Look:0}
+/execute in stormlight_archive:roshar run summon stormlight_archive:mistspren 0.0 200 2.3 {NoAI:1b,Rotation:[190f,0f],Look:0}
+/execute in stormlight_archive:roshar run summon stormlight_archive:inkspren -0.95 200 2.3 {NoAI:1b,Rotation:[190f,0f],Look:0}
+/execute in stormlight_archive:roshar run tp @s 0 199.2 0.5 0 27
+wait 100
 shot spren_roshar_2
 /time set 18000
 wait 40
@@ -99,11 +103,11 @@ shot spren_roshar_2_night
 /time set 1000
 /kill @e[type=#stormlight_archive:radiant_spren]
 wait 5
-/execute in stormlight_archive:roshar run summon stormlight_archive:inkspren 1.2 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
-/execute in stormlight_archive:roshar run summon stormlight_archive:reacher 0.0 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
-/execute in stormlight_archive:roshar run summon stormlight_archive:peakspren -1.2 200 2.6 {NoAI:1b,Rotation:[180f,0f],Look:0}
-/execute in stormlight_archive:roshar run tp @s 0 199.5 0.9 0 36
-wait 140
+/execute in stormlight_archive:roshar run summon stormlight_archive:reacher 0.95 200 2.3 {NoAI:1b,Rotation:[190f,0f],Look:0}
+/execute in stormlight_archive:roshar run summon stormlight_archive:peakspren 0.0 200 2.3 {NoAI:1b,Rotation:[190f,0f],Look:0}
+/execute in stormlight_archive:roshar run summon stormlight_archive:cryptic -0.95 200 2.3 {NoAI:1b,Rotation:[190f,0f],Look:0}
+/execute in stormlight_archive:roshar run tp @s 0 199.2 0.5 0 27
+wait 100
 shot spren_roshar_3
 /time set 18000
 wait 40
@@ -111,15 +115,56 @@ shot spren_roshar_3_night
 /time set 1000
 /kill @e[type=#stormlight_archive:radiant_spren]
 wait 5
-# on the move, with their trails: led along by teleports is a jump, so let them wander from where they are
-/time set 13000
-/execute in stormlight_archive:roshar run summon stormlight_archive:reacher 3 200 5 {Look:0,Motion:[0.0,0.0,0.0]}
-/execute in stormlight_archive:roshar run summon stormlight_archive:honorspren 1 200 5 {Look:0,Motion:[0.0,0.0,0.0]}
-/execute in stormlight_archive:roshar run summon stormlight_archive:cultivationspren -1 200 5 {Look:0,Motion:[0.0,0.0,0.0]}
-/execute in stormlight_archive:roshar run summon stormlight_archive:ashspren -3 200 5 {Look:0,Motion:[0.0,0.0,0.0]}
-/execute in stormlight_archive:roshar run tp @s 0 200.5 -1 0 20
-wait 100
-shot spren_wandering_1
+wait 25
+# two close to: the wisp and the imp
+/execute in stormlight_archive:roshar run summon stormlight_archive:honorspren 0 200 1.6 {NoAI:1b,Rotation:[200f,0f],Look:0}
+/execute in stormlight_archive:roshar run tp @s 0 199.0 0.55 0 15
+/time set 13500
 wait 60
+shot spren_near_honorspren
+/kill @e[type=#stormlight_archive:radiant_spren]
+wait 30
+/execute in stormlight_archive:roshar run summon stormlight_archive:ashspren 0 200 1.6 {NoAI:1b,Rotation:[200f,0f],Look:0}
+/execute in stormlight_archive:roshar run tp @s 0 199.0 0.55 0 15
+/time set 13500
+wait 60
+shot spren_near_ashspren
+/kill @e[type=#stormlight_archive:radiant_spren]
+wait 30
+# a Cryptic on the ground, on a wall, round a wall's top edge and into its corner, on other blocks
+/time set 1000
+/execute in stormlight_archive:roshar run fill -3 200 4 3 201 5 minecraft:stone
+/execute in stormlight_archive:roshar run fill 1 200 4 3 201 5 stormlight_archive:crem_stone
+/execute in stormlight_archive:roshar run fill -3 200 4 -2 201 5 minecraft:oak_planks
+/execute in stormlight_archive:roshar run summon stormlight_archive:cryptic 0 200 2.9 {NoAI:1b,Face:"up"}
+/execute in stormlight_archive:roshar run summon stormlight_archive:cryptic -2.0 201.1 4 {NoAI:1b,Face:"north"}
+/execute in stormlight_archive:roshar run summon stormlight_archive:cryptic 0 202 4.12 {NoAI:1b,Face:"up"}
+/execute in stormlight_archive:roshar run summon stormlight_archive:cryptic 2.0 200.2 4 {NoAI:1b,Face:"north"}
+/execute in stormlight_archive:roshar run tp @s 0 201.0 0.6 0 20
+wait 80
+shot cryptic_wall
+/execute in stormlight_archive:roshar run tp @s 0 201.2 2.4 0 28
+wait 30
+shot cryptic_edge
+/time set 18000
+/execute in stormlight_archive:roshar run tp @s 0 201.0 0.6 0 20
+wait 40
+shot cryptic_wall_night
+/kill @e[type=#stormlight_archive:radiant_spren]
+wait 30
+# on the move, wandering from where they are
+/time set 13000
+/execute in stormlight_archive:roshar run summon stormlight_archive:reacher 3 200 2.5 {Look:0}
+/execute in stormlight_archive:roshar run summon stormlight_archive:honorspren 1.2 200 2.5 {Look:0}
+/execute in stormlight_archive:roshar run summon stormlight_archive:cryptic -0.6 200 2.5 {Look:0}
+/execute in stormlight_archive:roshar run summon stormlight_archive:ashspren -2.4 200 2.5 {Look:0}
+/execute in stormlight_archive:roshar run tp @s 0 200.3 -1 0 20
+wait 45
+shot spren_wandering_1
+wait 45
 shot spren_wandering_2
+wait 45
+shot spren_wandering_3
+wait 45
+shot spren_wandering_4
 quit

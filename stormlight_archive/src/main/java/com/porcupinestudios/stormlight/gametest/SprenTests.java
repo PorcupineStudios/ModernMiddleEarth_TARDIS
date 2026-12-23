@@ -1,14 +1,17 @@
 package com.porcupinestudios.stormlight.gametest;
 
+import com.porcupinestudios.ringbearer.api.navigation.FaceWalk;
 import com.porcupinestudios.stormlight.StormlightArchive;
 import com.porcupinestudios.stormlight.entity.spren.RadiantSpren;
 import com.porcupinestudios.stormlight.entity.spren.RadiantSprens;
 import com.porcupinestudios.stormlight.entity.spren.SprenCompanions;
+import com.porcupinestudios.stormlight.entity.spren.SprenGlide;
 import com.porcupinestudios.stormlight.entity.spren.SprenKind;
 import com.porcupinestudios.stormlight.entity.spren.SprenTuning;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -50,7 +53,7 @@ public final class SprenTests {
             helper.assertTrue(here.kind() == kind && here.getType().is(RadiantSprens.TAG), kind + " kind or tag");
             helper.assertTrue(!here.inPerson() && here.getBbHeight() < 1, kind + " in Roshar is " + here.getBbHeight() + " tall");
             here.setForm(RadiantSpren.Form.SHADESMAR);
-            helper.assertTrue(here.inPerson() && here.getBbHeight() > 1.7f, kind + " in Shadesmar is " + here.getBbHeight());
+            helper.assertTrue(here.inPerson() && here.getBbHeight() == 2, kind + " in Shadesmar is " + here.getBbHeight());
             helper.assertTrue(!SprenTuning.names(kind).isEmpty() && SprenTuning.talkLines(kind) > 0, kind + " has no names or words");
             orders.add(kind.order());
             here.discard();
@@ -106,6 +109,47 @@ public final class SprenTests {
                 helper.succeed();
             });
         });
+    }
+
+    /** A Cryptic goes flat up a wall between it and its player, over the top and down to them, never off the blocks. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void aCrypticGlidesOverAWallToItsPlayer(GameTestHelper helper) {
+        floor(helper);
+        for (int x = 0; x <= 8; x++) {
+            for (int y = 2; y <= 2; y++) {
+                helper.setBlock(new BlockPos(x, y, 4), Blocks.STONE);
+            }
+        }
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var at = helper.absolutePos(new BlockPos(4, 2, 7)).getBottomCenter();
+        player.moveTo(at.x, at.y, at.z);
+        RadiantSpren spren = helper.spawn(RadiantSprens.type(SprenKind.CRYPTIC), new BlockPos(4, 2, 0));
+        spren.setCompanion(player);
+        Set<Direction> faces = new HashSet<>();
+        var solid = SprenGlide.solid(helper.getLevel());
+        helper.onEachTick(() -> {
+            if (spren.tickCount > 2 && !spren.isRemoved()) {
+                faces.add(spren.face());
+                helper.assertTrue(FaceWalk.holds(solid, spren.position(), spren.face()), "off the blocks at " + spren.position());
+                var box = spren.getBoundingBox();
+                double thin = spren.face().getAxis().isVertical() ? box.getYsize() : box.getZsize();
+                helper.assertTrue(thin < 0.2, "it stands out " + thin + " from its " + spren.face() + " face");
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(spren.distanceTo(player) < 2.6, "still " + spren.distanceTo(player) + " away, on " + faces);
+            helper.assertTrue(faces.containsAll(Set.of(Direction.UP, Direction.NORTH)), "it went only over " + faces);
+        });
+    }
+
+    /** With nothing under it, it falls to the ground and lies there. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void aCrypticInTheAirFalls(GameTestHelper helper) {
+        floor(helper);
+        RadiantSpren spren = helper.spawn(RadiantSprens.type(SprenKind.CRYPTIC), new BlockPos(4, 3, 4));
+        double ground = helper.absolutePos(new BlockPos(4, 2, 4)).getY();
+        helper.succeedWhen(() -> helper.assertTrue(Math.abs(spren.getY() - ground) < 0.01 && spren.face() == Direction.UP,
+                "at " + (spren.getY() - ground) + " over the ground"));
     }
 
     @GameTest(template = "empty", timeoutTicks = 200)

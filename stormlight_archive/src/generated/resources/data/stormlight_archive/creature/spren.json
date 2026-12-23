@@ -7,17 +7,17 @@
     "honorspren": {
       "shadesmar": [
         0.6,
-        1.8
+        2.0
       ],
       "roshar": [
-        0.3,
-        0.4
+        0.35,
+        0.55
       ]
     },
     "highspren": {
       "shadesmar": [
         0.6,
-        1.9
+        2.0
       ],
       "roshar": [
         0.35,
@@ -27,61 +27,61 @@
     "ashspren": {
       "shadesmar": [
         0.6,
-        1.8
+        2.0
       ],
       "roshar": [
-        0.6,
-        0.3
+        0.5,
+        0.6
       ]
     },
     "cultivationspren": {
       "shadesmar": [
         0.6,
-        1.8
+        2.0
       ],
       "roshar": [
-        0.5,
-        0.5
+        0.4,
+        0.6
       ]
     },
     "mistspren": {
       "shadesmar": [
         0.6,
-        1.8
+        2.0
       ],
       "roshar": [
-        0.6,
-        0.5
+        0.5,
+        0.65
       ]
     },
     "cryptic": {
       "shadesmar": [
         0.6,
-        2.3
+        2.0
       ],
       "roshar": [
-        0.5,
-        0.2
+        0.6,
+        0.15
       ]
     },
     "inkspren": {
       "shadesmar": [
         0.6,
-        1.8
+        2.0
       ],
       "roshar": [
-        0.25,
-        0.4
+        0.35,
+        0.65
       ]
     },
     "reacher": {
       "shadesmar": [
         0.6,
-        1.8
+        2.0
       ],
       "roshar": [
-        0.3,
-        0.3
+        0.4,
+        0.5
       ]
     },
     "peakspren": {
@@ -90,7 +90,7 @@
         2.0
       ],
       "roshar": [
-        0.4,
+        0.5,
         0.6
       ]
     }

@@ -5,24 +5,29 @@ standing) are designed in `radiant-ideals.md`; this is the spren those attach to
 (Stormfather, Nightwatcher, Sibling) are not here: they are single characters, not kinds.
 
 Code: `stormlight_archive/.../entity/spren` (one entity class, nine types), `client/spren` (drawing),
-`tools/spren.py` (bodies, skins, words, numbers). Tests: `gametest/SprenTests`, `SprenShapesTest`. Film:
+`tools/spren.py` (bodies, skins, words, numbers). Tests: `gametest/SprenTests`, `SprenShapesTest`, `SprenWispsTest`. Film:
 `devscripts/spren_shots.txt`.
 
 ## How each looks
-Canon is paraphrased from Coppermind's page for each kind, read 2026-12-22 (some of those pages say they still need updating for the latest
-books). "Ours" is what canon leaves open.
+nor's direction (2026-12-23), over canon where they differ: in Roshar they are small, wisp-like and ethereal, a block tall
+at most, each kind its own; in Shadesmar they are full people two blocks tall. Canon is paraphrased from Coppermind's
+page for each kind, read 2026-12-22. The forms in Roshar and the Cryptic's robe are drawn by code (`SprenWisps`,
+`SprenFigures`, `SprenRobe`), not models; `SprenWispsTest` and `SprenShapesTest` paint them into `build/spren-preview/`.
 
-| Kind (order) | Shadesmar (canon) | Roshar (canon) | Ours |
+| Kind (order) | Shadesmar | Roshar (canon) | Roshar, as drawn |
 |---|---|---|---|
-| Honorspren (Windrunner) | Blue-white people; clothes are part of them, from uniforms to flowing robes | Any shape, usually a glowing blue-white person about a handspan tall; like windspren | 0.4 blocks tall so it can be seen; a ribbon of light behind it when it moves |
-| Highspren (Skybreaker) | A person-shaped hole with stars in it; the stars don't move when it does | A black slit in the air that opens on stars; the world bends round it as it moves | Two outlines (coat, robe); the slit opens as it comes to rest; faint curved lines for the bending |
-| Ashspren (Dustbringer) | Ash-white skin that blows away as it stretches, showing white bone, then grows back | Cracks that branch over surfaces like trees, seeming to burn through the inside | Clothes; how fast the skin goes and returns |
-| Cultivationspren (Edgedancer) | Bodies of vines, faces like green string, crystal hands, eyes and teeth; real clothes (one wore a havah) | A fast-growing vine flecked with quartz; its trail turns to crystal and crumbles; can make a face | At rest it coils up and looks at you |
-| Mistspren (Truthwatcher) | Fog in a person's shape with a porcelain mask that never moves; clothes; many crew ships | Light as if off a crystal; when it is still, light grows up from it like plants | A sailor's and a robed look |
-| Cryptic (Lightweaver) | Tall, willowy, in robes stiff as glass; a turning symbol for a head; hands like obsidian or marble | A shifting pattern slightly raised from a surface; hums | 2.3 blocks tall; the figures themselves |
-| Inkspren (Elsecaller) | Black and angular like an unfinished statue, with an oily rainbow sheen; stiff fashionable clothes; some have a sword hanging beside them | The same, at any size; can't change shape | 0.4 blocks tall |
-| Reacher (Willshaper) | Bronze people with holes for pupils, tan clothes with many buttoned pockets, barefoot, hair in buns and ponytails | A small ball of light, a comet when it moves, brighter and dimmer with its mood | |
-| Peakspren (Stoneward) | People of stone of every kind, cracked, with molten light inside; bald; human clothes | Forms of stone; can hide in rock | A small stone figure; three stones; hiding in rock is not built |
+| Honorspren (Windrunner) | Blue-white people; uniforms to flowing robes | Any shape, usually a glowing blue-white person about a handspan tall | `wisp`: a small blue person of light, hair a flame blown back, a tail for legs (nor's reference) |
+| Highspren (Skybreaker) | A person-shaped hole with stars in it | A black slit in the air that opens on stars | `rift`: a small tear full of stars, wisps rising off its lips |
+| Ashspren (Dustbringer) | Ash-white skin that blows away, showing white bone, then grows back | Cracks that branch over surfaces like trees, seeming to burn | `imp`: nor's white imp, crouched over its burning cracks. Which kind it belongs to is undecided; ashspren is a suggestion (ash white, bone thin, fire) |
+| Cultivationspren (Edgedancer) | Bodies of vines, faces like green string, crystal hands, eyes and teeth | A fast-growing vine flecked with quartz | `sprout`: tendrils of green light winding round each other, crystals caught in them |
+| Mistspren (Truthwatcher) | Fog in a person's shape with a porcelain mask | Light as if off a crystal; when it is still, light grows up from it like plants | `bloom`: a ring of mist, flowers of light rising when it rests |
+| Cryptic (Lightweaver) | A robe of glassy facets with tall collar points, bony hands of obsidian or marble, a wheel of thorned lines for a head (nor's reference) | A shifting pattern slightly raised from a surface; hums | `pattern`: a wheel of ribbed curling arms, flat on the blocks, never still; dark lines a little see-through |
+| Inkspren (Elsecaller) | Black and angular, with an oily rainbow sheen; some have a sword hanging beside them | The same, at any size | `ink`: a slip of ink in a coat that trails off, oil's colours on its edges, a thin blade beside it |
+| Reacher (Willshaper) | Bronze people with holes for pupils, tan clothes with many pockets | A small ball of light, a comet when it moves | `comet`: a bright heart, flame tails blown out behind, motes circling |
+| Peakspren (Stoneward) | People of stone, cracked, with molten light inside | Forms of stone; can hide in rock | `ember`: a low flame with hot eyes, wearing broken stones |
+
+**To change which kind wears which figure**, its size or colours: `assets/stormlight_archive/spren/figures.json` (F3+T
+reloads it; written by `tools/spren.py`, table `FIGURES`). Giving the imp to another kind is swapping two `figure` words.
 
 **Deadeyes**: canon describes scratched-out eyes, a dead cultivationspren brown and dried out, and a dead Cryptic's
 symbol stopped, jagged and scraped in the middle. The other kinds' drained colours are ours, as is a dead highspren's
@@ -40,6 +45,9 @@ stars going dim.
   doubled. It can hide from everyone else. A deadeye's body stays in Shadesmar, because in Roshar it is the Blade.
 - **A flying companion** hovers at the right edge of its player's view and stays put while they turn, so they can look
   at it and speak to it; it moves on when they do.
+- **A Cryptic in Roshar glides flat over the faces of blocks** (`SprenGlide`, on the API's `FaceWalk`): over the ground, up
+  walls, over their tops and down again, along ceilings, after its player or wandering. Each line of its pattern bends
+  round edges by itself. Fences, plants and thin snow it passes over or lies on; with nothing under it, it falls.
 - **Right click to talk.** Each kind has five lines of its own (ours, not the books'); names are ours too.
 - **Voices** are Minecraft's own sounds for now (a bee's hum for Cryptics, a grindstone for peakspren).
 - Numbers: `data/stormlight_archive/spren/*.json` (reloadable), sizes in `creature/spren.json` (read at startup).

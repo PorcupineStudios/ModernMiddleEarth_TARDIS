@@ -387,36 +387,6 @@ def mistspren_fog():
     return r
 
 
-def cryptic(look):
-    """Tall and willowy in robes stiff as glass; the head, a turning symbol, is drawn by the renderer."""
-    glass = [(34, 32, 46), (46, 42, 54)][look]
-    edge = [(112, 108, 146), (150, 138, 156)][look]
-    hand = [(20, 18, 26), (226, 224, 230)][look]    # black obsidian, or white marble
-
-    def panes(a, face, w, h, rng):
-        if face in SIDES:                          # flat facets with a bright edge, not soft folds
-            for i in range(0, w, 3):
-                a[:, i, :3] = np.array(edge, float) * np.linspace(1.0, 0.55, h)[:, None]
-                if i + 1 < w:
-                    a[:, i + 1, :3] *= 1.5
-    robe = over(base(glass, 0.03, 0.3), panes)
-    r = Rig(f"cryptic_{look}")
-    r.bone("body", None, (0, 0, 0)).bone("head", None, (0, -4, 0))
-    r.bone("arm_right", None, (-4.5, 1, 0)).bone("arm_left", None, (4.5, 1, 0))
-    r.box("body", (-3, 0, -1.5), (6, 11, 3), over(robe, on(("north",), S(None), S(3, 4), edge)))
-    r.box("body", (-3.5, -1, -2), (7, 2, 4), base(edge, 0.05))          # the collar the symbol floats over
-    for side in ("right", "left"):
-        r.box(f"arm_{side}", (-1, 0, -1), (2, 7, 2), robe)
-        r.box(f"arm_{side}", (-1.5, 5, -2), (3, 6, 4), robe)              # wide stiff sleeves
-        r.box(f"arm_{side}", (-1, 11, -1), (2, 1, 2), base(hand, 0.08))
-        for k in range(3):
-            r.box(f"arm_{side}", (-1.2 + k * 0.9, 12, -0.5), (1, 3, 1), base(hand, 0.12))
-    r.bone("skirt", None, (0, 11, 0))
-    r.box("skirt", (-3.5, 0, -2), (7, 7, 4), robe)
-    r.box("skirt", (-4.5, 7, -3), (9, 6, 6), robe)
-    return r
-
-
 def inkspren(look):
     ink = (20, 19, 26)
 
@@ -503,7 +473,7 @@ def peakspren(look, glow=False):
 
 
 BODIES = {"honorspren": (honorspren, 3), "highspren": (highspren, 2), "ashspren": (ashspren_skin, 2),
-          "cultivationspren": (cultivationspren, 2), "mistspren": (mistspren, 2), "cryptic": (cryptic, 2),
+          "cultivationspren": (cultivationspren, 2), "mistspren": (mistspren, 2),
           "inkspren": (inkspren, 2), "reacher": (reacher, 2), "peakspren": (peakspren, 3)}
 
 
@@ -516,7 +486,7 @@ def dead(kind):
         grey = a[..., :3].mean(axis=-1, keepdims=True)
         a[..., :3] = (a[..., :3] * keep + grey * (1 - keep)) * np.array(tint) * 0.8
         w, h, d = b["size"]
-        if h == 8 and w in (7, 8) and kind != "cryptic":       # the head
+        if h == 8 and w in (7, 8):       # the head
             scratched((120, 120, 132) if kind == "inkspren" else (16, 14, 18))(a, face, a.shape[1], a.shape[0], rng)
         return a
     return change
@@ -628,11 +598,24 @@ def export(res):
 
 # ---------------------------------------------------------------- data
 # size: [width, height] in blocks. shadesmar: a person's size; roshar: the small form. egg: spawn egg colours (in Java).
+# width and height in blocks, in Shadesmar (everyone a grown person, two blocks tall) and in Roshar (all under a block)
 SIZES = {
-    "honorspren": ([0.6, 1.8], [0.3, 0.4]), "highspren": ([0.6, 1.9], [0.35, 0.8]),
-    "ashspren": ([0.6, 1.8], [0.6, 0.3]), "cultivationspren": ([0.6, 1.8], [0.5, 0.5]),
-    "mistspren": ([0.6, 1.8], [0.6, 0.5]), "cryptic": ([0.6, 2.3], [0.5, 0.2]),
-    "inkspren": ([0.6, 1.8], [0.25, 0.4]), "reacher": ([0.6, 1.8], [0.3, 0.3]), "peakspren": ([0.8, 2.0], [0.4, 0.6])}
+    "honorspren": ([0.6, 2.0], [0.35, 0.55]), "highspren": ([0.6, 2.0], [0.35, 0.8]),
+    "ashspren": ([0.6, 2.0], [0.5, 0.6]), "cultivationspren": ([0.6, 2.0], [0.4, 0.6]),
+    "mistspren": ([0.6, 2.0], [0.5, 0.65]), "cryptic": ([0.6, 2.0], [0.6, 0.15]),
+    "inkspren": ([0.6, 2.0], [0.35, 0.65]), "reacher": ([0.6, 2.0], [0.4, 0.5]), "peakspren": ([0.8, 2.0], [0.5, 0.6])}
+
+# what each is drawn as in Roshar (client/spren/SprenLooks): figure, height in blocks, middle, edge and light colours
+FIGURES = {
+    "honorspren": dict(figure="wisp", height=0.60, core="2E9BE8", rim="C4FAFF", light="3FB4FF"),
+    "highspren": dict(figure="rift", height=0.80, core="05060F", rim="E8F0FF", light="5A78E0"),
+    "ashspren": dict(figure="imp", height=0.75, core="E6ECFA", rim="FFFFFF", light="9CC4FF"),
+    "cultivationspren": dict(figure="sprout", height=0.80, core="2F9E4E", rim="C8FFC0", light="5CE07A"),
+    "mistspren": dict(figure="bloom", height=0.75, core="EAF2FF", rim="FFFFFF", light="DCE8FF"),
+    "cryptic": dict(figure="pattern", height=0.75, core="14111C", rim="E6E2F2", strength=0.62),
+    "inkspren": dict(figure="ink", height=0.70, core="07070D", rim="8FA0D8", light="222244"),
+    "reacher": dict(figure="comet", height=0.70, core="E8942A", rim="FFF0B0", light="FFB040"),
+    "peakspren": dict(figure="ember", height=0.75, core="3B3836", rim="FFD080", light="FF6A20")}
 
 KINDS = {
     "honorspren": dict(names=["Aurelan", "Veshira", "Tolmen", "Sarielle", "Corvane", "Ilthuin", "Maressa", "Dauntel"],
@@ -721,8 +704,13 @@ def export_data(res, write, lang):
         "_comment": "Every intelligent spren. Reloads with /reload. spawn_chance: of each try the biome allows; spawn_nearby: "
                     "no more than this many within spawn_radius. Distances in blocks. Written by tools/spren.py.",
         "spawn_chance": 0.15, "spawn_nearby": 3, "spawn_radius": 64, "follow_near": 2.5, "follow_far": 5.0,
-        "teleport_distance": 24.0, "fly_speed": 0.09, "hover_side": 1.0, "hover_ahead": 0.9, "hover_height": 1.5, "wander_radius": 6.0,
+        "teleport_distance": 24.0, "fly_speed": 0.09, "glide_speed": 0.14, "glide_wander_speed": 0.05, "hover_side": 1.0, "hover_ahead": 0.9, "hover_height": 1.5, "wander_radius": 6.0,
         "wander_ticks": 60, "deadeye_speed": 0.6, "talk_cooldown": 40, "voice_chance": 0.004})
+    write(os.path.join(res, "assets", NS, "spren", "figures.json"), {
+        "_comment": "What each kind is drawn as in Roshar; reload with F3+T. figure: wisp, imp, ink, sprout, bloom, comet, ember, "
+                    "rift, or pattern (flat on the blocks); give a kind another's by its name. height in blocks (the pattern's "
+                    "width); strength: how solid the pattern's lines are, 0 to 1; halo: how bright the light round it is, 1 "
+                    "the usual. Written by tools/spren.py.", **FIGURES})
     every = [f"{NS}:{k}" for k in KINDS]
     write(os.path.join(data, "tags", "entity_type", "radiant_spren.json"), {"values": every})
     write(os.path.join(data, "tags", "entity_type", "bead_dwellers.json"), {"values": [f"#{NS}:radiant_spren"]})
