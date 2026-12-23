@@ -77,9 +77,6 @@ public final class AngelContent {
             new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final DeferredItem<DetectorItem> DETECTOR = ITEMS.registerItem("timey_wimey_detector",
             DetectorItem::new, new Item.Properties().stacksTo(1));
-    /** The way to beat an angel met by surprise. */
-    public static final DeferredItem<SiphonItem> SIPHON = ITEMS.registerItem("time_siphon", SiphonItem::new,
-            new Item.Properties().stacksTo(1));
     public static final DeferredItem<SketchbookItem> SKETCHBOOK = ITEMS.registerItem("sketchbook",
             SketchbookItem::new, new Item.Properties().durability(12));
     /** Whatever holds the image of an angel becomes an angel. */
@@ -143,7 +140,6 @@ public final class AngelContent {
                 e.accept(STATUE.get());
                 e.accept(DUST.get());
                 e.accept(DETECTOR.get());
-                e.accept(SIPHON.get());
                 e.accept(SKETCHBOOK.get());
                 e.accept(EGG.get());
             }

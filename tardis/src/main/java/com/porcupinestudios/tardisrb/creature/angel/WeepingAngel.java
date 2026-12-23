@@ -63,6 +63,11 @@ public class WeepingAngel extends Monster {
     @Nullable
     private BlockPos lure;
     private Vec3 movedFrom = Vec3.ZERO;
+    /** Ticks since it saw its prey, and where that was: that is where it goes, not to where they are now. */
+    private int lost;
+    private Vec3 lastSeen = Vec3.ZERO;
+    /** Came for someone's time and hasn't laid eyes on them yet: it needs none to find them. */
+    private boolean scenting;
 
     public WeepingAngel(EntityType<? extends WeepingAngel> type, Level level) {
         super(type, level);
@@ -117,14 +122,12 @@ public class WeepingAngel extends Monster {
         }
     }
 
-    /** Takes time energy out of it; with none left it is only a statue again. Returns what was taken (0-1). */
-    float starve(float share) {
-        float took = Math.min(share, fed());
-        setFed(fed() - took);
+    /** Takes time energy out of it; with none left it is only a statue again. */
+    void starve(float share) {
+        setFed(fed() - share);
         if (fed() <= 0 && level() instanceof ServerLevel level && isAlive()) {
             petrify(level);
         }
-        return took;
     }
 
     /** No time left in it: stone blocks where it stood, or its pieces where there is no room for them. */
@@ -170,6 +173,7 @@ public class WeepingAngel extends Monster {
     /** Came for someone with time about them: goes again when they have. */
     void setDrawn() {
         drawn = true;
+        scenting = true;
     }
 
     /** The name whose voice it speaks with, or empty. */
@@ -298,19 +302,34 @@ public class WeepingAngel extends Monster {
         chase(level, t);
     }
 
-    /** The nearest it could take: within reach of waking it, or of the hunt once it is awake. */
+    /**
+     * The nearest it could take: within reach of waking it, or of the hunt once it is awake. It has to see them. Out of
+     * its sight it goes to where it saw them last, and if they aren't in sight from there either it has lost them.
+     */
     @Nullable
     private ServerPlayer findPrey(ServerLevel level, AngelTuning t) {
         double range = awake ? t.body().hunt() : t.body().wake().at(fed());
         ServerPlayer best = null;
         double nearest = range * range;
+        boolean sees = false;
         for (ServerPlayer p : level.players()) {
             double d = p.distanceToSqr(this);
-            if (d < nearest && AngelTouch.canTake(p) && (awake || AngelSight.clear(this, getEyePosition(),
-                    p.getEyePosition()))) {
+            if (d >= nearest || !AngelTouch.canTake(p)) {
+                continue;
+            }
+            boolean clear = AngelSight.clear(this, getEyePosition(), p.getEyePosition());
+            if (clear || scenting || awake && p == prey && lost < t.body().forget()) {
                 nearest = d;
                 best = p;
+                sees = clear;
             }
+        }
+        lost = sees || best == null ? 0 : lost + 1;
+        if (sees) {
+            scenting = false;
+            lastSeen = best.position();
+        } else if (scenting && best != null) {
+            lastSeen = best.position();
         }
         return best;
     }
@@ -346,7 +365,7 @@ public class WeepingAngel extends Monster {
 
     private void chase(ServerLevel level, AngelTuning t) {
         double dist = Math.sqrt(distanceToSqr(prey));
-        Vec3 to = prey.position().subtract(position());
+        Vec3 to = lastSeen.subtract(position());
         if (to.horizontalDistanceSqr() > 1e-4) {
             float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
             setYRot(yaw);
@@ -363,7 +382,7 @@ public class WeepingAngel extends Monster {
             return;
         }
         if (tickCount % 4 == 0 || getNavigation().isDone()) {
-            getNavigation().moveTo(prey, 1);
+            getNavigation().moveTo(lastSeen.x, lastSeen.y, lastSeen.z, 1);
         }
     }
 
@@ -531,6 +550,7 @@ public class WeepingAngel extends Monster {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Awake", awake);
         tag.putBoolean("Drawn", drawn);
+        tag.putBoolean("Scenting", scenting);
         tag.putBoolean("KinHeld", kinHeld);
         tag.putByte("AngelPose", (byte) angelPose().ordinal());
         tag.putFloat("Fed", fed());
@@ -547,6 +567,7 @@ public class WeepingAngel extends Monster {
         super.readAdditionalSaveData(tag);
         awake = tag.getBoolean("Awake");
         drawn = tag.getBoolean("Drawn");
+        scenting = tag.getBoolean("Scenting");
         kinHeld = tag.getBoolean("KinHeld");
         grace = kinHeld ? LOAD_GRACE : 0;
         voice = tag.getString("Voice");

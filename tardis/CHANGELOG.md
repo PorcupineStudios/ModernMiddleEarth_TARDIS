@@ -13,6 +13,6 @@ First release (0.1.0) in development. Nothing has been released yet.
   (data `tardis/theme/`, block slots swapped 1 for 1, custom room and hull overrides), restyled in place on a change.
 - Weeping Angels: stone while in anyone's line of sight, fast when not. Their touch throws you into the past, they eat time
   energy and steal lights and voices. Build a statue like a golem (stone and a carved face); it stays a statue until
-  a fully fed angel or time energy wakes it. Nothing breaks an angel: a Time Siphon draws the time out of it while you
-  keep looking, or it starves, and it is a statue again. A sketchbook's drawing of an angel becomes one when nobody looks. The Maze of
+  a fully fed angel or time energy wakes it. Nothing breaks an angel: get out of its sight and it
+  loses you, face two at each other, or starve it until it is a statue again. A sketchbook's drawing of an angel becomes one when nobody looks. The Maze of
   the Dead, ruined angel gardens and the Timey-Wimey Detector.

@@ -22,13 +22,14 @@ the angels themselves are looking. Losing doesn't kill you: it strands you in th
 4. **Hunger.** Angels live on time energy: the days a victim never lived, charged cells people carry, a TARDIS's artron
    and rift energy. A starved angel is an eroded lump, slow and weak; a fed one is whole, fast and throws people
    further back.
-5. **Beating one.** No weapon, tool or explosion does anything. What does:
-   - *On the spot*: a Time Siphon (clock, amethyst, copper, iron, glass), held on it from up to 10 blocks. It draws the
-     time out, from a couple of seconds for a starved angel to about 13 for a full one, and you have to keep looking at it
-     all the while, with whatever is behind you. Run dry, it is a plain statue again and leaves quantum dust. The time
-     stays in the siphon: fuel for a TARDIS or a statue, but it draws other angels to you, and full it takes no more.
-   - *On the spot, with two or more*: step out from between them so that they see each other.
-   - *Planned*: starve it. Awake with nothing to eat, or held by another angel, it runs dry in about 20 days from full.
+5. **Escaping and beating one.** No weapon, tool or explosion does anything to an angel, and nothing a player carries
+   beats one on the spot. Caught unprepared, the answer is to get away:
+   - *Lose it.* It has to see its prey. Out of its sight, it goes to where it last saw them; if they aren't in sight from
+     there within five seconds, it has lost them, and after a minute it stands still again. So: watch it, back away to a
+     corner or a door, and be somewhere else by the time it gets there.
+   - *Face two at each other.* Step out from between them and they hold each other.
+   - *Starve it*, with planning. Awake with nothing to eat, or held by another angel, it runs dry in about 20 days from
+     full, and is a plain statue again.
 6. **Statues.** Built like a golem: two stone blocks upright, one either side of the upper one, a carved face on top
    (cut from smooth stone or chiseled stone bricks). That makes a statue, which is only blocks and does nothing. It becomes
    an angel once it holds enough time energy and nobody sees it:
@@ -51,7 +52,8 @@ the angels themselves are looking. Losing doesn't kill you: it strands you in th
 Status: all of it is built (`creature/angel`). What is tested and how: `tardis/docs/weeping-angels.md`.
 
 Taken out on 2026-12-22 as not fitting: drying eyes, blinking and winking, the need for light, the angel in your eye, the
-mirror. Don't bring them back.
+mirror. Later the same day: breaking one with a pickaxe or a blast, a Time Siphon that drained one, and wearing one down
+by baiting it. Don't bring them back.
 
 ## Later
 - Photographs instead of drawings: a camera whose pictures of an angel come alive the same way.

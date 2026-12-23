@@ -25,11 +25,5 @@
   "tardis_angels.no_subject": "There is no angel there to draw.",
   "tardis_angels.climbed_out": "That which holds the image of an angel becomes itself an angel.",
   "block.tardis_rb.angel_statue": "Stone Angel",
-  "block.tardis_rb.angel_face": "Carved Angel Face",
-  "item.tardis_rb.time_siphon": "Time Siphon",
-  "item.tardis_rb.time_siphon.tip": "Hold it on an angel to draw the time out of it.",
-  "item.tardis_rb.time_siphon.held": "%s / %s time energy",
-  "tardis_angels.siphon_full": "The siphon is full. Spend some of it first.",
-  "tardis_angels.draining": "Time left in the angel: %s%%",
-  "tardis_angels.drained": "Nothing left in it but stone."
+  "block.tardis_rb.angel_face": "Carved Angel Face"
 }

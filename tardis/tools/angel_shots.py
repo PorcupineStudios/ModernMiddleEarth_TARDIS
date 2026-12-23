@@ -1,6 +1,6 @@
 """
 Real in-game screenshots of the Weeping Angels, from the headless dev client (docs/headless-client.md): a line-up of
-every pose and hunger, a statue being raised and woken, an angel drained with a siphon (needs python-xlib), drawings, a garden, then a survival player who looks away from
+every pose and hunger, a statue being raised and woken, drawings, a garden, then a survival player who looks away from
 waking angels until they are taken. Needs what room_shots.py needs.
 
 Run from the repo root: python3 tardis/tools/angel_shots.py <out dir> [first step] [last step]
@@ -19,15 +19,6 @@ rs.SAVE = os.path.join(rs.RUN, "saves", NAME)
 LOG = "/tmp/angel_shots.log"
 FED = (0.0, 0.3, 0.65, 1.0)
 AT = "summon tardis_rb:weeping_angel {x} 101 {z} {{NoAI:1b,Fed:{fed}f,AngelPose:{pose}b,Rotation:[{yaw}f,0f]}}"
-
-
-def use(down):
-    """Presses or lets go of the right mouse button."""
-    from Xlib import X, display
-    from Xlib.ext import xtest
-    d = display.Display(":97")
-    xtest.fake_input(d, X.ButtonPress if down else X.ButtonRelease, 3)
-    d.sync()
 
 
 def functions():
@@ -67,9 +58,6 @@ def functions():
                     + ("{Energy:6000d}" if not u else "") for x in (-1, 2) for u, h in enumerate(("lower", "upper"))],
                   "tp @a 0.5 101 9.5 0 0"], 60),
         ("woke", ["execute as @a at @s run tp @s ~ ~ ~ 180 0"], 60),
-        ("siphon", [clear, "gamemode survival @a", "fill -6 101 -4 8 104 1 air", AT.format(x=0.5, z=0.5, fed=0.6, pose=2, yaw=0),
-                    "item replace entity @a weapon.mainhand with tardis_rb:time_siphon", "tp @a 0.5 101 4.5 180 8"], 240),
-        ("siphoned", [], 60),
         ("pages", ["clear @a", clear, "time set 3000", "fill -5 101 -3 5 104 -3 stripped_dark_oak_log[axis=x]",
                    *[f"summon item_frame {2 * i - 3} 102 -2 {{Facing:3b,Item:{{id:'tardis_rb:angel_drawing',count:1,"
                      f"components:{{'tardis_rb:angel_likeness':{{real:1b,grown:{g}f,since:-1L,ticks:6000}}}}}}}}"
@@ -137,12 +125,8 @@ def main():
             for n in re.findall(r"SHOT (\w+)", text):
                 if n not in taken:
                     taken.add(n)
-                    if n == "siphon":
-                        use(True)  # until the next shot
                     time.sleep(4 if n in ["build", "poses", "hunger", "pages", "garden", "form", "statues"] else 1)
                     subprocess.run(["import", "-window", "root", os.path.join(out, n + ".png")], env=env)
-                    if n == "siphoned":
-                        use(False)
                     print("shot", n, flush=True)
             if "to a broken mod state" in text:
                 print("the client failed to load; see", LOG)

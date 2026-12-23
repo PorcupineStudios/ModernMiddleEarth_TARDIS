@@ -27,7 +27,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The Weeping Angels' done-when ({@code docs/plans/weeping-angels.md}): stone while seen, fast when not; two angels hold
- * each other; nothing breaks one, but it can be drained or starved to stone; the touch strands in the past and the slow
+ * each other; nothing breaks one, but it starves to stone; hidden from, it loses its prey; the touch strands in the past and the slow
  * path leads home; statues raised from blocks and woken by time energy; stolen light and energy. Each test runs alone
  * (its own batch): an angel hunts, and is seen by, players on other tests' plots.
  */
@@ -235,32 +235,31 @@ public final class AngelTests {
         });
     }
 
-    /** The siphon draws an angel dry while it is looked at: a statue is left, and the time is in the siphon. */
-    @GameTest(template = AREA, batch = "angel_siphon", timeoutTicks = 400)
-    public static void theSiphonMakesAStatueOfIt(GameTestHelper helper) {
+    /** Out of its sight for long enough, they are lost to it. */
+    @GameTest(template = AREA, batch = "angel_lost", timeoutTicks = 400)
+    public static void outOfSightItLosesThem(GameTestHelper helper) {
         scene(helper, s -> {
-            var level = helper.getLevel();
-            var t = AngelTuning.get();
-            ServerPlayer p = s.player(2, 3, 7, 3);
-            WeepingAngel a = s.angel(7.5, 3.5, 0.4F);
-            s.look(p, 7.5, 3.5);
-            ItemStack siphon = new ItemStack(AngelContent.SIPHON.get());
-            p.setItemInHand(InteractionHand.MAIN_HAND, siphon);
-            siphon.use(level, p, InteractionHand.MAIN_HAND);
-            BlockPos at = new BlockPos(7, 2, 3);
-            int needs = (int) Math.ceil(0.4F / t.siphon().perSecond() * 20);
-            s.run(needs / 2, i -> { }, () -> {
-                helper.assertTrue(a.isAlive() && a.fed() < 0.3F && a.fed() > 0.1F, "half way it has " + a.fed());
-                s.run(needs / 2 + 20, i -> { }, () -> {
-                    helper.assertTrue(a.isRemoved(), "still an angel, with " + a.fed());
-                    helper.assertBlockPresent(AngelContent.STATUE_BLOCK.get(), at);
-                    helper.assertBlockPresent(AngelContent.STATUE_BLOCK.get(), at.above());
-                    long got = TimeCharge.of(p.getMainHandItem()).energy();
-                    helper.assertTrue(Math.abs(got - 0.4 * t.hunger().cellFull()) < 100, "in the siphon: " + got);
-                    var statue = (AngelStatueBlockEntity) level.getBlockEntity(helper.absolutePos(at));
-                    helper.assertTrue(statue.energy() == 0, "it went straight back in");
-                    helper.assertItemEntityPresent(AngelContent.DUST.get(), at, 3);
-                    s.done();
+            ServerPlayer p = s.player(1, 6, -10, 6);
+            WeepingAngel a = s.angel(11.5, 6.5, 0.5F);
+            s.run(3, i -> { }, () -> {
+                helper.assertTrue(a.prey() == p, "it isn't after them");
+                for (int x = -1; x < 2; x++) { // a closed cell of stone round them
+                    for (int z = -1; z < 2; z++) {
+                        for (int y = 2; y < 5; y++) {
+                            if (x != 0 || z != 0 || y == 4) {
+                                helper.setBlock(1 + x, y, 1 + z, Blocks.STONE);
+                            }
+                        }
+                    }
+                }
+                Vec3 in = s.at(1.5, 1.5);
+                p.teleportTo(in.x, in.y, in.z);
+                s.run(20, i -> { }, () -> {
+                    helper.assertTrue(a.prey() == p, "it forgot them at once");
+                    s.run(AngelTuning.get().body().forget() + 20, i -> { }, () -> {
+                        helper.assertTrue(a.prey() == null, "it still knows where they are");
+                        s.done();
+                    });
                 });
             });
         });

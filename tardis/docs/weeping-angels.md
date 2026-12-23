@@ -27,12 +27,14 @@ Everything is registered in `AngelContent`; `TardisRB` only calls `AngelContent.
 - `touch.grace` ticks after coming through time nothing can take you, or the angel that waited would do it again.
 - Home: a Time Watch, dying, or the slow path (`touch.slow_path`): the nights to sleep are kept on the player.
 
-## Beating one (`SiphonItem`, `WeepingAngel.starve`)
-- `hurt` lets through only commands, the void and a creative player's hand. Don't add weapons that break one.
-- `starve` is the one way down: the siphon (`siphon.*`) and the daily loss (`hunger.decay_per_day`, awake or held by kin,
-  taken in `tick` because a held mob has no AI step). At 0 it becomes a statue block where it stands, or beside it, or
-  the item where there is no room, and drops its loot table.
-- The siphon keeps going until the button is let go: a new click would land on the fresh statue and pour it all back.
+## Escaping and beating one (`WeepingAngel.findPrey`, `starve`)
+- `hurt` lets through only commands, the void and a creative player's hand. On purpose nothing beats an angel on the spot
+  but another angel: no weapons, drains or wearing it down. The unprepared escape.
+- `findPrey` needs a clear line to them. Without one it goes to `lastSeen`, never to where they really are, and after
+  `body.forget` ticks they are lost. One drawn at night (`scenting`) finds them without eyes until it first sees them.
+- `starve` takes the daily loss (`hunger.decay_per_day`, awake or held by kin; in `tick`, because a held mob has no AI
+  step). At 0 it becomes a statue block where it stands, or beside it, or the item where there is no room, and
+  drops its loot table.
 
 ## Hunger and tricks (`AngelTricks`)
 `fed` 0-1 sets speed, reach of its hunt, the days it throws you and its texture (eroded, weathered,
@@ -48,7 +50,7 @@ near a TARDIS.
 A data pack can add any mod's mob; the code names none.
 
 ## Items, garden
-Carved face, Timey-Wimey Detector, Time Siphon, sketchbook, quantum dust (a drained angel leaves it). `AngelGarden` is the ruined garden
+Carved face, Timey-Wimey Detector, sketchbook, quantum dust (a starved angel leaves it). `AngelGarden` is the ruined garden
 feature, biomes `#has_angel_garden`, rarity in its placed feature; its harmless ones are statue blocks.
 
 ## Drawings (`SketchbookItem`, `AngelDrawing`, `Likeness`)
@@ -68,7 +70,7 @@ textures, the carved face and the icons; change it there. `AngelModel` reads the
 such a file in `assets/<ns>/geo/`**: GeckoLib loads everything in there, and one it can't read stops the client.
 
 ## Checking
-- `AngelTests` (batches `angel_*`): locked while seen, moves unseen, kin holding each other and starving, nothing breaking one, the siphon, the touch and the way home,
+- `AngelTests` (batches `angel_*`): locked while seen, moves unseen, kin holding each other and starving, nothing breaking one, losing one, the touch and the way home,
   the formation and waking of a statue, the drawing, the garden, the maze.
 - `tools/angel_shots.py <out dir> [first step] [last step]`: the headless client; line-ups, a statue raised and woken,
   drawings, a night among waking angels.
