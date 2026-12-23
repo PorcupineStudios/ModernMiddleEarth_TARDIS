@@ -562,7 +562,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         rollNow += Mth.clamp(entityData.get(ROLL) - rollNow, -4f, 4f);
         rig.tick();
         if (level().isClientSide) {
-            if (isAlive() && !pupa() && tickCount % 3 == 0) {
+            if (isAlive() && !pupa() && every(3)) {
                 RigBits.luckspren.accept(this);
             }
             return;
@@ -598,7 +598,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         if (life == Life.PROWL) {
             grown++;
         }
-        if (tickCount % 200 == 0 && legDamage > 0) {
+        if (every(200) && legDamage > 0) {
             legDamage = Math.max(0, legDamage - getMaxHealth() * 0.01f); // wounds close slowly
             updateLegSlow();
         }
@@ -611,7 +611,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
         if (!route.active() && life == Life.PROWL) {
             route.tick(); // counts its cooldown down
         }
-        if (life == Life.PROWL && toppled <= 0 && busy <= 0 && crawlCooldown <= 0 && !route.active() && tickCount % 20 == 0) {
+        if (life == Life.PROWL && toppled <= 0 && busy <= 0 && crawlCooldown <= 0 && !route.active() && every(20)) {
             maybeCrawl();
         }
     }
@@ -893,7 +893,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
         @Override
         public boolean canUse() {
-            if (life != Life.PROWL || toppled > 0 || tickCount % 10 != 0) {
+            if (life != Life.PROWL || toppled > 0 || !every(10)) {
                 return false;
             }
             List<ItemEntity> baits = level().getEntitiesOfClass(ItemEntity.class,
@@ -939,7 +939,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
             getLookControl().setLookAt(food.x, food.y, food.z);
             if (jaws().distanceToSqr(food) > sq(3 * scaleK()) && eating == 0) {
                 seeking = food;
-                if (navigation.isDone() || tickCount % 20 == 0) {
+                if (navigation.isDone() || every(20)) {
                     navigation.moveTo(food.x, food.y, food.z, 1.0);
                 }
                 return;
@@ -980,7 +980,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
         @Override
         public boolean canUse() {
-            return life == Life.PROWL && getTarget() == null && tickCount % 20 == 0
+            return life == Life.PROWL && getTarget() == null && every(20)
                     && StormSense.storming(level(), getX(), getZ());
         }
 
@@ -1020,7 +1020,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
                 return true;
             }
             if (!grownUp() || grown < T.num("mature_ticks", 48000) || getTarget() != null || toppled > 0
-                    || tickCount % 100 != 0) {
+                    || !every(100)) {
                 return false;
             }
             if (!StormSense.coming(level(), getX(), getZ(), T.num("pupate_lead_ticks", 9000))
@@ -1085,7 +1085,7 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
 
     private void pupaTick() {
         navigation.stop();
-        if (tickCount % 20 != 0) {
+        if (!every(20)) {
             return;
         }
         if (StormSense.storming(level(), getX(), getZ())) {
@@ -1748,5 +1748,14 @@ public class Chasmfiend extends PathfinderMob implements Enemy, RigHost {
     @Override
     public float getVoicePitch() {
         return (float) (1.25 - 0.3 * getScale());
+    }
+
+    /**
+     * Once every {@code n} ticks, in step with its goals: a mob checks whether its goals can start only on ticks where
+     * its tick count plus its id is even, so {@code tickCount % n == 0} (n even) never comes true there for a mob with
+     * an odd id, and a goal guarded by it never starts (CI: a chasmfiend that never went for the bait).
+     */
+    private boolean every(int n) {
+        return (tickCount + getId()) % n == 0;
     }
 }
