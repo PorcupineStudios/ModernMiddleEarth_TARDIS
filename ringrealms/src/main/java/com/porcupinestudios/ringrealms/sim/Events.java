@@ -35,6 +35,13 @@ public final class Events {
     public static final ResourceLocation CARAVAN = RingRealms.id("caravan");
     public static final ResourceLocation QUARREL = RingRealms.id("quarrel");
 
+    /** Something outside the colony has a colonist, and the colony knows. */
+    public static final ResourceLocation MISSING = RingRealms.id("colonist_missing");
+    /** One who was missing is home, or free and on their way. */
+    public static final ResourceLocation FOUND = RingRealms.id("colonist_found");
+    /** Only for barks, never logged: a neighbour isn't themselves (someone else wears their face). */
+    public static final ResourceLocation ODD = RingRealms.id("colonist_odd");
+
     /** The simulated time events are stamped with while a step runs (catch-up steps are in the past); -1 = now. */
     private static long at = -1;
 

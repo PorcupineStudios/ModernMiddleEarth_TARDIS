@@ -1,0 +1,96 @@
+{
+  "tiles": {
+    "subtitle": "subtitles.tardis_rb.teselecta_tiles",
+    "sounds": [
+      "tardis_rb_teselecta:tiles"
+    ]
+  },
+  "scan": {
+    "subtitle": "subtitles.tardis_rb.teselecta_scan",
+    "sounds": [
+      "tardis_rb_teselecta:scan"
+    ]
+  },
+  "beam_start": {
+    "subtitle": "subtitles.tardis_rb.teselecta_beam_start",
+    "sounds": [
+      "tardis_rb_teselecta:beam_start"
+    ]
+  },
+  "beam": {
+    "subtitle": "subtitles.tardis_rb.teselecta_beam",
+    "sounds": [
+      "tardis_rb_teselecta:beam_1",
+      "tardis_rb_teselecta:beam_2",
+      "tardis_rb_teselecta:beam_3"
+    ]
+  },
+  "shrink": {
+    "subtitle": "subtitles.tardis_rb.teselecta_shrink",
+    "sounds": [
+      "tardis_rb_teselecta:shrink"
+    ]
+  },
+  "receive": {
+    "subtitle": "subtitles.tardis_rb.teselecta_receive",
+    "sounds": [
+      "tardis_rb_teselecta:receive"
+    ]
+  },
+  "start": {
+    "subtitle": "subtitles.tardis_rb.teselecta_start",
+    "sounds": [
+      "tardis_rb_teselecta:start"
+    ]
+  },
+  "stop": {
+    "subtitle": "subtitles.tardis_rb.teselecta_stop",
+    "sounds": [
+      "tardis_rb_teselecta:stop"
+    ]
+  },
+  "station": {
+    "subtitle": "subtitles.tardis_rb.teselecta_station",
+    "sounds": [
+      "tardis_rb_teselecta:station_1",
+      "tardis_rb_teselecta:station_2",
+      "tardis_rb_teselecta:station_3"
+    ]
+  },
+  "alarm": {
+    "subtitle": "subtitles.tardis_rb.teselecta_alarm",
+    "sounds": [
+      "tardis_rb_teselecta:alarm"
+    ]
+  },
+  "sabotage": {
+    "subtitle": "subtitles.tardis_rb.teselecta_sabotage",
+    "sounds": [
+      "tardis_rb_teselecta:sabotage"
+    ]
+  },
+  "antibody_hum": {
+    "subtitle": "subtitles.tardis_rb.teselecta_antibody_hum",
+    "sounds": [
+      "tardis_rb_teselecta:antibody_hum"
+    ]
+  },
+  "antibody_warn": {
+    "subtitle": "subtitles.tardis_rb.teselecta_antibody_warn",
+    "sounds": [
+      "tardis_rb_teselecta:antibody_warn"
+    ]
+  },
+  "antibody_beam": {
+    "subtitle": "subtitles.tardis_rb.teselecta_antibody_beam",
+    "sounds": [
+      "tardis_rb_teselecta:antibody_beam"
+    ]
+  },
+  "tractor": {
+    "subtitle": "subtitles.tardis_rb.teselecta_tractor",
+    "sounds": [
+      "tardis_rb_teselecta:tractor"
+    ]
+  }
+}

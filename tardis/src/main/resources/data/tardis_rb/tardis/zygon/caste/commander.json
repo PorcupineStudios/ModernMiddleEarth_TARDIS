@@ -1,0 +1,17 @@
+{
+  "health": 90,
+  "damage": 8,
+  "speed": 0.27,
+  "armor": 10,
+  "scale": 1.14,
+  "infiltrates": false,
+  "fears_fire": false,
+  "signals_skarasen": true,
+  "leads": true,
+  "discharge": {
+    "damage": 10,
+    "range": 14,
+    "charge": 24,
+    "cooldown": 80
+  }
+}

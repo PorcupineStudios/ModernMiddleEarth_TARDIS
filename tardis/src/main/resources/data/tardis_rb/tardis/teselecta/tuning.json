@@ -1,0 +1,362 @@
+{
+  "hull": {
+    "health": 120,
+    "armor": 12,
+    "speed": 0.26,
+    "sprint": 1.5,
+    "damage": 9,
+    "offline_health": 40,
+    "reboot_at": 0.6,
+    "glitch_below": 0.4,
+    "repair": {
+      "tardis_rb:teselecta_tile": 20,
+      "minecraft:iron_ingot": 6,
+      "minecraft:copper_ingot": 3,
+      "create:iron_sheet": 7,
+      "create:copper_sheet": 4
+    }
+  },
+  "power": {
+    "max": 10000,
+    "reboot_at": 1500,
+    "daylight": 1.0,
+    "reactor": 0.5,
+    "piloted": 0.25,
+    "shift": 250,
+    "scan": 60,
+    "beam": 12,
+    "miniaturise": 1200,
+    "fuel": {
+      "minecraft:redstone": 150,
+      "minecraft:redstone_block": 1350,
+      "minecraft:glowstone_dust": 250,
+      "minecraft:amethyst_shard": 300,
+      "minecraft:quartz": 120,
+      "minecraft:nether_star": 10000
+    }
+  },
+  "shape": {
+    "max_width": 1.5,
+    "max_height": 3.0,
+    "min_height": 0.5,
+    "memory": 40,
+    "scan_ticks": 30,
+    "scan_range": 24,
+    "shift_ticks": 40,
+    "tell": 0.0015
+  },
+  "weapons": {
+    "beam_range": 14,
+    "beam_damage": 3,
+    "beam_every": 10,
+    "shrink_range": 10,
+    "shrink_ticks": 30,
+    "shrink_to": 0.0625,
+    "max_victim_size": 3.5
+  },
+  "inside": {
+    "structure": "tardis_rb:teselecta/interior",
+    "spacing": 256,
+    "floor_y": 64,
+    "receiver": [
+      10,
+      1,
+      31
+    ],
+    "helm": [
+      10,
+      2,
+      9
+    ],
+    "docks": [
+      [
+        6,
+        3,
+        28
+      ],
+      [
+        14,
+        3,
+        28
+      ],
+      [
+        6,
+        3,
+        32
+      ],
+      [
+        14,
+        3,
+        32
+      ]
+    ],
+    "antibodies": 3,
+    "antibody_every": 300,
+    "warning_ticks": 200,
+    "antibody_damage": 3,
+    "eyes": {
+      "windows": [
+        [
+          6.0,
+          5.0,
+          1.03
+        ],
+        [
+          15.0,
+          5.0,
+          1.03
+        ]
+      ],
+      "width": 6,
+      "height": 4,
+      "scale": 0.0625,
+      "tilt": 18
+    },
+    "beam_in": 60,
+    "beam_out": 40
+  },
+  "law": {
+    "enabled": true,
+    "check_ticks": 1200,
+    "wanted_at": 100,
+    "arrest_chance": 0.25,
+    "commended_at": 150,
+    "invite_chance": 0.25,
+    "patrol_chance": 0.15,
+    "forget_per_day": 4,
+    "watch_ticks": 900,
+    "capture_after": 40,
+    "give_up_ticks": 6000,
+    "spawn_distance": 32,
+    "shapes": [
+      "minecraft:sheep",
+      "minecraft:cow",
+      "minecraft:goat"
+    ]
+  },
+  "crew": {
+    "break_every": 1800,
+    "break_ticks": 500,
+    "notice_range": 9,
+    "sabotage": 0.25,
+    "skill_bonus": 0.05,
+    "hire_range": 24,
+    "posts": [
+      {
+        "id": "captain",
+        "at": [
+          8,
+          2,
+          10
+        ],
+        "desk": [
+          10,
+          2,
+          9
+        ],
+        "hired": false,
+        "gives": {
+          "shift_saving": 0.1,
+          "beam_saving": 0.1
+        }
+      },
+      {
+        "id": "helmsman",
+        "at": [
+          8,
+          1,
+          6
+        ],
+        "desk": [
+          8,
+          1,
+          5
+        ],
+        "skill": "hauling",
+        "gives": {
+          "legs": 1
+        }
+      },
+      {
+        "id": "lookout",
+        "at": [
+          10,
+          1,
+          6
+        ],
+        "desk": [
+          10,
+          1,
+          5
+        ],
+        "skill": "guarding",
+        "gives": {
+          "neck": 1
+        }
+      },
+      {
+        "id": "handler",
+        "at": [
+          12,
+          1,
+          6
+        ],
+        "desk": [
+          12,
+          1,
+          5
+        ],
+        "skill": "building",
+        "gives": {
+          "hands": 1
+        }
+      },
+      {
+        "id": "gunner",
+        "at": [
+          5,
+          1,
+          5
+        ],
+        "desk": [
+          5,
+          1,
+          4
+        ],
+        "skill": "guarding",
+        "gives": {
+          "beam_saving": 0.35
+        }
+      },
+      {
+        "id": "tailor",
+        "at": [
+          6,
+          1,
+          19
+        ],
+        "desk": [
+          5,
+          1,
+          19
+        ],
+        "skill": "weaving",
+        "gives": {
+          "shift_saving": 0.4
+        }
+      },
+      {
+        "id": "archivist",
+        "at": [
+          14,
+          1,
+          19
+        ],
+        "desk": [
+          15,
+          1,
+          19
+        ],
+        "skill": "scholarship",
+        "gives": {
+          "scan_saving": 0.5
+        }
+      },
+      {
+        "id": "guard",
+        "at": [
+          7,
+          1,
+          26
+        ],
+        "desk": [
+          7,
+          1,
+          25
+        ],
+        "skill": "law",
+        "gives": {
+          "antibodies": 1
+        }
+      },
+      {
+        "id": "engineer",
+        "at": [
+          13,
+          1,
+          33
+        ],
+        "desk": [
+          13,
+          1,
+          34
+        ],
+        "skill": "machining",
+        "gives": {
+          "power": 0.4,
+          "mend": 0.4
+        }
+      }
+    ]
+  },
+  "controls": {
+    "panels": {
+      "legs": [
+        [
+          "turn_left",
+          "step",
+          "run",
+          "turn_right"
+        ],
+        [
+          "side_left",
+          "back",
+          "jump",
+          "side_right"
+        ]
+      ],
+      "neck": [
+        [
+          "look_left",
+          "look_up",
+          "look_right"
+        ],
+        [
+          "level",
+          "look_down",
+          "square"
+        ]
+      ],
+      "hands": [
+        [
+          "use",
+          "break"
+        ],
+        [
+          "hold",
+          "gather"
+        ]
+      ],
+      "systems": [
+        [
+          "scan",
+          "shape",
+          "speak"
+        ],
+        [
+          "beam",
+          "shrink",
+          "autopilot"
+        ]
+      ]
+    },
+    "stride_ticks": 24,
+    "turn_step": 15,
+    "look_step": 7.5,
+    "turn_rate": 5,
+    "reach": 4.5,
+    "gather": 2.5,
+    "beam_ticks": 30,
+    "order_power": 2
+  }
+}

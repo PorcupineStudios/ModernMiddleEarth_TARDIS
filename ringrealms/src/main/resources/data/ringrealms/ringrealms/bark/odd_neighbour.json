@@ -1,0 +1,11 @@
+{
+  "lines": [
+    "ringrealms.bark.odd_neighbour.1",
+    "ringrealms.bark.odd_neighbour.2",
+    "ringrealms.bark.odd_neighbour.3",
+    "ringrealms.bark.odd_neighbour.4",
+    "ringrealms.bark.odd_neighbour.5"
+  ],
+  "event": "ringrealms:colonist_odd",
+  "weight": 6
+}

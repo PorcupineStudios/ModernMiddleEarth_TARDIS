@@ -140,6 +140,9 @@ def save():
         open(ip, "w").write(t)
 
 
+GRADLE = []     # more Gradle options for the client run (zygon_shots.py sets it)
+
+
 def main():
     swaps = [tuple(a[5:].split(">", 1)) for a in sys.argv[1:] if a.startswith("swap=")]
     sys.argv = [a for a in sys.argv if not a.startswith("swap=")]
@@ -154,7 +157,7 @@ def main():
                             stderr=subprocess.DEVNULL)
     env = dict(os.environ, DISPLAY=":98", LIBGL_ALWAYS_SOFTWARE="1")
     log = open("/tmp/room_shots.log", "w")
-    client = subprocess.Popen(["./gradlew", ":tardis:runClient", "-PquickPlay=room_shots", "-PwindowSize=1280x720"],
+    client = subprocess.Popen(["./gradlew", ":tardis:runClient", "-PquickPlay=room_shots", "-PwindowSize=1280x720", *GRADLE],
                               cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     taken = set()
     try:

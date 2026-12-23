@@ -190,7 +190,7 @@ public final class Caravans {
         c.members.keySet().removeIf(id -> colony.colonist(id).map(p -> !p.alive).orElse(true));
         List<Colonist> going = new ArrayList<>();
         for (UUID id : c.members.keySet()) {
-            colony.colonist(id).filter(p -> p.alive && !p.state.equals(AWAY)).ifPresent(going::add);
+            colony.colonist(id).filter(p -> p.present() && !p.state.equals(AWAY)).ifPresent(going::add);
         }
         if (going.isEmpty()) {
             return c.name + " has nobody to go.";

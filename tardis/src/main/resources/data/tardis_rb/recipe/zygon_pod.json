@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RNR",
+    "MLM",
+    "FFF"
+  ],
+  "key": {
+    "R": {
+      "item": "tardis_rb:zygon_ribbed_flesh"
+    },
+    "N": {
+      "item": "tardis_rb:zygon_nodule"
+    },
+    "M": {
+      "item": "tardis_rb:zygon_membrane"
+    },
+    "F": {
+      "item": "tardis_rb:zygon_flesh"
+    },
+    "L": {
+      "item": "tardis_rb:lactic_fluid"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:zygon_pod",
+    "count": 1
+  }
+}

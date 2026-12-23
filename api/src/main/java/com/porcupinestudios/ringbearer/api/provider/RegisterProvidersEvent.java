@@ -41,6 +41,16 @@ public final class RegisterProvidersEvent extends Event implements IModBusEvent 
         builder.roads.add(provider);
     }
 
+    /** Where people live together ({@link Providers#town}, {@link Providers#stranger}). */
+    public void towns(TownsProvider provider) {
+        builder.towns.add(provider);
+    }
+
+    /** People whose lives are data (colonists): {@code api/docs/people.md}. */
+    public void people(com.porcupinestudios.ringbearer.api.people.PeopleProvider provider) {
+        builder.people.add(provider);
+    }
+
     /** The air temperature at a place, for colonists, crops and the like ({@link Providers#temperature}). */
     public void temperature(TemperatureProvider provider) {
         builder.temperatures.add(provider);

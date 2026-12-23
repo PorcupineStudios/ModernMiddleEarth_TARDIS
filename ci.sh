@@ -203,6 +203,8 @@ run_step() {
     # Ring Realms: phase 1 (a season unseen, starvation, rules, the 100-colonist budget) and phase 2 (research, machine
     # posts); with Create so its patch is tested too
     ringrealms) gametests ringrealms -PwithCreate ;;
+    # with Ring Realms, as in the pack: some creatures take its colonists
+    tardis) gametests tardis -PwithRingRealms ;;
     # A dedicated server: the crash site, its police box, and its interior in the interior dimension.
     tardis-world) world "$1" tardis "TARDIS WORLDCHECK PASSED" -Dtardis_rb.worldcheck=true level-name=tardis-check ;;
     # A new normal world on a dedicated server (Middle-earth is its own dimension and the start world): WorldCheck logs

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IDI",
+    "BCB",
+    "ITI"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "D": {
+      "tag": "c:dyes/blue"
+    },
+    "B": {
+      "tag": "minecraft:buttons"
+    },
+    "C": {
+      "item": "tardis_rb:zygon_scanner"
+    },
+    "T": {
+      "item": "minecraft:ender_eye"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:osgood_box_blue",
+    "count": 1
+  }
+}

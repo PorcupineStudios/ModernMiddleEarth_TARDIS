@@ -44,6 +44,7 @@ public final class TardisRB {
         com.porcupinestudios.tardisrb.engine.EngineFluids.register(modBus);
         com.porcupinestudios.tardisrb.engine.EnginePorts.register(modBus);
         TardisEntities.register(modBus);
+        com.porcupinestudios.tardisrb.creature.teselecta.TeselectaContent.register(modBus);
         Piloting.register();
         Vortex.register();
         com.porcupinestudios.tardisrb.flight.Materialise.register();
@@ -75,6 +76,7 @@ public final class TardisRB {
         SpaceTravel.register();
         com.porcupinestudios.tardisrb.time.TimeTravel.register(modBus);
         com.porcupinestudios.tardisrb.time.gear.TimeGear.register(modBus);
+        com.porcupinestudios.tardisrb.creature.zygon.Zygons.register(modBus);
         LOG.info("TARDIS: Ring Bearer loading");
     }
 

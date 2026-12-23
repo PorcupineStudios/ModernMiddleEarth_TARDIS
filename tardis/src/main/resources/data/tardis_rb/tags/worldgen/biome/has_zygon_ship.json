@@ -1,0 +1,34 @@
+{
+  "values": [
+    "#minecraft:is_ocean",
+    "#minecraft:is_river",
+    {
+      "id": "lotr_port:lake",
+      "required": false
+    },
+    {
+      "id": "lotr_port:ocean",
+      "required": false
+    },
+    {
+      "id": "lotr_port:cold_ocean",
+      "required": false
+    },
+    {
+      "id": "lotr_port:lukewarm_ocean",
+      "required": false
+    },
+    {
+      "id": "lotr_port:warm_ocean",
+      "required": false
+    },
+    {
+      "id": "lotr_port:river",
+      "required": false
+    },
+    {
+      "id": "lotr_port:far_harad_jungle_lake",
+      "required": false
+    }
+  ]
+}

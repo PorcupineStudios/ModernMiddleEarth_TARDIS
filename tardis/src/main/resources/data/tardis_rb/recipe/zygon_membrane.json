@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TST",
+    "SGS",
+    "TST"
+  ],
+  "key": {
+    "T": {
+      "item": "tardis_rb:zygon_tissue"
+    },
+    "S": {
+      "item": "minecraft:slime_ball"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:zygon_membrane",
+    "count": 4
+  }
+}

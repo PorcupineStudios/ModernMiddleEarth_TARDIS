@@ -39,6 +39,10 @@ session couldn't open them; the index says how to bring them in):
   `ringbearer/ages`; no mod ships an age yet). How: `api/docs/ages.md`.
 - **variant**: mob variants, a version of every mob (Cyber first): a mark on any living entity that changes its
   look (skin painted at runtime from its own model and texture), name and behaviour. How: `api/docs/mob-variants.md`.
+- **disguise**: any living thing, players included, looking, sounding and being hunted like another creature (the
+  Teselecta, Zygons); change styles, seers. How: `api/docs/disguises.md`.
+- **people**: people whose life is saved data (Ring Realms' colonists): taking one, giving them back, made-up
+  strangers. An entity id is not a colonist: use `People.idOf`. How: `api/docs/people.md`.
 - **rig** and **navigation**: big creatures for every mod. Rigs (`rig/RigDriver`, `RigHost`, `client/rig/RigRenderer`,
   data `<ns>/rig/*.json`): procedural bodies with IK legs on the real ground, springy chains, keyframed actions, part
   hitboxes, hiding as blocks, sitting (`api/docs/rigs.md`). Navigation (`navigation/LargeNavigation`, data
@@ -60,6 +64,7 @@ session couldn't open them; the index says how to bring them in):
   `docs/plans/world-structure.md`.
 - **provider**: crash sites and start dimension, researchers, destinations, power sources, the wind at a place (for
   sails and windmills: `Providers.wind`), the air temperature in degrees C (`Providers.temperature`; LOTR's seasons),
+  towns and made-up newcomers for impostors (`Providers.town`/`stranger`; Ring Realms answers with its colonies),
   roads near a place and their wear (`Providers.road`/`travelled`, for Ring Realms' caravans; LOTR answers with
   `road/CaravanRoads`), world maps (`MapProvider`: the one map key, M, `client/MapKey`, opens the map of where the
   player is: Middle-earth's, Roshar's, Shadesmar's, any mod's that registers one); registered on the mod bus.

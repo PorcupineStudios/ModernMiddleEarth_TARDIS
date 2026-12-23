@@ -1,0 +1,129 @@
+{
+  "venom": {
+    "stun_mob": 600,
+    "stun_player": 50,
+    "poison": 80,
+    "poison_level": 0
+  },
+  "print": {
+    "lifetime": 24000,
+    "unlinked_lifetime": 1800,
+    "renew_at": 0.35,
+    "stale": 0.2
+  },
+  "infiltration": {
+    "search_radius": 40,
+    "witness_radius": 14,
+    "max_impostors": 3,
+    "impostor_radius": 64,
+    "cooldown": 1200,
+    "home_radius": 64,
+    "ambush_chance": 0.01,
+    "excuses_before_reveal": 4,
+    "splinter_share": 0.15,
+    "blocked_after_unmasking": 72000
+  },
+  "tells": {
+    "animal_radius": 7,
+    "fire_radius": 6,
+    "fire_damage": 2
+  },
+  "osgood_boxes": {
+    "pair_radius": 6,
+    "commander_radius": 16,
+    "explosion": 9
+  },
+  "skarasen": {
+    "signal_radius": 96,
+    "signal_ticks": 1200,
+    "projectile_share": 0.15,
+    "calm_ticks": 2400,
+    "milk_cooldown": 600
+  },
+  "treaty_offers": [
+    {
+      "buy": {
+        "id": "tardis_rb:lactic_fluid",
+        "count": 4
+      },
+      "sell": {
+        "id": "tardis_rb:zygon_tissue",
+        "count": 2
+      },
+      "maxUses": 12,
+      "rewardExp": false
+    },
+    {
+      "buy": {
+        "id": "minecraft:salmon",
+        "count": 12
+      },
+      "sell": {
+        "id": "tardis_rb:lactic_fluid",
+        "count": 3
+      },
+      "maxUses": 12,
+      "rewardExp": false
+    },
+    {
+      "buy": {
+        "id": "minecraft:amethyst_shard",
+        "count": 16
+      },
+      "sell": {
+        "id": "tardis_rb:zygon_nodule",
+        "count": 4
+      },
+      "maxUses": 8,
+      "rewardExp": false
+    },
+    {
+      "buy": {
+        "id": "tardis_rb:lactic_fluid",
+        "count": 12
+      },
+      "sell": {
+        "id": "tardis_rb:zygon_pod",
+        "count": 1
+      },
+      "maxUses": 3,
+      "rewardExp": false,
+      "buyB": {
+        "id": "minecraft:diamond",
+        "count": 2
+      }
+    },
+    {
+      "buy": {
+        "id": "tardis_rb:lactic_fluid",
+        "count": 8
+      },
+      "sell": {
+        "id": "tardis_rb:trilanic_activator",
+        "count": 1
+      },
+      "maxUses": 2,
+      "rewardExp": false,
+      "buyB": {
+        "id": "minecraft:diamond",
+        "count": 3
+      }
+    },
+    {
+      "buy": {
+        "id": "tardis_rb:lactic_fluid",
+        "count": 12
+      },
+      "sell": {
+        "id": "tardis_rb:body_print_receptor",
+        "count": 1
+      },
+      "maxUses": 1,
+      "rewardExp": false,
+      "buyB": {
+        "id": "minecraft:netherite_scrap",
+        "count": 1
+      }
+    }
+  ]
+}

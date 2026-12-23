@@ -1,0 +1,9 @@
+{
+  "lines": [
+    "ringrealms.bark.react_missing.1",
+    "ringrealms.bark.react_missing.2",
+    "ringrealms.bark.react_missing.3"
+  ],
+  "event": "ringrealms:colonist_missing",
+  "self": false
+}

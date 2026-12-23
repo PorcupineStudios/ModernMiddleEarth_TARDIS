@@ -26,6 +26,7 @@ public final class RingBearerApi {
         container.registerConfig(ModConfig.Type.COMMON, ApiConfig.SPEC);
         ApiComponents.register(modBus);
         com.porcupinestudios.ringbearer.api.variant.MobVariants.register(modBus, NeoForge.EVENT_BUS);
+        com.porcupinestudios.ringbearer.api.disguise.Disguises.register(modBus, NeoForge.EVENT_BUS); // api/docs/disguises.md
         Conditions.register(modBus);
         Providers.register(modBus);
         com.porcupinestudios.ringbearer.api.weather.Weathers.init(modBus); // the simulated weather (api/docs/weather.md)

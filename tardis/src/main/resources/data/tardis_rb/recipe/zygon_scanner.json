@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  T",
+    "IAI",
+    "IRI"
+  ],
+  "key": {
+    "T": {
+      "item": "tardis_rb:zygon_tissue"
+    },
+    "I": {
+      "tag": "c:ingots/copper"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:zygon_scanner",
+    "count": 1
+  }
+}

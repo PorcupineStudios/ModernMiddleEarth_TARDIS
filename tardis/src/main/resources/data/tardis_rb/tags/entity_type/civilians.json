@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "ringrealms:colonist",
+      "required": false
+    },
+    "minecraft:villager"
+  ]
+}

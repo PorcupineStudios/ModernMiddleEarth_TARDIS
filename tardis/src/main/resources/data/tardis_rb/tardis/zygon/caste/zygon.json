@@ -1,0 +1,8 @@
+{
+  "health": 32,
+  "damage": 5,
+  "speed": 0.27,
+  "armor": 4,
+  "infiltrates": true,
+  "natural_weight": 8
+}

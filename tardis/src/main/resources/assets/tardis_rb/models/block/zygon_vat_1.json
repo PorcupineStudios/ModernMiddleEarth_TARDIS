@@ -1,0 +1,476 @@
+{
+ "parent": "minecraft:block/block",
+ "elements": [
+  {
+   "from": [
+    3,
+    0,
+    3
+   ],
+   "to": [
+    13,
+    2,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flesh"
+    },
+    "south": {
+     "texture": "#flesh"
+    },
+    "east": {
+     "texture": "#flesh"
+    },
+    "west": {
+     "texture": "#flesh"
+    },
+    "up": {
+     "texture": "#flesh"
+    },
+    "down": {
+     "texture": "#flesh"
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    2,
+    2
+   ],
+   "to": [
+    3,
+    11,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#rib"
+    },
+    "south": {
+     "texture": "#rib"
+    },
+    "east": {
+     "texture": "#rib"
+    },
+    "west": {
+     "texture": "#rib"
+    },
+    "up": {
+     "texture": "#rib"
+    },
+    "down": {
+     "texture": "#rib"
+    }
+   }
+  },
+  {
+   "from": [
+    13,
+    2,
+    2
+   ],
+   "to": [
+    15,
+    11,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#rib"
+    },
+    "south": {
+     "texture": "#rib"
+    },
+    "east": {
+     "texture": "#rib"
+    },
+    "west": {
+     "texture": "#rib"
+    },
+    "up": {
+     "texture": "#rib"
+    },
+    "down": {
+     "texture": "#rib"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    2,
+    1
+   ],
+   "to": [
+    13,
+    11,
+    3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#rib"
+    },
+    "south": {
+     "texture": "#rib"
+    },
+    "east": {
+     "texture": "#rib"
+    },
+    "west": {
+     "texture": "#rib"
+    },
+    "up": {
+     "texture": "#rib"
+    },
+    "down": {
+     "texture": "#rib"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    2,
+    13
+   ],
+   "to": [
+    13,
+    11,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#rib"
+    },
+    "south": {
+     "texture": "#rib"
+    },
+    "east": {
+     "texture": "#rib"
+    },
+    "west": {
+     "texture": "#rib"
+    },
+    "up": {
+     "texture": "#rib"
+    },
+    "down": {
+     "texture": "#rib"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    2,
+    3
+   ],
+   "to": [
+    13,
+    3,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flesh"
+    },
+    "south": {
+     "texture": "#flesh"
+    },
+    "east": {
+     "texture": "#flesh"
+    },
+    "west": {
+     "texture": "#flesh"
+    },
+    "up": {
+     "texture": "#flesh"
+    },
+    "down": {
+     "texture": "#flesh"
+    }
+   }
+  },
+  {
+   "from": [
+    1.5,
+    11,
+    1.5
+   ],
+   "to": [
+    14.5,
+    13,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flesh"
+    },
+    "south": {
+     "texture": "#flesh"
+    },
+    "east": {
+     "texture": "#flesh"
+    },
+    "west": {
+     "texture": "#flesh"
+    },
+    "up": {
+     "texture": "#flesh"
+    },
+    "down": {
+     "texture": "#flesh"
+    }
+   }
+  },
+  {
+   "from": [
+    1.5,
+    11,
+    12.5
+   ],
+   "to": [
+    14.5,
+    13,
+    14.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flesh"
+    },
+    "south": {
+     "texture": "#flesh"
+    },
+    "east": {
+     "texture": "#flesh"
+    },
+    "west": {
+     "texture": "#flesh"
+    },
+    "up": {
+     "texture": "#flesh"
+    },
+    "down": {
+     "texture": "#flesh"
+    }
+   }
+  },
+  {
+   "from": [
+    1.5,
+    11,
+    3.5
+   ],
+   "to": [
+    3.5,
+    13,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flesh"
+    },
+    "south": {
+     "texture": "#flesh"
+    },
+    "east": {
+     "texture": "#flesh"
+    },
+    "west": {
+     "texture": "#flesh"
+    },
+    "up": {
+     "texture": "#flesh"
+    },
+    "down": {
+     "texture": "#flesh"
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    11,
+    3.5
+   ],
+   "to": [
+    14.5,
+    13,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#flesh"
+    },
+    "south": {
+     "texture": "#flesh"
+    },
+    "east": {
+     "texture": "#flesh"
+    },
+    "west": {
+     "texture": "#flesh"
+    },
+    "up": {
+     "texture": "#flesh"
+    },
+    "down": {
+     "texture": "#flesh"
+    }
+   }
+  },
+  {
+   "from": [
+    0.5,
+    0,
+    0.5
+   ],
+   "to": [
+    3.5,
+    3,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#rib"
+    },
+    "south": {
+     "texture": "#rib"
+    },
+    "east": {
+     "texture": "#rib"
+    },
+    "west": {
+     "texture": "#rib"
+    },
+    "up": {
+     "texture": "#rib"
+    },
+    "down": {
+     "texture": "#rib"
+    }
+   }
+  },
+  {
+   "from": [
+    0.5,
+    0,
+    12.5
+   ],
+   "to": [
+    3.5,
+    3,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#rib"
+    },
+    "south": {
+     "texture": "#rib"
+    },
+    "east": {
+     "texture": "#rib"
+    },
+    "west": {
+     "texture": "#rib"
+    },
+    "up": {
+     "texture": "#rib"
+    },
+    "down": {
+     "texture": "#rib"
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    0,
+    0.5
+   ],
+   "to": [
+    15.5,
+    3,
+    3.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#rib"
+    },
+    "south": {
+     "texture": "#rib"
+    },
+    "east": {
+     "texture": "#rib"
+    },
+    "west": {
+     "texture": "#rib"
+    },
+    "up": {
+     "texture": "#rib"
+    },
+    "down": {
+     "texture": "#rib"
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    0,
+    12.5
+   ],
+   "to": [
+    15.5,
+    3,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#rib"
+    },
+    "south": {
+     "texture": "#rib"
+    },
+    "east": {
+     "texture": "#rib"
+    },
+    "west": {
+     "texture": "#rib"
+    },
+    "up": {
+     "texture": "#rib"
+    },
+    "down": {
+     "texture": "#rib"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    3,
+    3
+   ],
+   "to": [
+    13,
+    5.7,
+    13
+   ],
+   "faces": {
+    "up": {
+     "texture": "#milk"
+    }
+   }
+  }
+ ],
+ "textures": {
+  "flesh": "tardis_rb:block/zygon/flesh",
+  "rib": "tardis_rb:block/zygon/ribbed_flesh",
+  "particle": "tardis_rb:block/zygon/flesh",
+  "milk": "tardis_rb:block/zygon/milk"
+ }
+}

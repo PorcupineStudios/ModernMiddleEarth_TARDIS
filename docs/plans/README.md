@@ -42,12 +42,14 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | Ink map (2026-12-17): one map for every mod in the API, replacing JourneyMap and Xaero's: explored chunks in ink over each world's painted map, styles, layers and markings, fog of war, waypoints; slice 1 built | `docs/plans/ink-map.md` (how to use: `api/docs/ink-map.md`) |
 | Highstorm shelter (2026-12-17): the storm shadow map, one lee-line height per column swept from the east, kept up to date on block changes; shelter, basins, doorways, and the agreed rules for destruction, crem and the Everstorm. Map and player exposure built | `docs/plans/highstorm-shelter.md` |
 | Which world is which (2026-12-08, proposal): Middle-earth, Roshar and the vanilla Overworld as fixed dimensions with a start-world setting, instead of world types that replace the Overworld | `docs/plans/world-structure.md` |
+| Zygons (2026-12-22): shape-shifters who seal people in pods and live their lives, tells, body prints for players, the Osgood boxes and treaty, the Skarasen, the buried ship | `docs/plans/zygons.md` |
 | TARDIS engine and rooms (2026-12-09): the repair core as a 3D furnace-boiler under the console, five ports (fuel, water, steam, SU in, SU out) apart from it, preset and hand-built rooms joined by service ducts, no teleporting | `docs/plans/engine-room-and-rooms.md` |
 | TARDIS Architect: rearrange the interior's rooms on a grid, corridors as tiles, rooms moved with their contents (2026-12-09) | `docs/plans/tardis-architect.md` |
 | TARDIS energy: every cost in kinetic, artron or rift energy; rifts (2026-12-09) | `docs/plans/tardis-energy.md` |
 | The dead TARDIS: a wreck room and gutted console rebuilt piece by piece, the consciousness that sets its type (2026-12-09) | `docs/plans/dead-tardis.md` |
 | Cybermen: a Cyber version of every mob and NPC, skins painted at runtime from each mob's model (9-slice plating, rivets, faces), conversion on kill (2026-12-10); phase 1 built | `docs/plans/cybermen.md` |
 | The Nerdverse as a standalone Godot game (2026-12-18, proposal): an original paid game with mod support, engine choices, how each `api/` system carries over, milestones | `docs/plans/godot-standalone.md` |
+| The Teselecta (2026-12-22, built): a shape-changing ship the size of a person; piloting, its inside, the Justice Department | `docs/plans/teselecta.md` |
 
 ## Tickets
 

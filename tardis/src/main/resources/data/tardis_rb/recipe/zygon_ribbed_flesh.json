@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "F",
+    "F"
+  ],
+  "key": {
+    "F": {
+      "item": "tardis_rb:zygon_flesh"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:zygon_ribbed_flesh",
+    "count": 2
+  }
+}

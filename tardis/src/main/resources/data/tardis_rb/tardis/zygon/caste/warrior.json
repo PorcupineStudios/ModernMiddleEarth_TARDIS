@@ -1,0 +1,16 @@
+{
+  "health": 46,
+  "damage": 7,
+  "speed": 0.28,
+  "armor": 8,
+  "scale": 1.08,
+  "infiltrates": false,
+  "fears_fire": false,
+  "discharge": {
+    "damage": 7,
+    "range": 11,
+    "charge": 30,
+    "cooldown": 110
+  },
+  "natural_weight": 1
+}

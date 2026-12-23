@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#tardis_rb:has_zygon_ship",
+  "features": "tardis_rb:zygon_ship",
+  "step": "surface_structures"
+}

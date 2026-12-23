@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "TAT",
+    "TNT",
+    " D "
+  ],
+  "key": {
+    "T": {
+      "item": "tardis_rb:zygon_tissue"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "N": {
+      "item": "tardis_rb:zygon_nodule"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:body_print_receptor",
+    "count": 1
+  }
+}
