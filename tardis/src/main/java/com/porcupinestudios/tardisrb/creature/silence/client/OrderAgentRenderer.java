@@ -54,6 +54,8 @@ final class OrderAgentRenderer extends HumanoidMobRenderer<OrderAgent, OrderAgen
             look.tickCount = e.tickCount;
             look.walkAnimation.update(e.walkAnimation.speed(), 1);
         }
+        look.setCustomName(e.getCustomName());
+        look.setCustomNameVisible(entityRenderDispatcher.crosshairPickEntity == e);
         look.setPos(e.position());
         look.setYRot(e.getYRot());
         look.yRotO = e.yRotO;

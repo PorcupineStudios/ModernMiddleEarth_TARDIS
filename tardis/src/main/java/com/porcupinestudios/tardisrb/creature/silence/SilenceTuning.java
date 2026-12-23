@@ -415,12 +415,12 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
     }
 
     /**
-     * Agents of the Order who live in a town as one of its people.
+     * Agents of the Order who live in a town (a Ring Realms colony) as one of its people.
      *
      * @param attention a player's attention from which one may be planted in a town they visit
      * @param chance for it at each check
-     * @param range blocks round a player that count as the town
-     * @param townsfolk how many of its people have to be there
+     * @param range blocks from a player to the middle of a town they count as being in
+     * @param people how many have to live there
      * @param max how many agents a town has at most
      * @param watchRange blocks from which one sees recordings or marks on a player
      * @param watchTicks how long it stares before it drops its cover
@@ -428,14 +428,14 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
      * @param reports attention a player gains at each check while one is near
      * @param keys what is copied from a townsperson's saved data to look like them
      */
-    public record Cover(float attention, double chance, double range, int townsfolk, int max, double watchRange,
+    public record Cover(float attention, double chance, double range, int people, int max, double watchRange,
             int watchTicks, double alert, float reports, List<String> keys) {
-        static final Cover DEFAULT = new Cover(15, 0.1, 48, 4, 1, 9, 100, 32, 0.5F, List.of("VillagerData", "Age"));
+        static final Cover DEFAULT = new Cover(15, 0.1, 64, 4, 1, 9, 100, 32, 0.5F, List.of("Skin", "Slim", "ArmorItems", "attributes"));
         static final Codec<Cover> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.floatRange(0, 100).optionalFieldOf("attention", DEFAULT.attention).forGetter(Cover::attention),
                 Codec.doubleRange(0, 1).optionalFieldOf("chance", DEFAULT.chance).forGetter(Cover::chance),
                 Codec.doubleRange(1, 128).optionalFieldOf("range", DEFAULT.range).forGetter(Cover::range),
-                Codec.intRange(1, 1000).optionalFieldOf("townsfolk", DEFAULT.townsfolk).forGetter(Cover::townsfolk),
+                Codec.intRange(1, 1000).optionalFieldOf("people", DEFAULT.people).forGetter(Cover::people),
                 Codec.intRange(0, 64).optionalFieldOf("max", DEFAULT.max).forGetter(Cover::max),
                 Codec.doubleRange(1, 64).optionalFieldOf("watch_range", DEFAULT.watchRange)
                         .forGetter(Cover::watchRange),

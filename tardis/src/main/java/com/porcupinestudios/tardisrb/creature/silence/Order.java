@@ -1,14 +1,14 @@
 package com.porcupinestudios.tardisrb.creature.silence;
 
+import com.porcupinestudios.ringbearer.api.provider.Providers;
+import com.porcupinestudios.ringbearer.api.provider.TownsProvider;
 import com.porcupinestudios.tardisrb.interior.Interiors;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.phys.Vec3;
@@ -42,37 +42,37 @@ public final class Order {
                 OrderAgent::covered).size();
     }
 
-    private static List<LivingEntity> townsfolk(ServerPlayer p) {
-        return p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(SilenceTuning.get()
-                .cover().range()), e -> e.isAlive() && !e.isBaby() && e.getType().is(Silence.TOWNSFOLK));
-    }
-
-    /** Rolls for an agent among the people of a town a player is in. */
+    /** Rolls for an agent among the people of the town a player is in. */
     static void plant(ServerPlayer p, float attention) {
         SilenceTuning.Cover c = SilenceTuning.get().cover();
-        if (attention >= c.attention() && p.getRandom().nextDouble() < c.chance()
-                && covers(p, c.range() * 2) < c.max() && townsfolk(p).size() >= c.townsfolk()) {
-            cover(p);
+        if (attention >= c.attention() && p.getRandom().nextDouble() < c.chance()) {
+            Providers.town(p.serverLevel(), p.blockPosition(), c.range())
+                    .filter(t -> t.people() >= c.people() && covers(p, c.range() * 2) < c.max())
+                    .ifPresent(t -> cover(p, t));
         }
     }
 
-    /** Puts an agent among the people near a player, looking like one of them. Gives it, or null without room. */
+    /** Puts an agent into the town nearest a player. Gives it, or null with no town near or no room in it. */
     public static OrderAgent cover(ServerPlayer p) {
-        ServerLevel level = p.serverLevel();
-        List<LivingEntity> folk = townsfolk(p);
-        LivingEntity like = folk.isEmpty() ? EntityType.VILLAGER.create(level)
-                : folk.get(p.getRandom().nextInt(folk.size()));
-        BlockPos town = folk.isEmpty() ? p.blockPosition() : like.blockPosition();
-        OrderAgent a = null;
-        for (int i = 0; i < 4 && a == null; i++) {
-            BlockPos by = i == 0 || folk.isEmpty() ? town
-                    : folk.get(p.getRandom().nextInt(folk.size())).blockPosition();
-            a = place(level, by, 4 + 4 * i);
+        return Providers.town(p.serverLevel(), p.blockPosition(), SilenceTuning.get().cover().range() * 2)
+                .map(t -> cover(p, t)).orElse(null);
+    }
+
+    private static OrderAgent cover(ServerPlayer p, TownsProvider.Town town) {
+        return Providers.stranger(p.serverLevel(), town, p.getRandom()).map(who -> settle(p.serverLevel(),
+                town.centre(), who)).orElse(null);
+    }
+
+    /** Puts an agent who looks like {@code who} somewhere near the middle of a town, unseen. */
+    static OrderAgent settle(ServerLevel level, BlockPos centre, LivingEntity who) {
+        for (int reach = 6; reach <= 24; reach += 6) {
+            OrderAgent a = place(level, centre, reach);
+            if (a != null) {
+                a.disguise(who, centre);
+                return a;
+            }
         }
-        if (a != null) {
-            a.disguise(like, town);
-        }
-        return a;
+        return null;
     }
 
     /** Sends a squad after a player. They arrive together, out of sight. Gives how many. */

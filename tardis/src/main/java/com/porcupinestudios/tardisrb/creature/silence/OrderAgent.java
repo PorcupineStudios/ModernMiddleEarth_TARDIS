@@ -132,6 +132,7 @@ public class OrderAgent extends PathfinderMob {
             }
         }
         entityData.set(COVER, look);
+        setCustomName(who.getCustomName());
         home = town;
         restrictTo(town, 24);
     }
@@ -151,6 +152,7 @@ public class OrderAgent extends PathfinderMob {
             return;
         }
         entityData.set(COVER, new CompoundTag());
+        setCustomName(null);
         home = null;
         clearRestriction();
         sl.playSound(null, getX(), getEyeY(), getZ(), Silence.CHARGE.get(), SoundSource.HOSTILE, 0.6F, 1.7F);

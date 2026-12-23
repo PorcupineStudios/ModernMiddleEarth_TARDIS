@@ -884,12 +884,17 @@ public final class SilenceTests {
 
     // ------------------------------------------------------------------ the Order in towns
 
+    /** Somebody to look like: any body will do, a colonist's needs Ring Realms. */
+    private static net.minecraft.world.entity.LivingEntity somebody(GameTestHelper h) {
+        var who = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
+        who.setItemSlot(EquipmentSlot.HEAD, new ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
+        who.setCustomName(net.minecraft.network.chat.Component.literal("Bill"));
+        return who;
+    }
+
     private static OrderAgent neighbour(GameTestHelper h, int x, int z) {
         OrderAgent a = h.spawn(Silence.ORDER_AGENT.get(), new BlockPos(x, 2, z));
-        var like = net.minecraft.world.entity.EntityType.VILLAGER.create(h.getLevel());
-        like.setVillagerData(like.getVillagerData().setProfession(
-                net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN));
-        a.disguise(like, a.blockPosition());
+        a.disguise(somebody(h), a.blockPosition());
         return a;
     }
 
@@ -899,8 +904,9 @@ public final class SilenceTests {
             ServerPlayer p = player(h, "Nephew");
             OrderAgent a = neighbour(h, 0, 4);
             OrderAgent other = neighbour(h, 4, 4);
-            h.assertTrue(a.cover().getCompound("VillagerData").getString("profession").endsWith("librarian"),
-                    "looks like them: " + a.cover());
+            h.assertTrue(a.cover().getString("id").equals("minecraft:zombie") && a.cover().getList("ArmorItems", 10)
+                    .getCompound(3).getString("id").equals("minecraft:leather_helmet")
+                    && a.getName().getString().equals("Bill"), "looks and is called like them: " + a.cover());
             CompoundTag saved = new CompoundTag();
             a.addAdditionalSaveData(saved);
             int ticks = SilenceTuning.get().cover().watchTicks();
@@ -916,6 +922,7 @@ public final class SilenceTests {
                     .thenIdle(20)
                     .thenExecute(() -> h.assertTrue(a.covered(), "it stares first"))
                     .thenWaitUntil(() -> h.assertTrue(!a.covered() && !other.covered(), "then both drop their cover"))
+                    .thenExecute(() -> h.assertFalse(a.hasCustomName(), "and the name"))
                     .thenWaitUntil(() -> h.assertTrue(p.getHealth() < p.getMaxHealth(), "and come for you"))
                     .thenExecute(() -> done(h, p));
         });
@@ -943,13 +950,20 @@ public final class SilenceTests {
         });
     }
 
+    /** A real colony needs Ring Realms ({@code -Pringrealms}); without it there are no towns, and nobody hides. */
     @GameTest(template = EMPTY, batch = "silence_cover_town", timeoutTicks = 200)
-    public static void aTownGetsOne(GameTestHelper h) {
+    public static void aColonyGetsOne(GameTestHelper h) {
         run(h, 4, () -> {
             ServerPlayer p = player(h, "Joy");
             look(p, 180);
-            for (int i = 0; i < 4; i++) {
-                h.spawn(net.minecraft.world.entity.EntityType.VILLAGER, new BlockPos(i - 2, 2, 4)).setNoAi(true);
+            Vec3 back = h.absoluteVec(new Vec3(0.5, 2, -4.5));
+            p.moveTo(back.x, back.y, back.z, 180, 0);
+            boolean realms = net.neoforged.fml.ModList.get().isLoaded("ringrealms");
+            var server = h.getLevel().getServer();
+            var as = p.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            if (realms) {
+                server.getCommands().performPrefixedCommand(as, "ringrealms colony found Leadworth");
+                server.getCommands().performPrefixedCommand(as, "ringrealms colony settle 6");
             }
             h.runAfterDelay(5, () -> {
                 for (int i = 0; i < 400; i++) {
@@ -960,10 +974,19 @@ public final class SilenceTests {
                     Order.plant(p, 100);
                 }
                 var there = h.getLevel().getEntitiesOfClass(OrderAgent.class, p.getBoundingBox().inflate(48));
-                h.assertTrue(there.size() == SilenceTuning.get().cover().max() && there.get(0).covered(),
+                h.assertTrue(there.size() == (realms ? SilenceTuning.get().cover().max() : 0),
                         "one, and no more: " + there.size());
-                h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, p.getBoundingBox()
-                        .inflate(48)).forEach(net.minecraft.world.entity.Entity::discard);
+                if (realms) {
+                    OrderAgent a = there.get(0);
+                    h.assertTrue(a.cover().getString("id").equals("ringrealms:colonist") && !a.cover().getString("Skin")
+                            .isEmpty() && a.hasCustomName(), "looks like a colonist: " + a.cover());
+                    var town = com.porcupinestudios.ringbearer.api.provider.Providers.town(h.getLevel(),
+                            p.blockPosition(), 64).orElseThrow();
+                    // its owner breaking the Hall ends the colony
+                    p.gameMode.destroyBlock(town.centre());
+                    h.assertTrue(com.porcupinestudios.ringbearer.api.provider.Providers.town(h.getLevel(),
+                            p.blockPosition(), 64).isEmpty(), "nothing left for later tests");
+                }
                 done(h, p);
             });
         });

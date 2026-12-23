@@ -121,9 +121,9 @@
   "silence.tardis_rb.cover.blown": "\"You shouldn't have kept that.\"",
   "silence.tardis_rb.cover.talk.1": "\"Lovely weather. It is always lovely weather.\"",
   "silence.tardis_rb.cover.talk.2": "\"I have lived here all my life. Ask anyone.\"",
-  "silence.tardis_rb.cover.talk.3": "\"Nothing to trade today. Do you write things down much?\"",
+  "silence.tardis_rb.cover.talk.3": "\"I have no trade to speak of. Do you write things down much?\"",
   "silence.tardis_rb.cover.talk.4": "\"You look tired. Have you been remembering things?\"",
-  "commands.tardis_rb.silence.cover": "One of the people near %s is not who they seem",
-  "commands.tardis_rb.silence.no_cover": "No place out of sight near %s",
+  "commands.tardis_rb.silence.cover": "One of the colonists near %s is not who they seem",
+  "commands.tardis_rb.silence.no_cover": "No colony near %s, or no place there out of sight",
   "curios.identifier.eye": "Eye"
 }
