@@ -3,7 +3,6 @@ package com.porcupinestudios.tardisrb.creature.teselecta;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.porcupinestudios.ringbearer.api.disguise.Disguises;
 import java.util.Comparator;
 import java.util.Locale;
 import java.util.Optional;
@@ -36,10 +35,6 @@ final class TeselectaCommand {
                         .then(Commands.literal("mine").executes(c -> spawn(c.getSource(), false)))
                         .then(Commands.literal("adrift").executes(c -> spawn(c.getSource(), true))))
                 .then(Commands.literal("send").then(send))
-                .then(Commands.literal("board").executes(c -> {
-                    ServerPlayer p = c.getSource().getPlayerOrException();
-                    return nearest(p).map(m -> m.board(p) ? 1 : 0).orElse(0);
-                }))
                 .then(Commands.literal("inside").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     return nearest(p).map(m -> Fleet.get(p.server).enter(p, m.vessel()) ? 1 : 0).orElse(0);

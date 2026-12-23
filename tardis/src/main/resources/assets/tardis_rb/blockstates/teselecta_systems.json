@@ -1,18 +1,48 @@
 {
   "variants": {
-    "facing=south": {
-      "model": "tardis_rb:block/teselecta/systems"
+    "facing=south,pose=0": {
+      "model": "tardis_rb:block/teselecta/systems_0"
     },
-    "facing=west": {
-      "model": "tardis_rb:block/teselecta/systems",
+    "facing=south,pose=1": {
+      "model": "tardis_rb:block/teselecta/systems_1"
+    },
+    "facing=south,pose=2": {
+      "model": "tardis_rb:block/teselecta/systems_2"
+    },
+    "facing=west,pose=0": {
+      "model": "tardis_rb:block/teselecta/systems_0",
       "y": 90
     },
-    "facing=north": {
-      "model": "tardis_rb:block/teselecta/systems",
+    "facing=west,pose=1": {
+      "model": "tardis_rb:block/teselecta/systems_1",
+      "y": 90
+    },
+    "facing=west,pose=2": {
+      "model": "tardis_rb:block/teselecta/systems_2",
+      "y": 90
+    },
+    "facing=north,pose=0": {
+      "model": "tardis_rb:block/teselecta/systems_0",
       "y": 180
     },
-    "facing=east": {
-      "model": "tardis_rb:block/teselecta/systems",
+    "facing=north,pose=1": {
+      "model": "tardis_rb:block/teselecta/systems_1",
+      "y": 180
+    },
+    "facing=north,pose=2": {
+      "model": "tardis_rb:block/teselecta/systems_2",
+      "y": 180
+    },
+    "facing=east,pose=0": {
+      "model": "tardis_rb:block/teselecta/systems_0",
+      "y": 270
+    },
+    "facing=east,pose=1": {
+      "model": "tardis_rb:block/teselecta/systems_1",
+      "y": 270
+    },
+    "facing=east,pose=2": {
+      "model": "tardis_rb:block/teselecta/systems_2",
       "y": 270
     }
   }

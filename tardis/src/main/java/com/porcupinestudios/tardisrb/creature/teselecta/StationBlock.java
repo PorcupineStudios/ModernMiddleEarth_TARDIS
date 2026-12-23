@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -111,10 +110,10 @@ public class StationBlock extends HorizontalDirectionalBlock {
         return true;
     }
 
-    /** The captain's chair: one with the machine, with a crew for its whole body; else calling orders ({@link Conn}). */
+    /** The captain's chair: orders for the crew, one station at a time ({@link Stations}). */
     static void helm(ServerPlayer p, Fleet.Vessel v, ItemStack held) {
         if (!refuse(p, v) && !notCrew(p, v)) {
-            Fleet.get(p.server).takeHelm(p, v);
+            Stations.sit(p, v);
         }
     }
 

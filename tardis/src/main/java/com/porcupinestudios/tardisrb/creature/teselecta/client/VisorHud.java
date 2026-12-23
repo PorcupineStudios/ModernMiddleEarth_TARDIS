@@ -1,7 +1,6 @@
 package com.porcupinestudios.tardisrb.creature.teselecta.client;
 
-import com.porcupinestudios.ringbearer.api.disguise.Disguises;
-import com.porcupinestudios.tardisrb.creature.teselecta.Teselecta;
+import com.porcupinestudios.tardisrb.creature.teselecta.Part;
 import com.porcupinestudios.tardisrb.creature.teselecta.TeselectaNet;
 import java.util.List;
 import net.minecraft.client.DeltaTracker;
@@ -12,12 +11,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
- * What the pilot sees: the world through the machine's eyes, framed by the tiles round them, with its hull, power and
- * shape on the left, the keys on the right, and the record of whatever was last scanned.
+ * What the systems panel shows: hull, power and shape on the left, its keys on the right. The record of whatever was
+ * last scanned shows at every station. Also the tiles that close over a view ({@link #frame}).
  */
 final class VisorHud {
     private static final int GLOW = 0xFF45E8D2;
@@ -29,8 +26,6 @@ final class VisorHud {
 
     private static List<Component> record = List.of();
     private static int recordAge = READ_TICKS;
-    /** How shut the visor's tiles are: they close and open when the pilot gets in. */
-    private static float open;
 
     private VisorHud() {}
 
@@ -41,39 +36,31 @@ final class VisorHud {
 
     static void tick() {
         recordAge++;
-        open = TeselectaClient.machine() == null ? 0 : Math.min(1, open + 0.07F);
     }
 
     static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        Teselecta m = TeselectaClient.machine();
-        if (m == null || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson()) {
+        TeselectaNet.Dials d = BridgeView.dials();
+        if (d == null || mc.options.hideGui) {
             return;
         }
-        frame(g, m.tickCount + delta.getGameTimeDeltaPartialTick(false), 1 - open, false);
         Font f = mc.font;
+        readout(g, f);
+        if (!BridgeView.at(Part.SYSTEMS)) {
+            return;
+        }
         int x = 22;
         int y = g.guiHeight() / 2 - 34;
-        float hull = m.getHealth() / m.getMaxHealth();
-        int most = com.porcupinestudios.tardisrb.creature.teselecta.TeselectaTuning.get().power().max();
-        float power = (float) m.power() / Math.max(1, most);
         backing(g, x, y, 84, 64);
         g.drawString(f, Component.translatable("teselecta.visor.title"), x, y, GLOW, false);
-        gauge(g, f, x, y + 14, Component.translatable("teselecta.visor.hull"), hull, hull < 0.4F ? RED : GLOW);
-        gauge(g, f, x, y + 34, Component.translatable("teselecta.visor.power"), power, power < 0.15F ? RED : AMBER);
-        g.drawString(f, Component.translatable("teselecta.visor.shape", Disguises.isDisguised(m)
-                ? Disguises.shownName(m) : Component.translatable("teselecta.visor.own_form")), x, y + 56, GLOW, false);
-        keys(g, f);
-        readout(g, f);
-        if (m.scanTarget() != null) {
-            LivingEntity on = m.scanTarget() instanceof LivingEntity l ? l : m;
-            boolean shrinking = on.getAttributeValue(Attributes.SCALE) < on.getAttributeBaseValue(Attributes.SCALE);
-            Component c = Component.translatable(shrinking ? "teselecta.visor.shrinking" : "teselecta.visor.scanning",
-                    Disguises.shownName(on));
-            backing(g, (g.guiWidth() - f.width(c)) / 2, g.guiHeight() / 2 + 18, f.width(c), 8);
-            g.drawString(f, c, (g.guiWidth() - f.width(c)) / 2, g.guiHeight() / 2 + 18, GLOW, false);
+        gauge(g, f, x, y + 14, Component.translatable("teselecta.visor.hull"), d.hull(), d.hull() < 0.4F ? RED : GLOW);
+        gauge(g, f, x, y + 34, Component.translatable("teselecta.visor.power"), d.power(),
+                d.power() < 0.15F ? RED : AMBER);
+        g.drawString(f, Component.translatable("teselecta.visor.shape", d.shape().getString().isEmpty()
+                ? Component.translatable("teselecta.visor.own_form") : d.shape()), x, y + 56, GLOW, false);
+        if (BridgeView.commands(Part.SYSTEMS)) {
+            keys(g, f);
         }
-        reticle(g, m.beamTarget() != null ? AMBER : GLOW);
     }
 
     /** Dark tiles round the edge, a few of them turning, thicker in the corners so the view is eye-shaped. */
@@ -158,20 +145,6 @@ final class VisorHud {
         g.fill(x - 6, y - 5, x + width + 6, y - 4, GLOW);
         for (int i = 0; i < shown; i++) {
             g.drawString(f, lines.get(i), x, y + i * 10, 0xFFD6F5F0, false);
-        }
-    }
-
-    private static void reticle(GuiGraphics g, int colour) {
-        int cx = g.guiWidth() / 2;
-        int cy = g.guiHeight() / 2;
-        int r = 11;
-        for (int sx = -1; sx <= 1; sx += 2) {
-            for (int sy = -1; sy <= 1; sy += 2) {
-                int x = cx + sx * r;
-                int y = cy + sy * r;
-                g.fill(Math.min(x, x - sx * 4), y, Math.max(x, x - sx * 4) + 1, y + 1, colour);
-                g.fill(x, Math.min(y, y - sy * 4), x + 1, Math.max(y, y - sy * 4) + 1, colour);
-            }
         }
     }
 }

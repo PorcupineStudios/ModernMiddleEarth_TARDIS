@@ -1,5 +1,6 @@
 package com.porcupinestudios.tardisrb.creature.teselecta;
 
+import com.porcupinestudios.ringbearer.api.disguise.Disguises;
 import java.util.Locale;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -7,9 +8,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -26,9 +27,9 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 /**
- * The machine worked from its bridge: legs, neck and hands, each by its own panel ({@link PanelBlock}) or, once somebody
- * holds the post, by orders from the captain's chair ({@link Conn}). A step, a turn or a look is one order; nothing
- * keeps going for long by itself, which is what makes a ship without a crew hard work. Server side only.
+ * The machine worked from its bridge, one {@link Part} at a time: by whoever has hold of its levers ({@link Stations}) or
+ * by the keys of its panel ({@link PanelBlock}). Nothing keeps going by itself except the legs, whose lever can be put in
+ * a notch, which is what makes a ship without a crew hard work. Server side only.
  */
 final class Controls {
     /** Everything a panel's button can do. Which panel has which is data ({@code controls.panels} in tuning.json). */
@@ -55,6 +56,8 @@ final class Controls {
 
     private static final float MAX_NECK = 80;
     private static final float MAX_PITCH = 80;
+    /** How far off the eyes still name what they are on. */
+    private static final double SIGHT = 32;
 
     private final Teselecta m;
     @Nullable
@@ -72,6 +75,11 @@ final class Controls {
     private float neckTo;
     private float pitch;
     private float pitchTo;
+    /** The legs' lever is in its notch: she walks on until it is pulled, or she can't. */
+    private boolean latched;
+    private int stuck;
+    /** How long the neck has been cranked: it starts slowly. */
+    private int cranked;
     private int beam;
     @Nullable
     private BlockPos breaking;
@@ -98,6 +106,7 @@ final class Controls {
 
     void release() {
         operator = null;
+        latched = false;
         stride = 0;
         beam = 0;
         stopBreaking();
@@ -120,7 +129,7 @@ final class Controls {
     /** One press of a panel's button. {@code held}: what the player pressing it has in their hand. */
     void press(ServerPlayer by, Act act, ItemStack held) {
         TeselectaTuning.Working t = TeselectaTuning.get().controls();
-        if (m.offline() || m.isVehicle() || !m.spend(t.orderPower(), by)) {
+        if (m.offline() || !m.spend(t.orderPower(), by)) {
             return;
         }
         engage(by);
@@ -147,7 +156,7 @@ final class Controls {
                 if (breaking != null) {
                     stopBreaking();
                 } else {
-                    hit(by);
+                    hit(by, true);
                 }
             }
             case HOLD -> swapHeld(by, held);
@@ -166,6 +175,7 @@ final class Controls {
     }
 
     private void walk(float forward, float side, boolean run) {
+        latched = false;
         this.forward = forward;
         this.side = side;
         this.run = run;
@@ -177,28 +187,70 @@ final class Controls {
         pitchTo = Mth.clamp(down, -MAX_PITCH, MAX_PITCH);
     }
 
-    /** The helmsman's orders, held down in the chair; {@code turning} is -1 to 1. */
-    void drive(float ahead, float turning, boolean jumping, boolean running) {
+    /** The legs' levers, held: {@code ahead} and {@code turning} are -1, 0 or 1. */
+    void drive(int ahead, int turning, boolean jumping, boolean running) {
         TeselectaTuning.Working t = TeselectaTuning.get().controls();
         if (ahead != 0) {
+            boolean locked = latched && ahead < 0 == backing(); // only pulling the other way takes it out of its notch
             walk(ahead < 0 ? -0.6F : 1, 0, running);
+            latched = locked;
             stride = 2;
         }
         turn = turning == 0 ? turn : (float) (turning * t.turnRate());
         jump |= jumping;
     }
 
-    /** The lookout's: turning the head by {@code by} degrees, tilted to {@code down}. */
-    void gaze(float by, float down, boolean feetFollow) {
-        look(neckTo + by, down);
-        if (feetFollow && Math.abs(neckTo) > 40) {
-            float over = neckTo - Math.copySign(40, neckTo);
-            turn = over;
-            neckTo -= over;
-            neck -= over;
-            body += over;
-            turn = 0;
+    /** Puts the legs' lever in its notch, so that she walks on with nobody at it, or takes it out. */
+    void latch() {
+        boolean on = !latched;
+        if (on && !(stride > 0 && side == 0)) {
+            walk(1, 0, false);
         }
+        latched = on;
+        stuck = 0;
+        stride = on ? 2 : 0;
+        m.playSound(SoundEvents.LEVER_CLICK, 0.4F, on ? 0.8F : 0.6F);
+    }
+
+    /** The neck's cranks: right and up are 1. The longer they are turned the faster it goes. */
+    void crank(int right, int up) {
+        if (right == 0 && up == 0) {
+            cranked = 0;
+            return;
+        }
+        float by = Math.min((float) TeselectaTuning.get().controls().turnRate(), 0.6F + 0.2F * cranked++);
+        look(neckTo + right * by, pitchTo - up * by * 0.7F);
+    }
+
+    void level() {
+        look(0, 0);
+    }
+
+    boolean backing() {
+        return forward < 0;
+    }
+
+    /** How she stands, for the dials at every station. */
+    TeselectaNet.Dials dials() {
+        HitResult seen = sight(SIGHT);
+        double far = seen.getType() == HitResult.Type.MISS ? 0 : seen.getLocation().distanceTo(m.getEyePosition());
+        Component what = Component.empty();
+        int entity = 0;
+        BlockPos at = BlockPos.ZERO;
+        if (seen instanceof EntityHitResult e) {
+            what = e.getEntity() instanceof LivingEntity l ? Disguises.shownName(l) : e.getEntity().getName();
+            entity = e.getEntity().getId();
+        } else if (far > 0 && seen instanceof BlockHitResult b) {
+            at = b.getBlockPos();
+            what = m.level().getBlockState(at).getBlock().getName();
+        }
+        int flags = TeselectaNet.flags(walking(), run, latched, far > 0 && far <= TeselectaTuning.get().controls().reach(),
+                breaking != null);
+        return new TeselectaNet.Dials(new float[] {Mth.wrapDegrees(m.yBodyRot), Mth.wrapDegrees(m.getYHeadRot() - m.yBodyRot),
+            m.getXRot(), m.getHealth() / m.getMaxHealth(),
+            (float) m.power() / Math.max(1, TeselectaTuning.get().power().max()), (float) far, broken}, flags,
+                Disguises.isDisguised(m) ? Disguises.shownName(m) : Component.empty(), what,
+                m.level().dimension().location(), at, entity);
     }
 
     // ---- every tick
@@ -207,7 +259,7 @@ final class Controls {
         if (operator == null) {
             return;
         }
-        if (m.offline() || m.isVehicle() || m.level().getGameTime() > until) {
+        if (m.offline() || m.level().getGameTime() > until) {
             release();
             return;
         }
@@ -218,6 +270,13 @@ final class Controls {
         turn -= d;
         neck = Mth.approach(neck, neckTo, rate * 1.5F);
         pitch = Mth.approach(pitch, pitchTo, rate * 1.5F);
+        if (latched) {
+            stride = 2;
+            stuck = m.horizontalCollision && m.getDeltaMovement().horizontalDistanceSqr() < 1.0E-3 ? stuck + 1 : 0;
+            if (stuck > 12) {
+                latch();
+            }
+        }
         if (stride > 0) {
             stride--;
         }
@@ -263,14 +322,15 @@ final class Controls {
 
     // ---- hands
 
-    private Vec3 reach() {
-        return m.getEyePosition().add(m.getViewVector(1).scale(TeselectaTuning.get().controls().reach()));
-    }
-
     /** What the hands would touch: the nearest creature or block the eyes are on, within reach. */
     private HitResult touch() {
+        return sight(TeselectaTuning.get().controls().reach());
+    }
+
+    /** The nearest creature or block straight ahead of the eyes. */
+    private HitResult sight(double range) {
         Vec3 from = m.getEyePosition();
-        Vec3 to = reach();
+        Vec3 to = from.add(m.getViewVector(1).scale(range));
         BlockHitResult block = m.level().clip(new ClipContext(from, to, ClipContext.Block.OUTLINE,
                 ClipContext.Fluid.NONE, m));
         Vec3 end = block.getType() == HitResult.Type.MISS ? to : block.getLocation();
@@ -340,8 +400,11 @@ final class Controls {
         }
     }
 
-    /** Strikes the creature in reach, or starts on the block. */
-    void hit(ServerPlayer by) {
+    /** Strikes the creature in reach, or starts on the block; {@code fresh}: a new blow, not the same one held. */
+    void hit(ServerPlayer by, boolean fresh) {
+        if (!fresh && breaking == null && m.swinging) {
+            return;
+        }
         if (!mayTouch(by)) {
             return;
         }
@@ -360,7 +423,7 @@ final class Controls {
                 stopBreaking();
                 breaking = b.getBlockPos();
             }
-        } else {
+        } else if (fresh) {
             Teselecta.tell(by, "teselecta.nothing_there");
         }
     }

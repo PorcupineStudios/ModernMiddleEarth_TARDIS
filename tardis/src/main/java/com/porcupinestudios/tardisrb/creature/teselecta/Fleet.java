@@ -10,7 +10,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,8 +65,6 @@ public final class Fleet extends SavedData {
             ResourceKey.create(Registries.DIMENSION, TardisRB.id("teselecta"));
     private static final String NAME = "tardis_rb_teselecta";
     private static final int VERSION = 1;
-    /** On a pilot who took the helm inside: the vessel to go back into. */
-    private static final String HELM = "tardis_rb_teselecta_helm";
     private static final ResourceLocation SHRINK = TardisRB.id("miniaturised");
     private static final TicketType<ChunkPos> TICKET =
             TicketType.create("tardis_rb_teselecta", Comparator.comparingLong(ChunkPos::toLong), 100);
@@ -210,12 +207,8 @@ public final class Fleet extends SavedData {
 
     private record Shrinking(Teselecta by, LivingEntity target, int[] ticks) {}
 
-    private record Pending(ServerPlayer player, UUID vessel, int[] tries) {}
-
     /** Things under way; none outlives the server run. */
     private static final List<Shrinking> SHRINKING = new ArrayList<>();
-    private static final List<Pending> MOUNTING = new ArrayList<>();
-    private static final List<Runnable> NEXT = new ArrayList<>();
 
     private final Map<UUID, Vessel> vessels = new LinkedHashMap<>();
 
@@ -416,7 +409,7 @@ public final class Fleet extends SavedData {
     private void changed(Vessel v) {
         v.skills.clear();
         setDirty();
-        Conn.crewChanged(ServerLifecycleHooks.getCurrentServer(), v);
+        Stations.changed(ServerLifecycleHooks.getCurrentServer(), v);
     }
 
     /** Lets a hired hand or a captive go: a creature is what it was, a person is set down outside to go home. */
@@ -664,48 +657,6 @@ public final class Fleet extends SavedData {
         return level.addFreshEntity(there);
     }
 
-    // ---- the controls
-
-    /** From the helm inside to the controls; back to the helm on letting go. */
-    public void takeHelm(ServerPlayer player, Vessel v) {
-        Optional<Teselecta> machine = v.machine(player.server);
-        if (machine.isEmpty() || machine.get().offline()) {
-            player.displayClientMessage(Component.translatable("teselecta.helm_dead"), true);
-            return;
-        }
-        if (machine.get().isVehicle()) {
-            player.displayClientMessage(Component.translatable("teselecta.helm_taken"), true);
-            return;
-        }
-        Teselecta m = machine.get();
-        if (!player.isCreative() && !Conn.whole(v)) {
-            Conn.sit(player, v, m);
-            return;
-        }
-        player.getPersistentData().putUUID(HELM, v.id);
-        move(player, (ServerLevel) m.level(), m.position(), m.getYRot());
-        MOUNTING.add(new Pending(player, v.id, new int[1]));
-    }
-
-    /** A pilot let go: one who came from the helm goes back to it. */
-    void leftControls(ServerPlayer pilot, Teselecta machine) {
-        if (!pilot.getPersistentData().hasUUID(HELM) || pilot.hasDisconnected()) {
-            return;
-        }
-        Vessel v = byId(pilot.getPersistentData().getUUID(HELM));
-        pilot.getPersistentData().remove(HELM);
-        if (v == null || machine.offline() || pilot.isDeadOrDying()) {
-            return;
-        }
-        // a tick later: the client must be off the machine before it changes world
-        NEXT.add(() -> {
-            ServerLevel level = pilot.server.getLevel(DIMENSION);
-            if (level != null && v.plot >= 0 && !pilot.hasDisconnected()) {
-                move(pilot, level, inside(v, TeselectaTuning.get().inside().helm().south()), 180);
-            }
-        });
-    }
-
     // ---- the miniaturiser
 
     static boolean isShrinking(@Nullable Entity e) {
@@ -771,22 +722,10 @@ public final class Fleet extends SavedData {
     // ---- every tick
 
     static void tick(MinecraftServer server) {
-        List<Runnable> now = List.copyOf(NEXT);
-        NEXT.clear();
-        now.forEach(Runnable::run);
         tickShrinking();
         TractorBeam.tickWaiting();
         Fleet fleet = get(server);
-        for (Iterator<Pending> it = MOUNTING.iterator(); it.hasNext();) {
-            Pending p = it.next();
-            Vessel v = fleet.byId(p.vessel);
-            Optional<Teselecta> m = v == null ? Optional.empty() : v.machine(server);
-            boolean seated = m.isPresent() && p.player.level() == m.get().level() && p.tries[0] > 1
-                    && m.get().board(p.player);
-            if (seated || p.player.hasDisconnected() || ++p.tries[0] > 40) {
-                it.remove();
-            }
-        }
+        Stations.tick(server);
         ServerLevel level = server.getLevel(DIMENSION);
         if (level == null || level.players().isEmpty()) {
             return;
@@ -849,9 +788,7 @@ public final class Fleet extends SavedData {
 
     static void forgetRun() {
         SHRINKING.clear();
-        MOUNTING.clear();
-        NEXT.clear();
-        Conn.forgetRun();
+        Stations.forgetRun();
         TractorBeam.forgetRun();
         EyeWindows.forgetRun();
     }

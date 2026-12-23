@@ -5,13 +5,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.porcupinestudios.ringbearer.api.client.disguise.DisguiseRendering;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.creature.teselecta.Antibody;
+import com.porcupinestudios.tardisrb.creature.teselecta.Part;
 import com.porcupinestudios.tardisrb.creature.teselecta.Teselecta;
 import com.porcupinestudios.tardisrb.creature.teselecta.TeselectaContent;
 import com.porcupinestudios.tardisrb.creature.teselecta.TeselectaNet;
 import com.porcupinestudios.tardisrb.creature.teselecta.TeselectaNet.Order;
 import com.porcupinestudios.tardisrb.creature.teselecta.TractorBeam;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -24,26 +24,24 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.settings.IKeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** The client side of the Teselecta: renderers, the pilot's keys, visor and hidden body, the beams. */
+/** The client side of the Teselecta: renderers, the systems' keys, the bridge, the beams. */
 @Mod(value = TardisRB.MOD_ID, dist = Dist.CLIENT)
 public final class TeselectaClient {
     private static final String CATEGORY = "key.categories.tardis_rb.teselecta";
 
-    /** These keys work only at the controls, so they may share a key with anything else. */
+    /** These keys work only at the systems panel, so they may share a key with anything else. */
     private static final IKeyConflictContext PILOTING = new IKeyConflictContext() {
         @Override
         public boolean isActive() {
-            return (machine() != null || BridgeView.seated()) && Minecraft.getInstance().screen == null;
+            return BridgeView.commands(Part.SYSTEMS) && Minecraft.getInstance().screen == null;
         }
 
         @Override
@@ -92,33 +90,11 @@ public final class TeselectaClient {
         BridgeView.register(game);
         BeamView.register(game);
         game.addListener(TeselectaClient::beams);
-        game.addListener((RenderPlayerEvent.Pre e) -> {
-            if (e.getEntity().getVehicle() instanceof Teselecta) {
-                e.setCanceled(true); // inside it
-            }
-        });
         game.addListener((RenderHandEvent e) -> {
-            if (machine() != null || TractorBeam.on(Minecraft.getInstance().player) != null) {
+            if (TractorBeam.on(Minecraft.getInstance().player) != null) {
                 e.setCanceled(true);
             }
         });
-        game.addListener((RenderGuiLayerEvent.Pre e) -> {
-            // the machine's hull stands in for the pilot's health while they are in it
-            if (machine() != null && (e.getName().equals(VanillaGuiLayers.VEHICLE_HEALTH)
-                    || e.getName().equals(VanillaGuiLayers.PLAYER_HEALTH)
-                    || e.getName().equals(VanillaGuiLayers.ARMOR_LEVEL)
-                    || e.getName().equals(VanillaGuiLayers.FOOD_LEVEL)
-                    || e.getName().equals(VanillaGuiLayers.AIR_LEVEL))) {
-                e.setCanceled(true);
-            }
-        });
-    }
-
-    /** The machine the local player is at the controls of. */
-    @Nullable
-    static Teselecta machine() {
-        var player = Minecraft.getInstance().player;
-        return player != null && player.getVehicle() instanceof Teselecta m && !m.offline() ? m : null;
     }
 
     static void order(Order order, int arg) {
@@ -126,12 +102,10 @@ public final class TeselectaClient {
     }
 
     private static void tick(ClientTickEvent.Post e) {
-        Minecraft mc = Minecraft.getInstance();
-        Teselecta.jumpHeld = mc.screen == null && mc.options.keyJump.isDown();
         VisorHud.tick();
         BeamView.tick();
         BridgeView.tick();
-        if (machine() == null && !BridgeView.seated()) {
+        if (!BridgeView.commands(Part.SYSTEMS)) {
             return;
         }
         send(SCAN, Order.SCAN);
@@ -169,10 +143,6 @@ public final class TeselectaClient {
             if (entity instanceof Teselecta m) {
                 Vec3 mouth = m.getEyePosition(partial).add(m.getViewVector(partial).scale(m.getBbWidth() * 0.55))
                         .add(0, -0.12, 0).subtract(camera);
-                if (TeselectaRenderers.inItsHead(m)) {
-                    // from in here it comes up from under the visor, not out of the pilot's nose
-                    mouth = mouth.add(m.getViewVector(partial).scale(0.7)).add(0, -0.45, 0);
-                }
                 Entity burnt = m.beamTarget();
                 if (burnt != null) {
                     TeselectaRenderers.beam(pose, buffers, mouth,
@@ -199,6 +169,7 @@ public final class TeselectaClient {
         if (any) {
             buffers.endBatch(net.minecraft.client.renderer.RenderType.lightning());
         }
+        BridgeView.outline(pose, buffers, camera, partial);
     }
 
     /** A scan: a fan of light from the eyes, going up and down the target. */

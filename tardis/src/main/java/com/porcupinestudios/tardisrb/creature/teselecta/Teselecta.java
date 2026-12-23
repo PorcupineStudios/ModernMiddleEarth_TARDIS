@@ -88,9 +88,6 @@ public class Teselecta extends PathfinderMob {
     private static final EntityDataAccessor<Byte> AUTOPILOT =
             SynchedEntityData.defineId(Teselecta.class, EntityDataSerializers.BYTE);
 
-    /** Client: whether the pilot holds jump (set by {@code client/TeselectaClient}). */
-    public static boolean jumpHeld;
-
     private double powerDebt;
     private int scanTicks;
     private int beamTicks;
@@ -146,9 +143,9 @@ public class Teselecta extends PathfinderMob {
         });
     }
 
-    /** Whether its own machinery (not a pilot) may move it. */
+    /** Whether its own machinery (not somebody on its bridge) may move it. */
     boolean aiFree() {
-        return !offline() && !isVehicle() && !controls.engaged();
+        return !offline() && !controls.engaged();
     }
 
     /** Puts the tuned numbers on; called when it joins a world, so a changed file reaches old machines too. */
@@ -171,11 +168,10 @@ public class Teselecta extends PathfinderMob {
         return controls;
     }
 
-    /** Whoever's orders it carries out: its pilot, or whoever works it from the bridge. */
+    /** Whoever's orders it carried out last, from its bridge. Server only. */
     @Nullable
     LivingEntity commander() {
-        LivingEntity pilot = getControllingPassenger();
-        return pilot != null || level().isClientSide ? pilot : controls.operator();
+        return controls.operator();
     }
 
     /** Off the ground, or up through water. */
@@ -560,17 +556,9 @@ public class Teselecta extends PathfinderMob {
         if (pilot != null && !free(pilot) && !still) {
             drain(p.piloted());
         }
-        for (Entity e : getPassengers()) {
-            e.setAirSupply(e.getMaxAirSupply());
-            e.clearFire();
-            e.resetFallDistance();
-        }
         if (power() <= 0 && !free(pilot) && Disguises.isDisguised(this) && crew() != Crew.JUSTICE) {
             Disguises.clear(this);
             tell(pilot, "teselecta.no_power");
-        }
-        if (offline() && getFirstPassenger() != null) {
-            ejectPassengers();
         }
     }
 
@@ -709,97 +697,11 @@ public class Teselecta extends PathfinderMob {
         if (mission != null && mission.greeted(this, player)) {
             return InteractionResult.SUCCESS;
         }
-        if (!(theirs || player.isCreative()) || isVehicle()) {
+        if (!(theirs || player.isCreative())) {
             return InteractionResult.PASS; // it gives nothing away
         }
-        if (player.isSecondaryUseActive() || !player.isCreative() && !Conn.whole(vessel())) {
-            Fleet.get(getServer()).beamAboard(player, this);
-        } else if (!TractorBeam.in(this, player, 1, () -> board(player))) {
-            board(player);
-        }
+        Fleet.get(getServer()).beamAboard(player, this);
         return InteractionResult.SUCCESS;
-    }
-
-    // ---- the pilot
-
-    /** Seats {@code player} at the controls. */
-    public boolean board(Player player) {
-        if (offline() || isVehicle() || !player.startRiding(this, true)) {
-            return false;
-        }
-        getNavigation().stop();
-        for (Mob mob : level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(48),
-                m -> m.getTarget() == player)) {
-            mob.setTarget(null); // they lose them from sight
-        }
-        tell(player, "teselecta.boarded");
-        return true;
-    }
-
-    @Override
-    @Nullable
-    public LivingEntity getControllingPassenger() {
-        return !offline() && getFirstPassenger() instanceof Player p ? p : null;
-    }
-
-    @Override
-    public boolean canSprint() {
-        return true;
-    }
-
-    @Override
-    protected Vec3 getRiddenInput(Player player, Vec3 travelVector) {
-        return new Vec3(player.xxa * 0.8, 0, player.zza < 0 ? player.zza * 0.6 : player.zza);
-    }
-
-    @Override
-    protected float getRiddenSpeed(Player player) {
-        TeselectaTuning.Hull h = TeselectaTuning.get().hull();
-        double speed = getAttributeValue(Attributes.MOVEMENT_SPEED) * (player.isSprinting() ? h.sprint() : 1);
-        return (float) (power() <= 0 && !player.isCreative() ? speed * 0.3 : speed) * 0.55F;
-    }
-
-    @Override
-    protected void tickRidden(Player player, Vec3 travel) {
-        super.tickRidden(player, travel);
-        setRot(player.getYRot(), player.getXRot());
-        yRotO = yBodyRot = yHeadRot = getYRot();
-        if (isControlledByLocalInstance() && level().isClientSide && jumpHeld) {
-            if (isInWater()) {
-                setDeltaMovement(getDeltaMovement().add(0, 0.05, 0));
-            } else if (onGround()) {
-                jumpFromGround();
-            }
-        }
-    }
-
-    /** The pilot's eyes are the machine's. */
-    @Override
-    protected void positionRider(Entity passenger, MoveFunction move) {
-        if (hasPassenger(passenger)) {
-            move.accept(passenger, getX(), getY() + getEyeHeight() - passenger.getEyeHeight(), getZ());
-        }
-    }
-
-    @Override
-    public boolean shouldRiderSit() {
-        return false;
-    }
-
-    @Override
-    public boolean dismountsUnderwater() {
-        return false;
-    }
-
-    @Override
-    protected void removePassenger(Entity passenger) {
-        super.removePassenger(passenger);
-        if (!level().isClientSide) {
-            stopBeam();
-            if (passenger instanceof ServerPlayer pilot) {
-                Fleet.get(getServer()).leftControls(pilot, this);
-            }
-        }
     }
 
     @Override

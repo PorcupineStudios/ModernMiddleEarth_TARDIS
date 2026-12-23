@@ -7,7 +7,7 @@ All notable changes to this mod. Format: [Keep a Changelog](https://keepachangel
 First release (0.1.0) in development. Nothing has been released yet.
 
 ### Added
-- The Teselecta: a person-sized ship that looks like anyone; meet its officers, be shrunk aboard, or pilot one.
+- The Teselecta: a person-sized ship that looks like anyone; meet its officers, be shrunk aboard, or work one from its bridge with your friends, a station each.
   Its crew work at their posts for the ship, and your colonists can serve as yours. It has its own sounds.
   An empty one is worked from control panels on its bridge (legs, neck, hands, systems); crew take over part by part. A
   tractor beam shrinks you and draws you in through its eye.

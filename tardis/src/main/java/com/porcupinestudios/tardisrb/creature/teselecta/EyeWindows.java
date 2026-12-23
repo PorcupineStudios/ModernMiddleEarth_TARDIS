@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import qouteall.imm_ptl.core.api.PortalAPI;
@@ -21,11 +22,25 @@ import qouteall.q_misc_util.my_util.DQuaternion;
  * so the world outside is as big as it is to somebody a few millimetres tall. Up only while someone is aboard; they
  * can't be walked or clicked through. Not saved: a leftover one is dropped when its chunk loads.
  */
-final class EyeWindows {
+public final class EyeWindows {
     static final String TAG = "tardis_rb:teselecta_eye";
     private static final Map<UUID, List<Portal>> OPEN = new HashMap<>();
 
     private EyeWindows() {}
+
+    /** What marks a window as an eye of {@code machine}; both sides. */
+    static String tag(UUID machine) {
+        return TAG + ":" + machine;
+    }
+
+    static boolean eye(Portal p) {
+        return p.portalTag != null && p.portalTag.startsWith(TAG);
+    }
+
+    /** Whether {@code p} looks out of the head of {@code machine}; both sides. */
+    public static boolean of(Portal p, Entity machine) {
+        return tag(machine.getUUID()).equals(p.portalTag);
+    }
 
     /** Whether a portal is one of ours put up in this run. */
     static boolean ours(Portal p) {
@@ -72,7 +87,7 @@ final class EyeWindows {
                 p.setOriginPos(corner.add(window));
                 p.setOrientationAndSize(new Vec3(1, 0, 0), new Vec3(0, 1, 0), t.width(), t.height());
                 PortalAPI.setPortalTransformation(p, world, dest, turn, t.scale());
-                p.portalTag = TAG;
+                p.portalTag = tag(m.getUUID());
                 p.setTeleportable(false);
                 p.setInteractable(false);
                 p.setCrossPortalCollisionEnabled(false);

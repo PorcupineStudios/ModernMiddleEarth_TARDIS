@@ -4,6 +4,7 @@ import com.porcupinestudios.ringbearer.api.data.MergedJsonLoader;
 import com.porcupinestudios.tardisrb.TardisRB;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -36,7 +37,6 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -115,11 +115,11 @@ public final class TeselectaContent {
             () -> new StationTop(hull(0).noOcclusion().noCollission()));
 
     /** The panels the machine is worked from: a part of the body each, and its systems. */
-    public static final List<DeferredBlock<PanelBlock>> PANELS = List.of(panel("legs"), panel("neck"), panel("hands"),
-            panel("systems"));
+    public static final List<DeferredBlock<PanelBlock>> PANELS = Stream.of(Part.values())
+            .map(TeselectaContent::panel).toList();
 
-    private static DeferredBlock<PanelBlock> panel(String name) {
-        return BLOCKS.register("teselecta_" + name, () -> new PanelBlock(hull(6).noOcclusion(), name));
+    private static DeferredBlock<PanelBlock> panel(Part part) {
+        return BLOCKS.register("teselecta_" + part.id(), () -> new PanelBlock(hull(6).noOcclusion(), part));
     }
 
     /** A desk with nothing of its own to do: it reads out how the ship and her crew stand. */
@@ -188,7 +188,9 @@ public final class TeselectaContent {
             Justice.tick(e.getServer());
         });
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
-            Conn.forget(e.getEntity().getUUID());
+            if (e.getEntity() instanceof ServerPlayer p) {
+                Stations.rise(p);
+            }
             TractorBeam.abort(e.getEntity());
         });
         game.addListener((net.neoforged.neoforge.event.entity.EntityMountEvent e) -> {
@@ -200,7 +202,6 @@ public final class TeselectaContent {
         game.addListener((ServerStoppedEvent e) -> Fleet.forgetRun());
         game.addListener(Justice::onDeath);
         game.addListener(TeselectaContent::onDamage);
-        game.addListener(TeselectaContent::onTarget);
         game.addListener(TeselectaContent::onDrops);
         game.addListener(TeselectaContent::onJoin);
         game.addListener(TeselectaContent::onHire);
@@ -217,27 +218,11 @@ public final class TeselectaContent {
                 .getHolderOrThrow(ANTIBODY_BEAM), by);
     }
 
-    /** Whoever is at the controls is inside the hull: a blow at them lands on it. */
+    /** Nothing harms somebody on the beam. */
     private static void onDamage(LivingIncomingDamageEvent e) {
         if (TractorBeam.on(e.getEntity()) != null
                 && !e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             e.setCanceled(true); // neither here nor there
-            return;
-        }
-        if (!(e.getEntity().getVehicle() instanceof Teselecta m) || m.offline()
-                || e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            return;
-        }
-        e.setCanceled(true);
-        if (e.getSource().getEntity() != null) {
-            m.hurt(e.getSource(), e.getAmount());
-        }
-    }
-
-    /** Nobody can see a pilot. */
-    private static void onTarget(LivingChangeTargetEvent e) {
-        if (e.getNewAboutToBeSetTarget() instanceof Player p && p.getVehicle() instanceof Teselecta) {
-            e.setCanceled(true);
         }
     }
 
@@ -302,7 +287,7 @@ public final class TeselectaContent {
                 && Fleet.at(e.getLevel(), o.blockPosition()).map(v -> v.postOf(o.getUUID()) == null
                         && !v.captives().containsKey(o.getUUID())).orElse(true)) {
             e.setCanceled(true); // sent home, or left from the plot's last machine, while the inside wasn't loaded
-        } else if (e.loadedFromDisk() && e.getEntity() instanceof Portal p && EyeWindows.TAG.equals(p.portalTag)
+        } else if (e.loadedFromDisk() && e.getEntity() instanceof Portal p && EyeWindows.eye(p)
                 && !EyeWindows.ours(p)) {
             e.setCanceled(true); // from before a restart
         }

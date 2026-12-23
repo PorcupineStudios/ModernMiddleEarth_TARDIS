@@ -4,12 +4,14 @@ import com.porcupinestudios.ringbearer.api.disguise.Disguise;
 import com.porcupinestudios.tardisrb.TardisRB;
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.IEventBus;
@@ -17,16 +19,17 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-/** The pilot's orders to the machine, and what it shows them: a scan's result, the wardrobe. */
+/** The orders of whoever is on the bridge, and what it shows them: who works what, the dials, a scan, the wardrobe. */
 public final class TeselectaNet {
-    /** What a pilot can ask for; {@code arg} is a shape's place for the wardrobe's. */
+    /** What the systems can be asked for; {@code arg} is a shape's place for the wardrobe's. */
     public enum Order {
         SCAN, TOGGLE, BEAM, MINIATURISE, SPEAK, WARDROBE, SHAPE, FORGET, AUTOPILOT
     }
 
     /** Set by the client. */
     public static Consumer<Readout> onReadout = r -> {};
-    public static Consumer<Chair> onChair = c -> {};
+    public static Consumer<Bridge> onBridge = b -> {};
+    public static Consumer<Dials> onDials = d -> {};
     public static Consumer<Wardrobe> onWardrobe = w -> {};
 
     private TeselectaNet() {}
@@ -41,10 +44,11 @@ public final class TeselectaNet {
             }));
             r.playToServer(Drive.TYPE, Drive.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
                 if (ctx.player() instanceof ServerPlayer player) {
-                    Conn.orders(player, p);
+                    Stations.orders(player, p);
                 }
             }));
-            r.playToClient(Chair.TYPE, Chair.CODEC, (p, ctx) -> ctx.enqueueWork(() -> onChair.accept(p)));
+            r.playToClient(Bridge.TYPE, Bridge.CODEC, (p, ctx) -> ctx.enqueueWork(() -> onBridge.accept(p)));
+            r.playToClient(Dials.TYPE, Dials.CODEC, (p, ctx) -> ctx.enqueueWork(() -> onDials.accept(p)));
             r.playToClient(Readout.TYPE, Readout.CODEC, (p, ctx) -> ctx.enqueueWork(() -> onReadout.accept(p)));
             r.playToClient(Tuning.TYPE, Tuning.CODEC, (p, ctx) -> ctx.enqueueWork(() -> TeselectaTuning.set(
                     com.google.gson.JsonParser.parseString(p.json()).getAsJsonObject())));
@@ -52,14 +56,12 @@ public final class TeselectaNet {
         });
     }
 
-    /** Carries out an order from the pilot, or from one of its people aboard for the wardrobe's orders. */
+    /** Carries out an order from somebody aboard: at the systems for the machine's own, anyone of hers for its shapes. */
     static void obey(ServerPlayer player, Order order, int arg) {
-        boolean pilot = player.getVehicle() instanceof Teselecta;
-        Teselecta m = pilot ? (Teselecta) player.getVehicle()
-                : Fleet.at(player.level(), player.blockPosition()).flatMap(v -> v.machine(player.server))
-                        .filter(x -> x.crew() == Teselecta.Crew.OWNED && x.allows(player) || player.isCreative())
-                        .orElse(null);
-        if (m == null || m.offline() || pilot && m.getControllingPassenger() != player) {
+        Fleet.Vessel v = Fleet.at(player.level(), player.blockPosition()).orElse(null);
+        Teselecta m = v == null ? null : v.machine(player.server)
+                .filter(x -> x.crew() == Teselecta.Crew.OWNED && x.allows(player) || player.isCreative()).orElse(null);
+        if (m == null || m.offline()) {
             return;
         }
         switch (order) {
@@ -74,7 +76,7 @@ public final class TeselectaNet {
             }
             case WARDROBE -> openWardrobe(player, m);
             default -> {
-                if (pilot || Conn.seated(player)) {
+                if (Stations.commands(player, v, Part.SYSTEMS)) {
                     fly(player, m, order);
                 }
             }
@@ -89,7 +91,7 @@ public final class TeselectaNet {
             case SCAN -> aim(pilot, m, t.shape().scanRange(), l -> m.startScan(l, pilot));
             case MINIATURISE -> aim(pilot, m, t.weapons().shrinkRange(), l -> m.miniaturise(l, pilot));
             case BEAM -> {
-                LivingEntity l = m.aimed(eyes(pilot, m), t.weapons().beamRange());
+                LivingEntity l = m.aimed(m, t.weapons().beamRange());
                 if (l != null) {
                     m.beam(l);
                 }
@@ -98,13 +100,8 @@ public final class TeselectaNet {
         }
     }
 
-    /** Whose eyes do the aiming: the pilot's, or from the bridge the machine's own. */
-    private static LivingEntity eyes(ServerPlayer by, Teselecta m) {
-        return by.getVehicle() == m ? by : m;
-    }
-
     private static void aim(ServerPlayer pilot, Teselecta m, double range, Consumer<LivingEntity> then) {
-        LivingEntity l = m.aimed(eyes(pilot, m), range);
+        LivingEntity l = m.aimed(m, range);
         if (l == null) {
             Teselecta.tell(pilot, "teselecta.no_target");
         } else {
@@ -113,10 +110,10 @@ public final class TeselectaNet {
     }
 
     static void sendReadout(ServerPlayer to, List<Component> lines) {
-        if (to.getVehicle() instanceof Teselecta || Conn.seated(to)) {
+        if (Stations.seated(to)) {
             PacketDistributor.sendToPlayer(to, new Readout(lines));
         } else {
-            lines.forEach(l -> to.displayClientMessage(l, false)); // at a panel: no visor to show it
+            lines.forEach(l -> to.displayClientMessage(l, false)); // nowhere to show it but the chat
         }
     }
 
@@ -140,40 +137,134 @@ public final class TeselectaNet {
         }
     }
 
-    /** Into or out of the captain's chair; {@code manned}: {@link Conn#manned}. */
-    public record Chair(boolean on, int manned) implements CustomPacketPayload {
-        public static final Type<Chair> TYPE = new Type<>(TardisRB.id("teselecta_chair"));
-        public static final StreamCodec<RegistryFriendlyByteBuf, Chair> CODEC = StreamCodec.of((b, p) -> {
-            b.writeBoolean(p.on);
-            b.writeVarInt(p.manned);
-        }, b -> new Chair(b.readBoolean(), b.readVarInt()));
+    static int flags(boolean... on) {
+        int f = 0;
+        for (int i = 0; i < on.length; i++) {
+            f |= on[i] ? 1 << i : 0;
+        }
+        return f;
+    }
+
+    /**
+     * Taking a station, the chair, or leaving them.
+     *
+     * @param part what the player's keys work
+     * @param holders who has each {@link Part}, empty for nobody
+     */
+    public record Bridge(boolean on, boolean chair, Part part, List<Component> holders) implements CustomPacketPayload {
+        static final Bridge OFF = new Bridge(false, false, Part.LEGS, List.of());
+        public static final Type<Bridge> TYPE = new Type<>(TardisRB.id("teselecta_bridge"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Bridge> CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, Bridge::on, ByteBufCodecs.BOOL, Bridge::chair,
+                ByteBufCodecs.VAR_INT.map(Part::at, Part::ordinal), Bridge::part,
+                ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(16)), Bridge::holders, Bridge::new);
 
         @Override
-        public Type<Chair> type() {
+        public Type<Bridge> type() {
             return TYPE;
         }
     }
 
     /**
-     * The captain's orders this tick, from the chair. {@code flags}: jump, run, use, hit, let go, looking (not at a
-     * panel), leave.
+     * How the machine stands.
+     *
+     * @param values heading, neck, pitch, hull, power (shares), how far off what it sees is, how broken the block is
+     * @param shape what it looks like, empty for itself
+     * @param what what its eyes are on, empty for nothing; {@code at} where, or {@code entity} its id, in {@code world}
      */
-    public record Drive(int ahead, int turn, float yaw, float pitch, int flags) implements CustomPacketPayload {
+    public record Dials(float[] values, int flags, Component shape, Component what, ResourceLocation world, BlockPos at,
+            int entity) implements CustomPacketPayload {
+        private static final int VALUES = 7;
+        public static final Type<Dials> TYPE = new Type<>(TardisRB.id("teselecta_dials"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Dials> CODEC = StreamCodec.of((b, p) -> {
+            for (float f : p.values) {
+                b.writeFloat(f);
+            }
+            b.writeByte(p.flags);
+            ComponentSerialization.STREAM_CODEC.encode(b, p.shape);
+            ComponentSerialization.STREAM_CODEC.encode(b, p.what);
+            b.writeResourceLocation(p.world);
+            b.writeBlockPos(p.at);
+            b.writeVarInt(p.entity);
+        }, b -> {
+            float[] f = new float[VALUES];
+            for (int i = 0; i < VALUES; i++) {
+                f[i] = b.readFloat();
+            }
+            return new Dials(f, b.readByte(), ComponentSerialization.STREAM_CODEC.decode(b),
+                    ComponentSerialization.STREAM_CODEC.decode(b), b.readResourceLocation(), b.readBlockPos(),
+                    b.readVarInt());
+        });
+
+        public float heading() {
+            return values[0];
+        }
+
+        public float neck() {
+            return values[1];
+        }
+
+        public float pitch() {
+            return values[2];
+        }
+
+        public float hull() {
+            return values[3];
+        }
+
+        public float power() {
+            return values[4];
+        }
+
+        public float distance() {
+            return values[5];
+        }
+
+        public float broken() {
+            return values[6];
+        }
+
+        public boolean walking() {
+            return (flags & 1) != 0;
+        }
+
+        public boolean running() {
+            return (flags & 2) != 0;
+        }
+
+        public boolean latched() {
+            return (flags & 4) != 0;
+        }
+
+        public boolean inReach() {
+            return (flags & 8) != 0;
+        }
+
+        public boolean breaking() {
+            return (flags & 16) != 0;
+        }
+
+        @Override
+        public Type<Dials> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * The keys of whoever is at a station, this tick. {@code part}: the one the captain picks, or -1.
+     * {@code flags}: jump, run, left held, left pressed, right pressed, leave.
+     */
+    public record Drive(int ahead, int right, int part, int flags) implements CustomPacketPayload {
         public static final Type<Drive> TYPE = new Type<>(TardisRB.id("teselecta_drive"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Drive> CODEC = StreamCodec.of((b, p) -> {
             b.writeByte(p.ahead);
-            b.writeByte(p.turn);
-            b.writeFloat(p.yaw);
-            b.writeFloat(p.pitch);
+            b.writeByte(p.right);
+            b.writeByte(p.part);
             b.writeByte(p.flags);
-        }, b -> new Drive(b.readByte(), b.readByte(), b.readFloat(), b.readFloat(), b.readByte()));
+        }, b -> new Drive(b.readByte(), b.readByte(), b.readByte(), b.readByte()));
 
-        public static int flags(boolean... on) {
-            int f = 0;
-            for (int i = 0; i < on.length; i++) {
-                f |= on[i] ? 1 << i : 0;
-            }
-            return f;
+        public static Drive of(int ahead, int right, int part, boolean... flags) {
+            return new Drive(ahead, right, part, TeselectaNet.flags(flags));
         }
 
         boolean jump() {
@@ -184,24 +275,20 @@ public final class TeselectaNet {
             return (flags & 2) != 0;
         }
 
-        boolean use() {
+        boolean left() {
             return (flags & 4) != 0;
         }
 
-        boolean hit() {
+        boolean leftClick() {
             return (flags & 8) != 0;
         }
 
-        boolean letGo() {
+        boolean rightClick() {
             return (flags & 16) != 0;
         }
 
-        boolean looking() {
-            return (flags & 32) != 0;
-        }
-
         boolean leave() {
-            return (flags & 64) != 0;
+            return (flags & 32) != 0;
         }
 
         @Override

@@ -126,7 +126,14 @@ public class JusticeOfficer extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            return onDuty() && place(false) != null;
+            return onDuty() && place(false) != null && !relieved();
+        }
+
+        /** A player has the levers: out of their way. */
+        private boolean relieved() {
+            TeselectaTuning.Post p = TeselectaTuning.get().crew().post(post());
+            return p != null && Fleet.at(level(), blockPosition()).filter(v -> Stations.relieved(getServer(), v, p))
+                    .isPresent();
         }
 
         @Override

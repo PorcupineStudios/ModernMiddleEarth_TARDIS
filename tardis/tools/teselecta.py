@@ -3,6 +3,7 @@ Everything drawn or built for the Teselecta (docs/plans/teselecta.md): entity an
 items, and its interior structure. Run `python3 tardis/tools/teselecta.py` from the repo root; deterministic.
 """
 import json
+import math
 import os
 import random
 import sys
@@ -401,41 +402,221 @@ SIGNS = {
 }
 
 
+# ---- the bridge's panels: worn plant machinery, painted once and used ever since
+
+PAINT = [(38, 40, 32), (62, 66, 50), (86, 90, 68), (108, 112, 86), (134, 136, 106)]
+RUST = [(48, 26, 16), (84, 44, 22), (124, 66, 30), (154, 88, 44), (176, 116, 70)]
+IRON = [(24, 23, 22), (48, 46, 44), (78, 75, 72), (118, 114, 108), (170, 165, 156)]
+BRASS = [(54, 38, 16), (96, 70, 28), (142, 106, 44), (184, 146, 70), (222, 190, 112)]
+RED = [(50, 10, 8), (96, 18, 14), (142, 30, 22), (178, 48, 34), (206, 92, 70)]
+YELLOW = [(74, 52, 12), (126, 92, 20), (176, 132, 30), (204, 160, 48), (222, 188, 92)]
+RUBBER = [(10, 10, 11), (20, 20, 21), (32, 32, 33), (46, 45, 45), (64, 62, 60)]
+IVORY = [(84, 74, 54), (132, 120, 92), (176, 164, 130), (206, 196, 162), (228, 220, 192)]
+
+
+def blotches(size, rnd, cell):
+    """Smooth noise, 0..1, that wraps: wear comes in patches, not specks."""
+    n = size // cell
+    grid = [[rnd.random() for _ in range(n)] for _ in range(n)]
+
+    def at(x, y):
+        gx, gy = x / cell, y / cell
+        i, j = int(gx), int(gy)
+        fx, fy = (v * v * (3 - 2 * v) for v in (gx - i, gy - j))
+        top = grid[j % n][i % n] * (1 - fx) + grid[j % n][(i + 1) % n] * fx
+        low = grid[(j + 1) % n][i % n] * (1 - fx) + grid[(j + 1) % n][(i + 1) % n] * fx
+        return top * (1 - fy) + low * fy
+    return at
+
+
+def worn(size, ramp, rnd, chips=0.70, light=0.55):
+    """Painted metal: grime in soft patches, chips down to iron with a rusty lip, runs of rust below, scratches."""
+    img = Image.new("RGBA", (size, size))
+    wide, fine = blotches(size, rnd, size // 4), blotches(size, rnd, max(2, size // 16))
+    bare = [[wide(x, y) * 0.55 + fine(x, y) * 0.45 for x in range(size)] for y in range(size)]
+    for y in range(size):
+        for x in range(size):
+            b = bare[y][x]
+            if b > chips:
+                c = shade(IRON, 0.45 + 0.25 * fine(y, x) + rnd.uniform(-0.05, 0.05))
+            elif b > chips - 0.05:
+                c = shade(RUST, 0.4 + rnd.uniform(-0.15, 0.2))
+            else:
+                run = max((bare[(y - k) % size][x] for k in range(1, size // 8)), default=0) > chips + 0.04
+                c = shade(ramp, light - 0.28 * wide(y, x) + 0.14 * fine(x, y) + rnd.uniform(-0.04, 0.04))
+                if run and rnd.random() < 0.6:
+                    c = tuple((a + r) // 2 for a, r in zip(c, shade(RUST, 0.4)))
+            img.putpixel((x, y), c + (255,))
+    for _ in range(size // 8):
+        x, y, d = rnd.randrange(size), rnd.randrange(size), rnd.choice((-1, 1))
+        for k in range(rnd.randint(size // 10, size // 4)):
+            q = ((x + k) % size, (y + k * d // 3) % size)
+            img.putpixel(q, tuple(min(255, v + 26) for v in img.getpixel(q)[:3]) + (255,))
+    return img
+
+
+def gauge_face(rnd, at):
+    """A dial behind dirty glass: ivory, ticks, a red end, a needle."""
+    size = 32
+    img = worn(size, BRASS, rnd, 0.9)
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - 15.5, y - 15.5
+            r, a = math.hypot(dx, dy), math.degrees(math.atan2(dx, -dy))
+            if r > 14:
+                continue
+            c = shade(IVORY, 0.72 - 0.02 * r + rnd.uniform(-0.05, 0.05) - (0.25 if r > 12.5 else 0))
+            if 9 < r < 12 and abs(a) < 130:
+                if a > 80:
+                    c = shade(RED, 0.6)
+                elif abs((a + 130) % 32.5 - 16) > 12:
+                    c = shade(RUBBER, 0.3)
+            if r < 2.4 or (r < 10.5 and abs((a - at + 180) % 360 - 180) * r < 48 and r > 1):
+                c = shade(RUBBER, 0.25)
+            img.putpixel((x, y), c + (255,))
+    return img
+
+
+def grit():
+    """What the panels are made of."""
+    rnd = random.Random(640)
+    for name, ramp, chips, light in (("paint", PAINT, 0.70, 0.62), ("iron", IRON, 0.80, 0.6), ("brass", BRASS, 0.86, 0.66),
+                                     ("red", RED, 0.74, 0.7), ("ivory", IVORY, 0.9, 0.75)):
+        save(worn(32, ramp, rnd, chips, light), "block", "teselecta", f"grit_{name}.png")
+    rubber = worn(32, RUBBER, rnd, 2, 0.6)
+    for y in range(0, 32, 4):  # ribs
+        for x in range(32):
+            for k, add in ((0, 26), (3, -8)):
+                c = rubber.getpixel((x, y + k))
+                rubber.putpixel((x, y + k), tuple(max(0, v + add) for v in c[:3]) + (255,))
+    save(rubber, "block", "teselecta", "grit_rubber.png")
+    bright, black = worn(32, YELLOW, rnd, 0.68, 0.75), worn(32, RUBBER, rnd, 0.72, 0.6)
+    hazard = Image.new("RGBA", (32, 32))
+    for y in range(32):
+        for x in range(32):
+            hazard.putpixel((x, y), (bright if (x + y) % 16 < 8 else black).getpixel((x, y)))
+    save(hazard, "block", "teselecta", "grit_hazard.png")
+    for i, at in enumerate((-70, 25, 100)):
+        save(gauge_face(rnd, at), "block", "teselecta", f"gauge_{i}.png")
+
+
+def lever(x, z, pose, grip, tall=9, wide=1.4):
+    """A long lever in a slot, standing, pushed away or pulled back, with a grip on its end."""
+    turn = ("x", {0: 0, 1: -22.5, 2: 22.5}[pose], (x, 12, z))
+    h = wide / 2
+    return [cuboid((x - 1.4, 12, z - 3), (x + 1.4, 12.5, z + 3), "grit_iron"),
+            cuboid((x - 0.5, 12.5, z - 2.7), (x + 0.5, 12.55, z + 2.7), "grit_rubber"),
+            cuboid((x - h / 2, 11, z - h / 2), (x + h / 2, 12 + tall, z + h / 2), "grit_iron", turn),
+            cuboid((x - h - 0.4, 12 + tall - 3.6, z - h - 0.4), (x + h + 0.4, 12 + tall, z + h + 0.4), grip, turn),
+            cuboid((x - h - 0.6, 12 + tall - 4.2, z - h - 0.6), (x + h + 0.6, 12 + tall - 3.6, z + h + 0.6),
+                   "grit_brass", turn)]
+
+
+def gauge(x, z, w, n, back=12):
+    """A round-faced gauge leaning back in a heavy brass case."""
+    turn = ("x", -22.5, (x, back, z))
+    return [cuboid((x - w / 2, back, z - 1.6), (x + w / 2, back + w, z), "grit_brass", turn, south=f"gauge_{n}"),
+            cuboid((x - w / 2 - 0.4, back + w, z - 1.8), (x + w / 2 + 0.4, back + w + 0.5, z + 0.6), "grit_iron", turn)]
+
+
+def controls(name, pose):
+    """The big thing on each panel that a person takes hold of, by {@code pose}."""
+    if name == "legs":  # one lever a leg, and pedals under them
+        other = {0: 0, 1: 2, 2: 1}[pose]
+        return [*lever(4, 4.2, pose, "grit_rubber"), *lever(12, 4.2, other, "grit_rubber"), *gauge(8, 3, 4, 0),
+                *[cuboid((x, 1.6 - (1 if pose == i + 1 else 0), 12.5), (x + 4, 2.4 - (1 if pose == i + 1 else 0), 17),
+                         "grit_rubber", ("x", 22.5, (x, 1.6, 12.5))) for i, x in enumerate((2.5, 9.5))]]
+    if name == "neck":  # a periscope's column with its two handles
+        turn = ("y", {0: 0, 1: 22.5, 2: -22.5}[pose], (8, 16, 3.6))
+        return [cuboid((4.5, 12, 0.8), (11.5, 13, 6.8), "grit_iron"), cuboid((5.2, 13, 1.4), (10.8, 14, 6), "grit_brass"),
+                cuboid((6.8, 14, 2.4), (9.2, 22, 4.8), "grit_iron"),
+                cuboid((5.2, 17, 1.8), (10.8, 21, 5.4), "grit_paint", turn),
+                cuboid((6.2, 18, 5.4), (9.8, 20.4, 6.8), "grit_rubber", turn),
+                *[cuboid((x, 18.2, 3), (x + 1.7, 19.4, 4.2), "grit_iron", turn) for x in (3.6, 10.7)],
+                *[cuboid((x, 17.8, 2.6), (x + 3, 19.8, 4.6), "grit_rubber", turn) for x in (0.8, 12.2)],
+                *gauge(2.7, 2.2, 3, 1), *gauge(13.3, 2.2, 3, 2)]
+    if name == "left_hand":  # the big red one, in a guard
+        down = 1.6 if pose else 0
+        return [cuboid((3, 12, 0.6), (13, 12.6, 7.4), "grit_hazard"), cuboid((5, 12.6, 1.4), (11, 13.8, 6.8), "grit_iron"),
+                cuboid((6.8, 13, 2.8), (9.2, 17 - down, 5.4), "grit_brass"),
+                cuboid((4.8, 16.4 - down, 1), (11.2, 18.6 - down, 7.2), "grit_red"),
+                cuboid((5.6, 18.6 - down, 1.8), (10.4, 19.4 - down, 6.4), "grit_red"),
+                *[cuboid((x, 12, z), (x + 1, 20.5, z + 1), "grit_iron") for x in (2.6, 12.4) for z in (0.6, 6.4)],
+                *[cuboid((x, 19.6, 0.6), (x + 1, 20.6, 7.4), "grit_hazard") for x in (2.6, 12.4)],
+                cuboid((2.6, 19.6, 0.4), (13.4, 20.6, 1.2), "grit_hazard")]
+    if name == "right_hand":  # a waldo: a jointed arm ending in a pistol grip with its trigger
+        turn = ("x", -22.5 if pose else 0, (8, 13, 3.4))
+        return [cuboid((4.6, 12, 0.8), (11.4, 13, 6.6), "grit_iron"), cuboid((5.4, 13, 1.8), (6.8, 16, 5), "grit_paint"),
+                cuboid((9.2, 13, 1.8), (10.6, 16, 5), "grit_paint"), cuboid((5, 14, 2.7), (11, 15.2, 3.9), "grit_brass"),
+                cuboid((7.2, 13, 2.6), (8.8, 21, 4.2), "grit_iron", turn),
+                cuboid((6.7, 15.8, 2.2), (9.3, 21.6, 4.6), "grit_rubber", turn),
+                cuboid((6.5, 21.6, 1.8), (9.5, 23.2, 5.6), "grit_paint", turn),
+                cuboid((7.4, 18.4, 4.6), (8.6, 21, 5.3 if pose else 5.9), "grit_red", turn),
+                cuboid((10.6, 14, 2.9), (13.6, 15, 3.7), "grit_iron"), cuboid((12.6, 13, 2.4), (14.2, 16.4, 4.2), "grit_brass"),
+                *gauge(2.6, 2.4, 3, 2)]
+    # systems: a knife switch, a bank of toggles, two gauges
+    turn = ("x", 0 if pose else 22.5, (3.4, 13, 2))
+    return [cuboid((1.2, 12, 0.8), (5.6, 12.6, 7), "grit_ivory"),
+            *[cuboid((x, 12.6, z), (x + 0.9, 14, z + 1.2), "grit_brass") for x in (1.8, 4.1) for z in (1.4, 5)],
+            *[cuboid((x, 13, 1.6), (x + 0.5, 18, 2.4), "grit_brass", turn) for x in (2, 4.3)],
+            cuboid((1.8, 17.4, 1.3), (5, 18.8, 2.7), "grit_rubber", turn),
+            *gauge(8.6, 2.6, 4, 0), *gauge(13, 2.6, 4, 1),
+            *[c for i in range(5) for c in (
+                cuboid((6.9 + i * 1.7, 12, 4.8), (8 + i * 1.7, 12.5, 6.2), "grit_iron"),
+                cuboid((7.2 + i * 1.7, 12, 5.2), (7.7 + i * 1.7, 14.4, 5.7), "grit_brass",
+                       ("x", 22.5 if (i + pose) % 2 else -22.5, (7.4 + i * 1.7, 12, 5.5))))]]
+
+
 def panels():
-    """A top for each panel, drawn from the same rows of buttons the game reads."""
+    """Each panel: a bank of stamped keys, drawn from the same rows the game reads, and the controls behind it."""
+    grit()
     rows = json.load(open(os.path.join(DATA, "tardis", "teselecta", "tuning.json")))["controls"]["panels"]
     for n, (name, grid) in enumerate(sorted(rows.items())):
         rnd = random.Random(600 + n)
-        size = 64  # sharper than a block: the signs must read
-        img = Image.new("RGBA", (size, size))
-        tiles(img, 0, 0, size, size, DARK, rnd, 0.5, 4)
-        k = size / 16
-        x0, x1, y0, y1 = (int(v * k) for v in (1, 15, 2, 15))
+        size, k = 64, 4  # sharper than a block: the signs must read
+        img = worn(size, PAINT, rnd, 0.68, 0.5)
+        x0, x1, y0, y1 = (v * k for v in (1, 15, 8, 15))
+        keys = []
         for r, row in enumerate(grid):
             for c, act in enumerate(row):
-                a, b = x0 + (x1 - x0) * c // len(row), x0 + (x1 - x0) * (c + 1) // len(row) - 1
-                t, u = y0 + (y1 - y0) * r // len(grid), y0 + (y1 - y0) * (r + 1) // len(grid) - 1
-                for x in range(a + 1, b):
-                    for y in range(t + 1, u):
-                        d = min(x - a - 1, b - 1 - x, y - t - 1, u - 1 - y)
-                        ramp = BRONZE if d == 0 else STEEL if d == 1 else TEAL
-                        v = (0.75 if y < (t + u) / 2 else 0.35) if d < 2 else 0.1 + 0.06 * (y % 2)
-                        img.putpixel((x, y), tuple(shade(ramp, v)) + (255,))
+                a, b = x0 + (x1 - x0) * c // len(row), x0 + (x1 - x0) * (c + 1) // len(row)
+                t, u = y0 + (y1 - y0) * r // len(grid), y0 + (y1 - y0) * (r + 1) // len(grid)
+                cap = worn(size, {"break": RED, "beam": RED, "jump": YELLOW, "run": YELLOW}.get(act, IRON), rnd, 0.74, 0.86)
+                img.paste(cap.crop((0, 0, b - a, u - t)), (a, t))
                 sign = SIGNS[act].split("|")
-                ox, oy = (a + b) // 2 - 3, (t + u) // 2 - 3
-                for y, line in enumerate(sign):
-                    for x, ch in enumerate(line):
-                        if ch == "#":
-                            img.putpixel((ox + x, oy + y), TEAL[4 if (x + y) % 5 == 0 else 3] + (255,))
+                big = 2 if min(b - a, u - t) >= 20 else 1
+                ox, oy = (a + b - 7 * big) // 2, (t + u - 7 * big) // 2
+                for y in range(7 * big):  # stamped in: dark, with a lit lower lip
+                    for x in range(7 * big):
+                        if sign[y // big][x // big] != "#":
+                            continue
+                        img.putpixel((ox + x, oy + y), shade(RUBBER, 0.2) + (255,))
+                        if y // big == 6 or sign[y // big + 1][x // big] != "#":
+                            q = (ox + x, oy + y + 1)
+                            if q[1] < u - 1 and (y + 1) % big == 0:
+                                img.putpixel(q, tuple(min(255, v + 40) for v in img.getpixel(q)[:3]) + (255,))
+                keys.append(cuboid((a / k + 0.25, 12, t / k + 0.25), (b / k - 0.25, 12.7, u / k - 0.25), "grit_iron",
+                                   up=f"panel_{name}"))
         save(img, "block", "teselecta", f"panel_{name}.png")
         PARTS[f"panel_{name}"] = T + f"panel_{name}"
-        top = cuboid((0, 10, 0), (16, 12, 16), "steel", up=f"panel_{name}")
-        top["faces"]["up"]["uv"] = [0, 0, 16, 16]
-        model(name, [cuboid((2, 0, 2), (14, 1.5, 14), "dark"), cuboid((4, 1.5, 4), (12, 10, 12), "steel"),
-                     cuboid((3.5, 3, 6.5), (12.5, 8, 9.5), "bronze"), cuboid((1, 8.5, 1), (15, 10, 15), "dark"), top,
-                     *[cuboid((x, 9, 15.2), (x + 1.5, 12.3, 16.2), "bronze") for x in (0.5, 14)],
-                     cuboid((1, 12, 0.2), (15, 13, 1.4), "bronze")])
-        oriented(name, 0.6)
+        body = [cuboid((1, 0, 2), (15, 1.5, 14), "grit_iron"), cuboid((3, 1.5, 3), (13, 9, 11), "grit_paint"),
+                cuboid((2.4, 3, 6), (13.6, 4, 11.6), "grit_iron"), cuboid((5, 5, 11), (11, 8, 11.4), "grit_rubber"),
+                *[cuboid((x, 1.5, 3.4), (x + 1.2, 10, 4.6), "grit_brass") for x in (1.4, 13.4)],
+                cuboid((0.6, 9, 0.6), (15.4, 11, 15.4), "grit_iron"),
+                cuboid((0, 11, 0), (16, 12, 16), "grit_paint", up=f"panel_{name}"),
+                cuboid((-0.1, 10.4, 15.4), (16.1, 11.9, 16.3), "grit_hazard"),
+                *[cuboid((x, 12, z), (x + 0.8, 12.35, z + 0.8), "grit_brass") for x in (0.1, 15.1) for z in (0.3, 14.6)]]
+        for pose in range(3):
+            model(f"{name}_{pose}", [*body, *keys, *controls(name, pose)])
+        station_files(name, 0.5)
+
+
+def station_files(name, scale):
+    """A panel's blockstate, by facing and how its controls stand, and its item."""
+    write_json(ASSETS, f"blockstates/teselecta_{name}.json", {"variants": {
+        f"facing={f},pose={p}": {"model": f"{T}{name}_{p}", **({"y": y} if y else {})}
+        for f, y in TURNS.items() for p in range(3)}})
+    station_item(name, f"{name}_0", scale)
 
 
 T = "tardis_rb:block/teselecta/"
@@ -443,15 +624,16 @@ T = "tardis_rb:block/teselecta/"
 
 def cuboid(a, b, tex, rotation=None, only=None, **faces):
     """A model box; {@code tex} on every face but those named (up=, north=...); each face takes its own bit of texture."""
-    x0, y0, z0 = a
-    x1, y1, z1 = b
+    # a piece outside the block takes the nearest bit of texture: what is off the edge would be drawn as smears
+    x0, y0, z0 = (v - max(0, w - 16) if v >= 0 else 0 for v, w in zip(a, b))
+    x1, y1, z1 = (min(16, w) if v >= 0 else w - v for v, w in zip(a, b))
     uv = {"north": (16 - x1, 16 - y1, 16 - x0, 16 - y0), "south": (x0, 16 - y1, x1, 16 - y0),
           "west": (z0, 16 - y1, z1, 16 - y0), "east": (16 - z1, 16 - y1, 16 - z0, 16 - y0),
           "up": (x0, z0, x1, z1), "down": (x0, 16 - z1, x1, 16 - z0)}
     out = {}
     for f in only or uv:
         t = faces.get(f, tex)
-        u = (0, 0, 16, 16) if t.startswith("screen") else tuple(max(0, min(16, v)) for v in uv[f])
+        u = (0, 0, 16, 16) if t.startswith(("screen", "gauge")) else tuple(max(0, min(16, v)) for v in uv[f])
         out[f] = {"uv": list(u), "texture": "#" + t}
     e = {"from": list(a), "to": list(b), "faces": out}
     if rotation:
@@ -464,6 +646,8 @@ PARTS = {n: T + f for n, f in {"steel": "part_steel", "bronze": "part_bronze", "
                                "leather": "part_leather", "core": "part_core", "screen_figure": "screen_figure",
                                "screen_text": "screen_text", "screen_shield": "screen_shield",
                                "screen_dials": "screen_dials"}.items()}
+PARTS.update({n: T + n for n in ("grit_paint", "grit_iron", "grit_brass", "grit_red", "grit_ivory", "grit_rubber",
+                                 "grit_hazard", "gauge_0", "gauge_1", "gauge_2")})
 
 
 def model(name, elements):
@@ -485,12 +669,18 @@ def desk(screen, extra=()):
             cuboid((15, 9.5, 7.8), (16, 20.5, 10), "bronze", ("x", -22.5, (8, 10, 9))), *extra]
 
 
+TURNS = {"south": 0, "west": 90, "north": 180, "east": 270}
+
+
 def oriented(name, scale):
     """The blockstate and item of a station, turned to face whoever uses it."""
-    turns = {"south": 0, "west": 90, "north": 180, "east": 270}
     write_json(ASSETS, f"blockstates/teselecta_{name}.json", {"variants": {
-        f"facing={f}": {"model": f"{T}{name}", **({"y": y} if y else {})} for f, y in turns.items()}})
-    write_json(ASSETS, f"models/item/teselecta_{name}.json", {"parent": f"{T}{name}", "display": {"gui": {
+        f"facing={f}": {"model": f"{T}{name}", **({"y": y} if y else {})} for f, y in TURNS.items()}})
+    station_item(name, name, scale)
+
+
+def station_item(name, shown, scale):
+    write_json(ASSETS, f"models/item/teselecta_{name}.json", {"parent": f"{T}{shown}", "display": {"gui": {
         "rotation": [30, 225 - 180, 0], "translation": [0, -2, 0], "scale": [scale] * 3}}})
 
 
@@ -657,10 +847,11 @@ def interior():
             cells[(x, 3, z)] = "minecraft:waxed_copper_bulb[lit=true,powered=false]"
         for z in (9, 10):
             cells[(x, 2, z)] = "minecraft:iron_bars[north=true,south=true,east=false,west=false]"
-    for x in (4, 5, 15, 16):
+    for x in (4, 16):
         cells[(x, 1, 4)] = station("desk", "south")
-    # the panels she is worked from, under the windows
-    for x, name in ((8, "legs"), (10, "neck"), (12, "hands"), (14, "systems")):
+    # the panels she is worked from: straight ahead is behind the post between the eyes, so whoever has to see what she
+    # looks at stands before a window, and the legs, who only need the ground, in the middle
+    for x, name in ((5, "neck"), (7, "left_hand"), (10, "legs"), (13, "right_hand"), (15, "systems")):
         cells[(x, 1, 5)] = station(name, "south")
     for z in (7, 9):
         cells[(3, 1, z)] = station("desk", "east")

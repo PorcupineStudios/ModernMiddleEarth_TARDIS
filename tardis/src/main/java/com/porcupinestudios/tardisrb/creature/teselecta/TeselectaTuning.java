@@ -173,10 +173,7 @@ public record TeselectaTuning(Hull hull, Power power, Shape shape, Weapons weapo
         public static final String SHIFT = "shift_saving";
         public static final String BEAM = "beam_saving";
         public static final String SCAN = "scan_saving";
-        /** Works that part of the body, so the captain needn't be at its panel. */
-        public static final String LEGS = "legs";
-        public static final String NECK = "neck";
-        public static final String HANDS = "hands";
+        // and each {@link Part#id}: works that station at the captain's word
         /** Antibodies more than the ship's own. */
         public static final String ANTIBODIES = "antibodies";
         static final Codec<Post> CODEC = RecordCodecBuilder.create(i -> i.group(

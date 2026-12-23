@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.creature.teselecta.Antibody;
 import com.porcupinestudios.tardisrb.creature.teselecta.JusticeOfficer;
+import com.porcupinestudios.tardisrb.creature.teselecta.EyeWindows;
 import com.porcupinestudios.tardisrb.creature.teselecta.Teselecta;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -31,16 +31,10 @@ final class TeselectaRenderers {
         return TardisRB.id("textures/entity/teselecta/" + name + ".png");
     }
 
-    /** Whether this view is from inside {@code e}'s head: its pilot's, or the one through its bridge's windows. */
+    /** Whether this view is from inside {@code e}'s head, through its bridge's windows. */
     static boolean inItsHead(LivingEntity e) {
-        if (!(e instanceof Teselecta m)) {
-            return false;
-        }
-        if (PortalRendering.isRendering()) {
-            return m.getBoundingBox().inflate(0.5).contains(PortalRendering.getRenderingPortal().getDestPos());
-        }
-        var mc = Minecraft.getInstance();
-        return mc.player != null && mc.player.getVehicle() == m && mc.options.getCameraType().isFirstPerson();
+        return e instanceof Teselecta && PortalRendering.isRendering()
+                && EyeWindows.of(PortalRendering.getRenderingPortal(), e);
     }
 
     static final class Machine extends HumanoidMobRenderer<Teselecta, TeselectaModels.Machine> {

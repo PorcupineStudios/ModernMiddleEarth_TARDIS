@@ -58,37 +58,13 @@
     "structure": "tardis_rb:teselecta/interior",
     "spacing": 256,
     "floor_y": 64,
-    "receiver": [
-      10,
-      1,
-      31
-    ],
-    "helm": [
-      10,
-      2,
-      9
-    ],
+    "receiver": [10, 1, 31],
+    "helm": [10, 2, 9],
     "docks": [
-      [
-        6,
-        3,
-        28
-      ],
-      [
-        14,
-        3,
-        28
-      ],
-      [
-        6,
-        3,
-        32
-      ],
-      [
-        14,
-        3,
-        32
-      ]
+      [6, 3, 28],
+      [14, 3, 28],
+      [6, 3, 32],
+      [14, 3, 32]
     ],
     "antibodies": 3,
     "antibody_every": 300,
@@ -96,16 +72,8 @@
     "antibody_damage": 3,
     "eyes": {
       "windows": [
-        [
-          6.0,
-          5.0,
-          1.03
-        ],
-        [
-          15.0,
-          5.0,
-          1.03
-        ]
+        [6.0, 5.0, 1.03],
+        [15.0, 5.0, 1.03]
       ],
       "width": 6,
       "height": 4,
@@ -128,11 +96,7 @@
     "capture_after": 40,
     "give_up_ticks": 6000,
     "spawn_distance": 32,
-    "shapes": [
-      "minecraft:sheep",
-      "minecraft:cow",
-      "minecraft:goat"
-    ]
+    "shapes": ["minecraft:sheep", "minecraft:cow", "minecraft:goat"]
   },
   "crew": {
     "break_every": 1800,
@@ -144,16 +108,8 @@
     "posts": [
       {
         "id": "captain",
-        "at": [
-          8,
-          2,
-          10
-        ],
-        "desk": [
-          10,
-          2,
-          9
-        ],
+        "at": [8, 2, 10],
+        "desk": [10, 2, 9],
         "hired": false,
         "gives": {
           "shift_saving": 0.1,
@@ -162,16 +118,8 @@
       },
       {
         "id": "helmsman",
-        "at": [
-          8,
-          1,
-          6
-        ],
-        "desk": [
-          8,
-          1,
-          5
-        ],
+        "at": [10, 1, 6],
+        "desk": [10, 1, 5],
         "skill": "hauling",
         "gives": {
           "legs": 1
@@ -179,50 +127,44 @@
       },
       {
         "id": "lookout",
-        "at": [
-          10,
-          1,
-          6
-        ],
-        "desk": [
-          10,
-          1,
-          5
-        ],
+        "at": [5, 1, 6],
+        "desk": [5, 1, 5],
         "skill": "guarding",
         "gives": {
           "neck": 1
         }
       },
       {
+        "id": "striker",
+        "at": [7, 1, 6],
+        "desk": [7, 1, 5],
+        "skill": "guarding",
+        "gives": {
+          "left_hand": 1
+        }
+      },
+      {
         "id": "handler",
-        "at": [
-          12,
-          1,
-          6
-        ],
-        "desk": [
-          12,
-          1,
-          5
-        ],
+        "at": [13, 1, 6],
+        "desk": [13, 1, 5],
         "skill": "building",
         "gives": {
-          "hands": 1
+          "right_hand": 1
+        }
+      },
+      {
+        "id": "operator",
+        "at": [15, 1, 6],
+        "desk": [15, 1, 5],
+        "skill": "scholarship",
+        "gives": {
+          "systems": 1
         }
       },
       {
         "id": "gunner",
-        "at": [
-          5,
-          1,
-          5
-        ],
-        "desk": [
-          5,
-          1,
-          4
-        ],
+        "at": [4, 1, 5],
+        "desk": [4, 1, 4],
         "skill": "guarding",
         "gives": {
           "beam_saving": 0.35
@@ -230,16 +172,8 @@
       },
       {
         "id": "tailor",
-        "at": [
-          6,
-          1,
-          19
-        ],
-        "desk": [
-          5,
-          1,
-          19
-        ],
+        "at": [6, 1, 19],
+        "desk": [5, 1, 19],
         "skill": "weaving",
         "gives": {
           "shift_saving": 0.4
@@ -247,16 +181,8 @@
       },
       {
         "id": "archivist",
-        "at": [
-          14,
-          1,
-          19
-        ],
-        "desk": [
-          15,
-          1,
-          19
-        ],
+        "at": [14, 1, 19],
+        "desk": [15, 1, 19],
         "skill": "scholarship",
         "gives": {
           "scan_saving": 0.5
@@ -264,16 +190,8 @@
       },
       {
         "id": "guard",
-        "at": [
-          7,
-          1,
-          26
-        ],
-        "desk": [
-          7,
-          1,
-          25
-        ],
+        "at": [7, 1, 26],
+        "desk": [7, 1, 25],
         "skill": "law",
         "gives": {
           "antibodies": 1
@@ -281,16 +199,8 @@
       },
       {
         "id": "engineer",
-        "at": [
-          13,
-          1,
-          33
-        ],
-        "desk": [
-          13,
-          1,
-          34
-        ],
+        "at": [13, 1, 33],
+        "desk": [13, 1, 34],
         "skill": "machining",
         "gives": {
           "power": 0.4,
@@ -301,53 +211,24 @@
   },
   "controls": {
     "panels": {
+      "left_hand": [
+        ["break"]
+      ],
       "legs": [
-        [
-          "turn_left",
-          "step",
-          "run",
-          "turn_right"
-        ],
-        [
-          "side_left",
-          "back",
-          "jump",
-          "side_right"
-        ]
+        ["turn_left", "step", "run", "turn_right"],
+        ["side_left", "back", "jump", "side_right"]
       ],
       "neck": [
-        [
-          "look_left",
-          "look_up",
-          "look_right"
-        ],
-        [
-          "level",
-          "look_down",
-          "square"
-        ]
+        ["look_left", "look_up", "look_right"],
+        ["level", "look_down", "square"]
       ],
-      "hands": [
-        [
-          "use",
-          "break"
-        ],
-        [
-          "hold",
-          "gather"
-        ]
+      "right_hand": [
+        ["use"],
+        ["hold", "gather"]
       ],
       "systems": [
-        [
-          "scan",
-          "shape",
-          "speak"
-        ],
-        [
-          "beam",
-          "shrink",
-          "autopilot"
-        ]
+        ["scan", "shape", "speak"],
+        ["beam", "shrink", "autopilot"]
       ]
     },
     "stride_ticks": 24,

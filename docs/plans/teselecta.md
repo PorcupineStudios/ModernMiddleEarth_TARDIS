@@ -21,8 +21,9 @@ that looks out through its eyes. You meet one as a hunter, get shrunk into one a
   Hit further while shut down it comes apart into tiles.
 
 ## Piloting
-With a crew for its whole body (below), get in (use it) or take the chair on its bridge. You see through its eyes, in a visor, and it walks, jumps, swims,
-opens, trades and hits as you do. Mobs believe the shape. Nothing hurts the pilot until the hull is gone.
+Nobody becomes the machine: it is worked from its bridge, one person a station, looking out through its eyes. Using it
+from outside beams you aboard. It opens, trades and hits like a player; mobs believe the shape, and nothing hurts those
+inside until the hull is gone. The keys below are the systems panel's.
 
 | Key | |
 |---|---|
@@ -39,16 +40,19 @@ Left alone it stands, follows its owner or wanders in its shape (autopilot, in t
 ## From empty to crewed
 A new ship has nobody aboard, and getting in only takes you to its receiving bay. How it is flown depends on who is
 there to fly it:
-1. **Alone** (`PanelBlock`, `Controls`): you run between four panels under the windows. Legs: step, run, back,
-   sidestep, turn, jump. Neck: look each way, look straight, square the feet up to the eyes. Hands: use, break, hold what
-   you hand it, gather what lies near (to the bay). Systems: scan, change shape, speak, the beam, miniaturise, autopilot.
-   One press is one order, so walking up to a door and opening it is several, and nothing holds still for you.
-2. **Part of a crew** (`Conn`): a helmsman works the legs, a lookout the neck, a hand officer the hands. From the
-   captain's chair your walking keys, mouse and clicks become orders to whoever is there; the rest is still panels.
-3. **The whole body manned**: the chair, or using the ship from outside, makes you one with it: *Piloting*, above.
-   The other posts then make it cheaper, stronger and safer.
+1. **Alone** (`PanelBlock`, `Stations`): five panels stand under the windows, and you can be at one. Take hold of its
+   levers and your keys work that part of it, and nothing else:
+   - **Neck**: cranks it left, right, up and down. It decides what the hands reach.
+   - **Left hand**: the left mouse button. Strikes, breaks.
+   - **Legs**: walk, turn, jump. The lever locks forward, so that one person can set it walking and run to the neck.
+   - **Right hand**: the right mouse button. Uses what it looks at, with what you gave it to hold.
+   - **Systems**: scan, shapes, beam, miniaturiser, voice; hull and power.
+   The keys on each panel's front do one small thing a press (a step, square the feet up to the eyes, gather to the bay).
+2. **With friends**: a station each. The thing it looks at is drawn round in the windows for everyone who aims.
+3. **With a crew**: from the captain's chair you tell one station at a time what to do (mouse wheel or 1 to 5), and the
+   officer there does it. A player at a station is their own master: talk to them.
 
-Creative mode pilots an empty ship directly.
+In creative mode the chair's orders are carried out without a crew, still one station at a time.
 
 ## The beam (`TractorBeam`, `client/BeamView`)
 Everyone who goes in or out rides it: lifted off their feet, shrunk, and drawn along a spiral of light into the
