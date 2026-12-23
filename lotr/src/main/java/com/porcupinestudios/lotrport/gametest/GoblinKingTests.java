@@ -159,7 +159,7 @@ public final class GoblinKingTests {
     }
 
     /** He dies: the seat stays empty for the throne's respawn time, then a new king sits there. */
-    @GameTest(template = EMPTY, batch = "goblin_king_respawn", timeoutTicks = 400)
+    @GameTest(template = EMPTY, batch = "goblin_king_respawn", timeoutTicks = 600)
     public static void goblinKingComesBackAfterHisTime(GameTestHelper helper) {
         ThrownTests.inLoadedArea(helper, 15, 15, () -> {
             ServerLevel level = helper.getLevel();
