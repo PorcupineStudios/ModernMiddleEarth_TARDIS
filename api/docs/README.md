@@ -17,7 +17,7 @@ referenced from common code.
 | `rig`, `navigation` | Big creatures: rigs and large navigation | `rigs.md`, `large-navigation.md` |
 | `variant` | Mob variants and runtime skins | `mob-variants.md` |
 | `condition` | One registry of condition types (unlocks, quests, story, research) | root `CLAUDE.md` |
-| `provider` | Things a mod answers for the others (wind, temperature, seasons, roads, maps, planets, crash sites, ...) | root `CLAUDE.md` |
+| `provider` | Things a mod answers for the others (wind, temperature, seasons, roads, towns, maps, planets, crash sites, ...) | root `CLAUDE.md` |
 | `data` | Loaders: `CodecJsonLoader` (a folder of entries by codec), `MergedJsonLoader` (one settings file every mod adds to) | below |
 | `client` | Weather on the client (`ClientWeather`, `WindPush`, `SkyLayers`, `SkyMask`), the map key, quality presets, bug reports, rig and variant rendering | `quality-presets.md` |
 | `mixin` | The API's mixins (weather, recorder, variants, respawn) | |

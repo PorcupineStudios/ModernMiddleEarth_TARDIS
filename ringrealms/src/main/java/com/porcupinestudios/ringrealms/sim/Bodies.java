@@ -71,10 +71,7 @@ public final class Bodies {
                 continue;
             }
             body.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
-            String[] skin = skin(c);
-            float scale = Defs.race(c.who.race()).map(RaceDef::scale).orElse(1f);
-            body.bind(colony.id(), c, skin[0], skin[1].equals("slim"), scale);
-            body.dress(c);
+            look(body, colony, c);
             body.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.MOB_SUMMONED, null);
             level.addFreshEntity(body);
             mine.put(c.id(), body.getUUID());
@@ -90,6 +87,14 @@ public final class Bodies {
     /** Takes a colonist's body back (from its caravan, home again). */
     public static void adopt(Colony colony, UUID colonist, UUID body) {
         BODIES.computeIfAbsent(colony.id(), k -> new HashMap<>()).put(colonist, body);
+    }
+
+    /** Makes a body this colonist's: their skin, size, name and clothes. */
+    static void look(ColonistEntity body, Colony colony, Colonist c) {
+        String[] skin = skin(c);
+        float scale = Defs.race(c.who.race()).map(RaceDef::scale).orElse(1f);
+        body.bind(colony.id(), c, skin[0], skin[1].equals("slim"), scale);
+        body.dress(c);
     }
 
     /** The texture and arm model ("wide"/"slim") for a colonist. */
