@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#tardis_rb:has_dream_crabs",
+  "spawners": {
+    "type": "tardis_rb:kantrofarri",
+    "weight": 6,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

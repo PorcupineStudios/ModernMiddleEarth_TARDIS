@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "IGI"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "I": {
+      "item": "minecraft:iron_nugget"
+    },
+    "G": {
+      "item": "tardis_rb:telepathic_gland"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:blank_band",
+    "count": 1
+  }
+}

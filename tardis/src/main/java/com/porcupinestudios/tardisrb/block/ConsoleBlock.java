@@ -1,5 +1,6 @@
 package com.porcupinestudios.tardisrb.block;
 
+import com.porcupinestudios.tardisrb.creature.kantrofarri.dream.Dreams;
 import com.porcupinestudios.tardisrb.interior.Interiors;
 import com.porcupinestudios.tardisrb.console.ConsoleControls;
 import net.minecraft.core.BlockPos;
@@ -46,7 +47,8 @@ public final class ConsoleBlock extends Block implements EntityBlock {
     @SuppressWarnings("unchecked")
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
             BlockEntityType<T> type) {
-        return level.isClientSide || type != TardisBlocks.CONSOLE_BE.get() ? null
+        // a dreamt console is a picture of the real one: it stays as it was
+        return level.isClientSide || level.dimension().equals(Dreams.DIMENSION) || type != TardisBlocks.CONSOLE_BE.get() ? null
                 : (BlockEntityTicker<T>) (BlockEntityTicker<ConsoleBlockEntity>) ConsoleBlockEntity::serverTick;
     }
 

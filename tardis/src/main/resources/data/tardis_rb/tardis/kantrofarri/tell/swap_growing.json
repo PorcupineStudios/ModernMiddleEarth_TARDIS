@@ -1,0 +1,20 @@
+{
+  "type": "swap",
+  "lucidity": 0.45,
+  "chance": 0.6,
+  "swaps": {
+    "minecraft:poppy": "minecraft:cornflower",
+    "minecraft:dandelion": "minecraft:azure_bluet",
+    "minecraft:cornflower": "minecraft:poppy",
+    "minecraft:azure_bluet": "minecraft:dandelion",
+    "minecraft:oxeye_daisy": "minecraft:allium",
+    "minecraft:oak_leaves": "minecraft:birch_leaves",
+    "minecraft:birch_leaves": "minecraft:oak_leaves",
+    "minecraft:spruce_leaves": "minecraft:dark_oak_leaves",
+    "minecraft:oak_log": "minecraft:birch_log",
+    "minecraft:birch_log": "minecraft:oak_log",
+    "minecraft:spruce_log": "minecraft:dark_oak_log",
+    "minecraft:dark_oak_log": "minecraft:spruce_log"
+  },
+  "min_layer": 1
+}
