@@ -1,0 +1,11 @@
+{
+  "lines": [
+    "tardis_rb.sontaran.colonist.nurse.1",
+    "tardis_rb.sontaran.colonist.nurse.2"
+  ],
+  "races": [
+    "tardis_rb:sontaran"
+  ],
+  "weight": 4,
+  "job": "ringrealms:healer"
+}

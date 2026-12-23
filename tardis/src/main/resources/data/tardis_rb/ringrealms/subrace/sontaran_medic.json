@@ -1,0 +1,12 @@
+{
+  "race": "tardis_rb:sontaran",
+  "name": "Nurse batch",
+  "weight": 2,
+  "skill_bonus": {
+    "medicine": 7,
+    "guarding": 2
+  },
+  "skins": [
+    "tardis_rb:textures/entity/sontaran/colonist/medic.png"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "slots": [
+    {
+      "from": 0,
+      "activity": "eat"
+    },
+    {
+      "from": 1,
+      "activity": "work"
+    },
+    {
+      "from": 9,
+      "activity": "eat"
+    },
+    {
+      "from": 10,
+      "activity": "work"
+    },
+    {
+      "from": 17,
+      "activity": "leisure"
+    },
+    {
+      "from": 19,
+      "activity": "sleep"
+    }
+  ]
+}

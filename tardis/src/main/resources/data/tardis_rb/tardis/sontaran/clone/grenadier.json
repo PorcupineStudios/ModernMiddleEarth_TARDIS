@@ -1,0 +1,9 @@
+{
+  "rank": "tardis_rb:grenadier",
+  "pattern": {
+    "item": "tardis_rb:sontaran_grenade"
+  },
+  "paste": 10,
+  "cells": 4,
+  "ticks": 7200
+}

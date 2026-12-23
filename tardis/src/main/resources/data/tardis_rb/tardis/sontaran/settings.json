@@ -1,0 +1,123 @@
+{
+  "vent": {
+    "arc": 55,
+    "low": 0.58,
+    "high": 1.0,
+    "damage": 3.0,
+    "front": 0.6,
+    "stun_ticks": 100,
+    "guard_ticks": 80
+  },
+  "helmet": {
+    "after": 120,
+    "off": 60,
+    "knocked": 240,
+    "bare": 0.3
+  },
+  "squad": {
+    "think_ticks": 20,
+    "range": 48,
+    "encircle": 14,
+    "ring_radius": 7,
+    "line_distance": 11,
+    "cover_ticks": 80,
+    "last_stand": 0.34,
+    "disarray_ticks": 160,
+    "cry_range": 24,
+    "cry_ticks": 120,
+    "cry_cooldown": 900,
+    "rest_ticks": 200,
+    "rest_heal": 1,
+    "tend_ticks": 40,
+    "tend_heal": 10
+  },
+  "honour": {
+    "least": -100,
+    "most": 200,
+    "respected_at": 60,
+    "vent_blow": -3,
+    "helpless": -4,
+    "duel_won": 40,
+    "duel_lost": 5,
+    "duel_broken": -40
+  },
+  "duel": {
+    "authority": 10,
+    "ring": 8,
+    "leave": 18,
+    "yield": 0.2,
+    "withdraw_ticks": 100,
+    "rage_ticks": 400
+  },
+  "blaster": {
+    "damage": 5,
+    "speed": 2.4,
+    "spread": 3.5,
+    "life": 50,
+    "cooldown": 7,
+    "burst": 3,
+    "pause": 36,
+    "charge": 24,
+    "range": 28
+  },
+  "grenade": {
+    "fuse": 45,
+    "power": 2.2,
+    "breaks_blocks": false,
+    "cooldown": 120,
+    "least_range": 5,
+    "most_range": 22
+  },
+  "baton": {
+    "weaken_ticks": 80,
+    "numb_ticks": 30,
+    "command_range": 32
+  },
+  "sphere": {
+    "health": 90,
+    "fall_speed": 1.7,
+    "impact": 8,
+    "open_ticks": 60,
+    "report_ticks": 2400,
+    "bar_range": 64
+  },
+  "emitter_radius": 24,
+  "vat": {
+    "most_paste": 32,
+    "most_cells": 16,
+    "most_loyal": 8,
+    "empire_ticks": 900
+  },
+  "suit": {
+    "front": 0.8,
+    "vent": 2.0,
+    "slow_ticks": 60,
+    "notice": 7
+  },
+  "barks": {
+    "war_cry": 2,
+    "leader_down": 2,
+    "victory": 2,
+    "respect": 3,
+    "tend": 2,
+    "nurse": 2,
+    "duel_accept": 2,
+    "duel_not_me": 2,
+    "duel_not_now": 1,
+    "duel_won": 2,
+    "duel_yield": 2,
+    "duel_fled": 1,
+    "duel_meddled": 1,
+    "duel_vent": 1,
+    "order.advance": 2,
+    "order.encircle": 2,
+    "order.flush": 2,
+    "order.last_stand": 2,
+    "command.hold": 1,
+    "command.follow": 1,
+    "command.attack": 2,
+    "hatched": 2,
+    "hatched_loyal": 2,
+    "imposter": 2
+  }
+}

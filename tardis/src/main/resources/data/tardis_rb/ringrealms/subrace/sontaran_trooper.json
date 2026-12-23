@@ -1,0 +1,11 @@
+{
+  "race": "tardis_rb:sontaran",
+  "name": "Trooper batch",
+  "weight": 5,
+  "skill_bonus": {
+    "guarding": 6
+  },
+  "skins": [
+    "tardis_rb:textures/entity/sontaran/colonist/trooper.png"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "rank": "tardis_rb:medic",
+  "pattern": [
+    {
+      "item": "minecraft:golden_apple"
+    },
+    {
+      "item": "minecraft:honey_bottle"
+    }
+  ],
+  "paste": 10,
+  "cells": 2,
+  "ticks": 7200
+}

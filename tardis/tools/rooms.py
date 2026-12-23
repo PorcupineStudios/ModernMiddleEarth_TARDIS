@@ -83,7 +83,17 @@ def test_platform():
     OUT = saved
 
 
+def test_arena():
+    """GameTest template (structure/arena.nbt): a floor big enough to fight on. The game walls a test in with barriers
+    round its template and spaces tests by its size, so a fight over a small template runs into both."""
+    global OUT
+    saved, OUT = OUT, os.path.dirname(OUT)
+    write("arena", (26, 7, 20), {(x, 0, z): "minecraft:stone" for x in range(26) for z in range(20)})
+    OUT = saved
+
+
 if __name__ == "__main__":
     library()
     workshop()
     test_platform()
+    test_arena()

@@ -1,0 +1,9 @@
+{
+  "rank": "tardis_rb:trooper",
+  "pattern": {
+    "item": "tardis_rb:sontaran_blaster"
+  },
+  "paste": 8,
+  "cells": 2,
+  "ticks": 6000
+}

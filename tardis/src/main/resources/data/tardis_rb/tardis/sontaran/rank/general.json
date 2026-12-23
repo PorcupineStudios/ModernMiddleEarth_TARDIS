@@ -1,0 +1,21 @@
+{
+  "look": "general",
+  "body": {
+    "health": 110,
+    "armour": 12,
+    "speed": 0.25,
+    "attack": 8,
+    "follow_range": 48,
+    "turn_rate": 7,
+    "scale": 1.06
+  },
+  "weapon": "tardis_rb:sontaran_blaster",
+  "offhand": "tardis_rb:sontaran_baton",
+  "duty": "commander",
+  "authority": 20,
+  "weight": 0,
+  "grenades": 3,
+  "honour": 25,
+  "xp": 80,
+  "helmet": "hurt"
+}

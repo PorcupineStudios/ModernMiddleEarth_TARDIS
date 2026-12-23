@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#minecraft:enchantable/bow",
+    "#minecraft:enchantable/crossbow",
+    {
+      "id": "create:potato_cannon",
+      "required": false
+    }
+  ]
+}

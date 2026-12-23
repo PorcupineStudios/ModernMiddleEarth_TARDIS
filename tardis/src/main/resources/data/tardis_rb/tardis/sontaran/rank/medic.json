@@ -1,0 +1,20 @@
+{
+  "look": "medic",
+  "body": {
+    "health": 24,
+    "armour": 7,
+    "speed": 0.26,
+    "attack": 3,
+    "follow_range": 32,
+    "turn_rate": 5,
+    "scale": 1.0
+  },
+  "weapon": "tardis_rb:sontaran_blaster",
+  "duty": "medic",
+  "authority": 2,
+  "weight": 14,
+  "grenades": 0,
+  "honour": 2,
+  "xp": 10,
+  "helmet": "hurt"
+}
