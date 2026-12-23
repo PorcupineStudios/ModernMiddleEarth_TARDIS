@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "tardis_rb:block/teselecta/systems"
+    },
+    "facing=west": {
+      "model": "tardis_rb:block/teselecta/systems",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "tardis_rb:block/teselecta/systems",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "tardis_rb:block/teselecta/systems",
+      "y": 270
+    }
+  }
+}

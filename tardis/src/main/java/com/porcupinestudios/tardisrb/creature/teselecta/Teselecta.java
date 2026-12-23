@@ -103,6 +103,7 @@ public class Teselecta extends PathfinderMob {
     private int lastShape = -1;
     @Nullable
     private Mission mission;
+    private final Controls controls = new Controls(this);
 
     public Teselecta(EntityType<? extends Teselecta> type, Level level) {
         super(type, level);
@@ -147,7 +148,7 @@ public class Teselecta extends PathfinderMob {
 
     /** Whether its own machinery (not a pilot) may move it. */
     boolean aiFree() {
-        return !offline() && !isVehicle();
+        return !offline() && !isVehicle() && !controls.engaged();
     }
 
     /** Puts the tuned numbers on; called when it joins a world, so a changed file reaches old machines too. */
@@ -163,6 +164,38 @@ public class Teselecta extends PathfinderMob {
         AttributeInstance a = getAttribute(attribute);
         if (a != null) {
             a.setBaseValue(value);
+        }
+    }
+
+    Controls controls() {
+        return controls;
+    }
+
+    /** Whoever's orders it carries out: its pilot, or whoever works it from the bridge. */
+    @Nullable
+    LivingEntity commander() {
+        LivingEntity pilot = getControllingPassenger();
+        return pilot != null || level().isClientSide ? pilot : controls.operator();
+    }
+
+    /** Off the ground, or up through water. */
+    void hop() {
+        if (isInWater()) {
+            setDeltaMovement(getDeltaMovement().add(0, 0.3, 0));
+        } else if (onGround()) {
+            jumpFromGround();
+        }
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (!level().isClientSide && controls.walking()) {
+            TeselectaTuning.Hull h = TeselectaTuning.get().hull();
+            double speed = getAttributeValue(Attributes.MOVEMENT_SPEED) * (controls.running() ? h.sprint() : 1);
+            setSpeed((float) (power() <= 0 && !free(commander()) ? speed * 0.3 : speed) * 0.55F);
+            super.travel(controls.input());
+        } else {
+            super.travel(input);
         }
     }
 
@@ -388,7 +421,7 @@ public class Teselecta extends PathfinderMob {
         if (entityData.get(SCAN) == 0) {
             return;
         }
-        if (Fleet.isShrinking(e)) {
+        if (e != null && Fleet.isShrinking(e)) {
             return; // the miniaturiser has it: Fleet lets go when it is done
         }
         if (!(e instanceof LivingEntity target) || !target.isAlive() || offline() || !hasLineOfSight(target)
@@ -404,7 +437,7 @@ public class Teselecta extends PathfinderMob {
             remember(d);
             return true;
         }).orElse(false);
-        if (getControllingPassenger() instanceof ServerPlayer pilot) {
+        if (commander() instanceof ServerPlayer pilot) {
             TeselectaNet.sendReadout(pilot, Justice.readout(target, copied));
         }
     }
@@ -435,7 +468,7 @@ public class Teselecta extends PathfinderMob {
 
     /** A pilot's weapons keep to the server's player-against-player rule, as their sword would. */
     boolean mayHarm(LivingEntity target) {
-        return !(getControllingPassenger() instanceof Player pilot && target instanceof Player other)
+        return !(commander() instanceof Player pilot && target instanceof Player other)
                 || pilot.canHarmPlayer(other);
     }
 
@@ -450,7 +483,7 @@ public class Teselecta extends PathfinderMob {
             return;
         }
         TeselectaTuning t = TeselectaTuning.get();
-        LivingEntity pilot = getControllingPassenger();
+        LivingEntity pilot = commander();
         if (!(beamTarget() instanceof LivingEntity target) || level().getGameTime() > beamAskedUntil
                 || !canBeam(target) || !free(pilot) && power() <= 0) {
             stopBeam();
@@ -497,11 +530,16 @@ public class Teselecta extends PathfinderMob {
 
     @Override
     public void tick() {
+        if (!level().isClientSide) {
+            controls.tick();
+            controls.face();
+        }
         super.tick();
         if (level().isClientSide) {
             clientTick();
             return;
         }
+        controls.face();
         if (tickCount % 20 == 1) {
             Fleet.Vessel v = vessel(); // where it is, for whoever is inside
             crewPower = v.gives(TeselectaTuning.Post.POWER);
@@ -513,7 +551,7 @@ public class Teselecta extends PathfinderMob {
         tickScan();
         tickBeam();
         TeselectaTuning.Power p = TeselectaTuning.get().power();
-        LivingEntity pilot = getControllingPassenger();
+        LivingEntity pilot = commander();
         boolean still = getDeltaMovement().horizontalDistanceSqr() < 1.0E-4;
         if (still && level().isDay() && level().canSeeSky(blockPosition().above())) {
             drain(-p.daylight());
@@ -674,9 +712,9 @@ public class Teselecta extends PathfinderMob {
         if (!(theirs || player.isCreative()) || isVehicle()) {
             return InteractionResult.PASS; // it gives nothing away
         }
-        if (player.isSecondaryUseActive()) {
-            Fleet.get(getServer()).enter(player, vessel());
-        } else {
+        if (player.isSecondaryUseActive() || !player.isCreative() && !Conn.whole(vessel())) {
+            Fleet.get(getServer()).beamAboard(player, this);
+        } else if (!TractorBeam.in(this, player, 1, () -> board(player))) {
             board(player);
         }
         return InteractionResult.SUCCESS;

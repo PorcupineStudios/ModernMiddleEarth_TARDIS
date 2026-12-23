@@ -11,6 +11,7 @@ never in the world, one per wearer and side.
 |---|---|
 | Look | the puppet is drawn by its own renderer in the wearer's place and pose (`DisguiseRendering`, a mixin on `EntityRenderDispatcher.render`), so any mod's creature works |
 | Size and eye height | `EntityEvent.Size` |
+| Size | A creature born big or small (its `scale` attribute's base) is copied at that size |
 | Name | `Entity.getName` on clients only; the server keeps the truth (logs, death messages) |
 | Idle, hurt, death and step sounds | mixins that ask the puppet (`DisguiseVoice`); a player's: the player sounds |
 | What hunts it | `DisguisePerception`: mobs with a "nearest X" goal hunt what it looks like and ignore what it is |

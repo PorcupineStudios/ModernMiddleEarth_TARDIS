@@ -9,6 +9,7 @@ import com.porcupinestudios.tardisrb.creature.teselecta.Teselecta;
 import com.porcupinestudios.tardisrb.creature.teselecta.TeselectaContent;
 import com.porcupinestudios.tardisrb.creature.teselecta.TeselectaNet;
 import com.porcupinestudios.tardisrb.creature.teselecta.TeselectaNet.Order;
+import com.porcupinestudios.tardisrb.creature.teselecta.TractorBeam;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.KeyMapping;
@@ -42,7 +43,7 @@ public final class TeselectaClient {
     private static final IKeyConflictContext PILOTING = new IKeyConflictContext() {
         @Override
         public boolean isActive() {
-            return machine() != null && Minecraft.getInstance().screen == null;
+            return (machine() != null || BridgeView.seated()) && Minecraft.getInstance().screen == null;
         }
 
         @Override
@@ -71,11 +72,16 @@ public final class TeselectaClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(TeselectaContent.TESELECTA.get(), TeselectaRenderers.Machine::new);
             e.registerEntityRenderer(TeselectaContent.ANTIBODY.get(), TeselectaRenderers.AntibodyRenderer::new);
+            e.registerEntityRenderer(TeselectaContent.TRACTOR.get(),
+                    net.minecraft.client.renderer.entity.NoopRenderer::new);
             e.registerEntityRenderer(TeselectaContent.OFFICER.get(), TeselectaRenderers.OfficerRenderer::new);
         });
         modBus.addListener((RegisterKeyMappingsEvent e) -> KEYS.forEach(e::register));
-        modBus.addListener((RegisterGuiLayersEvent e) -> e.registerBelow(VanillaGuiLayers.CROSSHAIR,
-                TardisRB.id("teselecta_visor"), VisorHud::render));
+        modBus.addListener((RegisterGuiLayersEvent e) -> {
+            e.registerBelow(VanillaGuiLayers.CROSSHAIR, TardisRB.id("teselecta_beam"), BeamView::render);
+            e.registerBelow(VanillaGuiLayers.CROSSHAIR, TardisRB.id("teselecta_visor"), VisorHud::render);
+            e.registerBelow(VanillaGuiLayers.CROSSHAIR, TardisRB.id("teselecta_bridge"), BridgeView::render);
+        });
         DisguiseRendering.style(Teselecta.TILES, new TileFlip());
         DisguiseRendering.hide(TeselectaRenderers::inItsHead);
         TeselectaNet.onReadout = VisorHud::show;
@@ -83,6 +89,8 @@ public final class TeselectaClient {
 
         IEventBus game = NeoForge.EVENT_BUS;
         game.addListener(TeselectaClient::tick);
+        BridgeView.register(game);
+        BeamView.register(game);
         game.addListener(TeselectaClient::beams);
         game.addListener((RenderPlayerEvent.Pre e) -> {
             if (e.getEntity().getVehicle() instanceof Teselecta) {
@@ -90,7 +98,7 @@ public final class TeselectaClient {
             }
         });
         game.addListener((RenderHandEvent e) -> {
-            if (machine() != null) {
+            if (machine() != null || TractorBeam.on(Minecraft.getInstance().player) != null) {
                 e.setCanceled(true);
             }
         });
@@ -121,7 +129,9 @@ public final class TeselectaClient {
         Minecraft mc = Minecraft.getInstance();
         Teselecta.jumpHeld = mc.screen == null && mc.options.keyJump.isDown();
         VisorHud.tick();
-        if (machine() == null) {
+        BeamView.tick();
+        BridgeView.tick();
+        if (machine() == null && !BridgeView.seated()) {
             return;
         }
         send(SCAN, Order.SCAN);
@@ -174,6 +184,11 @@ public final class TeselectaClient {
                     sweep(pose, buffers, scanned, mouth.add(0, 0.12, 0), camera, partial, age);
                     any = true;
                 }
+            } else if (entity instanceof TractorBeam t && t.machine() != null) {
+                Teselecta m = t.machine();
+                BeamView.draw(pose, buffers, t, m.getEyePosition(partial).add(m.getViewVector(partial)
+                        .scale(m.getBbWidth() * 0.45)).subtract(camera), camera, partial);
+                any = true;
             } else if (entity instanceof Antibody a && a.intruder() != null && a.distanceTo(a.intruder()) < 9) {
                 Vec3 eye = a.getEyePosition(partial).subtract(camera);
                 TeselectaRenderers.beam(pose, buffers, eye, TeselectaRenderers.middle(a.intruder(), partial)

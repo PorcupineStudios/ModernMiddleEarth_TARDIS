@@ -21,6 +21,7 @@ final class TeselectaSounds {
     static final DeferredHolder<SoundEvent, SoundEvent> BEAM_START = sound("beam_start");
     static final DeferredHolder<SoundEvent, SoundEvent> BEAM = sound("beam");
     static final DeferredHolder<SoundEvent, SoundEvent> SHRINK = sound("shrink");
+    static final DeferredHolder<SoundEvent, SoundEvent> TRACTOR = sound("tractor");
     static final DeferredHolder<SoundEvent, SoundEvent> RECEIVE = sound("receive");
     static final DeferredHolder<SoundEvent, SoundEvent> START = sound("start");
     static final DeferredHolder<SoundEvent, SoundEvent> STOP = sound("stop");

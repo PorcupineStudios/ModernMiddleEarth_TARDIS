@@ -3,6 +3,7 @@ package com.porcupinestudios.tardisrb.creature.teselecta;
 import com.porcupinestudios.ringbearer.api.data.CodecJsonLoader;
 import com.porcupinestudios.ringbearer.api.disguise.Disguise;
 import com.porcupinestudios.ringbearer.api.disguise.Disguises;
+import com.porcupinestudios.ringbearer.api.provider.Providers;
 import com.porcupinestudios.tardisrb.TardisRB;
 import java.util.ArrayList;
 import java.util.List;
@@ -172,11 +173,20 @@ public final class Justice {
                 return d.withName(java.util.Optional.empty()).withStyle(Teselecta.TILES);
             }
         }
+        // among people: one more of them
+        if (near.level() instanceof ServerLevel world) {
+            Disguise d = Providers.town(world, near.blockPosition(), 96)
+                    .flatMap(t -> Providers.stranger(world, t, m.getRandom())).flatMap(Disguises::of)
+                    .filter(m::fits).orElse(Disguise.NONE);
+            if (!d.isNone()) {
+                return d.withName(java.util.Optional.empty()).withStyle(Teselecta.TILES);
+            }
+        }
         List<EntityType<?>> known = new ArrayList<>();
         for (ResourceLocation id : TeselectaTuning.get().law().shapes()) {
             BuiltInRegistries.ENTITY_TYPE.getOptional(id).ifPresent(known::add);
         }
-        EntityType<?> type = known.isEmpty() ? EntityType.VILLAGER
+        EntityType<?> type = known.isEmpty() ? EntityType.SHEEP
                 : known.get(m.getRandom().nextInt(known.size()));
         return Disguises.of(type).withStyle(Teselecta.TILES);
     }

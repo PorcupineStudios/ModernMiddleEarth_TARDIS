@@ -1,9 +1,14 @@
 package com.porcupinestudios.tardisrb.creature.teselecta;
 
+import com.porcupinestudios.ringbearer.api.disguise.Disguises;
+import com.porcupinestudios.ringbearer.api.people.Hold;
+import com.porcupinestudios.ringbearer.api.people.People;
+import com.porcupinestudios.ringbearer.api.people.Person;
 import com.porcupinestudios.tardisrb.TardisRB;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -33,11 +38,13 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -47,6 +54,7 @@ import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import qouteall.imm_ptl.core.api.PortalAPI;
 
 /**
@@ -64,8 +72,21 @@ public final class Fleet extends SavedData {
     private static final TicketType<ChunkPos> TICKET =
             TicketType.create("tardis_rb_teselecta", Comparator.comparingLong(ChunkPos::toLong), 100);
 
-    /** Someone in the crew. {@code was}: who they were before the player hired them, whole; null for an officer. */
-    record Member(UUID officer, @Nullable CompoundTag was) {}
+    /**
+     * Someone in the crew.
+     *
+     * @param was the creature they were before the player hired them, whole; null for an officer or a person
+     * @param person the colonist they are ({@link People}), whose life waits for them; null for anyone else
+     */
+    record Member(UUID officer, @Nullable CompoundTag was, @Nullable UUID person) {
+        static Member officer(UUID id) {
+            return new Member(id, null, null);
+        }
+
+        boolean hired() {
+            return was != null || person != null;
+        }
+    }
 
     /** One machine's record. */
     public static final class Vessel {
@@ -82,6 +103,10 @@ public final class Fleet extends SavedData {
         private int nextAntibody;
         /** Post id to who holds it. Their work counts whether or not the inside is loaded. */
         private final Map<String, Member> crew = new LinkedHashMap<>();
+        /** People taken aboard and not hired: the body standing for them to the person. */
+        private final Map<UUID, UUID> captives = new LinkedHashMap<>();
+        /** What the hired are good at. It can't change while they are here, so it is asked for once. */
+        private final Map<UUID, Map<String, Double>> skills = new HashMap<>();
 
         private Vessel(UUID id) {
             this.id = id;
@@ -142,12 +167,28 @@ public final class Fleet extends SavedData {
             return null;
         }
 
+        Map<UUID, UUID> captives() {
+            return captives;
+        }
+
+        /** How well {@code post} is done: 1, and more for someone who brings the skill it asks for. */
+        double knack(TeselectaTuning.Post post) {
+            Member m = crew.get(post.id());
+            MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+            if (m == null || m.person == null || post.skill().isEmpty() || server == null) {
+                return 1;
+            }
+            return 1 + TeselectaTuning.get().crew().skillBonus() * skills.computeIfAbsent(m.person,
+                    id -> People.of(server, id).map(Person::skills).orElse(Map.of()))
+                    .getOrDefault(post.skill(), 0.0);
+        }
+
         /** What the whole crew adds up to in {@code what} (the names in {@link TeselectaTuning.Post}). */
         public double gives(String what) {
             double sum = 0;
             for (TeselectaTuning.Post p : TeselectaTuning.get().crew().posts()) {
                 if (crew.containsKey(p.id())) {
-                    sum += p.gives().getOrDefault(what, 0.0);
+                    sum += p.gives().getOrDefault(what, 0.0) * knack(p);
                 }
             }
             return sum;
@@ -272,7 +313,7 @@ public final class Fleet extends SavedData {
     /** Fills every post with a Justice Department officer; they take shape when the inside is first needed. */
     void muster(Vessel v) {
         for (TeselectaTuning.Post post : TeselectaTuning.get().crew().posts()) {
-            v.crew.put(post.id(), new Member(UUID.randomUUID(), null));
+            v.crew.put(post.id(), Member.officer(UUID.randomUUID()));
         }
         setDirty();
     }
@@ -290,38 +331,124 @@ public final class Fleet extends SavedData {
         return o;
     }
 
-    /** Takes {@code mob}, aboard, into the first free post; null when there is none. It keeps its own looks. */
+    /** Whether {@code who} could join a crew at all: people of the worlds round here, and whatever a pack adds. */
+    static boolean hireable(LivingEntity who) {
+        return who.getType().is(TeselectaContent.RECRUITS) || People.of(who).isPresent();
+    }
+
+    /** Whether {@code who} takes {@code host}'s word: a colonist answers to their own leader. */
+    static boolean follows(Optional<Person> who, Player host) {
+        return host.isCreative() || who.flatMap(Person::leader).map(host.getUUID()::equals).orElse(true);
+    }
+
+    static Optional<TeselectaTuning.Post> freePost(Vessel v) {
+        return TeselectaTuning.get().crew().posts().stream()
+                .filter(p -> p.hired() && !v.crew.containsKey(p.id())).findFirst();
+    }
+
+    /** Takes {@code mob} into the first free post; null when there is none. They keep their own looks. */
     @Nullable
-    JusticeOfficer hire(Vessel v, net.minecraft.world.entity.Mob mob) {
-        TeselectaTuning.Post free = TeselectaTuning.get().crew().posts().stream()
-                .filter(p -> p.hired() && !v.crew.containsKey(p.id())).findFirst().orElse(null);
-        CompoundTag was = new CompoundTag();
-        if (free == null || !mob.save(was)) {
+    JusticeOfficer hire(Vessel v, Mob mob) {
+        TeselectaTuning.Post free = freePost(v).orElse(null);
+        ServerLevel level = free == null ? null : ensure(mob.getServer(), v).orElse(null);
+        if (level == null) {
             return null;
         }
-        Member m = new Member(UUID.randomUUID(), was);
-        JusticeOfficer o = station((ServerLevel) mob.level(), v, free, m);
-        if (o == null) {
+        UUID person = People.of(mob).map(Person::id).orElse(null);
+        CompoundTag was = person == null ? new CompoundTag() : null;
+        if (person == null ? !mob.save(was) : !People.hold(mob.getServer(), person, new Hold("teselecta.held.crew", false))) {
             return null;
         }
-        o.moveTo(mob.getX(), mob.getY(), mob.getZ(), mob.getYRot(), 0);
-        com.porcupinestudios.ringbearer.api.disguise.Disguises.of(mob)
-                .ifPresent(d -> com.porcupinestudios.ringbearer.api.disguise.Disguises.apply(o, d));
-        o.setCustomName(mob.getCustomName());
-        mob.discard();
+        Member m = new Member(UUID.randomUUID(), was, person);
         v.crew.put(free.id(), m);
-        setDirty();
+        JusticeOfficer o = body(level, m.officer, free.id(), mob,
+                mob.level() == level ? mob.position() : inside(v, TeselectaTuning.get().inside().receiver()));
+        mob.discard();
+        changed(v);
         return o;
     }
 
-    /** Lets a hired hand go: they are who they were, where they stand. */
+    /** Someone aboard who isn't themselves outside any more, looking like {@code who}. */
+    private static JusticeOfficer body(ServerLevel level, UUID id, String post, LivingEntity who, Vec3 at) {
+        level.getChunk(BlockPos.containing(at));
+        JusticeOfficer o = TeselectaContent.OFFICER.get().create(level);
+        o.setUUID(id);
+        o.setPost(post);
+        o.moveTo(at.x, at.y, at.z, who.getYRot(), 0);
+        Disguises.of(who).ifPresent(d -> Disguises.apply(o, d));
+        o.setCustomName(People.of(who).map(Person::name).orElse(who.getCustomName()));
+        level.addFreshEntity(o);
+        return o;
+    }
+
+    /** Brings a person aboard against their will, or at least without a post: their colony is told they are gone. */
+    private boolean capture(LivingEntity who, UUID person, Vessel v, ServerLevel level, Vec3 at) {
+        if (!People.hold(who.getServer(), person, new Hold("teselecta.held.captive", false))) {
+            return false;
+        }
+        UUID body = UUID.randomUUID();
+        v.captives.put(body, person);
+        body(level, body, JusticeOfficer.CAPTIVE, who, at);
+        who.discard();
+        changed(v);
+        return true;
+    }
+
+    /** Gives a captive a post; false when none is free. */
+    boolean enlist(Vessel v, JusticeOfficer captive) {
+        TeselectaTuning.Post free = freePost(v).orElse(null);
+        UUID person = free == null ? null : v.captives.remove(captive.getUUID());
+        if (person == null) {
+            return false;
+        }
+        v.crew.put(free.id(), new Member(captive.getUUID(), null, person));
+        captive.setPost(free.id());
+        changed(v);
+        return true;
+    }
+
+    /** Whether any ship has this person aboard. */
+    boolean holds(UUID person) {
+        return vessels.values().stream().anyMatch(v -> v.captives.containsValue(person)
+                || v.crew.values().stream().anyMatch(m -> person.equals(m.person)));
+    }
+
+    private void changed(Vessel v) {
+        v.skills.clear();
+        setDirty();
+        Conn.crewChanged(ServerLifecycleHooks.getCurrentServer(), v);
+    }
+
+    /** Lets a hired hand or a captive go: a creature is what it was, a person is set down outside to go home. */
     void dismiss(Vessel v, JusticeOfficer officer) {
         String post = v.postOf(officer.getUUID());
         Member m = post == null ? null : v.crew.remove(post);
-        setDirty();
+        UUID captive = v.captives.remove(officer.getUUID());
+        if (captive != null) {
+            m = new Member(officer.getUUID(), null, captive);
+        }
         officer.discard();
         if (m != null) {
-            restore(m, (ServerLevel) officer.level(), officer.position());
+            if (m.person != null) {
+                release(v, m, captive != null);
+            } else {
+                restore(m, (ServerLevel) officer.level(), officer.position());
+            }
+        }
+        changed(v);
+    }
+
+    /** Back outside, beside the machine. */
+    private static void release(Vessel v, Member m, boolean rescued) {
+        ServerLevel outside = ServerLifecycleHooks.getCurrentServer().getLevel(v.dimension);
+        if (outside == null) {
+            return; // nobody holds them any more: their colony takes them home
+        }
+        if (m.person != null) {
+            outside.getChunk(BlockPos.containing(v.at));
+            People.giveBack(outside, m.person, v.at, 0, rescued);
+        } else {
+            restore(m, outside, v.at);
         }
     }
 
@@ -357,17 +484,19 @@ public final class Fleet extends SavedData {
                 other.setPost(from);
             }
         }
-        setDirty();
+        changed(v);
     }
 
-    /** An officer died: nobody does their work. */
-    void lost(JusticeOfficer officer) {
+    /** An officer died: nobody does their work. A colonist who dies aboard is dead at home too. */
+    void lost(JusticeOfficer officer, String cause) {
         at(officer.level(), officer.blockPosition()).ifPresent(v -> {
             String post = v.postOf(officer.getUUID());
-            if (post != null) {
-                v.crew.remove(post);
-                setDirty();
+            Member m = post == null ? null : v.crew.remove(post);
+            UUID person = m == null ? v.captives.remove(officer.getUUID()) : m.person;
+            if (person != null) {
+                People.died(officer.getServer(), person, cause);
             }
+            changed(v);
         });
     }
 
@@ -388,15 +517,39 @@ public final class Fleet extends SavedData {
                 break;
             }
         }
+        UUID person = who instanceof Player ? null : People.of(who).map(Person::id).orElse(null);
+        if (person != null && capture(who, person, v, level.get(), p)) {
+            level.get().playSound(null, p.x, p.y, p.z, TeselectaSounds.RECEIVE.get(), SoundSource.BLOCKS, 1, 1);
+            return true;
+        }
         LivingEntity there = move(who, level.get(), p, 180);
         level.get().playSound(null, p.x, p.y, p.z, TeselectaSounds.RECEIVE.get(), SoundSource.BLOCKS, 1, 1);
         if (there instanceof ServerPlayer player) {
             player.displayClientMessage(Component.translatable(cleared(player, v) ? "teselecta.aboard"
                     : "teselecta.aboard_captive"), false);
-        } else if (there instanceof net.minecraft.world.entity.Mob mob) {
+        } else if (there instanceof Mob mob) {
             mob.setPersistenceRequired();
         }
         return true;
+    }
+
+    /** {@link #enter} the proper way: shrunk and drawn in by the beam. */
+    public boolean beamAboard(LivingEntity who, Teselecta m) {
+        Vessel v = m.vessel();
+        return TractorBeam.in(m, who, 1, () -> enter(who, v)) || enter(who, v);
+    }
+
+    /** Out by the beam, set down beside the machine; at once when it isn't loaded. */
+    public void beamOut(LivingEntity who, Vessel v) {
+        Teselecta m = v.machine(who.getServer()).filter(x -> !x.offline()).orElse(null);
+        if (m == null) {
+            leave(who, v);
+            return;
+        }
+        ServerLevel level = (ServerLevel) m.level();
+        Vec3 to = beside(level, m.position(), who);
+        scale(who, TeselectaTuning.get().weapons().shrinkTo());
+        TractorBeam.out(m, move(who, level, m.getEyePosition(), m.getYHeadRot()), to);
     }
 
     /** Puts someone aboard back outside, beside the machine (where it last was, if it isn't loaded). */
@@ -446,7 +599,7 @@ public final class Fleet extends SavedData {
 
     /** Whether {@code who} may be aboard: crew, the machine's own people, or anyone with a wristband. */
     public static boolean cleared(LivingEntity who, @Nullable Vessel v) {
-        if (who instanceof JusticeOfficer || who instanceof Antibody || who instanceof Teselecta) {
+        if (who instanceof JusticeOfficer o && !o.captive() || who instanceof Antibody || who instanceof Teselecta) {
             return true;
         }
         if (who instanceof Player p) {
@@ -458,7 +611,7 @@ public final class Fleet extends SavedData {
 
     /** Someone who could be hired, in the company of whoever's ship it is: there is time to talk it over. */
     private static boolean guest(LivingEntity who, Vessel v) {
-        return who.getType().is(TeselectaContent.RECRUITS) && who.level().players().stream()
+        return (who instanceof JusticeOfficer || who.getType().is(TeselectaContent.RECRUITS)) && who.level().players().stream()
                 .anyMatch(p -> v.allows(p.getUUID()) && p.distanceToSqr(who) < 64);
     }
 
@@ -471,7 +624,7 @@ public final class Fleet extends SavedData {
 
     /** Everybody out: officers home, anyone else beside the machine. */
     public void evacuate(Vessel v, Component why) {
-        MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         ServerLevel level = server.getLevel(DIMENSION);
         for (LivingEntity e : aboard(server, v)) {
             if (e instanceof JusticeOfficer || e instanceof Antibody) {
@@ -486,17 +639,29 @@ public final class Fleet extends SavedData {
             }
         }
         // hired hands come from the record: the inside may not be loaded
-        ServerLevel outside = server.getLevel(v.dimension);
-        for (Member m : v.crew.values()) {
-            if (outside != null && m.was != null) {
-                restore(m, outside, v.at);
-            }
-        }
+        List<Member> hired = v.crew.values().stream().filter(Member::hired).toList();
+        List<UUID> freed = List.copyOf(v.captives.values());
         v.crew.clear();
-        setDirty();
+        v.captives.clear();
+        hired.forEach(m -> release(v, m, false));
+        freed.forEach(id -> release(v, new Member(id, null, id), true));
+        changed(v);
         if (level != null && v.plot >= 0) {
             EyeWindows.close(level, v.id);
         }
+    }
+
+    /** Puts {@code stack} on the receiving bay's plate; false when there is no inside to put it in. */
+    boolean stow(Vessel v, ItemStack stack) {
+        ServerLevel level = ensure(ServerLifecycleHooks.getCurrentServer(), v).orElse(null);
+        if (level == null || stack.isEmpty()) {
+            return false;
+        }
+        Vec3 p = inside(v, TeselectaTuning.get().inside().receiver());
+        level.getChunk(BlockPos.containing(p));
+        ItemEntity there = new ItemEntity(level, p.x, p.y + 0.4, p.z, stack, 0, 0.1, 0);
+        there.setDefaultPickUpDelay();
+        return level.addFreshEntity(there);
     }
 
     // ---- the controls
@@ -512,8 +677,12 @@ public final class Fleet extends SavedData {
             player.displayClientMessage(Component.translatable("teselecta.helm_taken"), true);
             return;
         }
-        player.getPersistentData().putUUID(HELM, v.id);
         Teselecta m = machine.get();
+        if (!player.isCreative() && !Conn.whole(v)) {
+            Conn.sit(player, v, m);
+            return;
+        }
+        player.getPersistentData().putUUID(HELM, v.id);
         move(player, (ServerLevel) m.level(), m.position(), m.getYRot());
         MOUNTING.add(new Pending(player, v.id, new int[1]));
     }
@@ -540,7 +709,7 @@ public final class Fleet extends SavedData {
     // ---- the miniaturiser
 
     static boolean isShrinking(@Nullable Entity e) {
-        return e != null && SHRINKING.stream().anyMatch(s -> s.target == e);
+        return e != null && TractorBeam.on(e) != null || SHRINKING.stream().anyMatch(s -> s.target == e);
     }
 
     static boolean canShrink(LivingEntity target) {
@@ -556,7 +725,7 @@ public final class Fleet extends SavedData {
         SHRINKING.add(new Shrinking(by, target, new int[1]));
     }
 
-    private static void scale(LivingEntity target, double factor) {
+    static void scale(LivingEntity target, double factor) {
         AttributeInstance a = target.getAttribute(Attributes.SCALE);
         if (a == null) {
             return;
@@ -583,12 +752,18 @@ public final class Fleet extends SavedData {
             }
             float f = (float) ++s.ticks[0] / Math.max(1, t.shrinkTicks());
             s.target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 2, false, false));
-            scale(s.target, 1 - f * (1 - t.shrinkTo()));
+            scale(s.target, 1 - f * (1 - t.shrinkTo() * 4)); // the beam does the rest
             if (f >= 1) {
                 SHRINKING.remove(s);
-                scale(s.target, 1);
-                s.by.setScanTarget(null);
-                get(s.by.getServer()).enter(s.target, s.by.vessel());
+                Vessel v = s.by.vessel();
+                Runnable aboard = () -> {
+                    s.by.setScanTarget(null);
+                    get(s.by.getServer()).enter(s.target, v);
+                };
+                if (!TractorBeam.in(s.by, s.target, (float) t.shrinkTo() * 4, aboard)) {
+                    scale(s.target, 1);
+                    aboard.run();
+                }
             }
         }
     }
@@ -600,6 +775,7 @@ public final class Fleet extends SavedData {
         NEXT.clear();
         now.forEach(Runnable::run);
         tickShrinking();
+        TractorBeam.tickWaiting();
         Fleet fleet = get(server);
         for (Iterator<Pending> it = MOUNTING.iterator(); it.hasNext();) {
             Pending p = it.next();
@@ -623,6 +799,7 @@ public final class Fleet extends SavedData {
             if (server.getTickCount() % 20 == 0) {
                 fleet.attend(level, v);
             }
+            v.machine(server).ifPresent(m -> m.controls().hold());
             EyeWindows.tick(level, v);
         }
     }
@@ -674,6 +851,8 @@ public final class Fleet extends SavedData {
         SHRINKING.clear();
         MOUNTING.clear();
         NEXT.clear();
+        Conn.forgetRun();
+        TractorBeam.forgetRun();
         EyeWindows.forgetRun();
     }
 
@@ -695,7 +874,12 @@ public final class Fleet extends SavedData {
             for (Tag o : c.getList("crew", Tag.TAG_COMPOUND)) {
                 CompoundTag m = (CompoundTag) o;
                 v.crew.put(m.getString("post"), new Member(m.getUUID("officer"),
-                        m.contains("was") ? m.getCompound("was") : null));
+                        m.contains("was") ? m.getCompound("was") : null,
+                        m.hasUUID("person") ? m.getUUID("person") : null));
+            }
+            for (Tag o : c.getList("captives", Tag.TAG_COMPOUND)) {
+                CompoundTag m = (CompoundTag) o;
+                v.captives.put(m.getUUID("body"), m.getUUID("person"));
             }
             f.vessels.put(v.id, v);
         }
@@ -737,9 +921,20 @@ public final class Fleet extends SavedData {
                 if (m.was != null) {
                     o.put("was", m.was);
                 }
+                if (m.person != null) {
+                    o.putUUID("person", m.person);
+                }
                 crew.add(o);
             });
             c.put("crew", crew);
+            ListTag captives = new ListTag();
+            v.captives.forEach((body, person) -> {
+                CompoundTag o = new CompoundTag();
+                o.putUUID("body", body);
+                o.putUUID("person", person);
+                captives.add(o);
+            });
+            c.put("captives", captives);
             list.add(c);
         }
         tag.putInt("dataVersion", VERSION);

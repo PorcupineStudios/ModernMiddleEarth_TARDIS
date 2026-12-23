@@ -1,5 +1,6 @@
 package com.porcupinestudios.tardisrb.creature.teselecta;
 
+import com.porcupinestudios.ringbearer.api.people.People;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,6 +44,8 @@ public class JusticeOfficer extends PathfinderMob {
     private static final EntityDataAccessor<String> POST =
             SynchedEntityData.defineId(JusticeOfficer.class, EntityDataSerializers.STRING);
     static final String CAPTAIN = "captain";
+    /** The post of someone who has none. */
+    static final String CAPTIVE = "captive";
     private static final int LINES = 6;
 
     private boolean robbed;
@@ -77,6 +80,11 @@ public class JusticeOfficer extends PathfinderMob {
 
     public void setPost(String post) {
         entityData.set(POST, post);
+    }
+
+    /** Taken aboard, not one of the crew: a person whose own life waits for them. */
+    public boolean captive() {
+        return post().equals(CAPTIVE);
     }
 
     public boolean captain() {
@@ -164,7 +172,7 @@ public class JusticeOfficer extends PathfinderMob {
     /** Raises the alarm if any officer but {@code victim} sees what {@code p} is doing. */
     static boolean caught(ServerPlayer p, Fleet.Vessel v, @Nullable JusticeOfficer victim) {
         for (LivingEntity e : Fleet.get(p.server).aboard(p.server, v)) {
-            if (e instanceof JusticeOfficer o && o != victim && o.sees(p)) {
+            if (e instanceof JusticeOfficer o && o != victim && !o.captive() && o.sees(p)) {
                 o.alarm(p);
                 return true;
             }
@@ -184,7 +192,9 @@ public class JusticeOfficer extends PathfinderMob {
         }
         if (player instanceof ServerPlayer p) {
             Fleet.Vessel v = Fleet.at(level(), blockPosition()).orElse(null);
-            if (v != null && v.allows(p.getUUID()) && hired(v)) {
+            if (captive()) {
+                captive(p, v);
+            } else if (v != null && v.allows(p.getUUID()) && hired(v)) {
                 orders(p, v);
             } else if (p.isSecondaryUseActive()) {
                 pickpocket(p);
@@ -200,7 +210,28 @@ public class JusticeOfficer extends PathfinderMob {
 
     private boolean hired(Fleet.Vessel v) {
         String post = v.postOf(getUUID());
-        return post != null && v.crew().get(post).was() != null;
+        return post != null && v.crew().get(post).hired();
+    }
+
+    /** Whoever's ship it is lets them go (sneaking), or gives one of their own people a post, with a wristband. */
+    private void captive(ServerPlayer p, @Nullable Fleet.Vessel v) {
+        UUID person = v == null ? null : v.captives().get(getUUID());
+        if (person == null || !p.isCreative() && !v.allows(p.getUUID())) {
+            say(p, "teselecta.captive.help");
+        } else if (p.isSecondaryUseActive()) {
+            Fleet.get(p.server).dismiss(v, this);
+            p.displayClientMessage(Component.translatable("teselecta.captive.freed"), true);
+        } else if (!p.getMainHandItem().is(TeselectaContent.WRISTBAND.get())) {
+            say(p, "teselecta.captive.help");
+        } else if (!Fleet.follows(People.of(p.server, person), p)) {
+            say(p, "teselecta.captive.no");
+        } else if (Fleet.get(p.server).enlist(v, this)) {
+            p.getMainHandItem().consume(1, p);
+            p.displayClientMessage(Component.translatable("teselecta.hired",
+                    Component.translatable("teselecta.post." + post())), true);
+        } else {
+            p.displayClientMessage(Component.translatable("teselecta.no_post"), true);
+        }
     }
 
     /** From whoever's ship it is: another post, or (sneaking) the way home. */
@@ -277,7 +308,7 @@ public class JusticeOfficer extends PathfinderMob {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
-        if (hurt && isAlive() && source.getEntity() instanceof ServerPlayer p) {
+        if (hurt && isAlive() && !captive() && source.getEntity() instanceof ServerPlayer p) {
             alarm(p);
         }
         return hurt;
@@ -287,7 +318,7 @@ public class JusticeOfficer extends PathfinderMob {
     public void die(DamageSource source) {
         super.die(source);
         if (!level().isClientSide) {
-            Fleet.get(getServer()).lost(this);
+            Fleet.get(getServer()).lost(this, "killed: " + source.getLocalizedDeathMessage(this).getString());
         }
     }
 
@@ -295,7 +326,7 @@ public class JusticeOfficer extends PathfinderMob {
     protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, DamageSource source,
             boolean byPlayer) {
         super.dropCustomDeathLoot(level, source, byPlayer);
-        if (!robbed) {
+        if (!robbed && !captive()) {
             spawnAtLocation(TeselectaContent.WRISTBAND.get());
         }
     }
@@ -332,6 +363,6 @@ public class JusticeOfficer extends PathfinderMob {
     /** Whether any officer is still aboard {@code v}. */
     static boolean aboard(LivingEntity who, Fleet.Vessel v) {
         return Fleet.get(who.getServer()).aboard(who.getServer(), v).stream()
-                .anyMatch(e -> e instanceof JusticeOfficer);
+                .anyMatch(e -> e instanceof JusticeOfficer o && !o.captive());
     }
 }

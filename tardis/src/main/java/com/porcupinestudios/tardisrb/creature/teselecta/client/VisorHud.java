@@ -50,7 +50,7 @@ final class VisorHud {
         if (m == null || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson()) {
             return;
         }
-        frame(g, m, delta.getGameTimeDeltaPartialTick(false));
+        frame(g, m.tickCount + delta.getGameTimeDeltaPartialTick(false), 1 - open, false);
         Font f = mc.font;
         int x = 22;
         int y = g.guiHeight() / 2 - 34;
@@ -77,12 +77,10 @@ final class VisorHud {
     }
 
     /** Dark tiles round the edge, a few of them turning, thicker in the corners so the view is eye-shaped. */
-    private static void frame(GuiGraphics g, Teselecta m, float partial) {
+    static void frame(GuiGraphics g, float age, float shut, boolean fromOpen) {
         int s = 10;
         int w = g.guiWidth();
         int h = g.guiHeight();
-        float age = m.tickCount + partial;
-        float shut = 1 - open;
         for (int cx = 0; cx * s < w; cx++) {
             for (int cy = 0; cy * s < h; cy++) {
                 float dx = (cx * s + s / 2F) / w * 2 - 1;
@@ -90,7 +88,7 @@ final class VisorHud {
                 // a rounded box's edge, brought in while the visor opens
                 float d = (float) Math.pow(Math.pow(Math.abs(dx), 5) + Math.pow(Math.abs(dy), 5), 0.2);
                 float n = TileFlip.noise(cx, cy, 9);
-                float edge = d + n * 0.05F + shut * 1.1F;
+                float edge = d + n * 0.05F + shut * 1.1F - (fromOpen ? 0.2F * (1 - Math.min(1, shut)) : 0);
                 if (edge < 0.97F) {
                     continue;
                 }

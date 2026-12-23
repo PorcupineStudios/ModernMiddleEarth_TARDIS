@@ -11,6 +11,8 @@ import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -118,6 +120,15 @@ public final class Disguises {
         }
         CompoundTag saved = target.saveWithoutId(new CompoundTag());
         CompoundTag look = trim(saved);
+        AttributeInstance scale = target.getAttribute(Attributes.SCALE);
+        if (scale != null && scale.getBaseValue() != 1) { // born big or small: a hobbit is copied as one
+            CompoundTag size = new CompoundTag();
+            size.putString("id", BuiltInRegistries.ATTRIBUTE.getKey(Attributes.SCALE.value()).toString());
+            size.putDouble("base", scale.getBaseValue());
+            ListTag sizes = new ListTag();
+            sizes.add(size);
+            look.put("attributes", sizes);
+        }
         if (look.sizeInBytes() > settings.maxBytes()) {
             look = new CompoundTag();
         }

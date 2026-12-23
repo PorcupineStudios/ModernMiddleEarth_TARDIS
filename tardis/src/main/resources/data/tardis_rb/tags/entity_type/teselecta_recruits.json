@@ -1,6 +1,4 @@
 {
-  "values": [
-    "minecraft:villager",
-    "minecraft:wandering_trader"
-  ]
+  "replace": false,
+  "values": []
 }

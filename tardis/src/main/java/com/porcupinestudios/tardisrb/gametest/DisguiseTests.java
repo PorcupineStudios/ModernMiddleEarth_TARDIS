@@ -93,4 +93,16 @@ public final class DisguiseTests {
         zombie.discard();
         helper.succeed();
     }
+
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void bornSmallIsCopiedSmall(GameTestHelper helper) {
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 2, 1));
+        pig.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE).setBaseValue(0.5);
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
+        Disguises.apply(zombie, Disguises.of(pig).orElseThrow());
+        helper.assertTrue(Math.abs(zombie.getBbHeight() - EntityType.PIG.getHeight() / 2) < 0.01,
+                "as small as that pig: " + zombie.getBbHeight());
+        zombie.discard();
+        helper.succeed();
+    }
 }

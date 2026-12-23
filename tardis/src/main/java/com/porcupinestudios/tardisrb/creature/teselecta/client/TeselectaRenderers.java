@@ -147,7 +147,7 @@ final class TeselectaRenderers {
         }
     }
 
-    private static void vertex(VertexConsumer out, PoseStack pose, Vec3 p, int colour, int alpha) {
+    static void vertex(VertexConsumer out, PoseStack pose, Vec3 p, int colour, int alpha) {
         Vector3f v = pose.last().pose().transformPosition((float) p.x, (float) p.y, (float) p.z, new Vector3f());
         out.addVertex(v.x, v.y, v.z).setColor(colour >> 16 & 255, colour >> 8 & 255, colour & 255, alpha);
     }

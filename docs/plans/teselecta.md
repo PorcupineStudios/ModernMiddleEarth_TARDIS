@@ -21,7 +21,7 @@ that looks out through its eyes. You meet one as a hunter, get shrunk into one a
   Hit further while shut down it comes apart into tiles.
 
 ## Piloting
-Get in (use it) or take the helm on its bridge. You see through its eyes, in a visor, and it walks, jumps, swims,
+With a crew for its whole body (below), get in (use it) or take the chair on its bridge. You see through its eyes, in a visor, and it walks, jumps, swims,
 opens, trades and hits as you do. Mobs believe the shape. Nothing hurts the pilot until the hull is gone.
 
 | Key | |
@@ -36,10 +36,29 @@ opens, trades and hits as you do. Mobs believe the shape. Nothing hurts the pilo
 
 Left alone it stands, follows its owner or wanders in its shape (autopilot, in the wardrobe).
 
+## From empty to crewed
+A new ship has nobody aboard, and getting in only takes you to its receiving bay. How it is flown depends on who is
+there to fly it:
+1. **Alone** (`PanelBlock`, `Controls`): you run between four panels under the windows. Legs: step, run, back,
+   sidestep, turn, jump. Neck: look each way, look straight, square the feet up to the eyes. Hands: use, break, hold what
+   you hand it, gather what lies near (to the bay). Systems: scan, change shape, speak, the beam, miniaturise, autopilot.
+   One press is one order, so walking up to a door and opening it is several, and nothing holds still for you.
+2. **Part of a crew** (`Conn`): a helmsman works the legs, a lookout the neck, a hand officer the hands. From the
+   captain's chair your walking keys, mouse and clicks become orders to whoever is there; the rest is still panels.
+3. **The whole body manned**: the chair, or using the ship from outside, makes you one with it: *Piloting*, above.
+   The other posts then make it cheaper, stronger and safer.
+
+Creative mode pilots an empty ship directly.
+
+## The beam (`TractorBeam`, `client/BeamView`)
+Everyone who goes in or out rides it: lifted off their feet, shrunk, and drawn along a spiral of light into the
+machine's eye. Others see them dwindle; their own view turns to the eye, which grows until tiles close over it and open
+on the bay. Nobody can be hurt on it or get off, and a machine that dies half way lets go of them, full size.
+
 ## Inside (`Fleet`, dimension `tardis_rb:teselecta`)
 One plot per machine, built from a structure (`tools/teselecta.py`): the receiving bay where people arrive and leave,
 security, the reactor, records, the wardrobe and the bridge, whose two windows are its eyes (`EyeWindows`: portals that
-follow the head, scaled so the world outside is giant).
+follow the head, scaled so the world outside is giant and tipped down a little so that you see land from the floor).
 - **Wristbands** are the whole of its security. Without one the antibodies warn you, then kill you, and the receiver
   won't let you out. Officers carry one: earn it, lift it from behind while sneaking, or take it.
 - **The crew work their posts**: each officer has one, walks to it, faces its desk and works, and takes a break now and
@@ -49,9 +68,13 @@ follow the head, scaled so the world outside is giant).
 - **Quiet ways to beat a crew**: an officer at a desk has their back to you, so that is when a wristband can be lifted,
   unless another officer sees it and raises the alarm. With the engineer away from the reactor, sneak and use it bare
   handed to let out a quarter of the power; at nothing the ship shuts down and everyone aboard is put out beside it.
-- **A crew of your own**: aboard your own ship, use a wristband on a villager or wandering trader to hire them into the
-  first free post. They keep their looks and name. Use them to move them on to the next post; sneaking, to let them go,
-  as they were and with the band back. Antibodies leave someone you could hire alone while you are beside them.
+- **A crew of your own** is your colony's people (Ring Realms' colonists, through the api's `People`): hold a wristband
+  out to one of yours, aboard or within 24 blocks of the ship, and they are beamed up to the first free post. Their
+  colony knows where they are and they do no work there meanwhile. A colonist good at a post's skill does it better
+  (hauling at the legs, machining at the reactor). Use them to move them to the next post; sneaking, to send them home,
+  with the band back. One who dies aboard is dead at home. Other leaders' people won't serve you.
+- **Captives**: a colonist miniaturised against their will waits in the bay, and the antibodies don't know them. The
+  ship's captain can let them out (sneak and use them) or, if they are their own people, give them a post.
 - **Taking a ship**: aboard with a wristband and no officer left, the security post makes you its captain.
 
 ## Justice (`Justice`, `JusticeRecords`)
@@ -70,7 +93,8 @@ wristband.
 
 ## Data
 `data/tardis_rb/tardis/teselecta/tuning.json` (every number, fuel and repair tables), `crime/*.json`, entity tags
-`war_criminals`, `not_miniaturised`, `teselecta_recruits` (who can be hired). All reload with `/reload`.
+`war_criminals`, `not_miniaturised`, `civilians` (whose murder is a crime), `teselecta_recruits` (creatures a pack lets you
+hire besides colonists; empty). All reload with `/reload`.
 
 ## Not in this slice
 Copying vehicles (the show's motorbike), other TARDIS mod races' own crimes.

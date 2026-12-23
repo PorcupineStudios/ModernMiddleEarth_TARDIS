@@ -57,7 +57,7 @@ final class EyeWindows {
         }
         // the bridge faces north (-z); turn that to the way the head looks
         DQuaternion turn = DQuaternion.rotationByRadians(new Vec3(0, 1, 0), -Math.toRadians(m.getYHeadRot()) - Math.PI)
-                .hamiltonProduct(DQuaternion.rotationByRadians(new Vec3(1, 0, 0), -Math.toRadians(m.getXRot())));
+                .hamiltonProduct(DQuaternion.rotationByRadians(new Vec3(1, 0, 0), -Math.toRadians(m.getXRot() + t.tilt())));
         Vec3 look = turn.rotate(new Vec3(0, 0, -1));
         Vec3 eye = m.getEyePosition().add(look.scale(0.1));
         Vec3 corner = Vec3.atLowerCornerOf(v.corner());

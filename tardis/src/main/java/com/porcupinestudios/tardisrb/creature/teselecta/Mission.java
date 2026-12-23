@@ -108,7 +108,7 @@ public final class Mission {
         }
         Fleet.Vessel v = machine.vessel();
         v.allow(player.getUUID());
-        Fleet.get(machine.getServer()).enter(player, v);
+        Fleet.get(machine.getServer()).beamAboard(player, machine);
         enter(Phase.HOLD);
         return true;
     }

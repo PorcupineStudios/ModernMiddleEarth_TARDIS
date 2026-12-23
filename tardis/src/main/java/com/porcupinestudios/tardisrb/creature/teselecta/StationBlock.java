@@ -68,18 +68,19 @@ public class StationBlock extends HorizontalDirectionalBlock {
         if (hand != InteractionHand.MAIN_HAND) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        use(level, pos, player, held);
+        use(level, pos, state, player, held, hit);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
-        use(level, pos, player, ItemStack.EMPTY);
+        use(level, pos, state, player, ItemStack.EMPTY, hit);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private void use(Level level, BlockPos pos, Player player, ItemStack held) {
+    protected void use(Level level, BlockPos pos, BlockState state, Player player, ItemStack held,
+            BlockHitResult hit) {
         if (player instanceof ServerPlayer p) {
             Optional<Fleet.Vessel> v = Fleet.at(level, pos);
             if (v.isEmpty()) {
@@ -101,7 +102,7 @@ public class StationBlock extends HorizontalDirectionalBlock {
         return true;
     }
 
-    private static boolean notCrew(ServerPlayer p, Fleet.Vessel v) {
+    static boolean notCrew(ServerPlayer p, Fleet.Vessel v) {
         if (p.isCreative() || v.allows(p.getUUID())
                 && v.machine(p.server).map(m -> m.crew() == Teselecta.Crew.OWNED).orElse(true)) {
             return false;
@@ -110,7 +111,7 @@ public class StationBlock extends HorizontalDirectionalBlock {
         return true;
     }
 
-    /** The captain's chair: out to the controls. */
+    /** The captain's chair: one with the machine, with a crew for its whole body; else calling orders ({@link Conn}). */
     static void helm(ServerPlayer p, Fleet.Vessel v, ItemStack held) {
         if (!refuse(p, v) && !notCrew(p, v)) {
             Fleet.get(p.server).takeHelm(p, v);
@@ -228,7 +229,7 @@ public class StationBlock extends HorizontalDirectionalBlock {
     /** The receiver: out again, for anyone with a wristband. */
     static void receiver(ServerPlayer p, Fleet.Vessel v, ItemStack held) {
         if (!refuse(p, v)) {
-            Fleet.get(p.server).leave(p, v);
+            Fleet.get(p.server).beamOut(p, v);
         }
     }
 }

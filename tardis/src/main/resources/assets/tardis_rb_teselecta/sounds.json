@@ -86,5 +86,11 @@
     "sounds": [
       "tardis_rb_teselecta:antibody_beam"
     ]
+  },
+  "tractor": {
+    "subtitle": "subtitles.tardis_rb.teselecta_tractor",
+    "sounds": [
+      "tardis_rb_teselecta:tractor"
+    ]
   }
 }
