@@ -99,6 +99,6 @@
   "tardis_rb.manual.word.45": "button",
   "tardis_rb.manual.word.46": "cinnamon",
   "tardis_rb.manual.word.47": "doorstep",
-  "tardis_rb.dream.wasted.work": "You have been asleep for %s minutes. None of it was real, nor were the %s blocks you placed or broke.",
-  "tardis_rb.dream.wasted.time": "You have been asleep for %s minutes. None of it was real."
+  "tardis_rb.dream.wasted.work": "None of it was real. Minutes asleep: %s. Blocks placed or broken for nothing: %s.",
+  "tardis_rb.dream.wasted.time": "None of it was real. Minutes asleep: %s."
 }
