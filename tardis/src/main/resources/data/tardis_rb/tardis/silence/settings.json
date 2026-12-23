@@ -1,0 +1,196 @@
+{
+  "sight": {
+    "range": 48,
+    "view_angle": 55,
+    "forget_ticks": 8,
+    "forget_wounds": true
+  },
+  "whisper": {
+    "range": 12,
+    "ticks": 60,
+    "cooldown": 2400,
+    "max_pending": 3,
+    "openings": [
+      "silence.tardis_rb.opening.1",
+      "silence.tardis_rb.opening.2",
+      "silence.tardis_rb.opening.3",
+      "silence.tardis_rb.opening.4",
+      "silence.tardis_rb.opening.5",
+      "silence.tardis_rb.opening.6"
+    ]
+  },
+  "discharge": {
+    "range": 10,
+    "charge_ticks": 40,
+    "cooldown": 70,
+    "damage": 9,
+    "chain": 2,
+    "chain_range": 5,
+    "chain_share": 0.6,
+    "flinch": 5,
+    "light_radius": 9,
+    "light_ticks": 80,
+    "give_up_ticks": 160
+  },
+  "stalk": {
+    "range": 32,
+    "distance": 3.5,
+    "speed": 1.25,
+    "stare_ticks": 200,
+    "patience": 3600,
+    "prank_ticks": 240
+  },
+  "haunt": {
+    "grace_ticks": 48000,
+    "check_ticks": 600,
+    "per_check": 0.5,
+    "past_factor": 3,
+    "nest_per_check": 2,
+    "encounter_cost": 12,
+    "chance": 0.35,
+    "tiers": [
+      {
+        "attention": 15,
+        "count": 1
+      },
+      {
+        "attention": 50,
+        "count": 2
+      },
+      {
+        "attention": 85,
+        "count": 3
+      }
+    ],
+    "min_distance": 12,
+    "max_distance": 26,
+    "max_light": 7,
+    "not_in": [
+      "tardis_rb:time_vortex",
+      "tardis_rb:space",
+      "tardis_rb:solar_system"
+    ]
+  },
+  "nest": {
+    "size": 5,
+    "radius": 12,
+    "reach": 128,
+    "refill_ticks": 6000,
+    "wake_distance": 6
+  },
+  "gear": {
+    "recordings": 24,
+    "order_health": 0.35,
+    "drive_seconds": 4,
+    "overload_wear": 60,
+    "overload_damage": 4,
+    "broadcast_radius": 64,
+    "broadcast_damage": 1.5,
+    "confess_levels": 3,
+    "confess_share": 0.5
+  },
+  "aboard": {
+    "max": 3,
+    "range": 24,
+    "min_distance": 4,
+    "tamper_chance": 0.15,
+    "tamper_blocks": 160,
+    "nest_chance": 0.3,
+    "meddle_chance": 0.02,
+    "meddle_with": [
+      "x*",
+      "z*",
+      "facing",
+      "relative",
+      "land",
+      "handbrake"
+    ],
+    "lair_ticks": 12000,
+    "lair_hear": 7,
+    "lair_find": 1.5
+  },
+  "order": {
+    "attention": 30,
+    "chance": 0.2,
+    "squad": 3,
+    "min_distance": 18,
+    "max_distance": 34,
+    "guards": 2,
+    "guard_range": 14,
+    "range": 14,
+    "aim_ticks": 22,
+    "cooldown": 26,
+    "damage": 3,
+    "burn_health": 0.4,
+    "search_health": 0.35,
+    "drive_chance": 0.35
+  },
+  "confessor": {
+    "call_range": 24,
+    "step_ticks": 30,
+    "step_cooldown": 80,
+    "calls": 3,
+    "command_range": 24,
+    "command_ticks": 40,
+    "command_cooldown": 240
+  },
+  "ship": {
+    "call_range": 28,
+    "call_ticks": 400,
+    "room": 5,
+    "hold_ticks": 60,
+    "damage": 4,
+    "answer": 2,
+    "home_range": 256,
+    "rotor_tier": 3,
+    "rotor_energy": 20000
+  },
+  "cover": {
+    "attention": 15,
+    "chance": 0.1,
+    "range": 64,
+    "people": 4,
+    "max": 1,
+    "watch_range": 9,
+    "watch_ticks": 100,
+    "alert": 32,
+    "reports": 0.5,
+    "keys": [
+      "Skin",
+      "Slim",
+      "ArmorItems"
+    ]
+  },
+  "wake": {
+    "enabled": true,
+    "glimpse_ticks": 6,
+    "dark_ticks": 50,
+    "min_distance": 12,
+    "max_distance": 36,
+    "search": 6000,
+    "apart": 8,
+    "lost": {
+      "min": 600,
+      "max": 2400,
+      "clock_for_all": false,
+      "food_ticks": 600,
+      "food_floor": 7
+    },
+    "weights": {
+      "stops": 2.5,
+      "familiar": 1.2,
+      "ahead": 0.8,
+      "shelter": 1.5,
+      "light": 1,
+      "chance": 1.5
+    },
+    "spare": 0.35,
+    "whisper_chance": 0.6,
+    "thought_chance": 0.5
+  },
+  "camera": {
+    "range": 10,
+    "angle": 35,
+    "film": 8
+  }
+}

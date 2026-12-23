@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "tardis_rb:item/nano_recorder"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "tardis_rb:unheard": 1
+      },
+      "model": "tardis_rb:item/nano_recorder_unheard"
+    }
+  ]
+}

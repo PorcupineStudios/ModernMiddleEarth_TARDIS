@@ -1,0 +1,59 @@
+{
+  "breath": {
+    "subtitle": "subtitles.tardis_rb_silence.breath",
+    "sounds": [
+      "tardis_rb_silence:breath1",
+      "tardis_rb_silence:breath2"
+    ]
+  },
+  "voice": {
+    "subtitle": "subtitles.tardis_rb_silence.voice",
+    "sounds": [
+      "tardis_rb_silence:voice1",
+      "tardis_rb_silence:voice2",
+      "tardis_rb_silence:voice3"
+    ]
+  },
+  "hurt": {
+    "subtitle": "subtitles.tardis_rb_silence.hurt",
+    "sounds": [
+      "tardis_rb_silence:hurt1",
+      "tardis_rb_silence:hurt2"
+    ]
+  },
+  "charge": {
+    "subtitle": "subtitles.tardis_rb_silence.charge",
+    "sounds": [
+      "tardis_rb_silence:charge"
+    ]
+  },
+  "discharge": {
+    "subtitle": "subtitles.tardis_rb_silence.discharge",
+    "sounds": [
+      "tardis_rb_silence:discharge"
+    ]
+  },
+  "skip": {
+    "sounds": [
+      "tardis_rb_silence:skip"
+    ]
+  },
+  "recorder": {
+    "subtitle": "subtitles.tardis_rb_silence.recorder",
+    "sounds": [
+      "tardis_rb_silence:recorder"
+    ]
+  },
+  "broadcast": {
+    "subtitle": "subtitles.tardis_rb_silence.broadcast",
+    "sounds": [
+      "tardis_rb_silence:broadcast"
+    ]
+  },
+  "sidearm": {
+    "subtitle": "subtitles.tardis_rb_silence.sidearm",
+    "sounds": [
+      "tardis_rb_silence:sidearm"
+    ]
+  }
+}

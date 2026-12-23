@@ -1,0 +1,26 @@
+{
+  "said": "silence.tardis_rb.sleep.said",
+  "thought": "silence.tardis_rb.sleep.thought",
+  "weight": 8,
+  "delay_min": 300,
+  "delay_max": 2400,
+  "action": {
+    "type": "tardis_rb:effects",
+    "effects": [
+      {
+        "effect": "minecraft:slowness",
+        "ticks": 300,
+        "amplifier": 1
+      },
+      {
+        "effect": "minecraft:mining_fatigue",
+        "ticks": 300,
+        "amplifier": 1
+      },
+      {
+        "effect": "minecraft:darkness",
+        "ticks": 120
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "tardis_rb:block/tally_wall",
+  "textures": {
+    "marks": "tardis_rb:block/silence/tally_wall_2"
+  }
+}

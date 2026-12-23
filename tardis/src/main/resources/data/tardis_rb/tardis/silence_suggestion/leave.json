@@ -1,0 +1,12 @@
+{
+  "said": "silence.tardis_rb.leave.said",
+  "thought": "silence.tardis_rb.leave.thought",
+  "weight": 14,
+  "delay_min": 40,
+  "delay_max": 200,
+  "action": {
+    "type": "tardis_rb:walk",
+    "home": false,
+    "ticks": 120
+  }
+}

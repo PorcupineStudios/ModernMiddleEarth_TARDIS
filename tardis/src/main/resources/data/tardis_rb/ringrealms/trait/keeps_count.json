@@ -1,0 +1,8 @@
+{
+  "name": "Keeps count",
+  "chance": 0.04,
+  "modifiers": {
+    "corruptibility": 0.5,
+    "acclimation": 0.8
+  }
+}

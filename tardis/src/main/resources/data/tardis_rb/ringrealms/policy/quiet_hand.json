@@ -1,0 +1,19 @@
+{
+  "name": "The Quiet Hand",
+  "description": "Order is kept, though nobody can say by whom. There is little crime and few quarrels, and nobody has a new idea.",
+  "category": "justice",
+  "complexity": 1,
+  "points": 2,
+  "min_level": 2,
+  "modifiers": {
+    "crime": 0.4,
+    "cohesion": 1.4,
+    "acclimation": 1.4,
+    "research_speed": 0.75,
+    "skill_gain": 0.85,
+    "recreation": 0.8
+  },
+  "thought": "tardis_rb:something_missing",
+  "moral": -0.3,
+  "morality_per_day": -0.002
+}

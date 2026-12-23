@@ -1,0 +1,12 @@
+{
+  "said": "silence.tardis_rb.put_out_lights.said",
+  "thought": "silence.tardis_rb.put_out_lights.thought",
+  "weight": 10,
+  "delay_min": 200,
+  "delay_max": 1600,
+  "action": {
+    "type": "tardis_rb:douse",
+    "ticks": 300,
+    "radius": 4
+  }
+}

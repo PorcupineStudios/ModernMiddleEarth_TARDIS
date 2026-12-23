@@ -1,0 +1,32 @@
+{
+  "values": [
+    "#minecraft:wooden_doors",
+    "#minecraft:beds",
+    "#minecraft:campfires",
+    "#minecraft:anvil",
+    "#minecraft:all_signs",
+    "#minecraft:cauldrons",
+    "#c:chests",
+    "#c:barrels",
+    "#c:bookshelves",
+    "#c:player_workstations/crafting_tables",
+    "#c:player_workstations/furnaces",
+    "minecraft:lectern",
+    "minecraft:jukebox",
+    "minecraft:bell",
+    "minecraft:enchanting_table",
+    "minecraft:brewing_stand",
+    "minecraft:smithing_table",
+    "minecraft:loom",
+    "minecraft:cartography_table",
+    "minecraft:fletching_table",
+    "minecraft:grindstone",
+    "minecraft:stonecutter",
+    "minecraft:smoker",
+    "minecraft:blast_furnace",
+    "minecraft:composter",
+    "minecraft:flower_pot",
+    "tardis_rb:tally_wall",
+    "tardis_rb:trap_camera"
+  ]
+}

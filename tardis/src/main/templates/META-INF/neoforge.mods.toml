@@ -52,6 +52,14 @@ versionRange = "[2.0.6,)"
 ordering = "AFTER"
 side = "BOTH"
 
+# Curios: optional; the eye drive's own slot (compat/curios).
+[[dependencies.${mod_id}]]
+modId = "curios"
+type = "optional"
+versionRange = "[9.5.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
 # The Cyberman Mod: required; its TARDIS is our exterior, door, interior dimension and flight, and its jar carries the
 # Immersive Portals build we use (docs/plans/cyberman-addon.md).
 [[dependencies.${mod_id}]]

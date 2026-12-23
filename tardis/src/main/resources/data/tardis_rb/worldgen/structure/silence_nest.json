@@ -1,0 +1,11 @@
+{
+  "type": "tardis_rb:silence_nest",
+  "biomes": "#tardis_rb:has_silence_nest",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "template": "tardis_rb:silence/nest",
+  "min_depth": 26,
+  "max_depth": 44,
+  "max_slope": 6
+}

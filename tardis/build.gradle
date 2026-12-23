@@ -62,6 +62,30 @@ dependencies {
     compileOnly "maven.modrinth:jade:${jade_version}"
 }
 
+// Ring Realms (never compiled against): the TARDIS reaches colonies through the API's providers and data files.
+// -Pringrealms loads it in dev runs, to see and test the two together.
+if (project.hasProperty("ringrealms")) {
+    evaluationDependsOn(':ringrealms')
+    dependencies {
+        runtimeOnly project(':ringrealms')
+    }
+    neoForge {
+        mods {
+            ringrealms {
+                sourceSet(project(':ringrealms').sourceSets.main)
+            }
+        }
+    }
+}
+
+// Curios (optional): an eye drive worn beside a helmet (compat/curios). Compile only; -Pcurios loads it in dev runs.
+dependencies {
+    compileOnly "maven.modrinth:curios:${curios_version}"
+    if (project.hasProperty("curios")) {
+        runtimeOnly "maven.modrinth:curios:${curios_version}"
+    }
+}
+
 dependencies {
     implementation project(':api')
     implementation "maven.modrinth:create:${create_version}"

@@ -21,7 +21,7 @@ public final class Colonist {
     /** Who they are: set at arrival. */
     public record Who(UUID id, String name, ResourceLocation race, Optional<ResourceLocation> subrace, long born,
             Map<String, Integer> stats, Map<String, Integer> passions, int skin) {
-        static final MapCodec<Who> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+        public static final MapCodec<Who> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 UUIDUtil.CODEC.fieldOf("id").forGetter(Who::id),
                 Codec.STRING.fieldOf("name").forGetter(Who::name),
                 ResourceLocation.CODEC.fieldOf("race").forGetter(Who::race),
