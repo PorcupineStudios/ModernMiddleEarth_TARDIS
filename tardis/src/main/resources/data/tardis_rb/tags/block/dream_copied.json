@@ -1,0 +1,11 @@
+{
+  "values": [
+    "tardis_rb:console",
+    "tardis_rb:repair_core",
+    "tardis_rb:engine",
+    "tardis_rb:drive_input",
+    "tardis_rb:drive_output",
+    "tardis_rb:winder",
+    "tardis_rb:artron_alternator"
+  ]
+}

@@ -19,6 +19,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -130,11 +131,11 @@ final class DreamPlaces {
                     continue;
                 }
                 s = !Kantrofarri.dreamable(s) || edge && !s.getFluidState().isEmpty() ? haze
-                        : Tells.change(swaps, s).mirror(dream.mirror());
+                        : Tells.change(swaps, s, net.minecraft.util.Mth.getSeed(p) + dream.id()).mirror(dream.mirror());
                 BlockPos at = dream.in(p);
                 to.setBlock(at, s, QUIET);
                 if (s.hasBlockEntity()) {
-                    fill(at);
+                    fill(p, at);
                 }
             }
             return Math.max(0, top - bottom);
@@ -151,13 +152,27 @@ final class DreamPlaces {
             }
         }
 
-        /** What a dreamt container or sign holds: never the real thing. */
-        private void fill(BlockPos at) {
+        /**
+         * What is in a dreamt container, sign or machine: the same as in the real one, or the first chest opened would
+         * give the dream away. It is all lost on waking.
+         */
+        private void fill(BlockPos real, BlockPos at) {
             BlockEntity be = to.getBlockEntity(at);
+            BlockEntity was = from.getBlockEntity(real);
+            if (be != null && was != null && be.getType() == was.getType()) {
+                CompoundTag tag = was.saveCustomOnly(from.registryAccess());
+                tag.remove("linked"); // a dreamt machine has nothing to do with a real TARDIS
+                be.loadWithComponents(tag, to.registryAccess());
+                be.setChanged();
+            }
             if (be instanceof SignBlockEntity sign) {
                 sign.updateText(t -> t.setMessage(1, Component.translatable("tardis_rb.dream.long_story")), true);
             } else if (tangerines && be instanceof Container box && box.getContainerSize() >= 5) {
-                box.setItem(box.getContainerSize() / 2, new ItemStack(Kantrofarri.TANGERINE.get()));
+                int slot = box.getContainerSize() / 2;
+                for (int i = 0; i < box.getContainerSize() && !box.getItem(slot).isEmpty(); i++) {
+                    slot = i;
+                }
+                box.setItem(slot, new ItemStack(Kantrofarri.TANGERINE.get()));
             }
         }
 
@@ -178,14 +193,24 @@ final class DreamPlaces {
                 if (left-- <= 0 || !e.saveAsPassenger(tag)) {
                     continue;
                 }
-                for (String own : new String[] {"UUID", "Passengers", "leash", "Brain", "Inventory", "Offers",
-                        "ArmorItems", "HandItems", "Items", "neoforge:attachments"}) {
+                for (String own : new String[] {"UUID", "Passengers", "leash", "Brain", "Offers",
+                        "neoforge:attachments"}) {
                     tag.remove(own);
                 }
                 tag.put("Pos", pos(dream.in(e.position())));
+                if (tag.contains("TileX")) { // pictures and frames: the block they are in
+                    BlockPos in = dream.in(new BlockPos(tag.getInt("TileX"), tag.getInt("TileY"), tag.getInt("TileZ")));
+                    tag.putInt("TileX", in.getX());
+                    tag.putInt("TileY", in.getY());
+                    tag.putInt("TileZ", in.getZ());
+                }
                 EntityType.create(tag, to).ifPresent(copy -> {
-                    copy.setYRot(dream.in(e.getYRot()));
-                    copy.setYHeadRot(copy.getYRot());
+                    if (copy instanceof HangingEntity) {
+                        copy.mirror(dream.mirror());
+                    } else {
+                        copy.setYRot(dream.in(e.getYRot()));
+                        copy.setYHeadRot(copy.getYRot());
+                    }
                     to.addFreshEntity(copy);
                 });
             }

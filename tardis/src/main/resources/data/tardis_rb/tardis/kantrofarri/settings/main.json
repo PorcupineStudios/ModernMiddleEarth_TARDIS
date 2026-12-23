@@ -29,7 +29,7 @@
     "mob_reach": 7
   },
   "feeding": {
-    "ticks": 12000,
+    "ticks": 72000,
     "mob_ticks": 12000,
     "buds": 2,
     "crowd": 8,
@@ -38,7 +38,7 @@
     "tangerine": 0.25
   },
   "dream": {
-    "radius": 48,
+    "radius": 64,
     "down": 24,
     "up": 48,
     "blocks_per_tick": 16000,
@@ -53,5 +53,14 @@
     "doubt": 0.08,
     "shaken": 0.25,
     "shared": 24
-  }
+  },
+  "worlds": [
+    "tardis_rb:interior",
+    "cybermanmod:*"
+  ],
+  "night": {
+    "chance": 0.15,
+    "hidden": 0.25
+  },
+  "_worlds": "Where crabs live: they come to beds and spawn only there. Dimension ids, or namespace:* for every one of a mod's."
 }

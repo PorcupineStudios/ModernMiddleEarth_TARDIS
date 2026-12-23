@@ -22,7 +22,10 @@ public final class Dreamer {
     int dream;
     /** Dreams left to wake from, this one included. */
     int layers;
-    /** What the crab hasn't eaten yet, 1 to 0. */
+    /** When they fell asleep (the Overworld's game time), and blocks they have placed or broken since. */
+    long since;
+    int work;
+    /** What the crab hasn't eaten yet, 1 to 0. The less, the harder the dream is to believe in. */
     double memory = 1;
     /** How sure they are that this isn't real; at 1 they can wake. */
     double lucidity;
@@ -38,6 +41,8 @@ public final class Dreamer {
     int nextSleeper = -1;
     boolean visited;
     int page;
+    /** Caught in their sleep: nothing tells them a crab was ever there. */
+    boolean quiet;
     boolean hinted;
 
     Dreamer(UUID player) {
@@ -73,6 +78,8 @@ public final class Dreamer {
         t.putInt("dream", dream);
         t.putInt("layers", layers);
         t.putDouble("memory", memory);
+        t.putLong("since", since);
+        t.putInt("work", work);
         t.putDouble("lucidity", lucidity);
         ListTag n = new ListTag();
         noticed.forEach(s -> n.add(StringTag.valueOf(s)));
@@ -90,6 +97,8 @@ public final class Dreamer {
         d.dream = t.getInt("dream");
         d.layers = t.getInt("layers");
         d.memory = t.getDouble("memory");
+        d.since = t.getLong("since");
+        d.work = t.getInt("work");
         d.lucidity = t.getDouble("lucidity");
         for (Tag s : t.getList("noticed", Tag.TAG_STRING)) {
             d.noticed.add(s.getAsString());

@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * {@code /dream} (ops): {@code sleep}, {@code wake}, {@code lucid}, {@code where} and {@code think <0..1>}, each
+ * {@code /dream} (ops): {@code sleep}, {@code night} (as if caught in bed), {@code wake}, {@code lucid}, {@code where} and {@code think <0..1>}, each
  * {@code [player]}. They skip every requirement.
  */
 final class DreamCommand {
@@ -21,6 +21,9 @@ final class DreamCommand {
     static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("dream").requires(s -> s.hasPermission(2))
                 .then(node("sleep", p -> Dreams.get(p.server).fallAsleep(p, true, null)
+                        ? Component.translatable("tardis_rb.dream.command.sleep", p.getName())
+                        : Component.translatable("tardis_rb.dream.command.cannot", p.getName())))
+                .then(node("night", p -> Dreams.get(p.server).caughtInBed(p)
                         ? Component.translatable("tardis_rb.dream.command.sleep", p.getName())
                         : Component.translatable("tardis_rb.dream.command.cannot", p.getName())))
                 .then(node("wake", p -> {

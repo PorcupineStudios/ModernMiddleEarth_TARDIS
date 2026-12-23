@@ -222,22 +222,75 @@ public final class KantrofarriTests {
         });
     }
 
-    /** With nothing left to eat, the player really dies, where their body lay. */
-    @GameTest(template = PLATFORM, batch = "kantrofarri_eaten", timeoutTicks = 800)
-    public static void anEatenBrainIsDeath(GameTestHelper helper) {
+    /** Crabs come to beds only in the worlds they live in, and the one they catch wakes with no sign of it. */
+    @GameTest(template = PLATFORM, batch = "kantrofarri_night", timeoutTicks = 800)
+    public static void caughtInBedLooksLikeMorning(GameTestHelper helper) {
         ServerPlayer p = player(helper, new BlockPos(1, 2, 1));
-        p.getInventory().add(new ItemStack(Items.EMERALD, 7));
+        KantrofarriTuning t = KantrofarriTuning.get();
+        helper.assertTrue(NightCrabs.chance(p) == 0, "crabs come to beds in the Overworld");
+        for (String no : List.of("minecraft:overworld", "stormlight_archive:roshar", "lotr_port:middle_earth")) {
+            helper.assertFalse(t.livesIn(world(no)), "crabs live in " + no);
+        }
+        helper.assertTrue(t.livesIn(world("tardis_rb:interior")) && t.livesIn(world("cybermanmod:anywhere")),
+                "no crabs where they belong");
+        ServerLevel inside = p.server.getLevel(world("tardis_rb:interior"));
+        BlockPos bed = new BlockPos(8, 100, 8);
+        inside.setBlockAndUpdate(bed.south(), Blocks.RED_BED.defaultBlockState());
+        inside.setBlockAndUpdate(bed, Blocks.RED_BED.defaultBlockState().setValue(
+                net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+        p.teleportTo(inside, 9.5, 100, 8.5, 0, 0);
+        helper.assertTrue(NightCrabs.chance(p) == t.night().chance(), "chance in a TARDIS: " + NightCrabs.chance(p));
+        helper.assertTrue(p.startSleepInBed(bed).right().isPresent() && p.isSleeping(), "can't sleep in a TARDIS");
+        helper.assertTrue(inside.dimension().equals(p.getRespawnDimension()), "the bed isn't theirs");
+        p.stopSleepInBed(true, true);
+        p.teleportTo(helper.getLevel(), helper.absoluteVec(new Vec3(1.5, 2, 1.5)).x, helper.absolutePos(BlockPos.ZERO)
+                .getY() + 2, helper.absoluteVec(new Vec3(1.5, 2, 1.5)).z, 0, 0);
+        inside.removeBlock(bed, false);
+        inside.removeBlock(bed.south(), false);
+        helper.assertTrue(Dreams.get(p.server).caughtInBed(p), "couldn't be caught");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(inDream(p), "not dreaming yet");
+            helper.assertTrue(p.getInventory().isEmpty() && p.level().getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(4)).isEmpty(),
+                    "the crab left something behind");
+            leave(p);
+        });
+    }
+
+    private static net.minecraft.resources.ResourceKey<Level> world(String id) {
+        return net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+                net.minecraft.resources.ResourceLocation.parse(id));
+    }
+
+    /** Staying asleep doesn't kill: what it costs is everything done meanwhile, chests and machines included. */
+    @GameTest(template = PLATFORM, batch = "kantrofarri_wasted", timeoutTicks = 800)
+    public static void aDreamWastesTime(GameTestHelper helper) {
+        BlockPos chest = new BlockPos(2, 2, 2);
+        BlockPos console = new BlockPos(0, 2, 2);
+        helper.setBlock(chest, Blocks.CHEST);
+        helper.setBlock(console, com.porcupinestudios.tardisrb.block.TardisBlocks.CONSOLE.get());
+        net.minecraft.world.level.block.entity.ChestBlockEntity real = helper.getBlockEntity(chest);
+        real.setItem(3, new ItemStack(Items.EMERALD, 7));
+        ServerPlayer p = player(helper, new BlockPos(1, 2, 1));
         Dreams dreams = Dreams.get(p.server);
         dreams.fallAsleep(p, true, null);
-        helper.onEachTick(() -> {
-            if (inDream(p)) {
+        helper.succeedWhen(() -> {
+            helper.assertTrue(inDream(p), "not dreaming yet");
+            Dream d = dreams.dreamOf(p.getUUID()).orElseThrow();
+            ServerLevel there = p.serverLevel();
+            helper.assertTrue(there.getBlockState(d.in(helper.absolutePos(console)))
+                    .is(com.porcupinestudios.tardisrb.block.TardisBlocks.CONSOLE.get()), "the console is haze");
+            var dreamt = (net.minecraft.world.level.block.entity.ChestBlockEntity) there.getBlockEntity(d.in(
+                    helper.absolutePos(chest)));
+            helper.assertTrue(dreamt.getItem(3).getCount() == 7, "the dreamt chest gives it away: " + dreamt.getItem(3));
+            p.getInventory().add(dreamt.removeItemNoUpdate(3));
+            for (int i = 0; i < 1000; i++) {
                 dreams.touched(p);
             }
-        });
-        helper.succeedWhen(() -> {
-            helper.assertTrue(p.isDeadOrDying(), "still alive");
-            helper.assertTrue(p.level() == helper.getLevel(), "died in the dream");
-            helper.assertFalse(dreams.asleep(p), "dead but dreaming");
+            helper.assertTrue(p.isAlive() && dreams.asleep(p), "sleeping on killed them");
+            dreams.rescue(p);
+            helper.assertTrue(real.getItem(3).getCount() == 7 && p.getInventory().countItem(Items.EMERALD) == 0,
+                    "emeralds came out of the dream");
             p.server.getPlayerList().remove(p);
         });
     }

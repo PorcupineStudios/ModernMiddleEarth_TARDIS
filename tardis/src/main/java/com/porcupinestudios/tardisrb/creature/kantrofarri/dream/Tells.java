@@ -55,9 +55,10 @@ public final class Tells {
      * @param minLayer the first layer it can turn up in (0 is the first dream)
      * @param maxLayer the last
      * @param swaps for {@link Type#SWAP}: block to block
+     * @param share how many of those blocks are changed: 1 is all, 0.1 one here and there (not for doors and the like)
      */
     public record Tell(Type type, double lucidity, double chance, int minLayer, int maxLayer,
-            Map<Block, Block> swaps) {
+            Map<Block, Block> swaps, double share) {
         static final Codec<Tell> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Type.CODEC.fieldOf("type").forGetter(Tell::type),
                 Codec.doubleRange(0, 1).fieldOf("lucidity").forGetter(Tell::lucidity),
@@ -65,7 +66,8 @@ public final class Tells {
                 Codec.INT.optionalFieldOf("min_layer", 0).forGetter(Tell::minLayer),
                 Codec.INT.optionalFieldOf("max_layer", 99).forGetter(Tell::maxLayer),
                 Codec.unboundedMap(BuiltInRegistries.BLOCK.byNameCodec(), BuiltInRegistries.BLOCK.byNameCodec())
-                        .optionalFieldOf("swaps", Map.of()).forGetter(Tell::swaps))
+                        .optionalFieldOf("swaps", Map.of()).forGetter(Tell::swaps),
+                Codec.doubleRange(0, 1).optionalFieldOf("share", 1D).forGetter(Tell::share))
                 .apply(i, Tell::new));
     }
 
@@ -97,11 +99,11 @@ public final class Tells {
         return List.copyOf(ids);
     }
 
-    /** A block as the dream has it. */
-    static BlockState change(List<Tell> swaps, BlockState real) {
+    /** A block as the dream has it. {@code seed} is the block's own, the same each time it is asked about. */
+    static BlockState change(List<Tell> swaps, BlockState real, long seed) {
         for (Tell t : swaps) {
             Block to = t.swaps().get(real.getBlock());
-            if (to != null) {
+            if (to != null && (t.share() >= 1 || RandomSource.create(seed).nextDouble() < t.share())) {
                 BlockState out = to.defaultBlockState();
                 for (Property<?> p : real.getProperties()) {
                     out = copy(real, out, p);

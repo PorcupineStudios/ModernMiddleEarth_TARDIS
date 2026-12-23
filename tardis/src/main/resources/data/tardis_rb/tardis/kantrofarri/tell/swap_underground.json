@@ -16,5 +16,6 @@
     "minecraft:granite": "minecraft:diorite",
     "minecraft:diorite": "minecraft:granite",
     "minecraft:andesite": "minecraft:tuff"
-  }
+  },
+  "share": 0.3
 }

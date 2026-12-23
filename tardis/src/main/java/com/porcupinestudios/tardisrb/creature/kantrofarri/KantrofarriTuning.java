@@ -5,11 +5,35 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.porcupinestudios.ringbearer.api.data.CodecJsonLoader;
 import com.porcupinestudios.tardisrb.TardisRB;
 import java.util.List;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
 /** The dream crabs' numbers: {@code data/tardis_rb/tardis/kantrofarri/settings/main.json}, reloaded by {@code /reload}. */
-public record KantrofarriTuning(Mind mind, Crab crab, Feeding feeding, Dreaming dream) {
+public record KantrofarriTuning(Mind mind, Crab crab, Feeding feeding, Dreaming dream, Night night,
+        List<String> worlds) {
+    /**
+     * The crabs that come to a bed.
+     *
+     * @param chance that one is on your face when you wake
+     * @param hidden what is left of that chance under a blank band
+     */
+    public record Night(double chance, double hidden) {
+        static final Night DEFAULT = new Night(0.15, 0.25);
+        static final Codec<Night> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0, 1).optionalFieldOf("chance", DEFAULT.chance).forGetter(Night::chance),
+                Codec.doubleRange(0, 1).optionalFieldOf("hidden", DEFAULT.hidden).forGetter(Night::hidden))
+                .apply(i, Night::new));
+    }
+
+    /** Whether dream crabs live in a world: {@code worlds} holds dimension ids, or {@code namespace:*} for a mod's all. */
+    public boolean livesIn(ResourceKey<Level> world) {
+        ResourceLocation id = world.location();
+        return worlds.contains(id.toString()) || worlds.contains(id.getNamespace() + ":*");
+    }
+
     /**
      * How thoughts give players away.
      *
@@ -86,7 +110,7 @@ public record KantrofarriTuning(Mind mind, Crab crab, Feeding feeding, Dreaming 
      */
     public record Feeding(int ticks, int mobTicks, int buds, int crowd, float crabHealth, float shared,
             double tangerine) {
-        static final Feeding DEFAULT = new Feeding(12_000, 12_000, 2, 8, 12, 0.6F, 0.25);
+        static final Feeding DEFAULT = new Feeding(72_000, 12_000, 2, 8, 12, 0.6F, 0.25);
         static final Codec<Feeding> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(20, Integer.MAX_VALUE).optionalFieldOf("ticks", DEFAULT.ticks).forGetter(Feeding::ticks),
                 Codec.intRange(20, Integer.MAX_VALUE).optionalFieldOf("mob_ticks", DEFAULT.mobTicks)
@@ -110,8 +134,8 @@ public record KantrofarriTuning(Mind mind, Crab crab, Feeding feeding, Dreaming 
      * @param wakeTicks still with eyes shut to wake
      * @param sleeperEvery ticks between sleepers coming for a dreamer ({@code sleeperWaking} while waking)
      * @param sleepers at most this many round a dreamer
-     * @param touch memory lost to a sleeper's touch
-     * @param death memory lost to dying in a dream
+     * @param touch strength lost to a sleeper's touch, as {@code ticks} wears it away
+     * @param death the same, lost to dying in a dream
      * @param doubt lucidity lost by doubting something that is right
      * @param shaken lucidity from being shaken by a friend
      * @param shared blocks between two victims that dream together
@@ -119,7 +143,7 @@ public record KantrofarriTuning(Mind mind, Crab crab, Feeding feeding, Dreaming 
     public record Dreaming(int radius, int down, int up, int blocksPerTick, int minLayers, int maxLayers, int wakeTicks,
             int sleeperEvery, int sleeperWaking, int sleepers, double touch, double death, double doubt, double shaken,
             double shared) {
-        static final Dreaming DEFAULT = new Dreaming(48, 24, 48, 16_000, 2, 3, 100, 900, 50, 4, 0.04, 0.15, 0.08, 0.25,
+        static final Dreaming DEFAULT = new Dreaming(64, 24, 48, 16_000, 2, 3, 100, 900, 50, 4, 0.04, 0.15, 0.08, 0.25,
                 24);
         static final Codec<Dreaming> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(8, 96).optionalFieldOf("radius", DEFAULT.radius).forGetter(Dreaming::radius),
@@ -142,12 +166,15 @@ public record KantrofarriTuning(Mind mind, Crab crab, Feeding feeding, Dreaming 
     }
 
     public static final KantrofarriTuning DEFAULT = new KantrofarriTuning(Mind.DEFAULT, Crab.DEFAULT, Feeding.DEFAULT,
-            Dreaming.DEFAULT);
+            Dreaming.DEFAULT, Night.DEFAULT, List.of("tardis_rb:interior"));
     public static final Codec<KantrofarriTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Mind.CODEC.optionalFieldOf("mind", Mind.DEFAULT).forGetter(KantrofarriTuning::mind),
             Crab.CODEC.optionalFieldOf("crab", Crab.DEFAULT).forGetter(KantrofarriTuning::crab),
             Feeding.CODEC.optionalFieldOf("feeding", Feeding.DEFAULT).forGetter(KantrofarriTuning::feeding),
-            Dreaming.CODEC.optionalFieldOf("dream", Dreaming.DEFAULT).forGetter(KantrofarriTuning::dream))
+            Dreaming.CODEC.optionalFieldOf("dream", Dreaming.DEFAULT).forGetter(KantrofarriTuning::dream),
+            Night.CODEC.optionalFieldOf("night", Night.DEFAULT).forGetter(KantrofarriTuning::night),
+            Codec.STRING.listOf().optionalFieldOf("worlds", List.of("tardis_rb:interior"))
+                    .forGetter(KantrofarriTuning::worlds))
             .apply(i, KantrofarriTuning::new));
 
     private static final CodecJsonLoader<KantrofarriTuning> LOADER =

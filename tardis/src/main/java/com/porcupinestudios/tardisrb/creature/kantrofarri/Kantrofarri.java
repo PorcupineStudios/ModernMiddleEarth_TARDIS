@@ -17,7 +17,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
@@ -97,11 +96,10 @@ public final class Kantrofarri {
             TardisRB.id("dream_copies"));
     /** Blocks a dream shows as haze though it could copy them. */
     public static final TagKey<Block> UNDREAMABLE = TagKey.create(Registries.BLOCK, TardisRB.id("undreamable"));
+    /** Blocks of mods with something inside them that a dream copies as they are (the rest show as haze). */
+    public static final TagKey<Block> DREAM_COPIED = TagKey.create(Registries.BLOCK, TardisRB.id("dream_copied"));
     /** Worn on the head, these hide most of the wearer's thoughts. */
     public static final TagKey<Item> HIDES_THOUGHTS = TagKey.create(Registries.ITEM, TardisRB.id("hides_thoughts"));
-    /** Dying of having no brain left. */
-    public static final ResourceKey<DamageType> DREAMED_AWAY = ResourceKey.create(Registries.DAMAGE_TYPE,
-            TardisRB.id("dreamed_away"));
 
     private Kantrofarri() {}
 
@@ -115,6 +113,7 @@ public final class Kantrofarri {
         DreamNet.register(modBus);
         Thoughts.register();
         DreamEvents.register();
+        NightCrabs.register();
         NeoForge.EVENT_BUS.addListener(DreamCommand::register);
         PastWorlds.addTimeless(Dreams.DIMENSION::equals);
         modBus.addListener((RegisterProvidersEvent e) -> e.unrecorded(Dreams.DIMENSION::equals));
@@ -134,9 +133,9 @@ public final class Kantrofarri {
         });
     }
 
-    /** Whether a dream would try to copy this block, or shows haze. Vanilla machines hold nothing that can leak. */
+    /** Whether a dream would try to copy this block, or shows haze. Nothing a dreamer takes out of it can leak. */
     public static boolean dreamable(net.minecraft.world.level.block.state.BlockState state) {
-        return !state.is(UNDREAMABLE) && (!state.hasBlockEntity()
+        return !state.is(UNDREAMABLE) && (!state.hasBlockEntity() || state.is(DREAM_COPIED)
                 || BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals("minecraft"));
     }
 }

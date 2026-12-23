@@ -13,9 +13,12 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.player.Input;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +30,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -72,6 +76,8 @@ public final class DreamClient {
             e.registerIncomingEffect(Dreams.DIMENSION, Dark::new);
             e.registerOutgoingEffect(Dreams.DIMENSION, Dark::new);
         });
+        modBus.addListener((RegisterDimensionSpecialEffectsEvent e) -> e.register(Dreams.DIMENSION.location(),
+                new DreamSky(DreamClient::like)));
         DreamNet.clientHandler = DreamClient::accept;
         var bus = NeoForge.EVENT_BUS;
         bus.addListener((ClientTickEvent.Post e) -> tick());
@@ -103,6 +109,13 @@ public final class DreamClient {
             since = 0;
         }
         state = s;
+    }
+
+    /** The dimension type of the place dreamt of. */
+    private static DimensionType like() {
+        var types = Minecraft.getInstance().level.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE);
+        DimensionType t = types.get(state.like());
+        return t != null ? t : types.getOrThrow(BuiltinDimensionTypes.OVERWORLD);
     }
 
     private static boolean dreaming() {

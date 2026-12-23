@@ -1,0 +1,11 @@
+{
+  "type": "swap",
+  "lucidity": 0.45,
+  "chance": 0.7,
+  "swaps": {
+    "tardis_rb:roundel_wall": "tardis_rb:wall_panel",
+    "tardis_rb:roundel_wall_lit": "tardis_rb:roundel_wall",
+    "tardis_rb:frame_stairs": "tardis_rb:floor_plate_stairs"
+  },
+  "share": 0.06
+}

@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** What dreamers do, told to {@link Dreams}: above all, how each kind of {@link Tells tell} is noticed. */
@@ -89,6 +90,16 @@ public final class DreamEvents {
                     && Dreams.get(p.server).dreamer(p.getUUID()).isPresent()) {
                 e.setCanceled(true);
                 Dreams.get(p.server).diedInDream(p);
+            }
+        });
+        bus.addListener(EventPriority.LOWEST, (BlockEvent.EntityPlaceEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && dreaming(p)) {
+                Dreams.get(p.server).worked(p);
+            }
+        });
+        bus.addListener(EventPriority.LOWEST, (BlockEvent.BreakEvent e) -> {
+            if (e.getPlayer() instanceof ServerPlayer p && dreaming(p)) {
+                Dreams.get(p.server).worked(p);
             }
         });
         bus.addListener(EventPriority.HIGHEST, DreamEvents::block);

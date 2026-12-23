@@ -82,7 +82,8 @@ public class DreamCrab extends Monster {
     /** Natural spawning: in the dark, under a roof, on something solid. */
     public static boolean maySpawn(EntityType<DreamCrab> type, ServerLevelAccessor level, MobSpawnType reason,
             BlockPos pos, RandomSource random) {
-        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random)
+        return KantrofarriTuning.get().livesIn(level.getLevel().dimension())
+                && Monster.checkMonsterSpawnRules(type, level, reason, pos, random)
                 && level.getBlockState(pos).isAir() && !level.canSeeSky(pos);
     }
 

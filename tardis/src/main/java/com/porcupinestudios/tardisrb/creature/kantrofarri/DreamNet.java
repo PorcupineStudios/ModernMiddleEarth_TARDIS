@@ -10,6 +10,9 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -39,20 +42,23 @@ public final class DreamNet {
      * @param fog blocks to the edge of the dream, 0 when awake
      * @param middle the middle of the dream
      * @param sun the day time the sky stands still at, or -1
+     * @param like the dimension type of the place dreamt of, whose light and sky it has
      */
-    public record State(byte eyes, float pain, float waking, int fog, BlockPos middle, long sun) implements CustomPacketPayload {
+    public record State(byte eyes, float pain, float waking, int fog, BlockPos middle, long sun,
+            ResourceLocation like) implements CustomPacketPayload {
         public static final byte OPEN = 0;
         public static final byte GRIPPED = 1;
         public static final byte SHUT = 2;
-        public static final State AWAKE = new State(OPEN, 0, 0, 0, BlockPos.ZERO, -1);
+        public static final State AWAKE = blind(OPEN);
         public static final Type<State> TYPE = new Type<>(TardisRB.id("dream_state"));
-        static final StreamCodec<ByteBuf, State> CODEC = StreamCodec.composite(ByteBufCodecs.BYTE, State::eyes,
+        static final StreamCodec<ByteBuf, State> CODEC = NeoForgeStreamCodecs.composite(ByteBufCodecs.BYTE, State::eyes,
                 ByteBufCodecs.FLOAT, State::pain, ByteBufCodecs.FLOAT, State::waking, ByteBufCodecs.VAR_INT, State::fog,
-                BlockPos.STREAM_CODEC, State::middle, ByteBufCodecs.VAR_LONG, State::sun, State::new);
+                BlockPos.STREAM_CODEC, State::middle, ByteBufCodecs.VAR_LONG, State::sun,
+                ResourceLocation.STREAM_CODEC, State::like, State::new);
 
         /** Only the eyes: gripped, or shut. */
         public static State blind(byte eyes) {
-            return new State(eyes, 0, 0, 0, BlockPos.ZERO, -1);
+            return new State(eyes, 0, 0, 0, BlockPos.ZERO, -1, BuiltinDimensionTypes.OVERWORLD.location());
         }
 
         @Override

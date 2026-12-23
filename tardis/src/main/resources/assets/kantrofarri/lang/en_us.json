@@ -17,8 +17,6 @@
   "item.tardis_rb.dreamers_manual.desc4": "They only see you while you think of them. Keep busy.",
   "item.tardis_rb.blank_band": "Blank Band",
   "item.tardis_rb.blank_band.desc": "Keeps most of your thoughts to yourself",
-  "death.attack.tardis_rb.dreamed_away": "%1$s never woke up",
-  "death.attack.tardis_rb.dreamed_away.player": "%1$s never woke up",
   "tardis_rb.kantrofarri.struggle": "Get it off! (press %s again and again)",
   "tardis_rb.kantrofarri.torn_off": "You tear it off your face.",
   "tardis_rb.sleeper.shaken": "%s stirs. (%s and use an empty hand to go in after them)",
@@ -100,5 +98,7 @@
   "tardis_rb.manual.word.44": "anchor",
   "tardis_rb.manual.word.45": "button",
   "tardis_rb.manual.word.46": "cinnamon",
-  "tardis_rb.manual.word.47": "doorstep"
+  "tardis_rb.manual.word.47": "doorstep",
+  "tardis_rb.dream.wasted.work": "You have been asleep for %s minutes. None of it was real, nor were the %s blocks you placed or broke.",
+  "tardis_rb.dream.wasted.time": "You have been asleep for %s minutes. None of it was real."
 }

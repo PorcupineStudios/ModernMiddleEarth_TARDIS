@@ -41,6 +41,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -149,6 +150,15 @@ public final class Dreams extends SavedData {
      * @param join a dream to go into, or null
      */
     public boolean fallAsleep(ServerPlayer p, boolean crab, @Nullable Integer join) {
+        return fallAsleep(p, crab, join, false);
+    }
+
+    /** Caught in bed: they wake as on any morning, in a dream. */
+    public boolean caughtInBed(ServerPlayer p) {
+        return fallAsleep(p, true, null, true);
+    }
+
+    private boolean fallAsleep(ServerPlayer p, boolean crab, @Nullable Integer join, boolean quiet) {
         ServerLevel level = p.serverLevel();
         if (asleep(p) || level.dimension().equals(DIMENSION) || p.server.getLevel(DIMENSION) == null) {
             return false;
@@ -156,6 +166,7 @@ public final class Dreams extends SavedData {
         KantrofarriTuning.Dreaming t = KantrofarriTuning.get().dream();
         Dreamer d = new Dreamer(p.getUUID());
         d.visitor = !crab;
+        d.quiet = quiet;
         d.layers = t.minLayers() + p.getRandom().nextInt(Math.max(1, t.maxLayers() - t.minLayers() + 1));
         if (join == null) {
             join = dreams.values().stream().filter(x -> x.layer() == 0 && had(x.id())
@@ -211,6 +222,7 @@ public final class Dreams extends SavedData {
         if (first) {
             p.stopRiding();
             p.ejectPassengers();
+            d.since = p.server.overworld().getGameTime();
             d.bodyAt = GlobalPos.of(p.level().dimension(), p.blockPosition());
             d.real = p.saveWithoutId(new CompoundTag());
             Sleeper body = Sleeper.body(p, !d.visitor);
@@ -225,7 +237,10 @@ public final class Dreams extends SavedData {
         Vec3 at = dream.in(new Vec3(pos.getDouble(0), pos.getDouble(1), pos.getDouble(2)));
         d.fresh(dream.id());
         move(p, to, at, dream.in(rot.getFloat(0)), rot.getFloat(1));
-        wokenUp(p, d.visitor, to, at);
+        if (!d.quiet) {
+            wokenUp(p, d, to, at);
+        }
+        d.quiet = false; // the next waking is out of a dream, and looks it
         setDirty();
         sync(p);
     }
@@ -233,8 +248,8 @@ public final class Dreams extends SavedData {
     /**
      * What waking up is like: the crab is ash on the floor. The same, to the letter, whether it is true or not.
      */
-    private void wokenUp(ServerPlayer p, boolean visitor, ServerLevel level, Vec3 at) {
-        if (visitor) {
+    private void wokenUp(ServerPlayer p, Dreamer d, ServerLevel level, Vec3 at) {
+        if (d.visitor) {
             return;
         }
         Vec3 ash = at.add(p.getViewVector(1).multiply(1, 0, 1).normalize().scale(0.8)).add(0, 0.3, 0);
@@ -242,8 +257,27 @@ public final class Dreams extends SavedData {
         level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, ash.x, ash.y, ash.z,
                 new ItemStack(Kantrofarri.ASH.get()), 0, 0.1, 0));
         p.displayClientMessage(Component.translatable("tardis_rb.kantrofarri.torn_off"), true);
+        wasted(p, d);
         if (p.getRandom().nextDouble() < KantrofarriTuning.get().feeding().tangerine()) {
             p.addItem(new ItemStack(Kantrofarri.TANGERINE.get()));
+        }
+    }
+
+    /** What being asleep cost them: the time, and everything they did with it. */
+    private void wasted(ServerPlayer p, Dreamer d) {
+        long minutes = (p.server.overworld().getGameTime() - d.since) / 1200;
+        if (minutes > 0 || d.work > 0) {
+            p.displayClientMessage(Component.translatable("tardis_rb.dream.wasted." + (d.work > 0 ? "work" : "time"),
+                    minutes, d.work), false);
+        }
+    }
+
+    /** A block placed or broken in a dream. */
+    void worked(ServerPlayer p) {
+        Dreamer d = dreamers.get(p.getUUID());
+        if (d != null) {
+            d.work++;
+            setDirty();
         }
     }
 
@@ -267,8 +301,11 @@ public final class Dreams extends SavedData {
             p.setHealth(Math.clamp(s.getHealth(), 1, p.getMaxHealth()));
             s.discard();
         }
+        if (!ownWay && !d.visitor) {
+            wasted(p, d);
+        }
         if (ownWay) {
-            wokenUp(p, d.visitor, level, at);
+            wokenUp(p, d, level, at);
         }
         PacketDistributor.sendToPlayer(p, DreamNet.State.AWAKE);
     }
@@ -406,7 +443,7 @@ public final class Dreams extends SavedData {
 
     private void eat(Dreamer d, double share) {
         if (!d.visitor) {
-            d.memory -= share;
+            d.memory = Math.max(0, d.memory - share);
             setDirty();
         }
     }
@@ -603,12 +640,6 @@ public final class Dreams extends SavedData {
             return;
         }
         eat(d, 1.0 / t.feeding().ticks());
-        if (d.memory <= 0) {
-            wake(p, d, false);
-            die(p, new DamageSource(p.serverLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-                    .getHolderOrThrow(Kantrofarri.DREAMED_AWAY)));
-            return;
-        }
         edge(level, p, dream);
         waking(p, d, t.dream());
         if (!dreamers.containsKey(p.getUUID()) || d.entering >= 0) {
@@ -665,6 +696,11 @@ public final class Dreams extends SavedData {
         if (d.nextSleeper < 0) {
             d.nextSleeper = t.sleeperEvery();
         }
+        // nothing disturbs a dreamer who suspects nothing: a sleeper would only give the dream away
+        if (d.lucidity <= 0 && Thoughts.of(p) < KantrofarriTuning.get().mind().notice()) {
+            rescuer(level, p, d);
+            return;
+        }
         // thinking of the crabs brings them on
         d.nextSleeper -= 1 + (int) (Thoughts.of(p) * 3);
         if (d.waking > 0) {
@@ -678,6 +714,11 @@ public final class Dreams extends SavedData {
                 Sleeper.twin(p, at);
             }
         }
+        rescuer(level, p, d);
+    }
+
+    /** Father Christmas, once in a dream, when it is going badly or they have begun to doubt it. */
+    private void rescuer(ServerLevel level, ServerPlayer p, Dreamer d) {
         if (!d.visited && !d.visitor && (d.memory < 0.5 || d.lucidity >= 0.4) && p.tickCount % 40 == 0) {
             Vec3 at = DreamPlaces.standing(level, p.blockPosition(), p.getRandom(), 4, 9);
             if (at != null) {
@@ -776,16 +817,24 @@ public final class Dreams extends SavedData {
         PacketDistributor.sendToPlayer(p, DreamNet.State.AWAKE);
     }
 
+    /** What the place a dream copies is like: its light, sky and time. */
+    private static DimensionType type(MinecraftServer server, Dream dream) {
+        ServerLevel from = server.getLevel(dream.source());
+        return (from == null ? server.overworld() : from).dimensionType();
+    }
+
     void sync(ServerPlayer p) {
         Dreamer d = dreamers.get(p.getUUID());
         DreamNet.State s = DreamNet.State.AWAKE;
         if (between(p)) {
             s = DreamNet.State.blind(DreamNet.State.SHUT);
         } else if (d != null && dreams.get(d.dream) instanceof Dream dream) {
-            boolean stopped = Tells.of(dream).anyMatch(t -> t.type() == Tells.Type.STOPPED_SUN);
+            DimensionType like = type(p.server, dream);
+            boolean stopped = like.hasFixedTime() || Tells.of(dream).anyMatch(t -> t.type() == Tells.Type.STOPPED_SUN);
             s = new DreamNet.State(DreamNet.State.OPEN, d.visitor ? 0 : (float) Math.clamp(1.15 - d.memory * 1.3, 0, 1),
                     (float) d.waking / KantrofarriTuning.get().dream().wakeTicks(), dream.radius(),
-                    dream.middle(), stopped ? dream.sun() : -1);
+                    dream.middle(), stopped ? like.fixedTime().orElse(dream.sun()) : -1,
+                    p.server.registryAccess().registryOrThrow(Registries.DIMENSION_TYPE).getKey(like));
         }
         PacketDistributor.sendToPlayer(p, s);
     }

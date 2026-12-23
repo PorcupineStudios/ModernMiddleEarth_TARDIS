@@ -25,6 +25,10 @@ were standing in, while their real body lies asleep with the crab on its face. W
 | The crab dies to ash when its victim wakes | Same; the ash is an ingredient |
 | The tangerine on the windowsill | Sometimes there is one in your pocket after the last waking |
 
+## Where they come from
+Only the Doctor Who worlds (settings `worlds`), never the Overworld, Middle-earth or Roshar. Every sleep there has a
+chance of a crab in the night: the sleeper wakes, everything looks the same, and a few things aren't.
+
 ## The dream
 - **A place**: dimension `tardis_rb:dream`, empty. The blocks round the sleeper are copied into it a budget a tick
   while their eyes are shut, at the same coordinates (moved over only if another dream is already there). Machines and
@@ -32,7 +36,8 @@ were standing in, while their real body lies asleep with the crab on its face. W
 - **Tells**: what is wrong with this dream. Each is a registered type and a data file picks which can turn up at which
   layer: swapped materials, the whole place mirrored, tangerines in every chest, a stopped sun, signs and people
   that give the same non-answer, the edge that leads back in, the manual. Noticing one raises *lucidity*.
-- **Memory** runs from 1 to 0 as the crab feeds. At 0 the brain is gone and the player really dies.
+- **The cost is wasted time**: whatever is built, mined or earned in a dream is gone on waking, and nobody dies of
+  staying asleep. As the crab feeds (*memory*, 1 to 0) the dream gets harder to believe in.
 - **Waking**: once lucid, stand still with eyes shut (hold sneak) until it takes. Sleepers come to break it.
   Dying in a dream drops you a layer deeper and costs memory.
 - **Nothing gets out**: the player as they were is put back whole on waking, so dream items, experience and ender
@@ -53,4 +58,3 @@ thoughts), waking salts, Dreamer's Manual, tangerine.
 - Nightmare set pieces built by data (the Arctic base), crabs that follow a memory to a friend across worlds.
 - Porcian training dreams: a tame crab as a safe simulator for practising fights.
 - Colony use through Ring Realms: an outbreak among colonists.
-- Sky and fog that match dimensions other than the Overworld inside the dream.
