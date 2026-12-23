@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A Weeping Angel, or a harmless statue of one (the same entity, so nothing gives it away). Each tick, before anything
+ * A Weeping Angel. It looks no different from a statue of one ({@link AngelStatueBlock}). Each tick, before anything
  * else, it asks whether it is seen ({@link AngelSight}): by a player, or by another angel whose eyes are uncovered.
  * Seen, it is stone. Unseen, it hunts: covering its eyes near its own kind and uncovering them only to take someone, so
  * prey that slips out from between two angels leaves both held for good. What its touch does is {@link AngelTouch};
@@ -49,7 +49,6 @@ public class WeepingAngel extends Monster {
     /** Ticks after loading in which an angel held by another stays held, until the other has loaded too. */
     private static final int LOAD_GRACE = 100;
 
-    private boolean statue;
     private boolean awake;
     private boolean drawn;
     private boolean locked;
@@ -130,28 +129,14 @@ public class WeepingAngel extends Monster {
         }
     }
 
-    /** A carved statue, not an angel (server only: clients can't tell). */
-    public boolean isStatue() {
-        return statue;
-    }
-
-    public void setStatue(boolean statue) {
-        this.statue = statue;
-        if (statue) {
-            awake = false;
-        }
-    }
-
     /** Whether it is after someone, or was lately. */
     public boolean isAwake() {
         return awake;
     }
 
     public void wake() {
-        if (!statue) {
-            awake = true;
-            idle = 0;
-        }
+        awake = true;
+        idle = 0;
     }
 
     /** Whether somebody sees it right now (as of its last tick): it is stone. */
@@ -214,18 +199,16 @@ public class WeepingAngel extends Monster {
         boolean was = locked;
         boolean seen = false;
         for (ServerPlayer p : level.players()) {
-            if (AngelSight.sees(p, this, s.range()) || AngelMirrorItem.holds(p, this)) {
+            if (AngelSight.sees(p, this, s.range())) {
                 seen = true;
                 break;
             }
         }
         boolean kin = false;
-        if (!statue) {
-            for (WeepingAngel other : kin(level, s.kinRange())) {
-                if (other.angelPose().eyesOpen() && AngelSight.faces(other, this, s)) {
-                    kin = true;
-                    break;
-                }
+        for (WeepingAngel other : kin(level, s.kinRange())) {
+            if (other.angelPose().eyesOpen() && AngelSight.faces(other, this, s)) {
+                kin = true;
+                break;
             }
         }
         if (grace > 0) {
@@ -234,7 +217,7 @@ public class WeepingAngel extends Monster {
         }
         kinHeld = kin;
         unseen = seen ? 0 : unseen + 1;
-        locked = seen || kin || statue || echo() || isNoAi();
+        locked = seen || kin || echo() || isNoAi();
         if (locked) {
             if (!was) {
                 heldYaw = getYRot();
@@ -257,7 +240,7 @@ public class WeepingAngel extends Monster {
     /** The real angels near it. */
     List<WeepingAngel> kin(ServerLevel level, double range) {
         return level.getEntitiesOfClass(WeepingAngel.class, getBoundingBox().inflate(range),
-                a -> a != this && !a.statue && !a.echo() && a.isAlive());
+                a -> a != this && !a.echo() && a.isAlive());
     }
 
     @Override
@@ -270,6 +253,9 @@ public class WeepingAngel extends Monster {
         super.customServerAiStep();
         ServerLevel level = (ServerLevel) level();
         AngelTuning t = AngelTuning.get();
+        if ((tickCount + getId()) % 20 == 0) {
+            AngelTricks.wakeStatue(this, level, t.tricks());
+        }
         if (awake && t.hunger().decayPerDay() > 0 && tickCount % 200 == 0) {
             setFed((float) (fed() - t.hunger().decayPerDay() * 200 / 24_000));
         }
@@ -347,7 +333,7 @@ public class WeepingAngel extends Monster {
         setAngelPose(pose(level, t, dist));
         if (gap(prey) <= t.body().reach() && AngelSight.clear(this, getEyePosition(), prey.getEyePosition())) {
             getNavigation().stop();
-            // a tick at your face before the touch: a blink that ends in time shows you the scream
+            // a tick at your face before the touch: turn round in time and you see the scream
             if (angelPose().eyesOpen() && unseen > 2 && AngelTouch.take(this, prey, fed())) {
                 setPause(t.touch().pause());
             }
@@ -446,13 +432,6 @@ public class WeepingAngel extends Monster {
         }
     }
 
-    /** A statue gives itself back; an angel its dust. */
-    @Override
-    protected net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable>
-            getDefaultLootTable() {
-        return statue ? AngelContent.STATUE_LOOT : super.getDefaultLootTable();
-    }
-
     @Override
     public ItemStack getPickResult() {
         return new ItemStack(AngelContent.STATUE.get());
@@ -467,6 +446,12 @@ public class WeepingAngel extends Monster {
 
     @Override
     protected void doPush(Entity entity) {}
+
+    /** Walked into like the statue it might be; on the move only the server knows, and it lets nothing stop it. */
+    @Override
+    public boolean canBeCollidedWith() {
+        return isAlive() && (level().isClientSide || locked);
+    }
 
     @Override
     public boolean canBeLeashed() {
@@ -495,7 +480,7 @@ public class WeepingAngel extends Monster {
 
     @Override
     public boolean isPreventingPlayerRest(Player player) {
-        return awake && !statue;
+        return awake;
     }
 
     /** Turns as one piece. */
@@ -536,7 +521,6 @@ public class WeepingAngel extends Monster {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putBoolean("Statue", statue);
         tag.putBoolean("Awake", awake);
         tag.putBoolean("Drawn", drawn);
         tag.putBoolean("KinHeld", kinHeld);
@@ -553,8 +537,7 @@ public class WeepingAngel extends Monster {
             setFed(tag.getFloat("Fed")); // before the health is read: it sets the most there can be
         }
         super.readAdditionalSaveData(tag);
-        statue = tag.getBoolean("Statue");
-        awake = tag.getBoolean("Awake") && !statue;
+        awake = tag.getBoolean("Awake");
         drawn = tag.getBoolean("Drawn");
         kinHeld = tag.getBoolean("KinHeld");
         grace = kinHeld ? LOAD_GRACE : 0;

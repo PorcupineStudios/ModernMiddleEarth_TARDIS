@@ -17,6 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Hold it up to an angel, or a statue of one, until the drawing is done: a page an {@link AngelDrawing}. */
@@ -36,17 +38,19 @@ public class SketchbookItem extends Item {
         return InteractionResultHolder.consume(stack);
     }
 
-    /** The angel in front of the player: the one nearest the middle of their view. */
-    private static Optional<WeepingAngel> subject(ServerPlayer p) {
+    /** What is in the middle of the player's view: true for an angel, false for a statue. */
+    private static Optional<Boolean> subject(ServerPlayer p) {
         double range = AngelTuning.get().drawing().range();
         Vec3 look = p.getViewVector(1);
-        return p.level().getEntitiesOfClass(WeepingAngel.class, p.getBoundingBox().inflate(range),
-                a -> AngelSight.sees(p, a, range)).stream().filter(a -> dot(p, a, look) > 0.9)
-                .max(java.util.Comparator.comparingDouble(a -> dot(p, a, look)));
-    }
-
-    private static double dot(ServerPlayer p, WeepingAngel a, Vec3 look) {
-        return a.getBoundingBox().getCenter().subtract(p.getEyePosition()).normalize().dot(look);
+        var angel = p.level().getEntitiesOfClass(WeepingAngel.class, p.getBoundingBox().inflate(range),
+                a -> AngelSight.sees(p, a, range)).stream().filter(a -> a.getBoundingBox().getCenter()
+                .subtract(p.getEyePosition()).normalize().dot(look) > 0.9).findAny();
+        if (angel.isPresent()) {
+            return Optional.of(true);
+        }
+        return p.pick(range, 1, false) instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && p.level().getBlockState(hit.getBlockPos()).is(AngelContent.STATUE_BLOCK.get())
+                ? Optional.of(false) : Optional.empty();
     }
 
     @Override
@@ -55,7 +59,7 @@ public class SketchbookItem extends Item {
             return;
         }
         int done = getUseDuration(stack, user) - left;
-        Optional<WeepingAngel> of = subject(p);
+        Optional<Boolean> of = subject(p);
         if (of.isEmpty()) {
             // looked away, or it isn't where it was
             p.displayClientMessage(Component.translatable("tardis_angels.no_subject"), true);
@@ -75,9 +79,9 @@ public class SketchbookItem extends Item {
         }
     }
 
-    static ItemStack drawing(ServerLevel level, WeepingAngel of, AngelTuning.Drawing t) {
+    static ItemStack drawing(ServerLevel level, boolean real, AngelTuning.Drawing t) {
         ItemStack page = new ItemStack(AngelContent.DRAWING.get());
-        page.set(AngelContent.LIKENESS.get(), new Likeness(!of.isStatue(), 0, level.getGameTime(), t.growTicks()));
+        page.set(AngelContent.LIKENESS.get(), new Likeness(real, 0, level.getGameTime(), t.growTicks()));
         return page;
     }
 

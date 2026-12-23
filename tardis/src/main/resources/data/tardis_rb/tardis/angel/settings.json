@@ -1,29 +1,8 @@
 {
   "sight": {
     "range": 64,
-    "dark_light": 2,
-    "dark_reach": 2.5,
     "kin_range": 12,
     "kin_angle": 50
-  },
-  "eyes": {
-    "enabled": true,
-    "range": 32,
-    "dry_ticks": 240,
-    "rest_ticks": 80,
-    "closed_ticks": 16,
-    "wink_ticks": 200,
-    "blink_ticks": 8,
-    "after_blink": 0.6
-  },
-  "image": {
-    "enabled": true,
-    "range": 5,
-    "angle": 7,
-    "stare_ticks": 80,
-    "countdown_ticks": 1200,
-    "starve_ticks": 240,
-    "born": 0.4
   },
   "body": {
     "speed": {
@@ -74,7 +53,7 @@
     "light_ticks": 30,
     "light_radius": 6,
     "voice_ticks": 500,
-    "wake_statues_at": 0.9,
+    "wake_statues_at": 0.98,
     "wake_statue_cost": 0.4,
     "wake_statue_radius": 8,
     "most": 6
@@ -88,11 +67,13 @@
     "to": 48,
     "fed": 0.15
   },
-  "gear": {
-    "mirror": 8,
-    "mirror_wear": 20,
-    "detector": 40
+  "statue": {
+    "energy": 6000,
+    "pour": 1000,
+    "dust": 500,
+    "soak_per_second": 1
   },
+  "detector": 40,
   "drawing": {
     "range": 16,
     "draw_ticks": 80,

@@ -96,9 +96,7 @@ public class AngelGarden extends Feature<AngelGarden.Config> {
             double d = Math.max(1.5, (r - 1.6) * (0.65 + random.nextDouble() * 0.35));
             BlockPos at = top(level, middle.getX() + (int) Math.round(Math.cos(angle) * d),
                     middle.getZ() + (int) Math.round(Math.sin(angle) * d));
-            WeepingAngel a = AngelContent.ANGEL.get().create(level.getLevel());
-            if (a == null || !level.getBlockState(at).canBeReplaced() || !level.getBlockState(at.above())
-                    .canBeReplaced()) {
+            if (!level.getBlockState(at).canBeReplaced() || !level.getBlockState(at.above()).canBeReplaced()) {
                 continue;
             }
             level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -106,10 +104,18 @@ public class AngelGarden extends Feature<AngelGarden.Config> {
             // looking in at the middle
             float yaw = (float) (Mth.atan2(middle.getZ() - at.getZ(), middle.getX() - at.getX()) * Mth.RAD_TO_DEG)
                     - 90;
-            a.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0);
-            a.setFed(random.nextFloat() * c.fed());
-            a.setStatue(i >= angels);
-            level.addFreshEntity(a);
+            float fed = random.nextFloat() * c.fed();
+            if (i >= angels) {
+                AngelStatueBlock.raise(level, at, yaw, AngelPose.WEEPING, AngelStatueBlockEntity.Wear.at(fed));
+                continue;
+            }
+            WeepingAngel a = AngelContent.ANGEL.get().create(level.getLevel());
+            if (a != null) {
+                // squared up as the statues are
+                a.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Math.round(yaw / 22.5F) * 22.5F, 0);
+                a.setFed(fed);
+                level.addFreshEntity(a);
+            }
         }
         return true;
     }

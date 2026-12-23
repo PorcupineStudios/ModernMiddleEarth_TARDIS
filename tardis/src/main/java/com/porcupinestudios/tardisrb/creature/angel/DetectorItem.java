@@ -29,7 +29,7 @@ public class DetectorItem extends Item {
                 || !selected && p.getOffhandItem() != stack || p.tickCount % 4 != 0) {
             return;
         }
-        double range = AngelTuning.get().gear().detector();
+        double range = AngelTuning.get().detector();
         double near = nearest(l, p, range);
         if (near > range) {
             return;
@@ -45,7 +45,7 @@ public class DetectorItem extends Item {
     /** Blocks to the nearest stuff, or far more than its range. */
     static double nearest(ServerLevel level, ServerPlayer p, double range) {
         return level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range), e -> e.getType()
-                        .is(AngelContent.TIMEY_WIMEY) && !(e instanceof WeepingAngel a && a.isStatue()))
+                        .is(AngelContent.TIMEY_WIMEY))
                 .stream().mapToDouble(p::distanceTo).min().orElse(Double.MAX_VALUE);
     }
 

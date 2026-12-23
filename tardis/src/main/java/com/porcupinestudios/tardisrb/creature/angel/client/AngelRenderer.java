@@ -2,27 +2,37 @@ package com.porcupinestudios.tardisrb.creature.angel.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.porcupinestudios.tardisrb.TardisRB;
+import com.porcupinestudios.tardisrb.creature.angel.AngelStatueBlockEntity.Wear;
 import com.porcupinestudios.tardisrb.creature.angel.WeepingAngel;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-/** Draws an angel, or a statue of one, in the stone its hunger and its wounds have left it. */
+/** Draws an angel in the stone its hunger and its wounds have left it. */
 final class AngelRenderer extends MobRenderer<WeepingAngel, AngelModel> {
     static final ModelLayerLocation LAYER = new ModelLayerLocation(TardisRB.id("weeping_angel"), "main");
-    private static final ResourceLocation WHOLE = TardisRB.id("textures/entity/weeping_angel/whole.png");
-    private static final ResourceLocation WEATHERED = TardisRB.id("textures/entity/weeping_angel/weathered.png");
-    private static final ResourceLocation ERODED = TardisRB.id("textures/entity/weeping_angel/eroded.png");
+    private static final Map<Wear, ResourceLocation> SKINS = new EnumMap<>(Wear.class);
+
+    static {
+        for (Wear w : Wear.values()) {
+            SKINS.put(w, TardisRB.id("textures/entity/weeping_angel/" + w.file() + ".png"));
+        }
+    }
 
     AngelRenderer(EntityRendererProvider.Context context) {
-        super(context, new AngelModel(context.bakeLayer(LAYER)), 0.55F);
+        super(context, new AngelModel(context.bakeLayer(LAYER)), 0); // no shadow: a statue has none
     }
 
     @Override
     public ResourceLocation getTextureLocation(WeepingAngel a) {
-        float whole = a.fed() * (0.4F + 0.6F * a.getHealth() / a.getMaxHealth());
-        return whole < 0.2F ? ERODED : whole < 0.55F ? WEATHERED : WHOLE;
+        return skin(Wear.at(a.fed() * (0.4F + 0.6F * a.getHealth() / a.getMaxHealth())));
+    }
+
+    static ResourceLocation skin(Wear wear) {
+        return SKINS.get(wear);
     }
 
     /** The model is sculpted at twice a mob's size, for twice the detail. */

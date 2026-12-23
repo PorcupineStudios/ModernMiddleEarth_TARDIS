@@ -26,10 +26,10 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * The Weeping Angels' done-when ({@code docs/plans/weeping-angels.md}): stone while seen, fast when not; blinking and
- * winking; two angels hold each other; only a pickaxe marks one; the touch strands in the past and the slow path leads
- * home; the angel in the eye; stolen light and energy. Each test runs alone (its own batch): an angel hunts, and is
- * seen by, players on other tests' plots.
+ * The Weeping Angels' done-when ({@code docs/plans/weeping-angels.md}): stone while seen, fast when not; two angels hold
+ * each other; only a pickaxe marks one; the touch strands in the past and the slow path leads home; statues raised from
+ * blocks and woken by time energy; stolen light and energy. Each test runs alone (its own batch): an angel hunts, and
+ * is seen by, players on other tests' plots.
  */
 @GameTestHolder(TardisRB.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -193,42 +193,6 @@ public final class AngelTests {
         });
     }
 
-    @GameTest(template = AREA, batch = "angel_blink", timeoutTicks = 600)
-    public static void eyesDryBlinkAndRestByWinking(GameTestHelper helper) {
-        scene(helper, s -> {
-            ServerPlayer p = s.player(1, 1, 11, 1);
-            WeepingAngel a = s.angel(12, 1, 0);
-            Vec3 from = a.position();
-            int dry = AngelTuning.get().eyes().dryTicks();
-            boolean[] blinked = {false};
-            s.run(dry + 20, i -> {
-                if (i == dry / 2) {
-                    float wet = AngelGaze.wet(p);
-                    helper.assertTrue(wet > 0.4 && wet < 0.6, "half dry: " + wet);
-                    helper.assertTrue(a.position().distanceTo(from) < 0.01, "moved before any blink");
-                }
-                blinked[0] |= AngelSight.view(p).blind(p.level().getGameTime());
-            }, () -> {
-                helper.assertTrue(blinked[0], "never blinked");
-                helper.assertTrue(a.position().distanceTo(from) > 0.5, "didn't use the blink: " + a.position());
-                // one eye shut: it still holds the angel on the open side, and the eyes recover
-                float wet = AngelGaze.wet(p);
-                p.setYRot(p.getYRot() - 15); // the angel is right of the middle
-                AngelSight.set(p, true, false, 1.25F, 0.72F);
-                Vec3 there = a.position();
-                s.run(30, i -> { }, () -> {
-                    helper.assertTrue(AngelGaze.wet(p) > wet, "a wink rested nothing");
-                    helper.assertTrue(a.position().distanceTo(there) < 0.01, "moved in front of the open eye");
-                    AngelSight.set(p, false, true, 1.25F, 0.72F);
-                    s.run(4, i -> { }, () -> {
-                        helper.assertTrue(!a.isLocked(), "held by a shut eye");
-                        s.done();
-                    });
-                });
-            });
-        });
-    }
-
     @GameTest(template = AREA, batch = "angel_kin", timeoutTicks = 400)
     public static void twoAngelsHoldEachOther(GameTestHelper helper) {
         scene(helper, s -> {
@@ -259,7 +223,6 @@ public final class AngelTests {
         scene(helper, s -> {
             ServerPlayer p = s.player(3, 3, 5, 3);
             WeepingAngel a = s.angel(5, 3, 0.5F);
-            a.setStatue(true);
             float full = a.getHealth();
             p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
             a.hurt(p.damageSources().playerAttack(p), 10);
@@ -270,7 +233,7 @@ public final class AngelTests {
             a.invulnerableTime = 0;
             a.hurt(p.damageSources().playerAttack(p), 1000);
             s.run(5, i -> { }, () -> {
-                helper.assertItemEntityPresent(AngelContent.STATUE.get(), new BlockPos(5, 2, 3), 3);
+                helper.assertItemEntityPresent(AngelContent.DUST.get(), new BlockPos(5, 2, 3), 3);
                 s.done();
             });
         });
@@ -324,37 +287,6 @@ public final class AngelTests {
         });
     }
 
-    @GameTest(template = AREA, batch = "angel_image", timeoutTicks = 2400)
-    public static void theAngelInTheEye(GameTestHelper helper) {
-        scene(helper, s -> {
-            ServerPlayer p = s.player(3, 3, 6, 3);
-            WeepingAngel a = s.angel(6, 3, 0);
-            a.setAngelPose(AngelPose.WATCHING);
-            a.setYRot(90); // looks back
-            int stare = AngelTuning.get().image().stareTicks();
-            s.run(stare + 5, i -> p.setXRot(3), () -> {
-                float image = AngelTouch.victim(p).image();
-                helper.assertTrue(image >= 1, "it didn't take hold: " + image + " " + a.angelPose() + " locked "
-                        + a.isLocked());
-                a.discard();
-                AngelSight.set(p, true, true, 1.25F, 0.72F);
-                s.run(AngelTuning.get().image().starveTicks() / 2 + 20, i -> { }, () -> {
-                    helper.assertTrue(AngelTouch.victim(p).image() == 0, "shut eyes didn't starve it");
-                    AngelSight.set(p, false, false, 1.25F, 0.72F);
-                    // left alone, it climbs out
-                    p.setData(AngelContent.VICTIM, AngelTouch.victim(p).withImage(1.99F));
-                    s.run(20, i -> { }, () -> {
-                        var out = helper.getLevel().getEntitiesOfClass(WeepingAngel.class, p.getBoundingBox()
-                                .inflate(6));
-                        s.angels.addAll(out);
-                        helper.assertTrue(out.size() == 1, "climbed out: " + out.size());
-                        s.done();
-                    });
-                });
-            });
-        });
-    }
-
     @GameTest(template = AREA, batch = "angel_tricks", timeoutTicks = 300)
     public static void stealsLightAndEnergyAndWakesStatues(GameTestHelper helper) {
         scene(helper, s -> {
@@ -365,12 +297,24 @@ public final class AngelTests {
             helper.assertBlockProperty(new BlockPos(6, 2, 6), BlockStateProperties.LIT, true);
             AngelTricks.putOut(a, helper.getLevel(), 6);
             helper.assertBlockProperty(new BlockPos(6, 2, 6), BlockStateProperties.LIT, false);
-            WeepingAngel statue = s.angel(5, 8, 0);
-            statue.setStatue(true);
-            helper.assertTrue(AngelTricks.wakeStatue(a, helper.getLevel(), AngelTuning.get().tricks())
-                    && !statue.isStatue(), "a fed angel woke nothing");
+            // full, it wakes a statue; seen, the statue waits
+            a.setFed(1);
+            BlockPos statue = helper.absolutePos(new BlockPos(5, 2, 8));
+            AngelStatueBlock.raise(helper.getLevel(), statue, 0, AngelPose.WEEPING,
+                    AngelStatueBlockEntity.Wear.WHOLE);
+            s.look(p, 5, 8);
+            helper.assertTrue(!AngelTricks.wakeStatue(a, helper.getLevel(), AngelTuning.get().tricks()),
+                    "woke it before someone's eyes");
+            s.look(p, -10, 1);
+            helper.assertTrue(AngelTricks.wakeStatue(a, helper.getLevel(), AngelTuning.get().tricks()),
+                    "a full angel woke nothing");
+            helper.assertTrue(helper.getLevel().getBlockState(statue).isAir()
+                    && helper.getLevel().getBlockState(statue.above()).isAir(), "the blocks are still there");
+            var woken = helper.getLevel().getEntitiesOfClass(WeepingAngel.class,
+                    new net.minecraft.world.phys.AABB(statue));
+            helper.assertTrue(woken.size() == 1, "angels made: " + woken.size());
+            woken.forEach(WeepingAngel::discard);
             helper.assertTrue(a.fed() < 0.9, "for nothing");
-            statue.discard();
             // a TARDIS beside it
             var server = helper.getLevel().getServer();
             var tardises = com.porcupinestudios.tardisrb.core.TardisManager.get(server);
@@ -424,34 +368,17 @@ public final class AngelTests {
                         net.minecraft.util.RandomSource.create(seed), helper.absolutePos(new BlockPos(6, 2, 6))),
                         "it found no room: seed " + seed);
                 List<WeepingAngel> all = level.getEntitiesOfClass(WeepingAngel.class, p.getBoundingBox().inflate(14));
-                all.forEach(a -> kinds[a.isStatue() ? 0 : 1]++);
-                boolean real = all.stream().anyMatch(a -> !a.isStatue());
+                kinds[1] += all.size();
+                boolean real = !all.isEmpty();
+                for (BlockPos at : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(-2, 2, -2)),
+                        helper.absolutePos(new BlockPos(14, 2, 14)))) {
+                    kinds[0] += level.getBlockEntity(at) instanceof AngelStatueBlockEntity ? 1 : 0;
+                }
                 helper.assertTrue(DetectorItem.nearest(level, p, 40) < 40 == real, "the detector is wrong");
                 all.forEach(WeepingAngel::discard);
             }
             helper.assertTrue(kinds[0] > 0 && kinds[1] > 0, "statues " + kinds[0] + ", angels " + kinds[1]);
             s.done();
-        });
-    }
-
-    @GameTest(template = AREA, batch = "angel_mirror", timeoutTicks = 200)
-    public static void theMirrorHoldsOneThroughABlink(GameTestHelper helper) {
-        scene(helper, s -> {
-            ServerPlayer p = s.player(3, 3, 9, 3);
-            WeepingAngel a = s.angel(9, 3, 0.5F);
-            a.setYRot(90);
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AngelContent.MIRROR.get()));
-            AngelContent.MIRROR.get().use(p.level(), p, InteractionHand.MAIN_HAND);
-            AngelSight.set(p, true, true, 1.25F, 0.72F);
-            Vec3 from = a.position();
-            s.run(20, i -> { }, () -> {
-                helper.assertTrue(a.isLocked() && a.position().distanceTo(from) < 0.01, "the mirror held nothing");
-                p.stopUsingItem();
-                s.run(5, i -> { }, () -> {
-                    helper.assertTrue(a.position().distanceTo(from) > 0.1, "held without the mirror");
-                    s.done();
-                });
-            });
         });
     }
 
@@ -461,9 +388,7 @@ public final class AngelTests {
         scene(helper, s -> {
             var level = helper.getLevel();
             WeepingAngel a = s.angel(12, 12, 0);
-            WeepingAngel carved = s.angel(12, 9, 0);
             a.setNoAi(true);
-            carved.setStatue(true);
             // drawn by hand first
             ServerPlayer p = s.player(8, 12, 12, 12);
             ItemStack book = new ItemStack(AngelContent.SKETCHBOOK.get());
@@ -478,9 +403,8 @@ public final class AngelTests {
                 for (int z : new int[] {4, 8}) {
                     helper.setBlock(2, 3, z, Blocks.STONE);
                 }
-                var real = frame(helper, new BlockPos(3, 3, 4), SketchbookItem.drawing(level, a, quick));
-                var stone = frame(helper, new BlockPos(3, 3, 8), SketchbookItem.drawing(level, carved, quick));
-                carved.discard();
+                var real = frame(helper, new BlockPos(3, 3, 4), SketchbookItem.drawing(level, true, quick));
+                var stone = frame(helper, new BlockPos(3, 3, 8), SketchbookItem.drawing(level, false, quick));
                 Vec3 at = s.at(9, 6);
                 p.teleportTo(at.x, at.y, at.z);
                 s.look(p, 3, 6);
@@ -559,6 +483,69 @@ public final class AngelTests {
             helper.assertTrue(chest, "no chest in the chamber");
             helper.assertTrue(count >= 8, "angels: " + count);
             helper.succeed();
+        });
+    }
+
+    /** Raised like a golem it is blocks; fed enough time energy, and unseen, it is an angel. */
+    @GameTest(template = AREA, batch = "angel_statue", timeoutTicks = 400)
+    public static void theFormationMakesAStatueThatTimeWakes(GameTestHelper helper) {
+        scene(helper, s -> {
+            var level = helper.getLevel();
+            ServerPlayer p = s.player(6, 2, 6, 6);
+            BlockPos foot = new BlockPos(6, 2, 6);
+            helper.setBlock(foot, Blocks.STONE_BRICKS);
+            helper.setBlock(foot.above(), Blocks.SMOOTH_STONE);
+            helper.setBlock(foot.above().east(), Blocks.ANDESITE);
+            var face = AngelContent.FACE_BLOCK.get().defaultBlockState().setValue(AngelFaceBlock.FACING,
+                    net.minecraft.core.Direction.NORTH);
+            helper.setBlock(foot.above(2), face);
+            helper.assertBlockPresent(AngelContent.FACE_BLOCK.get(), foot.above(2)); // a wing short
+            helper.setBlock(foot.above(2), Blocks.AIR);
+            helper.setBlock(foot.above().west(), Blocks.CHISELED_STONE_BRICKS);
+            helper.setBlock(foot.above(2), face);
+            helper.assertBlockPresent(AngelContent.STATUE_BLOCK.get(), foot);
+            helper.assertBlockPresent(AngelContent.STATUE_BLOCK.get(), foot.above());
+            for (BlockPos gone : List.of(foot.above(2), foot.above().east(), foot.above().west())) {
+                helper.assertBlockPresent(Blocks.AIR, gone);
+            }
+            BlockPos at = helper.absolutePos(foot);
+            var statue = (AngelStatueBlockEntity) level.getBlockEntity(at);
+            // by hand: dust, then a cell, into its upper half
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(AngelContent.DUST.get(), 2));
+            var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at.above()),
+                    net.minecraft.core.Direction.NORTH, at.above(), false);
+            p.gameMode.useItemOn(p, level, p.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            helper.assertTrue(p.getMainHandItem().getCount() == 1 && statue.energy()
+                    == AngelTuning.get().statue().dust(), "the dust did nothing: " + statue.energy());
+            ItemStack cell = new ItemStack(Items.AMETHYST_SHARD);
+            cell.set(ApiComponents.TIME_CHARGE.get(), new TimeCharge(2, 100_000, 100_000));
+            p.setItemInHand(InteractionHand.MAIN_HAND, cell);
+            for (int i = 0; i < 20; i++) {
+                p.gameMode.useItemOn(p, level, p.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            }
+            helper.assertTrue(statue.wants() == 0, "still wants " + statue.wants());
+            long left = TimeCharge.of(p.getMainHandItem()).energy();
+            helper.assertTrue(left < 100_000 && left > 90_000, "took too much or nothing: " + left);
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            var near = new net.minecraft.world.phys.AABB(at).inflate(12);
+            s.run(50, i -> { }, () -> {
+                helper.assertBlockPresent(AngelContent.STATUE_BLOCK.get(), foot); // it is being looked at
+                s.look(p, 6, -20);
+                boolean[] woke = {false};
+                s.run(50, i -> {
+                    p.setHealth(p.getMaxHealth());
+                    var angels = level.getEntitiesOfClass(WeepingAngel.class, near);
+                    if (!angels.isEmpty() && !woke[0]) {
+                        woke[0] = true;
+                        s.angels.addAll(angels);
+                        helper.assertBlockPresent(Blocks.AIR, foot);
+                        helper.assertBlockPresent(Blocks.AIR, foot.above());
+                    }
+                }, () -> {
+                    helper.assertTrue(woke[0], "full and unseen, it only stood there");
+                    s.done();
+                });
+            });
         });
     }
 

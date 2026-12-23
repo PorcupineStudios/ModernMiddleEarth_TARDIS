@@ -67,7 +67,6 @@ public final class AngelTricks {
         if (tick % 20 == 0) {
             drinkCells(a, prey, t.hunger());
             drinkTardis(a, level, t.hunger());
-            wakeStatue(a, level, t.tricks());
         }
         AngelTuning.Tricks k = t.tricks();
         if (k.lightTicks() > 0 && tick % k.lightTicks() == 0 && prey.distanceToSqr(a) < 24 * 24) {
@@ -76,6 +75,11 @@ public final class AngelTricks {
         if (k.voiceTicks() > 0 && !a.voice().isEmpty() && a.getRandom().nextInt(k.voiceTicks()) == 0) {
             call(a, prey);
         }
+    }
+
+    /** What a unit of a tier's time energy is worth in tier 1's: each tier up is twice as strong. */
+    static double worth(int tier) {
+        return Math.pow(2, Math.max(0, tier - 1));
     }
 
     private static void drinkCells(WeepingAngel a, ServerPlayer p, AngelTuning.Hunger h) {
@@ -89,7 +93,7 @@ public final class AngelTricks {
             if (c.energy() > 0 && s.getCount() == 1) {
                 long take = Math.min(c.energy(), h.cellPerSecond());
                 s.set(ApiComponents.TIME_CHARGE.get(), c.withEnergy(c.energy() - take));
-                a.setFed((float) (a.fed() + take * Math.pow(2, Math.max(0, c.tier() - 1)) / h.cellFull()));
+                a.setFed((float) (a.fed() + take * worth(c.tier()) / h.cellFull()));
                 a.level().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE,
                         SoundSource.HOSTILE, 0.4F, 0.5F);
                 return;
@@ -121,13 +125,7 @@ public final class AngelTricks {
             return false;
         }
         TardisRecord r = at.get();
-        long got = 0;
-        for (var e : List.copyOf(r.energies().entrySet())) {
-            long take = Math.min(e.getValue(), h.tardisPerSecond());
-            if (take > 0 && r.useEnergy(e.getKey(), take)) {
-                got += take;
-            }
-        }
+        long got = draw(r, h.tardisPerSecond());
         if (got == 0) {
             return false;
         }
@@ -141,6 +139,27 @@ public final class AngelTricks {
             }
         }
         return true;
+    }
+
+    /** Takes up to {@code most} from each of a TARDIS's stores. */
+    private static long draw(TardisRecord r, long most) {
+        long got = 0;
+        for (var e : List.copyOf(r.energies().entrySet())) {
+            long take = Math.min(e.getValue(), most);
+            if (take > 0 && r.useEnergy(e.getKey(), take)) {
+                got += take;
+            }
+        }
+        return got;
+    }
+
+    /** What a statue draws in a second from a TARDIS close by, in tier 1 cells' units. */
+    static double soak(ServerLevel level, BlockPos at, AngelTuning t) {
+        if (t.statue().soakPerSecond() <= 0) {
+            return 0;
+        }
+        return tardis(level, at, t.hunger().tardisRange()).map(r -> draw(r, t.statue().soakPerSecond())).orElse(0L)
+                * t.hunger().cellFull() / t.hunger().tardisFull();
     }
 
     /** What draws an awake angel with no prey: a TARDIS with something in it, or someone else to take. */
@@ -208,23 +227,21 @@ public final class AngelTricks {
                 .withStyle(ChatFormatting.ITALIC));
     }
 
-    /** A well-fed angel wakes a harmless statue nobody is looking at. */
+    /** An angel that can hold no more time wakes a statue nobody is looking at with some of it. */
     static boolean wakeStatue(WeepingAngel a, ServerLevel level, AngelTuning.Tricks k) {
         if (a.fed() < k.wakeStatuesAt() || a.kin(level, 48).size() + 1 >= k.most()) {
             return false;
         }
-        double range = AngelTuning.get().sight().range();
-        for (WeepingAngel s : level.getEntitiesOfClass(WeepingAngel.class, a.getBoundingBox()
-                .inflate(k.wakeStatueRadius()), WeepingAngel::isStatue)) {
-            if (level.players().stream().noneMatch(p -> AngelSight.sees(p, s, range))) {
-                s.setStatue(false);
-                s.setFed(0.1F);
-                s.wake();
-                a.setFed((float) (a.fed() - k.wakeStatueCost()));
-                return true;
-            }
+        int r = (int) Math.ceil(k.wakeStatueRadius());
+        Optional<BlockPos> found = BlockPos.findClosestMatch(a.blockPosition(), r, Math.min(r, 6), at ->
+                level.getBlockState(at).is(AngelContent.STATUE_BLOCK.get())
+                        && level.getBlockEntity(at) instanceof AngelStatueBlockEntity s && !s.seen(level));
+        if (found.isEmpty() || !(level.getBlockEntity(found.get()) instanceof AngelStatueBlockEntity s)) {
+            return false;
         }
-        return false;
+        s.wake(level, (float) k.wakeStatueCost() / 2);
+        a.setFed((float) (a.fed() - k.wakeStatueCost()));
+        return true;
     }
 
     // ---------------------------------------------------------------- drawn to time
@@ -261,7 +278,7 @@ public final class AngelTricks {
     static Optional<WeepingAngel> come(ServerPlayer p, AngelTuning t) {
         ServerLevel level = p.serverLevel();
         AABB round = p.getBoundingBox().inflate(64);
-        if (level.getEntitiesOfClass(WeepingAngel.class, round, a -> !a.isStatue()).size() >= t.tricks().most()) {
+        if (level.getEntitiesOfClass(WeepingAngel.class, round).size() >= t.tricks().most()) {
             return Optional.empty();
         }
         RandomSource random = level.random;

@@ -11,6 +11,7 @@ First release (0.1.0) in development. Nothing has been released yet.
 - Short hops, the time vortex, free flight, dimensions and space; time travel with paradox; the see-through door.
 - Room and corridor themes: each interior version builds added rooms, shells, corridors and ducts in its own blocks
   (data `tardis/theme/`, block slots swapped 1 for 1, custom room and hull overrides), restyled in place on a change.
-- Weeping Angels: stone while anyone sees them, fast when nobody does. Eyes dry and blink (or wink: V, B, N), their
-  touch throws you into the past, they eat time energy, get into your eye, steal lights and voices and wake statues.
-  A sketchbook's drawing of an angel becomes one when nobody looks. The Maze of the Dead, ruined angel gardens, carved statues, the Timey-Wimey Detector and a mirror that holds an angel.
+- Weeping Angels: stone while in anyone's line of sight, fast when not. Their touch throws you into the past, they eat time
+  energy and steal lights and voices. Build a statue like a golem (stone and a carved face); it stays a statue until
+  a fully fed angel or time energy wakes it. A sketchbook's drawing of an angel becomes one when nobody looks. The Maze of
+  the Dead, ruined angel gardens and the Timey-Wimey Detector.

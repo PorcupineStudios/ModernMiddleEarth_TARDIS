@@ -26,8 +26,8 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 /**
- * The angel's body from {@code creature_models/weeping_angel.json} (written by {@code tools/weeping_angel.py}): bones, boxes and the
- * turns of each pose. An angel never moves while it is looked at, so there is nothing to animate: it is in one pose, or
+ * The angel's body from {@code creature_models/weeping_angel.json} (written by {@code tools/weeping_angel.py}): bones,
+ * boxes and the turns of each pose. An angel never moves while it is looked at, so there is nothing to animate: it is in one pose, or
  * another. Read from the jar when layer definitions are registered, before resource packs load.
  */
 final class AngelModel extends HierarchicalModel<WeepingAngel> {
@@ -124,9 +124,14 @@ final class AngelModel extends HierarchicalModel<WeepingAngel> {
     @Override
     public void setupAnim(WeepingAngel angel, float limbSwing, float limbSwingAmount, float age, float headYaw,
             float headPitch) {
+        stand(angel.angelPose());
+    }
+
+    /** Takes a pose. */
+    void stand(AngelPose as) {
         root.getAllParts().forEach(ModelPart::resetPose);
         hidden.forEach(p -> p.visible = true);
-        Pose pose = poses.get(angel.angelPose());
+        Pose pose = poses.get(as);
         for (Turn t : pose.turns) {
             t.part.xRot += t.x;
             t.part.yRot += t.y;

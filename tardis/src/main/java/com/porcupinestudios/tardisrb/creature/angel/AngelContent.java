@@ -7,18 +7,23 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
-import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -29,6 +34,9 @@ public final class AngelContent {
     private static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.ENTITY_TYPE, TardisRB.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TardisRB.MOD_ID);
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TardisRB.MOD_ID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, TardisRB.MOD_ID);
     private static final DeferredRegister<Feature<?>> FEATURES =
             DeferredRegister.create(Registries.FEATURE, TardisRB.MOD_ID);
     private static final DeferredRegister<StructureType<?>> STRUCTURES =
@@ -51,15 +59,24 @@ public final class AngelContent {
                     .sized(0.8F, 2.1F).eyeHeight(1.82F).clientTrackingRange(8).updateInterval(1).fireImmune()
                     .canSpawnFarFromPlayer().build("weeping_angel"));
 
-    public static final DeferredItem<AngelStatueItem> STATUE = ITEMS.registerItem("angel_statue",
-            AngelStatueItem::new, new Item.Properties().stacksTo(16));
+    /** A statue: blocks, until time energy makes an angel of it. */
+    public static final DeferredBlock<AngelStatueBlock> STATUE_BLOCK = BLOCKS.registerBlock("angel_statue",
+            AngelStatueBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS).noOcclusion()
+                    .pushReaction(PushReaction.DESTROY));
+    /** The face that makes a statue of a cross of stone. */
+    public static final DeferredBlock<AngelFaceBlock> FACE_BLOCK = BLOCKS.registerBlock("angel_face",
+            AngelFaceBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AngelStatueBlockEntity>> STATUE_ENTITY =
+            BLOCK_ENTITIES.register("angel_statue", () -> BlockEntityType.Builder.of(AngelStatueBlockEntity::new,
+                    STATUE_BLOCK.get()).build(null));
+    public static final DeferredItem<BlockItem> STATUE = ITEMS.registerSimpleBlockItem(STATUE_BLOCK,
+            new Item.Properties().stacksTo(16));
+    public static final DeferredItem<BlockItem> FACE = ITEMS.registerSimpleBlockItem(FACE_BLOCK);
     /** What is left of an angel: stone that remembers being looked at. */
     public static final DeferredItem<Item> DUST = ITEMS.registerSimpleItem("quantum_dust",
             new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final DeferredItem<DetectorItem> DETECTOR = ITEMS.registerItem("timey_wimey_detector",
             DetectorItem::new, new Item.Properties().stacksTo(1));
-    public static final DeferredItem<AngelMirrorItem> MIRROR = ITEMS.registerItem("angel_mirror",
-            AngelMirrorItem::new, new Item.Properties().durability(180));
     public static final DeferredItem<SketchbookItem> SKETCHBOOK = ITEMS.registerItem("sketchbook",
             SketchbookItem::new, new Item.Properties().durability(12));
     /** Whatever holds the image of an angel becomes an angel. */
@@ -80,8 +97,6 @@ public final class AngelContent {
     public static final DeferredHolder<StructurePieceType, StructurePieceType> MAZE_PIECE = PIECES.register(
             "angel_maze", () -> AngelMazePiece::new);
 
-    /** Dry the eyes and hold the gaze: angels, and any pack's or mod's mob that should count as one. */
-    public static final TagKey<EntityType<?>> ANGELS = entities("weeping_angels");
     /** Mobs whose blow throws a player into the past, as an angel's touch does. */
     public static final TagKey<EntityType<?>> TOUCHES = entities("angel_touch");
     /** Those besides players that angels take. */
@@ -94,12 +109,12 @@ public final class AngelContent {
     public static final TagKey<DamageType> CHIPS = TagKey.create(Registries.DAMAGE_TYPE, TardisRB.id("chips_angels"));
     /** Lights with a lit state that angels put out. */
     public static final TagKey<Block> PUT_OUT = blocks("angels_put_out");
+    /** What a statue can be raised from. */
+    public static final TagKey<Block> STONE = blocks("angel_stone");
     /** Lights that angels knock down. */
     public static final TagKey<Block> KNOCK_DOWN = blocks("angels_knock_down");
     public static final ResourceKey<DamageType> NECK = ResourceKey.create(Registries.DAMAGE_TYPE,
             TardisRB.id("weeping_angel"));
-    static final ResourceKey<LootTable> STATUE_LOOT = ResourceKey.create(Registries.LOOT_TABLE,
-            TardisRB.id("entities/angel_statue"));
 
     private AngelContent() {}
 
@@ -113,6 +128,8 @@ public final class AngelContent {
 
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
+        BLOCKS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
         COMPONENTS.register(modBus);
         ITEMS.register(modBus);
         FEATURES.register(modBus);
@@ -123,16 +140,16 @@ public final class AngelContent {
         modBus.addListener(AngelNet::payloads);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey().location().equals(TardisRB.id("tardis"))) {
+                e.accept(FACE.get());
                 e.accept(STATUE.get());
                 e.accept(DUST.get());
                 e.accept(DETECTOR.get());
-                e.accept(MIRROR.get());
                 e.accept(SKETCHBOOK.get());
                 e.accept(EGG.get());
             }
         });
         AngelTuning.register();
-        AngelGaze.register();
+        AngelSight.register();
         AngelTouch.register();
         AngelTricks.register();
         AngelDrawing.register();

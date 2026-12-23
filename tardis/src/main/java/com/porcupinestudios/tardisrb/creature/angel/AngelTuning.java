@@ -13,8 +13,8 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * last one a pack adds). Reloads with {@code /reload}. A range is what a starved angel has and what a fed one has;
  * the angels between get the share their hunger leaves them.
  */
-public record AngelTuning(Sight sight, Eyes eyes, Image image, Body body, Touch touch, Hunger hunger, Tricks tricks,
-        Hunts hunts, Gear gear, Drawing drawing) {
+public record AngelTuning(Sight sight, Body body, Touch touch, Hunger hunger, Tricks tricks,
+        Hunts hunts, Statue statue, double detector, Drawing drawing) {
 
     /** A value from starved to fed. */
     public record Range(double starved, double fed) {
@@ -31,75 +31,16 @@ public record AngelTuning(Sight sight, Eyes eyes, Image image, Body body, Touch 
      * What counts as being seen.
      *
      * @param range blocks a player's look holds an angel from
-     * @param darkLight light level (0-15) at the angel below which nobody can see it without night vision
-     * @param darkReach blocks from which it is seen even in the dark
      * @param kinRange blocks from which another angel's uncovered eyes hold it
      * @param kinAngle degrees each side of where an angel faces that its eyes cover
      */
-    public record Sight(double range, int darkLight, double darkReach, double kinRange, double kinAngle) {
-        static final Sight DEFAULT = new Sight(64, 2, 2.5, 12, 50);
+    public record Sight(double range, double kinRange, double kinAngle) {
+        static final Sight DEFAULT = new Sight(64, 12, 50);
         static final Codec<Sight> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.DOUBLE.optionalFieldOf("range", DEFAULT.range).forGetter(Sight::range),
-                Codec.intRange(0, 15).optionalFieldOf("dark_light", DEFAULT.darkLight).forGetter(Sight::darkLight),
-                Codec.DOUBLE.optionalFieldOf("dark_reach", DEFAULT.darkReach).forGetter(Sight::darkReach),
                 Codec.DOUBLE.optionalFieldOf("kin_range", DEFAULT.kinRange).forGetter(Sight::kinRange),
                 Codec.DOUBLE.optionalFieldOf("kin_angle", DEFAULT.kinAngle).forGetter(Sight::kinAngle))
                 .apply(i, Sight::new));
-    }
-
-    /**
-     * How long a player can keep looking.
-     *
-     * @param enabled off: nobody ever has to blink
-     * @param range blocks within which looking at an angel (or a statue of one) dries the eyes
-     * @param dryTicks ticks of looking until they are dry
-     * @param restTicks ticks to recover fully while no angel is in view
-     * @param closedTicks ticks to recover fully with both eyes shut
-     * @param winkTicks ticks to recover fully with one eye shut, still looking
-     * @param blinkTicks how long a blink you couldn't hold back lasts
-     * @param afterBlink how wet the eyes are after one (0-1)
-     */
-    public record Eyes(boolean enabled, double range, int dryTicks, int restTicks, int closedTicks, int winkTicks,
-            int blinkTicks, float afterBlink) {
-        static final Eyes DEFAULT = new Eyes(true, 32, 240, 80, 16, 200, 8, 0.6F);
-        static final Codec<Eyes> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(Eyes::enabled),
-                Codec.DOUBLE.optionalFieldOf("range", DEFAULT.range).forGetter(Eyes::range),
-                Codec.intRange(1, 72_000).optionalFieldOf("dry_ticks", DEFAULT.dryTicks).forGetter(Eyes::dryTicks),
-                Codec.intRange(1, 72_000).optionalFieldOf("rest_ticks", DEFAULT.restTicks).forGetter(Eyes::restTicks),
-                Codec.intRange(1, 72_000).optionalFieldOf("closed_ticks", DEFAULT.closedTicks)
-                        .forGetter(Eyes::closedTicks),
-                Codec.intRange(1, 72_000).optionalFieldOf("wink_ticks", DEFAULT.winkTicks).forGetter(Eyes::winkTicks),
-                Codec.intRange(1, 200).optionalFieldOf("blink_ticks", DEFAULT.blinkTicks).forGetter(Eyes::blinkTicks),
-                Codec.floatRange(0.05F, 1).optionalFieldOf("after_blink", DEFAULT.afterBlink)
-                        .forGetter(Eyes::afterBlink)).apply(i, Eyes::new));
-    }
-
-    /**
-     * The angel in your eye: looking an uncovered one in the eyes from close by.
-     *
-     * @param range blocks from its face
-     * @param angle degrees off its eyes that still count as looking into them
-     * @param stareTicks ticks of it until the image has taken hold
-     * @param countdownTicks ticks from then until the angel climbs out (counted down from ten)
-     * @param starveTicks ticks with both eyes shut that starve a full image away
-     * @param born how well fed the angel that climbs out is (0-1)
-     */
-    public record Image(boolean enabled, double range, double angle, int stareTicks, int countdownTicks,
-            int starveTicks, float born) {
-        static final Image DEFAULT = new Image(true, 5, 7, 80, 1200, 240, 0.4F);
-        static final Codec<Image> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(Image::enabled),
-                Codec.DOUBLE.optionalFieldOf("range", DEFAULT.range).forGetter(Image::range),
-                Codec.DOUBLE.optionalFieldOf("angle", DEFAULT.angle).forGetter(Image::angle),
-                Codec.intRange(1, 72_000).optionalFieldOf("stare_ticks", DEFAULT.stareTicks)
-                        .forGetter(Image::stareTicks),
-                Codec.intRange(10, 720_000).optionalFieldOf("countdown_ticks", DEFAULT.countdownTicks)
-                        .forGetter(Image::countdownTicks),
-                Codec.intRange(1, 72_000).optionalFieldOf("starve_ticks", DEFAULT.starveTicks)
-                        .forGetter(Image::starveTicks),
-                Codec.floatRange(0, 1).optionalFieldOf("born", DEFAULT.born).forGetter(Image::born))
-                .apply(i, Image::new));
     }
 
     /**
@@ -203,7 +144,7 @@ public record AngelTuning(Sight sight, Eyes eyes, Image image, Body body, Touch 
      */
     public record Tricks(int lightTicks, int lightRadius, int voiceTicks, double wakeStatuesAt, double wakeStatueCost,
             double wakeStatueRadius, int most) {
-        static final Tricks DEFAULT = new Tricks(30, 6, 500, 0.9, 0.4, 8, 6);
+        static final Tricks DEFAULT = new Tricks(30, 6, 500, 0.98, 0.4, 8, 6);
         static final Codec<Tricks> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("light_ticks", DEFAULT.lightTicks).forGetter(Tricks::lightTicks),
                 Codec.intRange(1, 12).optionalFieldOf("light_radius", DEFAULT.lightRadius)
@@ -243,20 +184,21 @@ public record AngelTuning(Sight sight, Eyes eyes, Image image, Body body, Touch 
     }
 
     /**
-     * What people make against them.
+     * Statues, and what makes angels of them. Energy is in units of a tier 1 cell's.
      *
-     * @param mirror blocks from which a mirror holds an angel
-     * @param mirrorWear ticks held up for each point of the mirror's durability
-     * @param detector blocks from which the detector dings
+     * @param energy what a statue takes until it wakes
+     * @param pour the most units a click pours in from a cell
+     * @param dust what a pinch of quantum dust is worth
+     * @param soakPerSecond the energy it draws from each store of a TARDIS close by a second (0: never)
      */
-    public record Gear(double mirror, int mirrorWear, double detector) {
-        static final Gear DEFAULT = new Gear(8, 20, 40);
-        static final Codec<Gear> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.DOUBLE.optionalFieldOf("mirror", DEFAULT.mirror).forGetter(Gear::mirror),
-                Codec.intRange(1, 72_000).optionalFieldOf("mirror_wear", DEFAULT.mirrorWear)
-                        .forGetter(Gear::mirrorWear),
-                Codec.doubleRange(1, 128).optionalFieldOf("detector", DEFAULT.detector).forGetter(Gear::detector))
-                .apply(i, Gear::new));
+    public record Statue(double energy, long pour, double dust, long soakPerSecond) {
+        static final Statue DEFAULT = new Statue(6000, 1000, 500, 1);
+        static final Codec<Statue> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(1, 1e12).optionalFieldOf("energy", DEFAULT.energy).forGetter(Statue::energy),
+                Codec.LONG.optionalFieldOf("pour", DEFAULT.pour).forGetter(Statue::pour),
+                Codec.DOUBLE.optionalFieldOf("dust", DEFAULT.dust).forGetter(Statue::dust),
+                Codec.LONG.optionalFieldOf("soak_per_second", DEFAULT.soakPerSecond)
+                        .forGetter(Statue::soakPerSecond)).apply(i, Statue::new));
     }
 
     /**
@@ -279,19 +221,18 @@ public record AngelTuning(Sight sight, Eyes eyes, Image image, Body body, Touch 
                 .apply(i, Drawing::new));
     }
 
-    static final AngelTuning DEFAULT = new AngelTuning(Sight.DEFAULT, Eyes.DEFAULT, Image.DEFAULT, Body.DEFAULT,
-            Touch.DEFAULT, Hunger.DEFAULT, Tricks.DEFAULT, Hunts.DEFAULT, Gear.DEFAULT,
+    static final AngelTuning DEFAULT = new AngelTuning(Sight.DEFAULT, Body.DEFAULT,
+            Touch.DEFAULT, Hunger.DEFAULT, Tricks.DEFAULT, Hunts.DEFAULT, Statue.DEFAULT, 40,
             Drawing.DEFAULT);
     public static final Codec<AngelTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sight.CODEC.optionalFieldOf("sight", Sight.DEFAULT).forGetter(AngelTuning::sight),
-            Eyes.CODEC.optionalFieldOf("eyes", Eyes.DEFAULT).forGetter(AngelTuning::eyes),
-            Image.CODEC.optionalFieldOf("image", Image.DEFAULT).forGetter(AngelTuning::image),
             Body.CODEC.optionalFieldOf("body", Body.DEFAULT).forGetter(AngelTuning::body),
             Touch.CODEC.optionalFieldOf("touch", Touch.DEFAULT).forGetter(AngelTuning::touch),
             Hunger.CODEC.optionalFieldOf("hunger", Hunger.DEFAULT).forGetter(AngelTuning::hunger),
             Tricks.CODEC.optionalFieldOf("tricks", Tricks.DEFAULT).forGetter(AngelTuning::tricks),
             Hunts.CODEC.optionalFieldOf("hunts", Hunts.DEFAULT).forGetter(AngelTuning::hunts),
-            Gear.CODEC.optionalFieldOf("gear", Gear.DEFAULT).forGetter(AngelTuning::gear),
+            Statue.CODEC.optionalFieldOf("statue", Statue.DEFAULT).forGetter(AngelTuning::statue),
+            Codec.doubleRange(1, 128).optionalFieldOf("detector", 40.0).forGetter(AngelTuning::detector),
             Drawing.CODEC.optionalFieldOf("drawing", Drawing.DEFAULT).forGetter(AngelTuning::drawing))
             .apply(i, AngelTuning::new));
 

@@ -90,16 +90,28 @@ public class AngelDrawing extends Item {
         level.playSound(null, a.blockPosition(), SoundEvents.GRINDSTONE_USE, SoundSource.HOSTILE, 0.5F, 0.5F);
     }
 
+    /** Where one can stand before a player, or on top of them. */
+    private static Vec3 before(ServerPlayer p) {
+        Vec3 look = Vec3.directionFromRotation(0, p.getYRot());
+        for (double d = 2; d > 0; d -= 0.5) {
+            Vec3 to = p.position().add(look.scale(d));
+            if (p.level().noCollision(AngelContent.ANGEL.get().getDimensions().makeBoundingBox(to))) {
+                return to;
+            }
+        }
+        return p.position();
+    }
+
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (!(level instanceof ServerLevel l) || !(entity instanceof ServerPlayer p) || p.tickCount % 5 != 0) {
             return;
         }
-        boolean seen = (selected || p.getOffhandItem() == stack) && !AngelSight.view(p).blind(l.getGameTime());
+        boolean seen = (selected || p.getOffhandItem() == stack);
         if (!seen && AngelTouch.canTake(p) && out(l, stack)) {
             stack.shrink(1);
             p.displayClientMessage(Component.translatable("tardis_angels.climbed_out"), true);
-            AngelGaze.climbOut(p, AngelTuning.get().drawing().born());
+            climbOut(l, before(p), p.getYRot() + 180);
             return;
         }
         turn(stack, seen, l);

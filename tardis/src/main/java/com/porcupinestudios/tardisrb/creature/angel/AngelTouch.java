@@ -160,7 +160,7 @@ public final class AngelTouch {
             AngelVictim v = victim(who);
             // thrown back again from a past: the nights add up
             int left = v.isStranded() ? v.nights() - v.slept() : 0;
-            who.setData(AngelContent.VICTIM, v.stranded(left + days, 0));
+            who.setData(AngelContent.VICTIM, new AngelVictim(left + days, 0));
             who.sendSystemMessage(Component.translatable("tardis_angels.taken", left + days)
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             if (t.slowPath()) {
@@ -222,7 +222,7 @@ public final class AngelTouch {
         }
         AngelVictim v = victim(p);
         if (TimeTravel.timeOf(p).isEmpty()) {
-            p.setData(AngelContent.VICTIM, v.stranded(0, 0)); // home, however they did it
+            p.setData(AngelContent.VICTIM, new AngelVictim(0, 0)); // home, however they did it
             return;
         }
         AngelTuning.Touch t = AngelTuning.get().touch();
@@ -240,17 +240,17 @@ public final class AngelTouch {
         int slept = v.slept() + 1;
         p.causeFoodExhaustion(t.nightHunger());
         if (slept < v.nights()) {
-            p.setData(AngelContent.VICTIM, v.stranded(v.nights(), slept));
+            p.setData(AngelContent.VICTIM, new AngelVictim(v.nights(), slept));
             p.sendSystemMessage(Component.translatable("tardis_angels.night", v.nights() - slept)
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             return;
         }
-        p.setData(AngelContent.VICTIM, v.stranded(v.nights(), slept));
+        p.setData(AngelContent.VICTIM, new AngelVictim(v.nights(), slept));
         ServerLevel present = p.server.getLevel(PastWorlds.present(p.server, p.level().dimension()));
         TimeTransit.begin(p, present != null ? present : p.server.overworld(), Optional.empty(), who -> {
             TimeTravel.home(who);
             settle(who);
-            who.setData(AngelContent.VICTIM, victim(who).stranded(0, 0));
+            who.setData(AngelContent.VICTIM, new AngelVictim(0, 0));
             who.sendSystemMessage(Component.translatable("tardis_angels.home")
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             return Optional.empty();

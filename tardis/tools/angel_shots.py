@@ -1,10 +1,10 @@
 """
 Real in-game screenshots of the Weeping Angels, from the headless dev client (docs/headless-client.md): a line-up of
-every pose and hunger, then a survival player among waking angels, eyes drying, until they are taken; in between, the eyelids
-and an angel's image in the eye. Needs what room_shots.py needs, and python-xlib for the blink keys.
+every pose and hunger, a statue being raised and woken, drawings, a garden, then a survival player who looks away from
+waking angels until they are taken. Needs what room_shots.py needs.
 
 Run from the repo root: python3 tardis/tools/angel_shots.py <out dir> [first step] [last step]
-  only those steps (the garden is always built), e.g. wink image3
+  only those steps (the garden is always built), e.g. form woke
 """
 import os
 import signal
@@ -17,7 +17,6 @@ import room_shots as rs
 NAME = "angel_shots"
 rs.SAVE = os.path.join(rs.RUN, "saves", NAME)
 LOG = "/tmp/angel_shots.log"
-KEYS = {"wink": "v", "blink": "b"}  # held during the shot
 FED = (0.0, 0.3, 0.65, 1.0)
 AT = "summon tardis_rb:weeping_angel {x} 101 {z} {{NoAI:1b,Fed:{fed}f,AngelPose:{pose}b,Rotation:[{yaw}f,0f]}}"
 
@@ -45,10 +44,20 @@ def functions():
         ("back", ["tp @a -1.5 101 -5 0 5"], 120),
         ("hunger", [clear, *worn, "tp @a 0.0 101 7.5 180 0"], 160),
         ("dusk", ["time set 13200", "tp @a 0.0 101 6 180 -5"], 120),
-        ("wink", [clear, "kill @e[type=item]", "gamemode survival @a",
-                  AT.format(x=0.5, z=2.5, fed=1.0, pose=3, yaw=180),
-                  "tp @a 0.5 101 -0.2 0 0"], 60),
-        ("blink", [], 60), ("image", [], 200), ("image2", [], 300), ("image3", [], 300),
+        ("form", [clear, "kill @e[type=item]", "time set 3000", "gamemode creative @a", "clear @a",
+                  "setblock -2 101 0 stone_bricks", "setblock -2 102 0 stone_bricks", "setblock -3 102 0 smooth_stone",
+                  "setblock -1 102 0 smooth_stone", "setblock 2 101 0 stone_bricks", "setblock 2 102 0 stone_bricks",
+                  "setblock 1 102 0 smooth_stone", "setblock -2 103 0 tardis_rb:angel_face[facing=south]",
+                  "setblock 3 101 0 tardis_rb:angel_face[facing=south]", "tp @a 0.5 101 4.5 180 5"], 120),
+        ("statues", ["fill -4 101 -1 5 104 1 air",
+                     *[f"setblock {3 * i - 4} 10{1 + u} 0 tardis_rb:angel_statue[rotation=0,half={h}]"
+                       + (f"{{Pose:{i}b}}" if not u else "") for i in range(4) for u, h in enumerate(("lower", "upper"))],
+                     AT.format(x=0.5, z=-3.5, fed=1.0, pose=0, yaw=0)], 120),
+        ("wake", [clear, "fill -6 101 -4 8 104 1 air",
+                  *[f"setblock {x} 10{1 + u} 0 tardis_rb:angel_statue[rotation=0,half={h}]"
+                    + ("{Energy:6000d}" if not u else "") for x in (-1, 2) for u, h in enumerate(("lower", "upper"))],
+                  "tp @a 0.5 101 9.5 0 0"], 60),
+        ("woke", ["execute as @a at @s run tp @s ~ ~ ~ 180 0"], 60),
         ("pages", [clear, "time set 3000", "fill -5 101 -3 5 104 -3 stripped_dark_oak_log[axis=x]",
                    *[f"summon item_frame {2 * i - 3} 102 -2 {{Facing:3b,Item:{{id:'tardis_rb:angel_drawing',count:1,"
                      f"components:{{'tardis_rb:angel_likeness':{{real:1b,grown:{g}f,since:-1L,ticks:6000}}}}}}}}"
@@ -58,19 +67,10 @@ def functions():
                     "place feature tardis_rb:angel_garden 0 101 0", "tp @a 0.5 104 12.5 180 25"], 120),
         ("garden2", ["tp @a 1.5 101 0.5 -120 0"], 100),
         ("night", hunt, 60),
-        ("night2", [], 60), ("night3", [], 60), ("night4", [], 60), ("night5", [], 100), ("night6", [], 200),
-        ("night7", [], 200), ("night8", [], 200), ("night9", [], 100), ("taken", [], 200),
-        ("taken2", [], 300), ("taken3", [], 100), ("end", ["say SHOTS done"], 20),
+        *[(f"night{i}", ["execute as @a at @s run tp @s ~ ~ ~ 180 0", "schedule function shots:turn_back 8t"], 60)
+          for i in range(2, 6)], ("taken", ["execute as @a at @s run tp @s ~ ~ ~ 180 0"], 300), ("taken2", [], 100),
+        ("end", ["say SHOTS done"], 20),
     ]
-
-
-def hold(key, down):
-    from Xlib import XK, X, display
-    from Xlib.ext import xtest
-    d = display.Display(":97")
-    xtest.fake_input(d, X.KeyPress if down else X.KeyRelease, d.keysym_to_keycode(XK.string_to_keysym(key)))
-    d.sync()
-    d.close()
 
 
 def pack(first, last):
@@ -90,6 +90,7 @@ def pack(first, last):
               # nothing starts until the player is in
               "wait": ["execute unless entity @a run schedule function shots:wait 20t",
                        "execute if entity @a run schedule function shots:build 100t"]}
+    bodies["turn_back"] = ["execute as @a at @s run tp @s ~ ~ ~ 0 0"]
     for i, (name, lines, ticks) in enumerate(steps):
         nxt = [f"schedule function shots:{steps[i + 1][0]} {ticks}t"] if i + 1 < len(steps) else []
         bodies[name] = lines + [f"say SHOT {name}"] + nxt
@@ -107,7 +108,7 @@ def main():
     text = open(opts).read().replace("fov:0.25", "fov:0.0").replace("hideGui:true\n", "")
     with open(opts, "w") as f:
         f.write(text)
-    pack(*(sys.argv[2:4] + ["poses", "taken3"][len(sys.argv) - 2:]))
+    pack(*(sys.argv[2:4] + ["poses", "taken2"][len(sys.argv) - 2:]))
     xvfb = subprocess.Popen(["Xvfb", ":97", "-screen", "0", "1280x720x24"], stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)
     env = dict(os.environ, DISPLAY=":97", LIBGL_ALWAYS_SOFTWARE="1")
@@ -124,12 +125,8 @@ def main():
             for n in re.findall(r"SHOT (\w+)", text):
                 if n not in taken:
                     taken.add(n)
-                    if n in KEYS:
-                        hold(KEYS[n], True)
-                    time.sleep(4 if n in ["build", "poses", "hunger", "pages", "garden"] else 1)
+                    time.sleep(4 if n in ["build", "poses", "hunger", "pages", "garden", "form", "statues"] else 1)
                     subprocess.run(["import", "-window", "root", os.path.join(out, n + ".png")], env=env)
-                    if n in KEYS:
-                        hold(KEYS[n], False)
                     print("shot", n, flush=True)
             if "to a broken mod state" in text:
                 print("the client failed to load; see", LOG)

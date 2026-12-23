@@ -366,59 +366,24 @@ def model():
             'bones': out, 'poses': POSES}
 
 
-def eye_frames():
-    """The eye on the HUD: 8 frames across, wide open and wet to nearly shut and bloodshot; under them, shut."""
-    w, h = 24, 14
-    sheet = np.zeros((h * 2, w * 8, 4), np.uint8)
-    for f in range(9):
-        shut = f == 8
-        dry = 1 if shut else f / 7
-        gap = 0.0 if shut else 5.2 * (1 - 0.72 * dry)
-        ox, oy = (0, h) if shut else (f * w, 0)
-        for y in range(h):
-            for x in range(w):
-                nx = (x - 11.5) / 11
-                lid = gap * max(0, 1 - nx * nx) ** 0.75
-                dy = y - 6.5
-                low = 5.2 * 0.45 * max(0, 1 - nx * nx)
-                if shut:
-                    edge = abs(dy - low) < 0.7 and abs(nx) < 0.96
-                    lash = 0 < dy - low < 3 and x % 4 == 0 and abs(nx) < 0.85
-                    if edge or lash:
-                        sheet[oy + y, ox + x] = (225, 222, 210, 255 if edge else 170)
-                    continue
-                if abs(nx) > 1:
-                    continue
-                if -lid <= dy <= max(low, lid * 0.8):
-                    r = math.hypot((x - 11.5), dy)
-                    if r < 1.7:
-                        c = (18, 20, 24)
-                    elif r < 3.9:
-                        c = (96, 128, 138) if r < 3.1 else (52, 74, 84)
-                    else:
-                        vein = dry > 0.25 and (x * 7 + y * 13 + (x * y) % 5) % 7 < dry * 4
-                        c = (236, 232, 222) if not vein else (206, int(190 - 90 * dry), int(180 - 90 * dry))
-                    if math.hypot(x - 13, dy + 1.6) < 0.9 and dry < 0.7:
-                        c = (255, 255, 255)
-                    sheet[oy + y, ox + x] = (*c, 255)
-                if abs(dy + lid) < 0.75 or abs(dy - max(low, lid * 0.8)) < 0.6:
-                    sheet[oy + y, ox + x] = (48, 38, 34, 255)
-    return sheet
-
-
-def dust_overlay():
-    """Stone creeping in from the edges of the sight of someone with an angel in their eye."""
-    n = 256
+def carved(skin):
+    """The carved face block, 32 by 32: the face, and dressed stone for its other sides."""
+    n = 32
+    big = splat(skin, POSES['watching'], 0, 19, (n * 8, n * 8), 43.2).astype(float)
+    back = np.abs(big - np.array((74, 88, 104))).sum(2) <= 2
+    big[back] = np.array((96, 97, 90))
+    front = big.reshape(n, 8, n, 8, 3).mean((1, 3))
     y, x = np.mgrid[0:n, 0:n]
-    p = np.stack([x / 6.0, y / 6.0, 0 * x], -1).astype(float)
-    r = np.hypot((x - 127.5) / 128, (y - 127.5) / 128)
-    grain = 0.42 + (noise(p, 1.1, 1) - 0.5) * 0.18 + (noise(p, 5, 2) - 0.5) * 0.2
-    split = cracks(p, 7, 20)
-    grain = np.where(split < 0.05, grain * 0.45, grain)
-    a = np.clip((r + (noise(p, 6, 3) - 0.5) * 0.5 - 0.62) * 2.6, 0, 1)
-    out = np.zeros((n, n, 4), np.uint8)
-    out[..., :3] = np.clip(grain[..., None] * np.array([1, 1, 0.95]) * 255, 0, 255)
-    out[..., 3] = a * 235
+    p = np.stack([x / 3.0, y / 3.0, 0 * x], -1).astype(float)
+    tone = 0.52 + (noise(p, 1.1, 5) - 0.5) * 0.12 + (noise(p, 4, 6) - 0.5) * 0.16
+    tone = np.where(cracks(p, 6, 9) < 0.04, tone * 0.7, tone)
+    side = tone[..., None] * np.array((1, 1, 0.95)) * 255
+    rim = np.minimum.reduce([x, y, n - 1 - x, n - 1 - y])
+    out = []
+    for face in (front, side):
+        face = np.where((rim == 0)[..., None], face * np.where(y + x < n, 1.12, 0.7)[..., None], face)
+        face = np.where((rim == 1)[..., None], face * 0.88, face)
+        out.append(np.clip(face, 0, 255).astype(np.uint8))
     return out
 
 
@@ -458,13 +423,6 @@ def icons(stone):
         ".kkkbCCCCCCCbk..", ".kbCcccccccccbk.", ".kCcwwwwckkkkck.", ".kCwkwwwwkGgGkk.", ".kCwwkwwwkgGgkk.",
         ".kCwwwkwwkGGgkk.", ".kbcwwwwckkkkck.", ".kbccccccryrcbk.", ".kkbbbbbbbbbbkk.", "..kykkkkkkkkyk..",
         "...k........k..."], c)
-    m = {'k': (52, 34, 24), 'c': (184, 108, 70), 'C': (226, 154, 108), 'a': (150, 164, 176), 'A': (196, 210, 220),
-         'W': (244, 250, 255), 'v': (150, 130, 196), 'd': (108, 118, 134), 'b': (112, 66, 40)}
-    out['angel_mirror'] = rows([
-        "......kkkk......", "....kkCCCCkk....", "...kCAAAAAACk...", "..kCAWWAAAAack..", "..kCWWAAAAaack..",
-        ".kCAWAAAvAaaack.", ".kCAAAAAAAaadck.", ".kCAAAvAAaaadck.", "..kcAAAAaaadck..", "..kcaaaaaaddck..",
-        "...kcaavaddck...", "....kkccccbk....", "......kccbk.....", ".......kCbk.....", ".......kCbk.....",
-        "........kk......"], m)
     b = {'k': (44, 30, 22), 'b': (108, 70, 44), 'B': (140, 96, 60), 'w': (228, 220, 196), 'W': (246, 240, 222),
          'g': (178, 170, 150), 'c': (40, 40, 42), 'd': (92, 90, 88), 'o': (196, 142, 72)}
     out['sketchbook'] = rows([
@@ -572,7 +530,7 @@ def main():
     sculpt()
     pack()
     os.makedirs(os.path.join(ASSETS, 'textures/entity/weeping_angel'), exist_ok=True)
-    os.makedirs(os.path.join(ASSETS, 'textures/gui/angel'), exist_ok=True)
+    os.makedirs(os.path.join(ASSETS, 'textures/block'), exist_ok=True)
     os.makedirs(os.path.join(ASSETS, 'textures/item'), exist_ok=True)
     os.makedirs(os.path.join(ASSETS, 'models/item'), exist_ok=True)
     os.makedirs(os.path.join(ASSETS, 'creature_models'), exist_ok=True)
@@ -583,12 +541,12 @@ def main():
     for name, worn in (('whole', 0.0), ('weathered', 0.5), ('eroded', 1.0)):
         skins[name] = paint(worn)
         Image.fromarray(skins[name]).save(os.path.join(ASSETS, f'textures/entity/weeping_angel/{name}.png'))
-    Image.fromarray(eye_frames()).save(os.path.join(ASSETS, 'textures/gui/angel/eye.png'))
-    Image.fromarray(dust_overlay()).save(os.path.join(ASSETS, 'textures/gui/angel/stone.png'))
+    for name, side in zip(('angel_face', 'angel_face_side'), carved(skins['whole'])):
+        Image.fromarray(side).save(os.path.join(ASSETS, f'textures/block/{name}.png'))
     for name, i in icons(skins['whole']).items():
         Image.fromarray(i).save(os.path.join(ASSETS, f'textures/item/{name}.png'))
         with open(os.path.join(ASSETS, f'models/item/{name}.json'), 'w') as f:
-            json.dump({'parent': 'minecraft:item/handheld' if name == 'angel_mirror' else 'minecraft:item/generated',
+            json.dump({'parent': 'minecraft:item/generated',
                        'textures': {'layer0': f'tardis_rb:item/{name}'}}, f, indent=2)
             f.write('\n')
     pages = [drawing(skins['whole'], *d) for d in DRAWINGS]

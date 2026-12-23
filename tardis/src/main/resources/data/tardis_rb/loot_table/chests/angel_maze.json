@@ -135,7 +135,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "tardis_rb:angel_mirror",
+          "name": "tardis_rb:angel_face",
           "weight": 3,
           "functions": [
             {
