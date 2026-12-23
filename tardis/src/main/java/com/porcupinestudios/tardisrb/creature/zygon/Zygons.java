@@ -1,5 +1,6 @@
 package com.porcupinestudios.tardisrb.creature.zygon;
 
+import com.porcupinestudios.ringbearer.api.people.People;
 import com.porcupinestudios.tardisrb.TardisRB;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
@@ -10,6 +11,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -67,6 +69,15 @@ public final class Zygons {
     /** Who a Zygon takes and copies. */
     public static final TagKey<EntityType<?>> SPECIMENS =
             TagKey.create(Registries.ENTITY_TYPE, TardisRB.id("zygon_specimens"));
+    /** Taken only where no installed mod has people of its own ({@link People#exist}). */
+    public static final TagKey<EntityType<?>> STAND_INS =
+            TagKey.create(Registries.ENTITY_TYPE, TardisRB.id("zygon_stand_ins"));
+
+    /** Whether a Zygon would take and copy this creature. */
+    public static boolean isSpecimen(LivingEntity e) {
+        return e.getType().is(SPECIMENS) || !People.exist() && e.getType().is(STAND_INS);
+    }
+
     /** Animals that aren't fooled. */
     public static final TagKey<EntityType<?>> SENSITIVE =
             TagKey.create(Registries.ENTITY_TYPE, TardisRB.id("senses_zygons"));
@@ -220,6 +231,7 @@ public final class Zygons {
             e.addListener(ZygonRules.LOADER);
             e.addListener(ZygonCaste.LOADER);
         });
+        People.addHolder((server, who) -> ZygonWorld.get(server).inPod(who));
         ZygonEvents.register(modBus, NeoForge.EVENT_BUS);
     }
 }

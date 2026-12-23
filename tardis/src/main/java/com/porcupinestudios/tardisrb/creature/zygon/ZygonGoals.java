@@ -139,7 +139,7 @@ final class ZygonGoals {
         }
 
         private boolean suits(LivingEntity e) {
-            return e.isAlive() && e.getType().is(Zygons.SPECIMENS) && !e.isPassenger() && !e.isBaby()
+            return e.isAlive() && Zygons.isSpecimen(e) && !e.isPassenger() && !e.isBaby()
                     && !Disguises.isDisguised(e);
         }
 
@@ -202,7 +202,7 @@ final class ZygonGoals {
 
         @Nullable
         private LivingEntity victim() {
-            return z.getFirstPassenger() instanceof LivingEntity v && v.getType().is(Zygons.SPECIMENS) ? v : null;
+            return z.getFirstPassenger() instanceof LivingEntity v && Zygons.isSpecimen(v) ? v : null;
         }
 
         @Override
@@ -247,9 +247,9 @@ final class ZygonGoals {
             v.stopRiding();
             Optional<SpecimenPodBlockEntity> pod = SpecimenPodBlock.emptyPodNear(level, z.blockPosition(), 8)
                     .or(() -> SpecimenPodBlock.grow(level, z.blockPosition()));
-            if (pod.isPresent() && pod.get().seal(v)) {
+            if (pod.isPresent() && pod.get().seal(v, true)) {
                 z.setHome(pod.get().getBlockPos());
-                BodyPrint.take(v).ifPresent(p -> z.wear(p, BlockPos.containing(takenFrom)));
+                pod.get().print(level).ifPresent(p -> z.wear(p, BlockPos.containing(takenFrom)));
             }
         }
     }

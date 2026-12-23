@@ -1,7 +1,9 @@
 {
   "values": [
-    "minecraft:villager",
-    "minecraft:wandering_trader",
+    {
+      "id": "ringrealms:colonist",
+      "required": false
+    },
     {
       "id": "lotr_port:npc",
       "required": false

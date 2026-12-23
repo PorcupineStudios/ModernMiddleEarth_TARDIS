@@ -1,7 +1,7 @@
 # Zygons (2026-12-22)
 
-Shape-shifters who take people and live their lives. The point of the race is **not knowing**: a villager you trade
-with may be a Zygon, and the real one is alive in a pod somewhere. Every system below either hides them, gives them
+Shape-shifters who take people and live their lives. The point of the race is **not knowing**: a colonist you talk
+to may be a Zygon, and the real one is alive in a pod somewhere. Every system below either hides them, gives them
 away, or lets the player do the same thing back.
 
 Code: `tardis/.../tardisrb/creature/zygon`. Tuning: `data/<ns>/tardis/zygon/{caste,rules}/*.json` (live with
@@ -26,7 +26,8 @@ Code: `tardis/.../tardisrb/creature/zygon`. Tuning: `data/<ns>/tardis/zygon/{cas
 1. **Zygons and castes.** Sting, discharge, fear of fire, growing up.
 2. **Infiltration.** Sting a lone victim, carry it home, seal it in a pod, take its form, go and live where it lived,
    come back to renew. Interrupt it at any step: a Zygon that is hit drops what it carries. Breaking a pod frees who is
-   in it and strips the form from whoever wears it, wherever they are. Rescued villagers remember who saved them.
+   in it and strips the form from whoever wears it, wherever they are. Rescued colonists walk home and remember it; a ship's
+   sleeper has nowhere to go and asks to join the rescuer's colony.
 3. **The player's side.** The body-print receptor takes a print from somebody stunned or in a pod and wears it by the
    same rules: the original must stay alive in a pod and the print runs down. The scanner shows the true body of
    disguised Zygons to whoever holds it.
@@ -38,8 +39,11 @@ Code: `tardis/.../tardisrb/creature/zygon`. Tuning: `data/<ns>/tardis/zygon/{cas
 6. **The ship.**
 
 ## Choices made (easy to change)
-- Who can be taken is a tag (`#tardis_rb:zygon_specimens`): villagers, wandering traders and LOTR's NPCs. Ring Realms
-  colonists are left out until colonies can cope with a missing worker.
+- Who can be taken is a tag (`#tardis_rb:zygon_specimens`): Ring Realms' colonists and LOTR's NPCs. Villagers
+  aren't relevant to the pack (2026-12-23): they only stand in (`#tardis_rb:zygon_stand_ins`) where no mod has people.
+- A colony doesn't know that one of its own was replaced. The clues: they do no work, their housemates and workmates
+  say odd things, they put you off when talked to, animals growl. Once the impostor is unmasked or dies, the colonist
+  is shown as missing, and their job goes to someone else until they are found.
 - Players are stung and hunted but never sealed in a pod.
 - The bang from the red box follows `mobGriefing` and its size is data.
 - The disguise itself (copying a look) is the shared `api/disguise`, built with the Teselecta.
@@ -48,6 +52,6 @@ Code: `tardis/.../tardisrb/creature/zygon`. Tuning: `data/<ns>/tardis/zygon/{cas
 - **Zygons as colonists** (decided 2026-12-22). They come through the
   treaty: settlers who live openly or in a borrowed form, need Skarasen milk (the vat) instead of ordinary food, and
   may hide splinter Zygons among them. Built on the shared colony hook the Ood branch adds, not on one of our own.
-- A cell that takes over a village's leader, or a colonist.
+- A cell that works its way up to a colony's leader.
 - Shape-shifting duels between Zygon warlords.
 - Zygons recorded and rewound by time travel (the treaty's state is not a time layer yet).

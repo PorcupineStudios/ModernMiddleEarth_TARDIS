@@ -156,11 +156,7 @@ public class ZygonShipFeature extends Feature<NoneFeatureConfiguration> {
             Direction facing = Direction.getNearest(centre.getX() - at.getX(), 0, centre.getZ() - at.getZ());
             SpecimenPodBlock.place(level, at, facing);
             if (random.nextInt(5) < 2 && level.getBlockEntity(at) instanceof SpecimenPodBlockEntity pod) {
-                Mob sleeper = EntityType.VILLAGER.create(level.getLevel());
-                if (sleeper != null) {
-                    ready(level, sleeper, at);
-                    pod.store(sleeper);
-                }
+                pod.awaitStranger();
             }
         }
     }

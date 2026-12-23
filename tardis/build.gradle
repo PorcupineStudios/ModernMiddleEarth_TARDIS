@@ -128,3 +128,19 @@ dependencies {
     compileOnly "maven.modrinth:the-cyberman-mod:${cyberman_mod_version}"
     runtimeOnly "maven.modrinth:the-cyberman-mod:${cyberman_mod_version}"
 }
+
+// -PwithRingRealms: dev runs (GameTests, client) also load Ring Realms, as the pack does, for creatures that take its
+// colonists (creature/zygon/ZygonColonistTests) and screenshots. Only at run time: the TARDIS never compiles against it.
+if (project.hasProperty('withRingRealms')) {
+    evaluationDependsOn(':ringrealms')
+    dependencies {
+        runtimeOnly project(':ringrealms')
+    }
+    neoForge {
+        mods {
+            ringrealms {
+                sourceSet(project(':ringrealms').sourceSets.main)
+            }
+        }
+    }
+}

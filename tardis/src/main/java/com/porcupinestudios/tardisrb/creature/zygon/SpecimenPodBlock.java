@@ -132,13 +132,13 @@ public class SpecimenPodBlock extends BaseEntityBlock {
         if (near.isEmpty()) {
             player.displayClientMessage(Component.translatable("zygon.pod.empty"), true);
         } else {
-            pod.seal(near.getFirst());
+            pod.seal(near.getFirst(), false);
         }
         return InteractionResult.CONSUME;
     }
 
     private static boolean canPutIn(LivingEntity e) {
-        return e.getType().is(Zygons.SPECIMENS) && e.hasEffect(Zygons.VENOM) && e.isAlive();
+        return Zygons.isSpecimen(e) && e.hasEffect(Zygons.VENOM) && e.isAlive();
     }
 
     // ---- two halves

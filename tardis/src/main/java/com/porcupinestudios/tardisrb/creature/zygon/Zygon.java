@@ -1,6 +1,7 @@
 package com.porcupinestudios.tardisrb.creature.zygon;
 
 import com.porcupinestudios.ringbearer.api.disguise.Disguises;
+import com.porcupinestudios.ringbearer.api.people.People;
 import com.porcupinestudios.tardisrb.TardisRB;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -200,6 +201,22 @@ public class Zygon extends Monster implements Merchant {
         Disguises.clear(this);
         excuses = 0;
         morphEffect();
+        exposed();
+    }
+
+    /** Whoever it went about as is known to be gone now. */
+    private void exposed() {
+        if (print != null && level() instanceof ServerLevel s) {
+            People.noticed(s.getServer(), print.original());
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy()) {
+            exposed();
+        }
+        super.remove(reason);
     }
 
     /** Renews its print, standing at the pod. */

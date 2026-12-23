@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.porcupinestudios.ringbearer.api.disguise.Disguise;
 import com.porcupinestudios.ringbearer.api.disguise.Disguises;
+import com.porcupinestudios.ringbearer.api.people.People;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
@@ -26,8 +27,9 @@ public record BodyPrint(Disguise form, UUID original, long taken, boolean linked
     /** A print of {@code target} as it stands there; empty for what nobody can copy. */
     public static Optional<BodyPrint> take(LivingEntity target) {
         MinecraftServer server = target.getServer();
-        return Disguises.of(target).map(form -> new BodyPrint(form, target.getUUID(), ZygonWorld.now(server),
-                ZygonWorld.get(server).inPod(target.getUUID())));
+        UUID who = People.idOf(target);
+        return Disguises.of(target).map(form -> new BodyPrint(form, who, ZygonWorld.now(server),
+                ZygonWorld.get(server).inPod(who)));
     }
 
     /** The same print, fresh again, if the original is in a pod. */

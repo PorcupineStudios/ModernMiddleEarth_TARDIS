@@ -56,7 +56,7 @@ final class ZygonCommand {
         ServerLevel level = (ServerLevel) who.level();
         BlockPos at = who.blockPosition();
         var pod = SpecimenPodBlock.emptyPodNear(level, at, 16).or(() -> SpecimenPodBlock.grow(level, at));
-        if (pod.isEmpty() || !pod.get().seal(who)) {
+        if (pod.isEmpty() || !pod.get().seal(who, true)) {
             c.getSource().sendFailure(Component.translatable("zygon.command.cannot_replace"));
             return 0;
         }

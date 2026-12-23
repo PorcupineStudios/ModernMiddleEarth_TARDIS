@@ -17,6 +17,7 @@ VIEWS = {   # x, y, z, yaw, pitch; what to run on arriving
     "castes_side": ((4.6, G + 1.2, 4.4, 130, 14), []),
     "pods": ((0.5, G + 0.4, 15.2, 0, 6), []),
     "pod_close": ((-1.0, G + 0.2, 17.4, 0, 4), []),
+    "impostor": ((1.5, G + 0.3, 57.0, 0, 6), []),
     "discharge": ((-17.0, G + 0.4, 3.0, 28, 4), ["schedule function shots:provoke 90t"]),
     "skarasen": ((-24.0, G + 3.5, 34.0, 60, 6), []),
     "skarasen_side": ((-38.0, G + 3.0, 46.0, 180, 4), []),
@@ -33,17 +34,21 @@ def zygon(caste, x, z, yaw, extra=""):
 
 
 def scene():
-    out = ["kill @e[type=!player]"]
+    out = []
     out += [zygon(c, x, 1.0, 0) for c, x in (("hatchling", -2.6), ("zygon", -0.7), ("warrior", 1.2), ("commander", 3.2))]
-    # pods with people of different trades in them, and what else stands in a ship
-    for i, job in enumerate(("farmer", "librarian", None, "armorer")):
+    # pods with a colony's people in them, and what else stands in a ship; the look-alikes stand by a pod further off
+    for i, taken in enumerate((True, True, False, True)):
         x = -3 + i * 2
         out += [f"setblock {x} {G} 20 {ME}zygon_pod[facing=north,half=lower]",
                 f"setblock {x} {G + 1} 20 {ME}zygon_pod[facing=north,half=upper]"]
-        if job:
-            out += [f"summon villager {x}.5 {G} 21.6 {{Tags:[\"v{i}\"],VillagerData:{{profession:\"minecraft:{job}\",level:2,type:\"minecraft:plains\"}}}}",
-                    f"zygon replace @e[tag=v{i},limit=1]"]
-    out += ["kill @e[type=tardis_rb:zygon,nbt={NoAI:0b}]"]
+        if taken:
+            out += [f"tag @e[type=ringrealms:colonist,tag=!used,limit=1] add v{i}", f"tag @e[tag=v{i}] add used",
+                    f"tp @e[tag=v{i},limit=1] {x}.5 {G} 21.6", f"zygon replace @e[tag=v{i},limit=1]"]
+    out += ["tag @e[type=tardis_rb:zygon,nbt=!{NoAI:1b}] add impostor",
+            "execute as @e[tag=impostor] run data merge entity @s {NoAI:1b}"]
+    for i in range(3):
+        out += [f"tp @e[tag=impostor,tag=!placed,limit=1] {i * 1.5} {G} 60.5 180 0",
+                f"tag @e[tag=impostor,x={i * 1.5},y={G},z=60.5,distance=..0.5] add placed"]
     out += [f"setblock 5 {G} 20 {ME}zygon_vat[level=3]", f"setblock 7 {G} 20 {ME}osgood_box_red[facing=north]",
             f"setblock 8 {G} 20 {ME}osgood_box_blue[facing=north,open=true]",
             f"fill -6 {G} 23 9 {G + 3} 23 {ME}zygon_flesh", f"fill -4 {G} 23 -4 {G + 3} 23 {ME}zygon_ribbed_flesh",
@@ -80,7 +85,10 @@ def datapack(*_):
     json.dump({"values": ["shots:load"]}, open(os.path.join(tags, "load.json"), "w"))
     lines = {"load": ["gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false",
                       "gamerule commandModificationBlockLimit 200000",
-                      "time set 5000", "forceload add -64 -16 96 64", "schedule function shots:place 80t"],
+                      "time set 5000", "forceload add -64 -16 96 64", "schedule function shots:colony 80t"],
+             # the colony's people have bodies a little after it is founded
+             "colony": ["kill @e[type=!player]", "gamemode creative @a", f"tp @a 0 {G} 40", "execute as @p at @s run ringrealms colony found Loch Ness",
+                        "execute as @p at @s run ringrealms colony settle 4", "schedule function shots:place 100t"],
              "place": scene() + ["gamemode spectator @a", "say SHOTS placed", "schedule function shots:v0 160t"]}
     names = [v for v in VIEWS if not ONLY or v in ONLY]
     for i, n in enumerate(names):
@@ -96,5 +104,6 @@ def datapack(*_):
 ONLY = sys.argv[2:]
 if __name__ == "__main__":
     rs.datapack = datapack
+    rs.GRADLE = ["-PwithRingRealms"]     # its colonists are who gets taken
     sys.argv = [sys.argv[0], "zygons", sys.argv[1]]
     rs.main()

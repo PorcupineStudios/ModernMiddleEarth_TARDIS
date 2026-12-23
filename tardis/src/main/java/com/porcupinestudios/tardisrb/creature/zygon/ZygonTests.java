@@ -59,7 +59,7 @@ public final class ZygonTests {
         ServerLevel level = helper.getLevel();
         SpecimenPodBlock.place(level, helper.absolutePos(at), Direction.NORTH);
         SpecimenPodBlockEntity pod = (SpecimenPodBlockEntity) level.getBlockEntity(helper.absolutePos(at));
-        helper.assertTrue(pod != null && pod.seal(helper.spawn(EntityType.VILLAGER, A)), "a villager goes into the pod");
+        helper.assertTrue(pod != null && pod.seal(helper.spawn(EntityType.VILLAGER, A), false), "a villager goes into the pod");
         return pod;
     }
 
@@ -88,10 +88,10 @@ public final class ZygonTests {
      * Earlier tests leave their impostors and villagers about. Near a Zygon that is to abduct someone they fill its
      * cell's share of impostors, or get taken instead, and it then waits a minute before it tries again.
      */
-    private static void clearOthers(GameTestHelper helper) {
+    static void clearOthers(GameTestHelper helper) {
         double r = ZygonRules.get().infiltration().impostorRadius() + 16;
         var others = helper.getLevel().getEntitiesOfClass(LivingEntity.class,
-                new AABB(helper.absolutePos(A)).inflate(r), e -> e instanceof Zygon || e.getType().is(Zygons.SPECIMENS));
+                new AABB(helper.absolutePos(A)).inflate(r), e -> e instanceof Zygon || Zygons.isSpecimen(e));
         long impostors = others.stream().filter(e -> e instanceof Zygon z && z.print() != null).count();
         TardisRB.LOG.info("[zygon tests] cleared {} left by earlier tests, {} of them impostors", others.size(), impostors);
         others.stream().filter(e -> !(e instanceof Player)).forEach(LivingEntity::discard);
@@ -99,6 +99,10 @@ public final class ZygonTests {
 
     @GameTest(template = EMPTY, batch = "zygon_abduct", timeoutTicks = 1200)
     public static void zygonTakesAVillagersPlace(GameTestHelper helper) {
+        if (com.porcupinestudios.ringbearer.api.people.People.exist()) {
+            helper.succeed(); // villagers only stand in for people: ZygonColonistTests has the real thing
+            return;
+        }
         TestArea.whenLoaded(helper, new BlockPos(-8, 0, -8), new BlockPos(16, 0, 16), 1, () -> {
             clearOthers(helper);
             Villager villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(7, 2, 7));

@@ -34,6 +34,8 @@
   "zygon.excuse.7": "%s: My family? They are... also well.",
   "zygon.excuse.last": "%s: You ask too many questions, human.",
   "zygon.pod.holds": "%s is asleep in here. Sneak and use the pod to let them out.",
+  "zygon.pod.settles": "%s has nowhere to go, and asks to live in your colony.",
+  "zygon.held": "taken by the Zygons",
   "zygon.pod.empty": "The pod is empty. It will take somebody who has been stung.",
   "zygon.receptor.linked": "Body print taken: %s. It will last while they stay in the pod.",
   "zygon.receptor.loose": "Body print taken: %s. They are not in a pod, so it will fade quickly.",
