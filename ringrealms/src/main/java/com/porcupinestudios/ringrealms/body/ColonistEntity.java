@@ -6,6 +6,8 @@ import com.porcupinestudios.ringrealms.state.Colonist;
 import com.porcupinestudios.ringrealms.state.Colony;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -44,6 +46,8 @@ public class ColonistEntity extends PathfinderMob {
     private UUID colonyId;
     private ActivityGoal activity;
     private UUID colonistId;
+    /** Who this is when it is nobody's colonist: somebody made up ({@code sim/Towns}). */
+    private Colonist.Who newcomer;
 
     public ColonistEntity(EntityType<? extends ColonistEntity> type, Level level) {
         super(type, level);
@@ -217,6 +221,38 @@ public class ColonistEntity extends PathfinderMob {
         return colony().flatMap(c -> c.colonist(colonistId));
     }
 
+    /** Who this is when it is nobody's colonist yet: somebody made up for an impostor to look like. */
+    public Optional<Colonist.Who> newcomer() {
+        return Optional.ofNullable(newcomer);
+    }
+
+    public void setNewcomer(Colonist.Who who) {
+        newcomer = who;
+    }
+
+    /**
+     * Never saved with the world, but whoever copies a colonist's look (a disguise) reads it from here: "Skin" and
+     * "Slim", and for a made-up newcomer who they are, "Newcomer".
+     */
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putString("Skin", skin());
+        tag.putBoolean("Slim", slim());
+        if (newcomer != null) {
+            Colonist.Who.CODEC.codec().encodeStart(NbtOps.INSTANCE, newcomer).result().ifPresent(t -> tag.put("Newcomer", t));
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        entityData.set(SKIN, tag.getString("Skin"));
+        entityData.set(SLIM, tag.getBoolean("Slim"));
+        newcomer = tag.contains("Newcomer") ? Colonist.Who.CODEC.codec().parse(NbtOps.INSTANCE, tag.get("Newcomer")).result()
+                .orElse(null) : null;
+    }
+
     @Override
     public boolean shouldBeSaved() {
         return false;
@@ -260,7 +296,8 @@ public class ColonistEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide && tickCount % 100 == 0 && colonist().map(c -> !c.alive).orElse(true)) {
+        // a freed stranger stays a minute before going their own way
+        if (!level().isClientSide && tickCount % (newcomer != null ? 1200 : 100) == 0 && colonist().map(c -> !c.alive).orElse(true)) {
             discard();
         }
     }

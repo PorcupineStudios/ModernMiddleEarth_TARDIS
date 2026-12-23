@@ -304,7 +304,7 @@ public final class Views {
         }
         social.append("morality ").append(String.format("%+.1f", c.morality)).append(", acclimated ")
                 .append(Math.round(c.acclimation * 100)).append('%');
-        return new ColonyView.Person(c.name(), sub == null ? race : sub + " (" + race + ")", job, c.mood, c.state,
+        return new ColonyView.Person(c.name(), sub == null ? race : sub + " (" + race + ")", job, c.mood, c.shownState(),
                 c.starvation, c.health, (int) c.age(now, ColonySim.DAY), needs, thoughts, skills.toString(),
                 social.toString(), c.id().toString());
     }

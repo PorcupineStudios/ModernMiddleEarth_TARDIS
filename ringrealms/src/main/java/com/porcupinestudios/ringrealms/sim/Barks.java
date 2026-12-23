@@ -143,6 +143,7 @@ public final class Barks {
             }
             RandomSource random = body.getRandom();
             BarkDef pick = null;
+            Colonist odd = Taken.oddNeighbour(colony, c);
             if (!greeted && owner != null
                     && owner.distanceToSqr(body.position()) <= (double) life.greetRadius() * life.greetRadius()
                     && now - GREETED.getOrDefault(c.id(), Long.MIN_VALUE / 2) >= life.greetCooldown()) {
@@ -159,10 +160,12 @@ public final class Barks {
                 }
             }
             if (pick == null && random.nextDouble() < life.barkChance()) {
-                pick = pick(colony, c, dayTime, now, random, b -> !b.greet() && b.event().isEmpty());
+                pick = pick(colony, c, dayTime, now, random, b -> !b.greet() && (b.event().isEmpty()
+                        || odd != null && b.event().get().equals(Events.ODD)));
             }
             if (pick != null) {
-                say(level, body, c, pick, ownerName, "", random);
+                boolean aboutOdd = pick.event().isPresent();
+                say(level, body, c, pick, ownerName, aboutOdd ? odd.name() : "", random);
                 spoke++;
             }
         }

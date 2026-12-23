@@ -105,7 +105,8 @@ public class ActivityGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return body.level() instanceof ServerLevel && body.colonyId() != null;
+        // carried off by something: nothing to walk to or teleport back to until it lets go
+        return body.level() instanceof ServerLevel && body.colonyId() != null && !body.isPassenger();
     }
 
     @Override

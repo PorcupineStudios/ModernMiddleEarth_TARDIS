@@ -23,6 +23,7 @@ public final class Providers {
     private static List<TimeProvider> times = List.of();
     private static List<WindProvider> winds = List.of();
     private static List<TemperatureProvider> temperatures = List.of();
+    private static List<TownsProvider> towns = List.of();
     private static List<RoadProvider> roads = List.of();
     private static List<SeasonProvider> seasons = List.of();
     private static List<DayModelProvider> dayModels = List.of();
@@ -33,8 +34,14 @@ public final class Providers {
     private static List<java.util.function.Predicate<net.minecraft.world.entity.Entity>> recordedEntities = List.of();
     private static java.util.Map<net.minecraft.resources.ResourceLocation, com.porcupinestudios.ringbearer.api.age.TimelineClock> timelineClocks = java.util.Map.of();
     private static List<MapProvider> maps = List.of();
+    private static List<com.porcupinestudios.ringbearer.api.people.PeopleProvider> people = List.of();
 
     private Providers() {}
+
+    /** Mods whose people live as data ({@link com.porcupinestudios.ringbearer.api.people.People} asks them). */
+    public static List<com.porcupinestudios.ringbearer.api.people.PeopleProvider> people() {
+        return people;
+    }
 
     public static void register(IEventBus modBus) {
         modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
@@ -48,6 +55,7 @@ public final class Providers {
             winds = List.copyOf(builder.winds);
             temperatures = List.copyOf(builder.temperatures);
             roads = List.copyOf(builder.roads);
+            towns = List.copyOf(builder.towns);
             seasons = List.copyOf(builder.seasons);
             dayModels = List.copyOf(builder.dayModels);
             List<com.porcupinestudios.ringbearer.api.time.TimeLayer> layers = new ArrayList<>(builder.timeLayers);
@@ -65,6 +73,7 @@ public final class Providers {
             recordedEntities = List.copyOf(builder.recordedEntities);
             timelineClocks = java.util.Map.copyOf(builder.timelineClocks);
             maps = List.copyOf(builder.maps);
+            people = List.copyOf(builder.people);
         }));
     }
 
@@ -209,6 +218,32 @@ public final class Providers {
         return best;
     }
 
+    /** The town nearest a place, its centre within {@code range} blocks, over every {@link TownsProvider}. */
+    public static Optional<TownsProvider.Town> town(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.core.BlockPos pos, double range) {
+        TownsProvider.Town best = null;
+        for (TownsProvider p : towns) {
+            TownsProvider.Town t = p.town(level, pos, range).orElse(null);
+            if (t != null && (best == null || t.centre().distSqr(pos) < best.centre().distSqr(pos))) {
+                best = t;
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    /** A made-up newcomer's body for a town ({@link TownsProvider#stranger}), from whichever mod knows the town. */
+    public static Optional<net.minecraft.world.entity.LivingEntity> stranger(
+            net.minecraft.server.level.ServerLevel level, TownsProvider.Town town,
+            net.minecraft.util.RandomSource random) {
+        for (TownsProvider p : towns) {
+            Optional<net.minecraft.world.entity.LivingEntity> made = p.stranger(level, town, random);
+            if (made.isPresent()) {
+                return made;
+            }
+        }
+        return Optional.empty();
+    }
+
     /** Tells every {@link RoadProvider} something travelled this route (each point standing for {@code radius}). */
     public static void travelled(net.minecraft.server.level.ServerLevel level,
             List<net.minecraft.core.BlockPos> route, int radius) {
@@ -289,7 +324,9 @@ public final class Providers {
         final List<TimeProvider> times = new ArrayList<>();
         final List<WindProvider> winds = new ArrayList<>();
         final List<TemperatureProvider> temperatures = new ArrayList<>();
+        final List<TownsProvider> towns = new ArrayList<>();
         final List<RoadProvider> roads = new ArrayList<>();
+        final List<com.porcupinestudios.ringbearer.api.people.PeopleProvider> people = new ArrayList<>();
         final List<SeasonProvider> seasons = new ArrayList<>();
         final List<DayModelProvider> dayModels = new ArrayList<>();
         final List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = new ArrayList<>();

@@ -123,6 +123,18 @@ public final class Recruit {
         }
     }
 
+    /** A newcomer who is already somebody ({@code sim/Towns}, {@code sim/Taken}); empty if their race is gone. */
+    static Optional<Colonist> known(Colonist.Who who, Colony colony, long now, RandomSource random) {
+        return Defs.race(who.race()).map(race -> {
+            Colonist like = make(who.race(), race, who.subrace(), who.subrace().map(Defs.SUBRACES.entries()::get),
+                    colony, now, random);
+            Colonist c = new Colonist(who, like.skills, like.morality);
+            c.traits.addAll(like.traits);
+            c.needs.putAll(like.needs);
+            return c;
+        });
+    }
+
     public static Colonist make(ResourceLocation raceId, RaceDef race, Optional<ResourceLocation> subraceId,
             Optional<SubraceDef> subrace, Colony colony, long now, RandomSource random) {
         Map<String, Integer> stats = new HashMap<>();

@@ -1,0 +1,19 @@
+{
+  "values": [
+    "tardis_rb:teselecta_helm",
+    "tardis_rb:teselecta_wardrobe",
+    "tardis_rb:teselecta_records",
+    "tardis_rb:teselecta_security",
+    "tardis_rb:teselecta_reactor",
+    "tardis_rb:teselecta_desk",
+    "tardis_rb:teselecta_legs",
+    "tardis_rb:teselecta_neck",
+    "tardis_rb:teselecta_left_hand",
+    "tardis_rb:teselecta_right_hand",
+    "tardis_rb:teselecta_systems",
+    "tardis_rb:teselecta_station_top",
+    "minecraft:waxed_copper_grate",
+    "minecraft:waxed_copper_bulb",
+    "minecraft:iron_bars"
+  ]
+}

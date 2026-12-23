@@ -1,0 +1,9 @@
+{
+  "lines": [
+    "ringrealms.bark.react_found_self.1",
+    "ringrealms.bark.react_found_self.2",
+    "ringrealms.bark.react_found_self.3"
+  ],
+  "event": "ringrealms:colonist_found",
+  "self": true
+}

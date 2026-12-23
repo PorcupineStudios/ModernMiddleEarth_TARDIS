@@ -119,7 +119,7 @@ public final class Society {
         for (Colonist o : colony.colonists) {
             boolean home = c.home >= 0 && o.home == c.home;
             boolean work = c.job != null && c.job.equals(o.job);
-            if (o == c || !o.alive || !(home || work) || !hates(c, o, s)) {
+            if (o == c || !o.present() || !(home || work) || !hates(c, o, s)) {
                 continue;
             }
             if (home) {
@@ -211,7 +211,7 @@ public final class Society {
         JusticeSettings.Friction f = s.justice().friction();
         Map<String, List<Colonist>> groups = new HashMap<>();
         for (Colonist c : colony.colonists) {
-            if (!c.alive || c.is(Colonist.PRISONER)) {
+            if (!c.present() || c.is(Colonist.PRISONER)) {
                 continue;
             }
             if (c.home >= 0) {
@@ -285,7 +285,7 @@ public final class Society {
             watched = Math.min(1, handlers.size() * perHandler / slaves);
         }
         for (Colonist c : new ArrayList<>(colony.colonists)) {
-            if (!c.alive) {
+            if (!c.present()) {
                 continue;
             }
             // escapes: prisoners past the guards, slaves past their handlers
@@ -367,7 +367,7 @@ public final class Society {
 
     private static void falseWitness(ServerLevel level, Colony colony, Colonist liar, long now, Settings s,
             RandomSource random) {
-        List<Colonist> hated = colony.colonists.stream().filter(o -> o != liar && o.alive
+        List<Colonist> hated = colony.colonists.stream().filter(o -> o != liar && o.present()
                 && !o.is(Colonist.PRISONER) && hates(liar, o, s)).toList();
         if (hated.isEmpty()) {
             return;
@@ -411,7 +411,7 @@ public final class Society {
         if (caughtByGuard(level, colony, crime, culprit, victim, loot, now, s, random)) {
             return;
         }
-        List<Colonist> others = colony.colonists.stream().filter(o -> o.alive && o != culprit && o != victim
+        List<Colonist> others = colony.colonists.stream().filter(o -> o.present() && o != culprit && o != victim
                 && !o.is(Colonist.PRISONER)).toList();
         if (others.isEmpty() || random.nextDouble() >= s.justice().crime().witnessCatch()) {
             return;

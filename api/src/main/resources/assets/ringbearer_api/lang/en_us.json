@@ -1,4 +1,5 @@
 {
+  "commands.ringbearer_api.disguise": "Changed the disguise of %s creatures",
   "key.ringbearer_api.bug_report": "Report a bug",
   "gui.ringbearer_api.bug_report.button": "Report a bug",
   "gui.ringbearer_api.bug_report.title": "Report a bug",

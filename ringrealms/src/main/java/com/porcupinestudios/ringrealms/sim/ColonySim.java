@@ -99,6 +99,7 @@ public final class ColonySim {
         Settings s = Defs.settings();
         RandomSource random = RandomSource.create(colony.id().getLeastSignificantBits() ^ now);
         boolean recheck = colony.steps % Math.max(1, s.sim().recheckPeriods()) == 0;
+        Taken.recheck(level, colony, now);
         if (recheck) {
             Places.recheck(level, colony);
         }
@@ -107,14 +108,14 @@ public final class ColonySim {
         Assign.homes(colony);
         Assign.jobs(colony);
         for (Colonist c : colony.colonists) {
-            if (c.alive) {
+            if (c.present()) {
                 needs(level, colony, c, now, days, s);
                 eat(colony, c, now, s);
                 starvation(level, colony, c, now, days, s);
             }
         }
         for (Colonist c : colony.colonists) {
-            if (c.alive) {
+            if (c.present()) {
                 c.memories.removeIf(m -> m.until() <= now);
                 c.mood = mood(colony, c, now, s);
                 mentalState(level, colony, c, now, days, s, random);
@@ -135,7 +136,7 @@ public final class ColonySim {
 
     private static void ageing(ServerLevel level, Colony colony, long now) {
         for (Colonist c : colony.colonists) {
-            if (!c.alive) {
+            if (!c.present()) {
                 continue;
             }
             RaceDef race = Defs.race(c.who.race()).orElse(null);
@@ -156,6 +157,7 @@ public final class ColonySim {
             return;
         }
         c.alive = false;
+        c.held = null;
         c.died = now;
         c.cause = cause;
         c.job = null;
@@ -287,7 +289,7 @@ public final class ColonySim {
     public static double foodPerDay(Colony colony) {
         double sum = 0;
         for (Colonist c : colony.colonists) {
-            if (c.alive) {
+            if (c.present()) {
                 sum += Defs.race(c.who.race()).map(RaceDef::foodPerDay).orElse(4.0);
             }
         }

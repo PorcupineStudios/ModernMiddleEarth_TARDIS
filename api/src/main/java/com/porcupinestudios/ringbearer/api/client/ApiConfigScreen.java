@@ -13,6 +13,7 @@ public final class ApiConfigScreen {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         com.porcupinestudios.ringbearer.api.client.bugreport.BugReportClient.register(modBus, container);
         com.porcupinestudios.ringbearer.api.client.variant.VariantClient.register(modBus);
+        com.porcupinestudios.ringbearer.api.client.disguise.DisguiseRendering.register();
         MapKey.register(modBus);
         // the ink map: chunk tiles, styles, waypoints, the map of places no mod has a map of (client/map)
         com.porcupinestudios.ringbearer.api.client.map.MapClient.register(modBus, container);

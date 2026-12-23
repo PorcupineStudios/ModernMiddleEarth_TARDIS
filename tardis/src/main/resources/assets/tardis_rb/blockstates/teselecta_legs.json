@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=south,pose=0": {
+      "model": "tardis_rb:block/teselecta/legs_0"
+    },
+    "facing=south,pose=1": {
+      "model": "tardis_rb:block/teselecta/legs_1"
+    },
+    "facing=south,pose=2": {
+      "model": "tardis_rb:block/teselecta/legs_2"
+    },
+    "facing=west,pose=0": {
+      "model": "tardis_rb:block/teselecta/legs_0",
+      "y": 90
+    },
+    "facing=west,pose=1": {
+      "model": "tardis_rb:block/teselecta/legs_1",
+      "y": 90
+    },
+    "facing=west,pose=2": {
+      "model": "tardis_rb:block/teselecta/legs_2",
+      "y": 90
+    },
+    "facing=north,pose=0": {
+      "model": "tardis_rb:block/teselecta/legs_0",
+      "y": 180
+    },
+    "facing=north,pose=1": {
+      "model": "tardis_rb:block/teselecta/legs_1",
+      "y": 180
+    },
+    "facing=north,pose=2": {
+      "model": "tardis_rb:block/teselecta/legs_2",
+      "y": 180
+    },
+    "facing=east,pose=0": {
+      "model": "tardis_rb:block/teselecta/legs_0",
+      "y": 270
+    },
+    "facing=east,pose=1": {
+      "model": "tardis_rb:block/teselecta/legs_1",
+      "y": 270
+    },
+    "facing=east,pose=2": {
+      "model": "tardis_rb:block/teselecta/legs_2",
+      "y": 270
+    }
+  }
+}
