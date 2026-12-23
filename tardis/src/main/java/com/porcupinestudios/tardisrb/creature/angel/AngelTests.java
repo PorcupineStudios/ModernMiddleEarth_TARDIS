@@ -154,7 +154,6 @@ public final class AngelTests {
             if (scene[0] != null) {
                 scene[0].guard(scene[0]::tick);
             } else if (TestArea.ticking(helper, from, to) && TimeTravel.now(helper.getLevel().getServer()) >= age) {
-                helper.getLevel().setDayTime(6000);
                 scene[0] = new Scene(helper);
                 scene[0].guard(() -> body.accept(scene[0]));
             }
