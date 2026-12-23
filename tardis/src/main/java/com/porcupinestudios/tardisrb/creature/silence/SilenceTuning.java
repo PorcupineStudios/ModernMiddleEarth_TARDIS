@@ -430,7 +430,7 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
      */
     public record Cover(float attention, double chance, double range, int people, int max, double watchRange,
             int watchTicks, double alert, float reports, List<String> keys) {
-        static final Cover DEFAULT = new Cover(15, 0.1, 64, 4, 1, 9, 100, 32, 0.5F, List.of("Skin", "Slim", "ArmorItems", "attributes"));
+        static final Cover DEFAULT = new Cover(15, 0.1, 64, 4, 1, 9, 100, 32, 0.5F, List.of("Skin", "Slim", "ArmorItems"));
         static final Codec<Cover> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.floatRange(0, 100).optionalFieldOf("attention", DEFAULT.attention).forGetter(Cover::attention),
                 Codec.doubleRange(0, 1).optionalFieldOf("chance", DEFAULT.chance).forGetter(Cover::chance),

@@ -49,6 +49,9 @@ SCENES = {
     # a real colony with an agent planted in it
     "colony": (["time set 6000", "tp @p 0 100 4", "execute as @p run ringrealms colony found Leadworth",
                 "execute as @p run ringrealms colony settle 3"], "0.5 100 -5.5 0 4", "adventure", ["silence cover @p"], 9),
+    # the same, passing for somebody from one of the small peoples
+    "town_small": ([c.replace("cover:", 'attributes:[{id:"minecraft:generic.scale",base:0.6}],cover:') if A in c else c
+                    for c in [c.replace(WHO(1), WHO(5)) for c in TOWN]], "0.2 100 0.8 0 3", "adventure", [], 0.5),
     "town": (TOWN, "0.2 100 0.8 0 3", "adventure", [], 0.5),
     "town_drive": ([c.replace(WHO(1), WHO(2)) for c in TOWN], "0.2 100 0.8 0 3", "adventure", ["item replace entity @p armor.head with tardis_rb:eye_drive"], 0.7),
     "front": (["time set 6000", f"summon {S} 0.5 100 4.5 {{{STILL},Rotation:[180f,0f]}}",

@@ -20,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /** Draws an agent of the Order: a person like any player, one of several faces, sidearm up when it takes aim. */
 final class OrderAgentRenderer extends HumanoidMobRenderer<OrderAgent, OrderAgentRenderer.Model> {
@@ -55,6 +56,8 @@ final class OrderAgentRenderer extends HumanoidMobRenderer<OrderAgent, OrderAgen
             look.walkAnimation.update(e.walkAnimation.speed(), 1);
         }
         look.setCustomName(e.getCustomName());
+        // attributes aren't read from saved data on the client: the size comes from the agent, who has taken it on
+        look.getAttribute(Attributes.SCALE).setBaseValue(e.getAttributeValue(Attributes.SCALE));
         look.setCustomNameVisible(entityRenderDispatcher.crosshairPickEntity == e);
         look.setPos(e.position());
         look.setYRot(e.getYRot());

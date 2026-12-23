@@ -888,6 +888,7 @@ public final class SilenceTests {
     private static net.minecraft.world.entity.LivingEntity somebody(GameTestHelper h) {
         var who = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
         who.setItemSlot(EquipmentSlot.HEAD, new ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
+        who.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE).setBaseValue(0.6);
         who.setCustomName(net.minecraft.network.chat.Component.literal("Bill"));
         return who;
     }
@@ -906,7 +907,7 @@ public final class SilenceTests {
             OrderAgent other = neighbour(h, 4, 4);
             h.assertTrue(a.cover().getString("id").equals("minecraft:zombie") && a.cover().getList("ArmorItems", 10)
                     .getCompound(3).getString("id").equals("minecraft:leather_helmet")
-                    && a.getName().getString().equals("Bill"), "looks and is called like them: " + a.cover());
+                    && a.getName().getString().equals("Bill") && Math.abs(a.getScale() - 0.6) < 0.01, "looks and is called like them: " + a.cover());
             CompoundTag saved = new CompoundTag();
             a.addAdditionalSaveData(saved);
             int ticks = SilenceTuning.get().cover().watchTicks();
@@ -922,7 +923,7 @@ public final class SilenceTests {
                     .thenIdle(20)
                     .thenExecute(() -> h.assertTrue(a.covered(), "it stares first"))
                     .thenWaitUntil(() -> h.assertTrue(!a.covered() && !other.covered(), "then both drop their cover"))
-                    .thenExecute(() -> h.assertFalse(a.hasCustomName(), "and the name"))
+                    .thenExecute(() -> h.assertTrue(!a.hasCustomName() && a.getScale() == 1, "and the name and size"))
                     .thenWaitUntil(() -> h.assertTrue(p.getHealth() < p.getMaxHealth(), "and come for you"))
                     .thenExecute(() -> done(h, p));
         });
