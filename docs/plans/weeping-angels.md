@@ -9,7 +9,7 @@ You can't fight one by hitting it. You fight it with where you look, who watches
 the angels themselves are looking. Losing doesn't kill you: it strands you in the past, which is a real place here.
 
 ## Mechanics
-1. **Quantum lock.** Seen by anyone, an angel is stone: it can't move, and only a pickaxe or a blast marks it. Only line
+1. **Quantum lock.** Seen by anyone, an angel is stone: it can't move, and nothing breaks it, then or ever. Only line
    of sight counts: it is in a player's real field of view (the client sends it) with a clear line to some part of it.
    Players never blink, and darkness hides nothing. Unseen, it is fast. Several players watching in turns can hold an
    angel for ever.
@@ -22,7 +22,14 @@ the angels themselves are looking. Losing doesn't kill you: it strands you in th
 4. **Hunger.** Angels live on time energy: the days a victim never lived, charged cells people carry, a TARDIS's artron
    and rift energy. A starved angel is an eroded lump, slow and weak; a fed one is whole, fast and throws people
    further back.
-5. **Statues.** Built like a golem: two stone blocks upright, one either side of the upper one, a carved face on top
+5. **Beating one.** No weapon, tool or explosion does anything. What does:
+   - *On the spot*: a Time Siphon (clock, amethyst, copper, iron, glass), held on it from up to 10 blocks. It draws the
+     time out, from a couple of seconds for a starved angel to about 13 for a full one, and you have to keep looking at it
+     all the while, with whatever is behind you. Run dry, it is a plain statue again and leaves quantum dust. The time
+     stays in the siphon: fuel for a TARDIS or a statue, but it draws other angels to you, and full it takes no more.
+   - *On the spot, with two or more*: step out from between them so that they see each other.
+   - *Planned*: starve it. Awake with nothing to eat, or held by another angel, it runs dry in about 20 days from full.
+6. **Statues.** Built like a golem: two stone blocks upright, one either side of the upper one, a carved face on top
    (cut from smooth stone or chiseled stone bricks). That makes a statue, which is only blocks and does nothing. It becomes
    an angel once it holds enough time energy and nobody sees it:
    - a fully fed angel near it gives it some of its own;
@@ -30,14 +37,14 @@ the angels themselves are looking. Losing doesn't kill you: it strands you in th
    - a TARDIS parked beside it, which it soaks slowly.
    A comparator reads how near it is to waking. An empty hand changes its pose. It looks exactly like an angel, and ruined
    gardens hold both kinds. The Timey-Wimey Detector goes ding near the real ones, faster the closer they are.
-6. **Drawn to time.** Carrying charged cells or parking a TARDIS brings a hungry angel after you at night.
-7. **Stolen light and voices.** Unseen angels near prey put out lamps, candles and campfires and knock down torches, for
+7. **Drawn to time.** Carrying charged cells or parking a TARDIS brings a hungry angel after you at night.
+8. **Stolen light and voices.** Unseen angels near prey put out lamps, candles and campfires and knock down torches, for
    the fright of it. One that has killed someone speaks with their name to lure others.
-8. **Images.** Whatever holds the image of an angel becomes an angel. A sketchbook held up to one makes a drawing. While
+9. **Images.** Whatever holds the image of an angel becomes an angel. A sketchbook held up to one makes a drawing. While
    nobody sees it the figure lowers its hands, reaches out and climbs out of the page, in a frame, a pack or a chest.
    Tear it up or burn it in time. A drawing of a statue never changes, which tells the two apart; a drawing hung where
    someone will look away is a trap.
-9. **The Maze of the Dead.** Catacombs under a broken stair in the grass. Every statue in them is an angel, left to starve:
+10. **The Maze of the Dead.** Catacombs under a broken stair in the grass. Every statue in them is an angel, left to starve:
    slow and weak, until it has fed on you. Dead ends always hold one, and a ring of them stands round the chests in the
    middle. No other monster lives there.
 

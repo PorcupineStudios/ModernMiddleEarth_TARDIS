@@ -423,6 +423,14 @@ def icons(stone):
         ".kkkbCCCCCCCbk..", ".kbCcccccccccbk.", ".kCcwwwwckkkkck.", ".kCwkwwwwkGgGkk.", ".kCwwkwwwkgGgkk.",
         ".kCwwwkwwkGGgkk.", ".kbcwwwwckkkkck.", ".kbccccccryrcbk.", ".kkbbbbbbbbbbkk.", "..kykkkkkkkkyk..",
         "...k........k..."], c)
+    t = {'k': (48, 34, 20), 'b': (124, 78, 40), 'B': (186, 124, 66), 'Y': (236, 184, 110), 'g': (40, 58, 70),
+         'G': (104, 176, 190), 'W': (232, 250, 246), 'v': (150, 112, 214), 'V': (206, 178, 250), 's': (128, 132, 136),
+         'S': (190, 194, 196)}
+    out['time_siphon'] = rows([
+        "............kvk.", "...........kvVVk", "..........kYkvVv", ".........kYBBkvk", "........kgYBbkk.",
+        ".......kgGgBbk..", "......kgWGGgk...", ".....kgWGvGgk...", "....kYgGvGgk....", "...kYBBgGgk.....",
+        "..kYBkBBgk......", "..kBkykBbk......", ".kSkBkBbk.......", "kSskbBbk........", "kskk.kk.........",
+        ".k.............."], {**t, 'y': (240, 214, 120)})
     b = {'k': (44, 30, 22), 'b': (108, 70, 44), 'B': (140, 96, 60), 'w': (228, 220, 196), 'W': (246, 240, 222),
          'g': (178, 170, 150), 'c': (40, 40, 42), 'd': (92, 90, 88), 'o': (196, 142, 72)}
     out['sketchbook'] = rows([

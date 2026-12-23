@@ -20,7 +20,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -108,25 +107,44 @@ public class WeepingAngel extends Monster {
         return entityData.get(FED);
     }
 
-    /** Sets how well fed it is, and with it its speed and health. */
+    /** Sets how well fed it is, and with it its speed. */
     public void setFed(float fed) {
         float f = Mth.clamp(fed, 0, 1);
         entityData.set(FED, f);
-        AngelTuning.Body body = AngelTuning.get().body();
-        base(Attributes.MOVEMENT_SPEED, body.speed().at(f));
-        AttributeInstance max = getAttribute(Attributes.MAX_HEALTH);
-        if (max != null) {
-            float share = getHealth() / getMaxHealth();
-            max.setBaseValue(body.health().at(f));
-            setHealth(getMaxHealth() * share);
+        AttributeInstance speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            speed.setBaseValue(AngelTuning.get().body().speed().at(f));
         }
     }
 
-    private void base(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a, double v) {
-        AttributeInstance i = getAttribute(a);
-        if (i != null) {
-            i.setBaseValue(v);
+    /** Takes time energy out of it; with none left it is only a statue again. Returns what was taken (0-1). */
+    float starve(float share) {
+        float took = Math.min(share, fed());
+        setFed(fed() - took);
+        if (fed() <= 0 && level() instanceof ServerLevel level && isAlive()) {
+            petrify(level);
         }
+        return took;
+    }
+
+    /** No time left in it: stone blocks where it stood, or its pieces where there is no room for them. */
+    private void petrify(ServerLevel level) {
+        BlockPos at = blockPosition();
+        // its own place first, then the ones beside it
+        BlockPos.findClosestMatch(at, 1, 1, p -> room(level, p) && room(level, p.above())).ifPresentOrElse(
+                p -> AngelStatueBlock.raise(level, p, getYRot(), angelPose(), AngelStatueBlockEntity.Wear.ERODED),
+                () -> spawnAtLocation(AngelContent.STATUE.get()));
+        dropFromLootTable(damageSources().generic(), false);
+        level.playSound(null, at, SoundEvents.DEEPSLATE_BREAK, SoundSource.HOSTILE, 1, 0.5F);
+        level.playSound(null, at, SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 0.8F, 0.6F);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, getX(), getY(0.5), getZ(), 60,
+                0.3, 0.7, 0.3, 0.05);
+        discard();
+    }
+
+    private static boolean room(ServerLevel level, BlockPos at) {
+        BlockState state = level.getBlockState(at);
+        return state.canBeReplaced() && state.getFluidState().isEmpty();
     }
 
     /** Whether it is after someone, or was lately. */
@@ -184,6 +202,14 @@ public class WeepingAngel extends Monster {
     public void tick() {
         if (level() instanceof ServerLevel level && isAlive()) {
             look(level);
+            // two that hold each other go hungry too, however long that takes
+            double decay = AngelTuning.get().hunger().decayPerDay();
+            if ((awake || kinHeld) && !echo() && decay > 0 && tickCount % 200 == 0) {
+                starve((float) (decay * 200 / 24_000));
+                if (isRemoved()) {
+                    return;
+                }
+            }
         }
         super.tick();
         if (locked && !level().isClientSide) {
@@ -255,9 +281,6 @@ public class WeepingAngel extends Monster {
         AngelTuning t = AngelTuning.get();
         if ((tickCount + getId()) % 20 == 0) {
             AngelTricks.wakeStatue(this, level, t.tricks());
-        }
-        if (awake && t.hunger().decayPerDay() > 0 && tickCount % 200 == 0) {
-            setFed((float) (fed() - t.hunger().decayPerDay() * 200 / 24_000));
         }
         if (pause > 0) {
             pause--;
@@ -377,34 +400,19 @@ public class WeepingAngel extends Monster {
 
     // ---------------------------------------------------------------- stone
 
+    /** Nothing breaks an angel, seen or not. Commands, the void and a creative player's hand still remove one. */
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide || isRemoved()) {
             return false;
         }
-        AngelTuning.Body body = AngelTuning.get().body();
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.isCreativePlayer()) {
             return super.hurt(source, amount);
-        }
-        if (source.is(DamageTypeTags.IS_EXPLOSION)) {
-            return chipped(source, amount * body.blast());
-        }
-        if (source.is(AngelContent.CHIPS) || source.isDirect() && source.getEntity() instanceof LivingEntity by
-                && by.getMainHandItem().is(AngelContent.BREAKERS)) {
-            return chipped(source, amount * body.chip());
         }
         if (source.getEntity() != null) {
             playSound(SoundEvents.STONE_HIT, 0.7F, 0.8F);
         }
         return false;
-    }
-
-    private boolean chipped(DamageSource source, float amount) {
-        boolean hit = super.hurt(source, amount);
-        if (hit) {
-            wake();
-        }
-        return hit;
     }
 
     @Override

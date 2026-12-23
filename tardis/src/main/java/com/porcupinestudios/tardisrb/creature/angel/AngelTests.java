@@ -27,9 +27,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * The Weeping Angels' done-when ({@code docs/plans/weeping-angels.md}): stone while seen, fast when not; two angels hold
- * each other; only a pickaxe marks one; the touch strands in the past and the slow path leads home; statues raised from
- * blocks and woken by time energy; stolen light and energy. Each test runs alone (its own batch): an angel hunts, and
- * is seen by, players on other tests' plots.
+ * each other; nothing breaks one, but it can be drained or starved to stone; the touch strands in the past and the slow
+ * path leads home; statues raised from blocks and woken by time energy; stolen light and energy. Each test runs alone
+ * (its own batch): an angel hunts, and is seen by, players on other tests' plots.
  */
 @GameTestHolder(TardisRB.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -218,23 +218,75 @@ public final class AngelTests {
         });
     }
 
-    @GameTest(template = AREA, batch = "angel_pickaxe", timeoutTicks = 200)
-    public static void onlyAPickaxeMarksOne(GameTestHelper helper) {
+    @GameTest(template = AREA, batch = "angel_unbreakable", timeoutTicks = 200)
+    public static void nothingBreaksOne(GameTestHelper helper) {
         scene(helper, s -> {
             ServerPlayer p = s.player(3, 3, 5, 3);
             WeepingAngel a = s.angel(5, 3, 0.5F);
             float full = a.getHealth();
-            p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.NETHERITE_SWORD));
-            a.hurt(p.damageSources().playerAttack(p), 10);
-            helper.assertTrue(a.getHealth() == full, "a sword marked it");
-            p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_PICKAXE));
-            a.hurt(p.damageSources().playerAttack(p), 10);
-            helper.assertTrue(a.getHealth() < full, "a pickaxe didn't");
-            a.invulnerableTime = 0;
-            a.hurt(p.damageSources().playerAttack(p), 1000);
-            s.run(5, i -> { }, () -> {
-                helper.assertItemEntityPresent(AngelContent.DUST.get(), new BlockPos(5, 2, 3), 3);
-                s.done();
+            for (var held : List.of(Items.NETHERITE_SWORD, Items.NETHERITE_PICKAXE, Items.MACE)) {
+                p.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(held));
+                a.invulnerableTime = 0;
+                a.hurt(p.damageSources().playerAttack(p), 1000);
+            }
+            a.hurt(p.damageSources().explosion(null, null), 1000);
+            helper.assertTrue(a.isAlive() && a.getHealth() == full, "something marked it");
+            s.done();
+        });
+    }
+
+    /** The siphon draws an angel dry while it is looked at: a statue is left, and the time is in the siphon. */
+    @GameTest(template = AREA, batch = "angel_siphon", timeoutTicks = 400)
+    public static void theSiphonMakesAStatueOfIt(GameTestHelper helper) {
+        scene(helper, s -> {
+            var level = helper.getLevel();
+            var t = AngelTuning.get();
+            ServerPlayer p = s.player(2, 3, 7, 3);
+            WeepingAngel a = s.angel(7.5, 3.5, 0.4F);
+            s.look(p, 7.5, 3.5);
+            ItemStack siphon = new ItemStack(AngelContent.SIPHON.get());
+            p.setItemInHand(InteractionHand.MAIN_HAND, siphon);
+            siphon.use(level, p, InteractionHand.MAIN_HAND);
+            BlockPos at = new BlockPos(7, 2, 3);
+            int needs = (int) Math.ceil(0.4F / t.siphon().perSecond() * 20);
+            s.run(needs / 2, i -> { }, () -> {
+                helper.assertTrue(a.isAlive() && a.fed() < 0.3F && a.fed() > 0.1F, "half way it has " + a.fed());
+                s.run(needs / 2 + 20, i -> { }, () -> {
+                    helper.assertTrue(a.isRemoved(), "still an angel, with " + a.fed());
+                    helper.assertBlockPresent(AngelContent.STATUE_BLOCK.get(), at);
+                    helper.assertBlockPresent(AngelContent.STATUE_BLOCK.get(), at.above());
+                    long got = TimeCharge.of(p.getMainHandItem()).energy();
+                    helper.assertTrue(Math.abs(got - 0.4 * t.hunger().cellFull()) < 100, "in the siphon: " + got);
+                    var statue = (AngelStatueBlockEntity) level.getBlockEntity(helper.absolutePos(at));
+                    helper.assertTrue(statue.energy() == 0, "it went straight back in");
+                    helper.assertItemEntityPresent(AngelContent.DUST.get(), at, 3);
+                    s.done();
+                });
+            });
+        });
+    }
+
+    /** Two that hold each other starve there, and the first to run dry is stone for good. */
+    @GameTest(template = AREA, batch = "angel_starve", timeoutTicks = 500)
+    public static void heldByKinTheyStarve(GameTestHelper helper) {
+        scene(helper, s -> {
+            WeepingAngel a = s.angel(4.5, 5.5, 0.0003F);
+            WeepingAngel b = s.angel(7.5, 5.5, 0.5F);
+            for (WeepingAngel each : List.of(a, b)) {
+                float yaw = each == a ? -90 : 90;
+                each.setYRot(yaw);
+                each.setYHeadRot(yaw);
+                each.setYBodyRot(yaw);
+                each.setAngelPose(AngelPose.SCREAMING);
+            }
+            s.run(10, i -> { }, () -> {
+                helper.assertTrue(a.isHeldByKin() && b.isHeldByKin(), "not holding each other");
+                s.run(230, i -> { }, () -> {
+                    helper.assertTrue(a.isRemoved(), "still an angel, with " + a.fed());
+                    helper.assertBlockPresent(AngelContent.STATUE_BLOCK.get(), new BlockPos(4, 2, 5));
+                    helper.assertTrue(b.isAlive() && b.fed() < 0.5F, "the other has " + b.fed());
+                    s.done();
+                });
             });
         });
     }

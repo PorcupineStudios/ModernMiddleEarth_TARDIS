@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
-/** Draws an angel in the stone its hunger and its wounds have left it. */
+/** Draws an angel in the stone its hunger has left it. */
 final class AngelRenderer extends MobRenderer<WeepingAngel, AngelModel> {
     static final ModelLayerLocation LAYER = new ModelLayerLocation(TardisRB.id("weeping_angel"), "main");
     private static final Map<Wear, ResourceLocation> SKINS = new EnumMap<>(Wear.class);
@@ -28,7 +28,7 @@ final class AngelRenderer extends MobRenderer<WeepingAngel, AngelModel> {
 
     @Override
     public ResourceLocation getTextureLocation(WeepingAngel a) {
-        return skin(Wear.at(a.fed() * (0.4F + 0.6F * a.getHealth() / a.getMaxHealth())));
+        return skin(Wear.at(a.fed()));
     }
 
     static ResourceLocation skin(Wear wear) {

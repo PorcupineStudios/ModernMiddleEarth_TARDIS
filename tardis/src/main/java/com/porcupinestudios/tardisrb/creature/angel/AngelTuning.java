@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  * the angels between get the share their hunger leaves them.
  */
 public record AngelTuning(Sight sight, Body body, Touch touch, Hunger hunger, Tricks tricks,
-        Hunts hunts, Statue statue, double detector, Drawing drawing) {
+        Hunts hunts, Statue statue, Siphon siphon, double detector, Drawing drawing) {
 
     /** A value from starved to fed. */
     public record Range(double starved, double fed) {
@@ -47,29 +47,21 @@ public record AngelTuning(Sight sight, Body body, Touch touch, Hunger hunger, Tr
      * The angel itself.
      *
      * @param speed movement speed attribute (0.23 is a zombie; speed grows with its square)
-     * @param health most health
      * @param wake blocks within which prey wakes a still one
      * @param hunt blocks within which an awake one follows prey
      * @param sleepAfter ticks without prey until it stands still again
      * @param commit blocks from prey at which it uncovers its eyes to take it
      * @param reach blocks between bodies at which it touches
-     * @param chip a pickaxe's damage is multiplied by this
-     * @param blast an explosion's damage is multiplied by this
      */
-    public record Body(Range speed, Range health, Range wake, double hunt, int sleepAfter, double commit, double reach,
-            float chip, float blast) {
-        static final Body DEFAULT = new Body(new Range(0.36, 0.58), new Range(30, 80), new Range(10, 28), 48, 1200,
-                4.5, 0.9, 1, 1.5F);
+    public record Body(Range speed, Range wake, double hunt, int sleepAfter, double commit, double reach) {
+        static final Body DEFAULT = new Body(new Range(0.36, 0.58), new Range(10, 28), 48, 1200, 4.5, 0.9);
         static final Codec<Body> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Range.CODEC.optionalFieldOf("speed", DEFAULT.speed).forGetter(Body::speed),
-                Range.CODEC.optionalFieldOf("health", DEFAULT.health).forGetter(Body::health),
                 Range.CODEC.optionalFieldOf("wake", DEFAULT.wake).forGetter(Body::wake),
                 Codec.DOUBLE.optionalFieldOf("hunt", DEFAULT.hunt).forGetter(Body::hunt),
                 Codec.INT.optionalFieldOf("sleep_after", DEFAULT.sleepAfter).forGetter(Body::sleepAfter),
                 Codec.DOUBLE.optionalFieldOf("commit", DEFAULT.commit).forGetter(Body::commit),
-                Codec.DOUBLE.optionalFieldOf("reach", DEFAULT.reach).forGetter(Body::reach),
-                Codec.FLOAT.optionalFieldOf("chip", DEFAULT.chip).forGetter(Body::chip),
-                Codec.FLOAT.optionalFieldOf("blast", DEFAULT.blast).forGetter(Body::blast)).apply(i, Body::new));
+                Codec.DOUBLE.optionalFieldOf("reach", DEFAULT.reach).forGetter(Body::reach)).apply(i, Body::new));
     }
 
     /**
@@ -105,7 +97,7 @@ public record AngelTuning(Sight sight, Body body, Touch touch, Hunger hunger, Tr
      * @param perDay for each day a victim is thrown back
      * @param kill for a neck broken
      * @param prey for a villager or the like ({@code #tardis_rb:angel_prey}) taken
-     * @param decayPerDay lost each day awake
+     * @param decayPerDay lost each day awake, or held by another angel
      * @param cellRange blocks from which it drains charged cells people carry
      * @param cellPerSecond the time energy it takes from them a second
      * @param cellFull the time energy of tier 1 that would fill it (a tier up is worth twice as much)
@@ -184,6 +176,22 @@ public record AngelTuning(Sight sight, Body body, Touch touch, Hunger hunger, Tr
     }
 
     /**
+     * The siphon, which draws an angel's time energy out while someone looks at it.
+     *
+     * @param range blocks it reaches
+     * @param perSecond what it draws a second, as a share of a full angel (0-1)
+     * @param capacity the tier 1 time energy it holds ({@link Hunger#cellFull} is a full angel's)
+     */
+    public record Siphon(double range, float perSecond, long capacity) {
+        static final Siphon DEFAULT = new Siphon(10, 0.08F, 20_000);
+        static final Codec<Siphon> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.DOUBLE.optionalFieldOf("range", DEFAULT.range).forGetter(Siphon::range),
+                Codec.floatRange(0, 1).optionalFieldOf("per_second", DEFAULT.perSecond).forGetter(Siphon::perSecond),
+                Codec.LONG.optionalFieldOf("capacity", DEFAULT.capacity).forGetter(Siphon::capacity))
+                .apply(i, Siphon::new));
+    }
+
+    /**
      * Statues, and what makes angels of them. Energy is in units of a tier 1 cell's.
      *
      * @param energy what a statue takes until it wakes
@@ -222,8 +230,8 @@ public record AngelTuning(Sight sight, Body body, Touch touch, Hunger hunger, Tr
     }
 
     static final AngelTuning DEFAULT = new AngelTuning(Sight.DEFAULT, Body.DEFAULT,
-            Touch.DEFAULT, Hunger.DEFAULT, Tricks.DEFAULT, Hunts.DEFAULT, Statue.DEFAULT, 40,
-            Drawing.DEFAULT);
+            Touch.DEFAULT, Hunger.DEFAULT, Tricks.DEFAULT, Hunts.DEFAULT, Statue.DEFAULT, Siphon.DEFAULT,
+            40, Drawing.DEFAULT);
     public static final Codec<AngelTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sight.CODEC.optionalFieldOf("sight", Sight.DEFAULT).forGetter(AngelTuning::sight),
             Body.CODEC.optionalFieldOf("body", Body.DEFAULT).forGetter(AngelTuning::body),
@@ -232,6 +240,7 @@ public record AngelTuning(Sight sight, Body body, Touch touch, Hunger hunger, Tr
             Tricks.CODEC.optionalFieldOf("tricks", Tricks.DEFAULT).forGetter(AngelTuning::tricks),
             Hunts.CODEC.optionalFieldOf("hunts", Hunts.DEFAULT).forGetter(AngelTuning::hunts),
             Statue.CODEC.optionalFieldOf("statue", Statue.DEFAULT).forGetter(AngelTuning::statue),
+            Siphon.CODEC.optionalFieldOf("siphon", Siphon.DEFAULT).forGetter(AngelTuning::siphon),
             Codec.doubleRange(1, 128).optionalFieldOf("detector", 40.0).forGetter(AngelTuning::detector),
             Drawing.CODEC.optionalFieldOf("drawing", Drawing.DEFAULT).forGetter(AngelTuning::drawing))
             .apply(i, AngelTuning::new));
