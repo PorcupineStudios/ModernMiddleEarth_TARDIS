@@ -25,7 +25,7 @@ public final class SilenceNet {
 
     static void register(IEventBus modBus) {
         modBus.addListener((RegisterPayloadHandlersEvent event) -> {
-            var r = event.registrar("silence-2");
+            var r = event.registrar("silence-3");
             r.playToClient(Speak.TYPE, Speak.CODEC, (p, ctx) -> ctx.enqueueWork(() -> speakHandler.accept(p)));
             r.playToClient(Forget.TYPE, Forget.CODEC, (p, ctx) -> ctx.enqueueWork(() -> forgetHandler.accept(p)));
             r.playToClient(Compel.TYPE, Compel.CODEC, (p, ctx) -> ctx.enqueueWork(() -> compelHandler.accept(p)));
@@ -37,8 +37,8 @@ public final class SilenceNet {
         PacketDistributor.sendToPlayer(player, new Speak(line, ticks));
     }
 
-    public static void forget(ServerPlayer player, float wounds) {
-        PacketDistributor.sendToPlayer(player, new Forget(wounds));
+    public static void forget(ServerPlayer player, float wounds, int dark) {
+        PacketDistributor.sendToPlayer(player, new Forget(wounds, dark));
     }
 
     public static void compel(ServerPlayer player, float yaw, int ticks) {
@@ -61,11 +61,14 @@ public final class SilenceNet {
         }
     }
 
-    /** It is out of sight and out of mind, with {@code wounds} health lost to it that you don't remember losing. */
-    public record Forget(float wounds) implements CustomPacketPayload {
+    /**
+     * It is out of sight and out of mind, with {@code wounds} health lost to it that you don't remember losing, and
+     * {@code dark} ticks until you come round somewhere else (0: you only looked away).
+     */
+    public record Forget(float wounds, int dark) implements CustomPacketPayload {
         public static final Type<Forget> TYPE = new Type<>(TardisRB.id("silence_forget"));
         static final StreamCodec<ByteBuf, Forget> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Forget::wounds,
-                Forget::new);
+                ByteBufCodecs.VAR_INT, Forget::dark, Forget::new);
 
         @Override
         public Type<Forget> type() {

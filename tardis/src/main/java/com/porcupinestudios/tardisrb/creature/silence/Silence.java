@@ -1,6 +1,5 @@
 package com.porcupinestudios.tardisrb.creature.silence;
 
-import com.mojang.serialization.Codec;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.creature.silence.block.FilterCoreBlock;
 import com.porcupinestudios.tardisrb.creature.silence.block.FilterCoreBlockEntity;
@@ -8,9 +7,12 @@ import com.porcupinestudios.tardisrb.creature.silence.block.ShipConsoleBlock;
 import com.porcupinestudios.tardisrb.creature.silence.block.ShipConsoleBlockEntity;
 import com.porcupinestudios.tardisrb.creature.silence.block.TallyWallBlock;
 import com.porcupinestudios.tardisrb.creature.silence.block.TransmitterBlock;
+import com.porcupinestudios.tardisrb.creature.silence.block.TrapCameraBlock;
+import com.porcupinestudios.tardisrb.creature.silence.block.TrapCameraBlockEntity;
 import com.porcupinestudios.tardisrb.creature.silence.block.TransmitterBlockEntity;
 import com.porcupinestudios.tardisrb.creature.silence.item.EyeDriveItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
+import com.porcupinestudios.tardisrb.creature.silence.item.PhotographItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.SidearmItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.TallyMarkerItem;
 import com.porcupinestudios.tardisrb.creature.silence.world.HouseStructure;
@@ -20,13 +22,13 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
@@ -57,6 +59,7 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -119,6 +122,14 @@ public final class Silence {
     public static final DeferredBlock<TallyWallBlock> TALLY_WALL = BLOCKS.register("tally_wall",
             () -> new TallyWallBlock(BlockBehaviour.Properties.of().noCollission().instabreak().noOcclusion()
                     .sound(SoundType.CALCITE).pushReaction(PushReaction.DESTROY).noLootTable()));
+    /** Photographs whatever of theirs walks in front of it, with nobody there to forget it. */
+    public static final DeferredBlock<TrapCameraBlock> TRAP_CAMERA = BLOCKS.register("trap_camera",
+            () -> new TrapCameraBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1.5F)
+                    .sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.DESTROY)
+                    .lightLevel(s -> s.getValue(TrapCameraBlock.FLASH) ? 15 : 0)));
+    public static final Supplier<BlockEntityType<TrapCameraBlockEntity>> TRAP_CAMERA_BE = BLOCK_ENTITIES.register(
+            "trap_camera", () -> BlockEntityType.Builder.of(TrapCameraBlockEntity::new, TRAP_CAMERA.get())
+                    .build(null));
     public static final DeferredBlock<ShipConsoleBlock> SHIP_CONSOLE = BLOCKS.register("silence_ship_console",
             () -> new ShipConsoleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(6, 1200)
                     .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK).noOcclusion()
@@ -150,6 +161,10 @@ public final class Silence {
                     .fireResistant()));
     public static final DeferredItem<SidearmItem> SIDEARM = ITEMS.register("order_sidearm",
             () -> new SidearmItem(new Item.Properties().durability(180)));
+    public static final DeferredItem<BlockItem> TRAP_CAMERA_ITEM = ITEMS.registerSimpleBlockItem(TRAP_CAMERA);
+    /** Of one of them: held, it keeps you from forgetting. */
+    public static final DeferredItem<PhotographItem> PHOTOGRAPH = ITEMS.register("silent_photograph",
+            () -> new PhotographItem(new Item.Properties().durability(5)));
     public static final DeferredItem<Item> FILTER_SHARD = ITEMS.registerSimpleItem("filter_shard");
     public static final DeferredItem<BlockItem> TRANSMITTER_ITEM = ITEMS.registerSimpleBlockItem(TRANSMITTER);
     public static final DeferredItem<BlockItem> FILTER_CORE_ITEM = ITEMS.registerSimpleBlockItem(FILTER_CORE);
@@ -181,11 +196,11 @@ public final class Silence {
 
     public static final Supplier<AttachmentType<SilenceMemory>> MEMORY = ATTACHMENTS.register("silence",
             () -> AttachmentType.builder(SilenceMemory::new).serialize(SilenceMemory.CODEC).copyOnDeath().build());
-    /** Tally marks on a player's skin, seen by everyone. Dying washes them off. */
-    public static final Supplier<AttachmentType<Integer>> TALLY = ATTACHMENTS.register("silence_tally",
-            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT, n -> n > 0).sync(ByteBufCodecs.VAR_INT)
-                    .build());
 
+    /** The day time a photograph was taken at. */
+    public static final Supplier<DataComponentType<Long>> TAKEN = COMPONENTS.registerComponentType(
+            "photograph_taken", b -> b.persistent(com.mojang.serialization.Codec.LONG)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG));
     public static final Supplier<DataComponentType<Recordings>> RECORDINGS = COMPONENTS.registerComponentType(
             "silence_recordings", b -> b.persistent(Recordings.CODEC).networkSynchronized(Recordings.STREAM_CODEC));
 
@@ -230,35 +245,49 @@ public final class Silence {
         SilenceClientConfig.register();
         Stowaways.register();
         Perception.rememberIf(EyeDriveItem::working);
+        Perception.rememberIf(p -> !PhotographItem.held(p).isEmpty());
         if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
             com.porcupinestudios.tardisrb.compat.curios.CuriosEyeDrive.init();
         }
 
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> {
+            LostTime.tick(e.getServer());
             Perception.tick(e.getServer());
             Haunting.tick(e.getServer());
             Stowaways.tick(e.getServer());
             Pranks.tick(e.getServer());
             for (ServerPlayer p : List.copyOf(e.getServer().getPlayerList().getPlayers())) {
                 Suggestions.tick(p);
-                TallyMarkerItem.wash(p);
+                WakeSpots.track(p);
                 EyeDriveItem.wear(p);
             }
         });
         NeoForge.EVENT_BUS.addListener(Silence::damaged);
+        // away in the dark, nothing can be done about anything
+        NeoForge.EVENT_BUS.addListener((LivingIncomingDamageEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && LostTime.gone(p)
+                    && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                e.setCanceled(true);
+            }
+        });
         NeoForge.EVENT_BUS.addListener(Silence::targeted);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
                 Perception.drop(p);
+                LostTime.drop(p);
             }
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
                 Perception.drop(p);
+                LostTime.drop(p);
             }
         });
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> Pranks.restore(e.getServer()));
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> Perception.clear());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
+            Perception.clear();
+            LostTime.clear();
+        });
     }
 
     /** Wounds from a Silent in sight are part of what will be forgotten. */
@@ -281,18 +310,6 @@ public final class Silence {
 
     public static SilenceMemory memory(Player p) {
         return p.getData(MEMORY);
-    }
-
-    public static int tally(Player p) {
-        Integer n = p.getExistingDataOrNull(TALLY);
-        return n == null ? 0 : n;
-    }
-
-    public static void setTally(ServerPlayer p, int marks) {
-        int n = Math.clamp(marks, 0, SilenceTuning.get().gear().maxMarks());
-        if (n != tally(p)) {
-            p.setData(TALLY, n);
-        }
     }
 
     static DamageSource damage(ServerLevel level, SilentEntity by) {

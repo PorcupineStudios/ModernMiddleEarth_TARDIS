@@ -21,7 +21,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
  * What forgetting does to the player's own screen. Its words hang in the air only while it is in sight; when the
- * memory goes there is a skip, as if a few frames were cut; the health bar goes back to the health you remember, until
+ * memory goes there is a skip, as if a few frames were cut, or the dark, and your eyes open somewhere else; the health bar goes back to the health you remember, until
  * something reminds you; and your feet may take you somewhere for a reason you can't name.
  */
 final class Amnesia {
@@ -29,11 +29,16 @@ final class Amnesia {
     private static final float NOTICE = 0.35F;
     private static final int WOUNDS_LAST = 400;
     private static final int BLINK = 5;
+    /** The last ticks of the dark, in which your eyes open. */
+    private static final int OPENING = 24;
 
     private static Component line;
     private static int lineTicks;
     private static int lineAge;
     private static int blink;
+    /** Ticks left of the dark before you come round, and how many it was. */
+    private static int dark;
+    private static int darkFor;
     /** Health lost that the player doesn't remember losing, and for how much longer they don't. */
     private static float wounds;
     private static int woundsLeft;
@@ -51,17 +56,20 @@ final class Amnesia {
             lineTicks = p.ticks();
             lineAge = 0;
         };
-        SilenceNet.forgetHandler = p -> forget(p.wounds());
+        SilenceNet.forgetHandler = p -> forget(p.wounds(), p.dark());
         SilenceNet.compelHandler = p -> {
             walkYaw = p.yaw();
             walkTicks = p.ticks();
         };
     }
 
-    private static void forget(float lost) {
+    private static void forget(float lost, int away) {
         line = null;
         lineTicks = 0;
-        if (SilenceClientConfig.BLINK.get()) {
+        if (away > 0) {
+            dark = away;
+            darkFor = away;
+        } else if (SilenceClientConfig.BLINK.get()) {
             blink = BLINK;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -84,6 +92,7 @@ final class Amnesia {
         lineTicks = 0;
         walkTicks = 0;
         blink = 0;
+        dark = 0;
     }
 
     static void tick(ClientTickEvent.Post event) {
@@ -97,6 +106,9 @@ final class Amnesia {
         }
         if (blink > 0) {
             blink--;
+        }
+        if (dark > 0 && --dark == OPENING) {
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Silence.BREATH.get(), 0.7F, 0.35F));
         }
         if (woundsLeft > 0) {
             float h = p.getHealth();
@@ -115,7 +127,13 @@ final class Amnesia {
 
     /** Sleepwalking: forward, sneaking, whatever the keys say. Sneaking keeps you off ledges. */
     static void walk(MovementInputUpdateEvent event) {
-        if (walkTicks > 0 && event.getEntity().getVehicle() == null) {
+        if (dark > OPENING / 2) {
+            var in = event.getInput();
+            in.leftImpulse = 0;
+            in.forwardImpulse = 0;
+            in.up = in.down = in.left = in.right = false;
+            in.jumping = false;
+        } else if (walkTicks > 0 && event.getEntity().getVehicle() == null) {
             var in = event.getInput();
             in.leftImpulse = 0;
             in.forwardImpulse = 0.3F;
@@ -163,11 +181,34 @@ final class Amnesia {
         if (lineTicks > 0 && line != null) {
             words(g, mc.font, delta.getGameTimeDeltaPartialTick(false));
         }
-        if (blink > 0) {
+        if (dark > 0) {
+            lids(g, delta.getGameTimeDeltaPartialTick(false));
+        } else if (blink > 0) {
             // full black for a moment, then gone
             int a = blink > 2 ? 255 : 110 * blink;
             g.fill(0, 0, g.guiWidth(), g.guiHeight(), Math.min(a, 255) << 24);
         }
+    }
+
+    /** Black, then two heavy lids that open, fall half shut once, and open. */
+    private static void lids(GuiGraphics g, float partial) {
+        int opening = Math.min(OPENING, darkFor / 2);
+        float t = 1 - Mth.clamp((dark - partial) / Math.max(1, opening), 0, 1);
+        int w = g.guiWidth();
+        int h = g.guiHeight();
+        float open = t <= 0 ? 0 : Mth.clamp(t * 1.25F - 0.28F * Mth.sin(Mth.PI * Mth.clamp((t - 0.35F) / 0.4F, 0, 1)), 0, 1);
+        int edge = Math.max(8, h / 7);
+        int shut = (int) ((h / 2F + edge) * (1 - open));
+        // over everything the hotbar shows too: there is nothing to see
+        g.fill(0, 0, w, shut - edge, 0xFF000000);
+        g.fill(0, h - shut + edge, w, h, 0xFF000000);
+        if (shut >= h / 2 + edge) {
+            g.fill(0, 0, w, h, 0xFF000000);
+            return;
+        }
+        g.fillGradient(0, Math.max(0, shut - edge), w, shut + edge / 2, 0xFF000000, 0);
+        g.fillGradient(0, h - shut - edge / 2, w, Math.min(h, h - shut + edge), 0, 0xFF000000);
+        g.fill(0, 0, w, h, (int) (200 * (1 - open)) << 24);
     }
 
     /** The voice: large, pale, not quite steady, over the lower half of the view. */

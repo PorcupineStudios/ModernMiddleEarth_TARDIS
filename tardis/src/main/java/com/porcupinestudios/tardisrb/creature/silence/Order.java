@@ -2,6 +2,7 @@ package com.porcupinestudios.tardisrb.creature.silence;
 
 import com.porcupinestudios.ringbearer.api.provider.Providers;
 import com.porcupinestudios.ringbearer.api.provider.TownsProvider;
+import com.porcupinestudios.tardisrb.creature.silence.item.PhotographItem;
 import com.porcupinestudios.tardisrb.interior.Interiors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,9 +28,9 @@ public final class Order {
                 && Interiors.at(p.serverLevel(), p.blockPosition()).isEmpty() && come(p, o.squad()) > 0;
     }
 
-    /** Whether a player carries what the Order comes for: recordings, or an arm full of marks. */
+    /** Whether a player carries what the Order comes for: recordings or a photograph. */
     static boolean evidence(ServerPlayer p) {
-        return OrderAgent.hasRecordings(p) || Silence.tally(p) >= SilenceTuning.get().order().marks();
+        return OrderAgent.hasRecordings(p) || !Evidence.find(p, PhotographItem.class).isEmpty();
     }
 
     /** Whether one of theirs lives near a player under cover. */

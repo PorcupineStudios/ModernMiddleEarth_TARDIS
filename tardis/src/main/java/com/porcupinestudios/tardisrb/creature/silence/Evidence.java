@@ -1,6 +1,5 @@
 package com.porcupinestudios.tardisrb.creature.silence;
 
-import com.porcupinestudios.tardisrb.creature.silence.block.TallyWallBlock;
 import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.TallyMarkerItem;
 import java.util.Optional;
@@ -8,7 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * What an encounter leaves behind: a tally mark if a marker was at hand, and an entry on every nano recorder carried.
+ * What an encounter leaves behind: a tally mark on a wall near by if a marker was at hand, and an entry on every nano recorder carried.
  */
 final class Evidence {
     private Evidence() {}
@@ -18,7 +17,6 @@ final class Evidence {
         ItemStack pen = find(p, TallyMarkerItem.class);
         if (!pen.isEmpty()) {
             TallyMarkerItem.mark(p, pen);
-            TallyWallBlock.count(p.serverLevel(), p.blockPosition());
         }
     }
 

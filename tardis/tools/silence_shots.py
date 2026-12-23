@@ -24,11 +24,12 @@ GUN = "HandItems:[{id:\"tardis_rb:order_sidearm\",count:1},{}]"
 # the last digits of an agent's id choose its face
 WHO = lambda n: f"UUID:[I;0,0,0,{n}]"
 CLEAN = [*(f"kill @e[type={t}]" for t in (S, A, C, "ringrealms:colonist")), "kill @e[type=item]", "fill -12 100 -12 12 118 16 air", "fill -12 95 -12 12 98 16 air", "fill -12 99 -12 12 99 16 smooth_stone",
-         "effect clear @a", "silence tally @p 0", "clear @a",
+         "effect clear @a", "clear @a",
          "silence free @p"]
 FIGHT = (["time set 18000", "fill -8 100 -8 8 106 9 deepslate_bricks hollow", "setblock 4 101 6 campfire",
           "setblock -4 101 5 campfire", "effect give @a resistance 60 4 true"], "0.5 101 0.5 0 0", "survival",
-         ["silence free @p", f"summon {S} 0.5 101 5.5",
+         # an eye drive, or they would come round somewhere else
+         ["silence free @p", "item replace entity @p armor.head with tardis_rb:eye_drive", f"summon {S} 0.5 101 5.5",
           # a moment later: a hit in a mob's first tick makes no enemy
           "schedule function shots:hit 5t"])
 # name: (commands to set up, camera "x y z yaw pitch", game mode, commands once the camera is there, seconds to wait)
@@ -40,6 +41,14 @@ TOWN = ["time set 6000", "fill -6 100 7 6 104 7 spruce_planks",
           for x, w in ((2.6, ("kai", 0)), (-0.6, ("noor", 1)), (-2.2, ("efe", 0)))),
         f"summon {A} 1.0 100 5 {{{STILL},{WHO(1)},{GUN},Rotation:[180f,0f],home:[I;1,100,5],"
         f"cover:{{id:\"ringrealms:colonist\",{PERSON('zuri', 0)}}}}}"]
+HALL = ["time set 18000", "fill -8 100 -8 8 106 9 deepslate_bricks hollow", "setblock 4 101 6 campfire",
+        "setblock -4 101 5 campfire"]
+# two rooms and a door: a study, and somebody's kitchen behind it
+HOME = ["time set 14000", "fill -7 100 -12 7 105 8 spruce_planks hollow", "fill -7 100 -3 7 105 -3 spruce_planks",
+        "setblock 0 101 -3 oak_door[half=lower]", "setblock 0 102 -3 oak_door[half=upper]",
+        "setblock 5 103 4 lantern[hanging=false]", "setblock -5 101 5 lantern", "setblock 5 101 -10 lantern",
+        "setblock -5 101 -11 furnace[facing=south]", "setblock -4 101 -11 crafting_table", "setblock -3 101 -11 barrel",
+        "setblock -6 101 -6 lantern"]
 SCENES = {
     # a service duct under its gratings, one of them lifted
     "duct": (["time set 18000", "fill -8 99 -4 8 106 9 deepslate_bricks outline", "fill -9 95 2 9 98 7 deepslate_tiles",
@@ -59,16 +68,26 @@ SCENES = {
                f"summon {S} -2.5 100 5.5 {{{STILL},Rotation:[0f,0f]}}"], "0.5 100 0.5 0 3", "spectator", [], 6),
     "head": (["time set 6000", f"summon {S} 0.5 100 2.3 {{{STILL},Rotation:[165f,0f]}}"], "0.5 100.45 0.8 0 -4",
              "spectator", [], 6),
+    # what the photograph is made of (tools/silence_photo.png)
+    "portrait": (["time set 18000", "fill -4 100 -1 4 104 6 dark_oak_planks hollow", "fill -3 101 5 3 103 5 bookshelf",
+                  "setblock -2 101 4 oak_stairs[facing=south]", "setblock 0 101 1 light[level=13]",
+                  f"summon {S} 0.5 101 3.9 {{{STILL},Rotation:[172f,0f]}}"], "0.5 101.3 1.1 0 3", "spectator", [], 5),
+    "photo": (HALL, "0.5 101 0.5 0 0", "adventure", ["item replace entity @p weapon.mainhand with tardis_rb:silent_photograph",
+              f"summon {S} -0.8 101 5.5 {{{STILL},Rotation:[188f,0f]}}"], 3),
+    "camera": (["time set 6000", *(f"setblock {x} 100 3 tardis_rb:trap_camera[facing={f},print={p}]" for x, f, p in
+                                   ((-1, "north", "true"), (0, "west", "false"), (1, "south", "false"), (2, "north", "false")))],
+               "0.8 100 0.7 0 38", "adventure", ["give @p tardis_rb:silent_photograph", "give @p tardis_rb:trap_camera"], 4),
+    # the camera's flash; then coming round: before, eyes opening, after
+    "flash": (HALL + ["setblock 2 101 3 tardis_rb:trap_camera[facing=west]{film:3}"], "0.5 101 -1.5 -8 8", "spectator",
+              [f"summon {S} -1.5 101 3.5 {{{STILL},Rotation:[-90f,0f]}}"], 0.05),
+    **{f"wake_{n}": (HOME, "0.5 101 0.5 0 0", "adventure", [f"summon {S} 0.5 101 4.5 {{{STILL},Rotation:[180f,0f]}}"], w)
+       for n, w in (("glimpse", 0.02), ("opening", 1.9), ("after", 3.6))},
     "nest": (["time set 18000", "place template tardis_rb:silence/nest -12 100 -12"], "0.5 101 -8.5 0 -14", "spectator",
              [], 9),
     "nest_up": (["time set 18000", "place template tardis_rb:silence/nest -12 100 -12"], "5.5 101 -4.5 35 -48",
                 "spectator", [], 9),
-    "whisper": (["time set 18000", "fill -8 100 -8 8 106 9 deepslate_bricks hollow",
-                 "setblock 4 101 6 soul_campfire", "setblock -4 101 5 campfire"], "0.5 101 0.5 0 0", "adventure",
-                [f"summon {S} 0.5 101 4.5"], 2.3),
     "charge": (*FIGHT, 1.2),
     "strike": (*FIGHT, 2.0),
-    "tally": (["time set 6000", "silence tally @p 26"], "0.5 100 0.5 0 5", "adventure", [], 5),
     "wall": (["time set 6000", "fill -5 100 4 5 105 4 spruce_planks", "fill -5 100 4 -1 105 4 deepslate_bricks",
               "fill 3 100 4 5 105 4 white_concrete"]
              + [f"setblock {-4 + i} 102 3 tardis_rb:tally_wall[facing=north,marks={k}]"
@@ -79,7 +98,7 @@ SCENES = {
               ["execute as @p at @s run data merge block ~ ~ ~-6 {monitor_angle:150f}",
                "execute as @p at @s run tp @s ~-2.6 ~ ~-4.5 -120 0"], 4),
     "stowaway": (["execute as @p at @s run tardis enter"], "@p", "adventure",
-                 ["execute as @p at @s run tp @s ~ ~ ~-1", f"execute as @p at @s run summon {S} ~2 ~ ~-3"], 2.5),
+                 ["item replace entity @p armor.head with tardis_rb:eye_drive", "execute as @p at @s run tp @s ~ ~ ~-1", f"execute as @p at @s run summon {S} ~2 ~ ~-3"], 2.5),
     "agents": (["time set 6000", *(f"summon {A} {x} 100 {z} {{{STILL},{WHO(n)},{GUN if n != 3 else 'Tags:[a]'},"
                                    f"ArmorItems:[{{}},{{}},{{}},{'{}' if n % 2 else drive}],Rotation:[{r}f,0f]}}"
                                    for n, (x, z, r) in enumerate(((-1.6, 3.6, 190), (-0.2, 3.2, 180), (1.2, 3.4, 172),
@@ -92,7 +111,7 @@ SCENES = {
                    "setblock -4 101 5 campfire", *(f"setblock {x} 104 {z} light[level=9]" for x, z in
                                                     ((-3, 3), (4, 3), (0, 1))),
                    "effect give @a resistance 60 4 true"], "0.5 101 0.5 0 -4", "survival",
-                  ["give @p iron_sword", f"summon {C} 0.5 101 6", f"summon {S} 3.5 101 7.5 {{{STILL},Rotation:[160f,0f]}}"], 1.8),
+                  ["give @p iron_sword", "item replace entity @p armor.head with tardis_rb:eye_drive", f"summon {C} 0.5 101 6", f"summon {S} 3.5 101 7.5 {{{STILL},Rotation:[160f,0f]}}"], 1.8),
     "confessor_front": (["time set 6000", f"summon {C} 0.5 100 5 {{{STILL},Rotation:[180f,0f]}}",
                          f"summon {S} 3 100 5.5 {{{STILL},Rotation:[160f,0f]}}",
                          f"summon {C} -2.2 100 6 {{{STILL},Rotation:[60f,0f]}}"], "0.5 100 0.5 0 0", "spectator", [], 6),

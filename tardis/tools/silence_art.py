@@ -1,13 +1,13 @@
 """
-All of the Silence's art and sound, made from scratch (docs/plans/silence.md): the Silent's model and skin, tally marks
-on players, the eye drive, the items, the nest's blocks and the sounds.
+All of the Silence's art and sound, made from scratch (docs/plans/silence.md): the Silent's model and skin, the photograph
+of one, the eye drive, the items, the nest's blocks and the sounds.
 
 The model is the PARTS table below: this script writes it both as Java (creature/silence/client/SilentShape.java) and as
 the skin painted to fit it, so the two can't drift apart. Every pixel is painted from its place in 3D on the model
 (noise, wrinkles, shading), so patterns run on across the edges between faces and boxes. Change numbers here and run
 it again; don't edit SilentShape.java.
 
-Run from the repo root: python3 tardis/tools/silence_art.py [skin|agents|tally|items|blocks|sounds ...]  (default: all)
+Run from the repo root: python3 tardis/tools/silence_art.py [skin|agents|photo|items|blocks|sounds ...]  (default: all)
 Needs numpy, Pillow and ffmpeg (with libvorbis).
 """
 import json
@@ -514,43 +514,6 @@ def do_agents():
         Image.fromarray(img).save(os.path.join(d, f"agent_{n}.png"))
 
 
-# ---------------------------------------------------------------- tally marks on a player's skin
-
-STAGES = [1, 2, 3, 4, 5, 8, 12, 18, 26, 40]
-
-
-def do_tally():
-    """Marks in groups of five over the arms, then the cheeks, on a player skin sheet (256 x 256, 4 px a unit)."""
-    from PIL import ImageDraw
-    rng = np.random.default_rng(5)
-    # (u, v, w, h) units of the faces they go on, base layer then outer layer: valid for wide and slim arms alike
-    right, left = [(44, 20, 3, 12), (40, 20, 3.6, 12)], [(36, 52, 3, 12), (40, 52, 3, 12)]
-    outer = {(44, 20): (44, 36), (40, 20): (40, 36), (36, 52): (52, 52), (40, 52): (56, 52)}
-    slots = []
-    for f in (left[0], right[0], left[1], right[1]):
-        for row in range(4, 0, -1):
-            slots.append((f, f[0] + 0.45, f[1] + 1.2 + row * 2.05))
-    strokes = []
-    for (f, x, y) in slots:
-        ox, oy = outer[f[0], f[1]][0] - f[0], outer[f[0], f[1]][1] - f[1]
-        for i in range(5):
-            j = rng.normal(0, 0.09, 4)
-            if i < 4:
-                s = (x + i * 0.55 + j[0], y + j[1], x + i * 0.55 + j[2], y + 1.45 + j[3])
-            else:
-                s = (x - 0.3, y + 1.15 + j[1], x + 2.0, y + 0.3 + j[3])
-            strokes.append([s, (s[0] + ox, s[1] + oy, s[2] + ox, s[3] + oy)])
-    d = os.path.join(ASSETS, "textures", "entity", "silent")
-    os.makedirs(d, exist_ok=True)
-    for n in STAGES:
-        big = Image.new("RGBA", (1024, 1024), (22, 16, 26, 0))
-        draw = ImageDraw.Draw(big)
-        for pair in strokes[:n]:
-            for s in pair:
-                draw.line([c * 16 for c in s], fill=(22, 16, 26, 235), width=5)
-        big.resize((256, 256), Image.BOX).save(os.path.join(d, f"tally_{n}.png"))
-
-
 # ---------------------------------------------------------------- items
 
 def grid(w, h=None):
@@ -797,6 +760,47 @@ def save_block(c, name, frames=0):
             json.dump({"animation": {"frametime": 6, "interpolate": True}}, f)
 
 
+def do_photo():
+    """
+    The photograph a trap camera takes: a real one of a Silent in the game (tools/silence_photo.png, the middle of
+    silence_shots.py's scene "portrait"), printed with grain, a falling-off flash and faded chemistry on instant film.
+    """
+    src = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "silence_photo.png")).convert("RGB")
+    k = 104
+    im = np.asarray(src.resize((k, k), Image.BOX), float) / 255
+    x, y = grid(k)
+    p = np.stack([x, y, x * 0], -1)
+    lum = im.mean(-1, keepdims=True)
+    im = (im * 0.45 + lum * 0.55 * np.array([1.06, 1.0, 0.86])) ** 0.8
+    fall = np.clip(1.25 - (np.hypot(x - k / 2, y - k * 0.42) / (k * 0.62)) ** 2, 0.12, 1.2)
+    im = im * fall[..., None] * (0.86 + 0.28 * noise(p, 0.9, 7))[..., None]
+    im = 0.055 + im * np.array([1.12, 1.03, 0.9])
+    n = 128
+    x, y = grid(n)
+    p = np.stack([x, y, x * 0], -1)
+    out = np.zeros((n, n, 4))
+    card = (np.abs(x - 64) < 59) & (np.abs(y - 64) < 63)
+    paper = np.array([226, 220, 204]) * (0.93 + 0.1 * fbm(p, 0.12, 21))[..., None]
+    stain = step(0.55, 0.8, fbm(p, 0.045, 23))[..., None]
+    out[..., :3] = paper * (1 - stain * np.array([0.10, 0.17, 0.30]))
+    edge = (np.abs(x - 64) > 57.6) | (np.abs(y - 64) > 61.6)
+    out[edge, :3] *= 0.78
+    out[card, 3] = 255
+    out[8:8 + k, 12:12 + k, :3] = np.clip(im, 0, 1) * 255
+    rim = (np.abs(x - 64) < k / 2 + 1) & (np.abs(y - 60) < k / 2 + 1) & ~((np.abs(x - 64) < k / 2) & (np.abs(y - 60) < k / 2))
+    out[rim, :3] *= 0.6
+    save_item(out, "silent_photograph")
+    face = {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}
+    hold = lambda r, t_, k_: {"rotation": r, "translation": t_, "scale": [k_] * 3}
+    write_json(os.path.join(ASSETS, "models", "item", "silent_photograph.json"), {
+        "parent": "minecraft:item/generated", "textures": {"layer0": "tardis_rb:item/silent_photograph"},
+        "display": {"firstperson_righthand": hold([0, 0, 4], [0.5, 3.2, 0], 0.42),
+                    "firstperson_lefthand": hold([0, 0, 4], [0.5, 3.2, 0], 0.42),
+                    "thirdperson_righthand": hold([0, 180, 0], [0, 4, 1], 0.45),
+                    "thirdperson_lefthand": hold([0, 180, 0], [0, 4, 1], 0.45),
+                    "fixed": dict(face, rotation=[0, 180, 0])}})
+
+
 def do_blocks():
     from PIL import ImageDraw
     rng = np.random.default_rng(11)
@@ -943,6 +947,36 @@ def write_models():
     write_json(os.path.join(m, "block", "transmitter.json"), transmitter(False))
     write_json(os.path.join(m, "block", "transmitter_on.json"), transmitter(True))
     turn = {"north": 0, "east": 90, "south": 180, "west": 270}
+
+    # a wooden box camera on a tripod: brass lens, a flash dish at its side, and the picture hanging out in front
+    def camera(flash, print_):
+        els = [box([4, 8, 5], [12, 14, 12], "wood"), box([3.7, 13.4, 4.7], [12.3, 14.2, 12.3], "case"),
+               box([3.7, 7.8, 4.7], [12.3, 8.5, 12.3], "case"),
+               box([5.8, 9.6, 3.6], [9.8, 13, 5], "case"), box([6.3, 10.1, 2.6], [9.3, 12.5, 3.6], "dark"),
+               box([6.8, 10.6, 2.5], [8.8, 12, 2.6], "heart" if flash else "glass"),
+               box([10.4, 14.2, 7.5], [11.2, 15.4, 8.3], "case"),
+               box([9, 14.6, 6.1], [12.6, 17.2, 7.1], {"*": "case", "north": "white" if flash else "dish"}),
+               box([5.2, 14.2, 7], [6.8, 15, 9], "dark"),
+               box([7, 6.6, 7], [9, 8, 9], "dark")]
+        for x0, z0, ax, an in ((5.4, 4.6, "x", 22.5), (9.8, 4.6, "x", 22.5), (7.6, 9.6, "x", -22.5)):
+            els.append(box([x0, -0.4, z0], [x0 + 0.9, 7.6, z0 + 0.9], "wood",
+                           rotation={"origin": [x0, 7.4, 8], "axis": ax, "angle": an}))
+        if print_:
+            els.append(box([5.9, 4.2, 4.4], [9.7, 8.2, 4.5], "photo", ["north", "south"], uv=[0, 0, 16, 16]))
+        return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "ambientocclusion": False,
+                "textures": {"particle": "minecraft:block/dark_oak_planks", "wood": "minecraft:block/dark_oak_planks",
+                             "case": t + "transmitter_casing", "dark": t + "core_casing", "dish": t + "transmitter_dish",
+                             "heart": t + "core_heart", "glass": "minecraft:block/tinted_glass",
+                             "white": "minecraft:block/white_concrete", "photo": "tardis_rb:item/silent_photograph"},
+                "elements": els}
+    name = lambda f, p: "trap_camera" + ("_flash" if f else "") + ("_print" if p else "")
+    for f_ in (False, True):
+        for p_ in (False, True):
+            write_json(os.path.join(m, "block", name(f_, p_) + ".json"), camera(f_, p_))
+    write_json(os.path.join(s, "trap_camera.json"), {"variants": {
+        f"facing={f},flash={str(a).lower()},print={str(b).lower()}": dict(
+            {"model": "tardis_rb:block/" + name(a, b)}, **({"y": r} if r else {}))
+        for f, r in turn.items() for a in (False, True) for b in (False, True)}})
     write_json(os.path.join(m, "block", "tally_wall.json"), {
         "parent": "minecraft:block/block", "render_type": "minecraft:translucent", "ambientocclusion": False,
         "textures": {"particle": "#marks"}, "elements": [box([0, 0, 15.9], [16, 16, 15.9], "marks", ["north"])]})
@@ -983,7 +1017,7 @@ def write_models():
     write_json(os.path.join(s, "silence_ship_console.json"), {"variants": {
         "lit=true": {"model": "tardis_rb:block/silence_ship_console"},
         "lit=false": {"model": "tardis_rb:block/silence_ship_console_dead"}}})
-    for b in ("scratched_deepslate", "perception_filter_core", "transmitter", "silence_ship_console"):
+    for b in ("scratched_deepslate", "perception_filter_core", "transmitter", "silence_ship_console", "trap_camera"):
         write_json(os.path.join(m, "item", b + ".json"), {"parent": "tardis_rb:block/" + b})
 
 
@@ -1102,7 +1136,7 @@ def do_sounds():
 
 
 if __name__ == "__main__":
-    kinds = {"skin": do_skin, "agents": do_agents, "tally": do_tally, "items": do_items, "blocks": do_blocks, "sounds": do_sounds}
+    kinds = {"skin": do_skin, "agents": do_agents, "photo": do_photo, "items": do_items, "blocks": do_blocks, "sounds": do_sounds}
     for k in sys.argv[1:] or kinds:
         kinds[k]()
         print(k)

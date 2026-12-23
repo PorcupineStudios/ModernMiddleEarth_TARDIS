@@ -24,7 +24,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * {@code /silence}: status, attention, free, haunt, agents, confessor, aboard, cover, suggest, play, ship and tally, for operators. Commands skip
+ * {@code /silence}: status, attention, free, haunt, agents, confessor, aboard, cover, suggest, play, ship and wake, for operators. Commands skip
  * every requirement (grace time, cooldowns, how many suggestions a player can carry).
  */
 final class SilenceCommand {
@@ -56,7 +56,7 @@ final class SilenceCommand {
                             ServerPlayer p = EntityArgument.getPlayer(c, "player");
                             SilenceMemory m = Silence.memory(p);
                             c.getSource().sendSuccess(() -> Component.translatable("commands.tardis_rb.silence.status",
-                                    p.getDisplayName(), m.encounters, Math.round(m.attention), Silence.tally(p),
+                                    p.getDisplayName(), m.encounters, Math.round(m.attention),
                                     m.pending.size(), Perception.witnessing(p)), false);
                             return m.encounters;
                         })))
@@ -155,14 +155,15 @@ final class SilenceCommand {
                                     p.getDisplayName()));
                             return 0;
                         })))
-                .then(Commands.literal("tally").then(Commands.argument("player", EntityArgument.player())
-                        .then(Commands.argument("marks", IntegerArgumentType.integer(0, 1000)).executes(c -> {
+                .then(Commands.literal("wake").then(Commands.argument("player", EntityArgument.player())
+                        .executes(c -> {
+                            // as if they had just looked at one
                             ServerPlayer p = EntityArgument.getPlayer(c, "player");
-                            Silence.setTally(p, IntegerArgumentType.getInteger(c, "marks"));
-                            c.getSource().sendSuccess(() -> Component.translatable("commands.tardis_rb.silence.tally",
-                                    p.getDisplayName(), Silence.tally(p)), true);
-                            return Silence.tally(p);
-                        }))))
+                            LostTime.begin(p, java.util.List.of());
+                            c.getSource().sendSuccess(() -> Component.translatable("commands.tardis_rb.silence.wake",
+                                    p.getDisplayName()), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("suggest").then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("suggestion", ResourceLocationArgument.id())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggestResource(

@@ -24,7 +24,7 @@ import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
 
 /**
- * Tally marks on a wall. Unlike those on an arm they don't wash off, and whoever carries a marker adds one to the
+ * Tally marks on a wall. They don't wash off, and whoever carries a marker adds one to the
  * nearest when they meet a Silent. A comparator reads the count and an observer sees each new mark, so a wall can
  * raise the alarm nobody remembers to raise.
  */

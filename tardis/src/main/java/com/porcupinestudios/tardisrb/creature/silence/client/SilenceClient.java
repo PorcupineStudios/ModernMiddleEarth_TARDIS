@@ -4,7 +4,6 @@ import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.creature.silence.Silence;
 import com.porcupinestudios.tardisrb.creature.silence.SilenceNet;
 import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -32,15 +31,6 @@ public final class SilenceClient {
     }
 
     @SubscribeEvent
-    public static void players(EntityRenderersEvent.AddLayers event) {
-        for (var skin : event.getSkins()) {
-            if (event.getSkin(skin) instanceof PlayerRenderer r) {
-                r.addLayer(new TallyLayer(r));
-            }
-        }
-    }
-
-    @SubscribeEvent
     public static void gui(RegisterGuiLayersEvent event) {
         event.registerAboveAll(TardisRB.id("silence"), Amnesia::draw);
     }
@@ -60,6 +50,5 @@ public final class SilenceClient {
         NeoForge.EVENT_BUS.addListener(Amnesia::after);
         NeoForge.EVENT_BUS.addListener(Amnesia::afterAll);
         NeoForge.EVENT_BUS.addListener(Amnesia::leave);
-        NeoForge.EVENT_BUS.addListener(TallyLayer::arm);
     }
 }

@@ -1,6 +1,7 @@
 package com.porcupinestudios.tardisrb.creature.silence;
 
 import com.porcupinestudios.tardisrb.creature.silence.item.EyeDriveItem;
+import com.porcupinestudios.tardisrb.creature.silence.item.PhotographItem;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -119,7 +120,7 @@ public class SilentEntity extends Monster {
     // ------------------------------------------------------------------ being loaded
 
     /** The Silents loaded in a level. */
-    static Set<SilentEntity> in(Level level) {
+    public static Set<SilentEntity> in(Level level) {
         return LOADED.getOrDefault(level, Collections.emptySet());
     }
 
@@ -233,6 +234,29 @@ public class SilentEntity extends Monster {
             setTarget(null);
             spared = p.getUUID();
             setLastHurtByMob(null);
+            leaving = true;
+        }
+    }
+
+    /** It has had what it wanted of a player, who will know nothing of it: it lets go of them and leaves. */
+    void finish(ServerPlayer p) {
+        if (!isAlive() || !roams()) {
+            return;
+        }
+        if (getTarget() == p) {
+            setTarget(null);
+            setLastHurtByMob(null);
+        }
+        spared = p.getUUID();
+        if (mode() != Mode.ROOST) {
+            leaving = true;
+        }
+    }
+
+    /** A flash in its face: it looks round at where it came from, and goes. */
+    public void startle(Vec3 from) {
+        getLookControl().setLookAt(from);
+        if (roams() && getTarget() == null && mode() != Mode.ROOST) {
             leaving = true;
         }
     }
@@ -389,6 +413,7 @@ public class SilentEntity extends Monster {
                 at.hurtMarked = true;
                 if (at instanceof ServerPlayer p) {
                     EyeDriveItem.overload(p, this);
+                    PhotographItem.singe(p);
                 }
             }
             sl.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, at.getX(), at.getY(0.6),

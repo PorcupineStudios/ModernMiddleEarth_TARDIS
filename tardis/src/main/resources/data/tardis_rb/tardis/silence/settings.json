@@ -10,8 +10,6 @@
     "ticks": 60,
     "cooldown": 2400,
     "max_pending": 3,
-    "resist_per_mark": 0.04,
-    "resist_max": 0.6,
     "openings": [
       "silence.tardis_rb.opening.1",
       "silence.tardis_rb.opening.2",
@@ -81,8 +79,6 @@
     "wake_distance": 6
   },
   "gear": {
-    "wash_ticks": 100,
-    "max_marks": 40,
     "recordings": 24,
     "order_health": 0.35,
     "drive_seconds": 4,
@@ -117,7 +113,6 @@
     "attention": 30,
     "chance": 0.2,
     "squad": 3,
-    "marks": 10,
     "min_distance": 18,
     "max_distance": 34,
     "guards": 2,
@@ -165,5 +160,37 @@
       "Slim",
       "ArmorItems"
     ]
+  },
+  "wake": {
+    "enabled": true,
+    "glimpse_ticks": 6,
+    "dark_ticks": 50,
+    "min_distance": 12,
+    "max_distance": 36,
+    "search": 6000,
+    "apart": 8,
+    "lost": {
+      "min": 600,
+      "max": 2400,
+      "clock_for_all": false,
+      "food_ticks": 600,
+      "food_floor": 7
+    },
+    "weights": {
+      "stops": 2.5,
+      "familiar": 1.2,
+      "ahead": 0.8,
+      "shelter": 1.5,
+      "light": 1,
+      "chance": 1.5
+    },
+    "spare": 0.35,
+    "whisper_chance": 0.6,
+    "thought_chance": 0.5
+  },
+  "camera": {
+    "range": 10,
+    "angle": 35,
+    "film": 8
   }
 }

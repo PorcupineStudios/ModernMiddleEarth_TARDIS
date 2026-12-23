@@ -1,6 +1,7 @@
 package com.porcupinestudios.tardisrb.creature.silence;
 
 import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
+import com.porcupinestudios.tardisrb.creature.silence.item.PhotographItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.SidearmItem;
 import java.util.EnumSet;
 import java.util.UUID;
@@ -323,9 +324,10 @@ public class OrderAgent extends PathfinderMob {
             ItemStack s = p.getInventory().getItem(i);
             if (s.getItem() instanceof NanoRecorderItem) {
                 s.set(Silence.RECORDINGS.get(), Recordings.EMPTY);
+            } else if (s.getItem() instanceof PhotographItem) {
+                p.getInventory().setItem(i, ItemStack.EMPTY);
             }
         }
-        Silence.setTally(p, 0);
         Suggestions.think(p, "silence.tardis_rb.searched");
         for (OrderAgent a : level().getEntitiesOfClass(OrderAgent.class, getBoundingBox().inflate(32))) {
             if (a.mark != null) {

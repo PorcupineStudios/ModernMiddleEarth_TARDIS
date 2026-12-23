@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.AddReloadListenerEvent;
  */
 public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, Stalk stalk, Haunt haunt, Nest nest,
         Gear gear, Aboard aboard, Order order, Leader confessor,
-        Ship ship, Cover cover) {
+        Ship ship, Cover cover, Wake wake, Camera camera) {
     /**
      * Seeing and forgetting.
      *
@@ -42,22 +42,16 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
      * @param ticks how long the player has to look for the words to take
      * @param cooldown ticks until the same player can be given another
      * @param maxPending how many a player can carry at once
-     * @param resistPerMark chance to shrug one off for every tally mark on the arm (you know something is wrong)
-     * @param resistMax the most the marks can give
      * @param openings lang keys of what it says before the suggestion itself
      */
-    public record Whisper(double range, int ticks, int cooldown, int maxPending, double resistPerMark,
-            double resistMax, List<String> openings) {
-        static final Whisper DEFAULT = new Whisper(12, 60, 2400, 3, 0.04, 0.6, List.of("silence.tardis_rb.opening.1"));
+    public record Whisper(double range, int ticks, int cooldown, int maxPending, List<String> openings) {
+        static final Whisper DEFAULT = new Whisper(12, 60, 2400, 3, List.of("silence.tardis_rb.opening.1"));
         static final Codec<Whisper> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.doubleRange(1, 64).optionalFieldOf("range", DEFAULT.range).forGetter(Whisper::range),
                 Codec.intRange(1, 1200).optionalFieldOf("ticks", DEFAULT.ticks).forGetter(Whisper::ticks),
                 Codec.intRange(0, 1_728_000).optionalFieldOf("cooldown", DEFAULT.cooldown).forGetter(Whisper::cooldown),
                 Codec.intRange(0, 64).optionalFieldOf("max_pending", DEFAULT.maxPending)
                         .forGetter(Whisper::maxPending),
-                Codec.doubleRange(0, 1).optionalFieldOf("resist_per_mark", DEFAULT.resistPerMark)
-                        .forGetter(Whisper::resistPerMark),
-                Codec.doubleRange(0, 1).optionalFieldOf("resist_max", DEFAULT.resistMax).forGetter(Whisper::resistMax),
                 Codec.STRING.listOf(1, 256).optionalFieldOf("openings", DEFAULT.openings).forGetter(Whisper::openings))
                 .apply(i, Whisper::new));
     }
@@ -211,8 +205,6 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
     /**
      * What players have against them.
      *
-     * @param washTicks ticks in water or rain that wash off one tally mark
-     * @param maxMarks the most marks one arm holds
      * @param recordings the most encounters one recorder keeps
      * @param orderHealth share of its health below which a wounded Silent says the words that end them
      * @param driveSeconds seconds of remembering per point of an eye drive's durability
@@ -223,13 +215,11 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
      * @param confessLevels experience levels (memories) a confession takes
      * @param confessShare share of the confessor's paradox instability it takes away
      */
-    public record Gear(int washTicks, int maxMarks, int recordings, float orderHealth, int driveSeconds,
+    public record Gear(int recordings, float orderHealth, int driveSeconds,
             int overloadWear, float overloadDamage, double broadcastRadius, float broadcastDamage, int confessLevels,
             double confessShare) {
-        static final Gear DEFAULT = new Gear(100, 40, 24, 0.35F, 4, 60, 4, 64, 1.5F, 3, 0.5);
+        static final Gear DEFAULT = new Gear(24, 0.35F, 4, 60, 4, 64, 1.5F, 3, 0.5);
         static final Codec<Gear> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.intRange(1, 72_000).optionalFieldOf("wash_ticks", DEFAULT.washTicks).forGetter(Gear::washTicks),
-                Codec.intRange(0, 1000).optionalFieldOf("max_marks", DEFAULT.maxMarks).forGetter(Gear::maxMarks),
                 Codec.intRange(1, 256).optionalFieldOf("recordings", DEFAULT.recordings).forGetter(Gear::recordings),
                 Codec.floatRange(0, 1).optionalFieldOf("order_health", DEFAULT.orderHealth)
                         .forGetter(Gear::orderHealth),
@@ -303,7 +293,6 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
      * @param attention attention from which a squad may come
      * @param chance chance per check that one does, for a player with evidence
      * @param squad how many come
-     * @param marks tally marks that count as evidence by themselves (a recording always does)
      * @param minDistance nearest they arrive
      * @param maxDistance furthest they arrive
      * @param guards how many guard a nest
@@ -316,10 +305,10 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
      * @param searchHealth share of a player's health at which they search instead of shoot
      * @param driveChance chance that a killed agent's drive is worth keeping
      */
-    public record Order(float attention, double chance, int squad, int marks, double minDistance,
+    public record Order(float attention, double chance, int squad, double minDistance,
             double maxDistance, int guards, double guardRange, double range, int aimTicks, int cooldown,
             float damage, float burnHealth, float searchHealth, float driveChance) {
-        static final Order DEFAULT = new Order(30, 0.2, 3, 10, 18, 34, 2, 14, 14, 22, 26, 3, 0.4F, 0.35F, 0.35F);
+        static final Order DEFAULT = new Order(30, 0.2, 3, 18, 34, 2, 14, 14, 22, 26, 3, 0.4F, 0.35F, 0.35F);
         static final Codec<Order> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.floatRange(0, 100).optionalFieldOf("attention", DEFAULT.attention)
                         .forGetter(Order::attention),
@@ -327,8 +316,6 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
                         .forGetter(Order::chance),
                 Codec.intRange(1, 16).optionalFieldOf("squad", DEFAULT.squad)
                         .forGetter(Order::squad),
-                Codec.intRange(0, 1000).optionalFieldOf("marks", DEFAULT.marks)
-                        .forGetter(Order::marks),
                 Codec.doubleRange(1, 128).optionalFieldOf("min_distance", DEFAULT.minDistance)
                         .forGetter(Order::minDistance),
                 Codec.doubleRange(1, 128).optionalFieldOf("max_distance", DEFAULT.maxDistance)
@@ -422,7 +409,7 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
      * @param range blocks from a player to the middle of a town they count as being in
      * @param people how many have to live there
      * @param max how many agents a town has at most
-     * @param watchRange blocks from which one sees recordings or marks on a player
+     * @param watchRange blocks from which one sees recordings or photographs on a player
      * @param watchTicks how long it stares before it drops its cover
      * @param alert blocks in which others drop theirs with it
      * @param reports attention a player gains at each check while one is near
@@ -447,9 +434,111 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
                 .apply(i, Cover::new));
     }
 
+    /**
+     * Coming round somewhere else after looking at one ({@link LostTime}, {@link WakeSpots}).
+     *
+     * @param enabled whether it happens at all; if not, looking away is what makes people forget
+     * @param glimpseTicks how long one can be looked at before everything goes dark
+     * @param darkTicks how long that lasts
+     * @param minDistance nearest place to come round, if there is one that far
+     * @param maxDistance furthest
+     * @param search how many places the search walks over
+     * @param apart blocks round the place without a monster
+     * @param lost what the time costs
+     * @param weights what makes a place likely
+     * @param spare share of health a fight nobody remembers leaves at least
+     * @param whisperChance chance that a calm one near by plants a suggestion meanwhile
+     * @param thoughtChance chance of a puzzled thought on coming round
+     */
+    public record Wake(boolean enabled, int glimpseTicks, int darkTicks, double minDistance, double maxDistance,
+            int search, double apart, Lost lost, Weights weights, float spare, double whisperChance,
+            double thoughtChance) {
+        /**
+         * What the time costs.
+         *
+         * @param min least time lost, in ticks
+         * @param max most
+         * @param clockForAll whether the world's clock moves on with other players online too
+         * @param foodTicks lost ticks that cost one point of food
+         * @param foodFloor food that is always left
+         */
+        public record Lost(int min, int max, boolean clockForAll, int foodTicks, int foodFloor) {
+            static final Lost DEFAULT = new Lost(600, 2400, false, 600, 7);
+            static final Codec<Lost> CODEC = RecordCodecBuilder.create(i -> i.group(
+                    Codec.intRange(0, 1_728_000).optionalFieldOf("min", DEFAULT.min).forGetter(Lost::min),
+                    Codec.intRange(0, 1_728_000).optionalFieldOf("max", DEFAULT.max).forGetter(Lost::max),
+                    Codec.BOOL.optionalFieldOf("clock_for_all", DEFAULT.clockForAll).forGetter(Lost::clockForAll),
+                    Codec.intRange(1, 1_728_000).optionalFieldOf("food_ticks", DEFAULT.foodTicks)
+                            .forGetter(Lost::foodTicks),
+                    Codec.intRange(0, 20).optionalFieldOf("food_floor", DEFAULT.foodFloor).forGetter(Lost::foodFloor))
+                    .apply(i, Lost::new));
+        }
+
+        /**
+         * What makes a place likely.
+         *
+         * @param stops in front of something people stand at (block tag {@code silence/stops_at})
+         * @param familiar where they were a few minutes ago
+         * @param ahead on along their way (as much against one behind them)
+         * @param shelter under a roof if they were under one, under the sky if they weren't
+         * @param light in the light
+         * @param chance luck
+         */
+        public record Weights(double stops, double familiar, double ahead, double shelter, double light,
+                double chance) {
+            static final Weights DEFAULT = new Weights(2.5, 1.2, 0.8, 1.5, 1, 1.5);
+            private static final Codec<Double> WEIGHT = Codec.doubleRange(-100, 100);
+            static final Codec<Weights> CODEC = RecordCodecBuilder.create(i -> i.group(
+                    WEIGHT.optionalFieldOf("stops", DEFAULT.stops).forGetter(Weights::stops),
+                    WEIGHT.optionalFieldOf("familiar", DEFAULT.familiar).forGetter(Weights::familiar),
+                    WEIGHT.optionalFieldOf("ahead", DEFAULT.ahead).forGetter(Weights::ahead),
+                    WEIGHT.optionalFieldOf("shelter", DEFAULT.shelter).forGetter(Weights::shelter),
+                    WEIGHT.optionalFieldOf("light", DEFAULT.light).forGetter(Weights::light),
+                    WEIGHT.optionalFieldOf("chance", DEFAULT.chance).forGetter(Weights::chance))
+                    .apply(i, Weights::new));
+        }
+
+        static final Wake DEFAULT = new Wake(true, 6, 50, 12, 36, 6000, 8, Lost.DEFAULT, Weights.DEFAULT, 0.35F, 0.6,
+                0.5);
+        static final Codec<Wake> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.BOOL.optionalFieldOf("enabled", DEFAULT.enabled).forGetter(Wake::enabled),
+                Codec.intRange(0, 1200).optionalFieldOf("glimpse_ticks", DEFAULT.glimpseTicks)
+                        .forGetter(Wake::glimpseTicks),
+                Codec.intRange(1, 1200).optionalFieldOf("dark_ticks", DEFAULT.darkTicks).forGetter(Wake::darkTicks),
+                Codec.doubleRange(3, 128).optionalFieldOf("min_distance", DEFAULT.minDistance)
+                        .forGetter(Wake::minDistance),
+                Codec.doubleRange(3, 128).optionalFieldOf("max_distance", DEFAULT.maxDistance)
+                        .forGetter(Wake::maxDistance),
+                Codec.intRange(1, 100_000).optionalFieldOf("search", DEFAULT.search).forGetter(Wake::search),
+                Codec.doubleRange(0, 64).optionalFieldOf("apart", DEFAULT.apart).forGetter(Wake::apart),
+                Lost.CODEC.optionalFieldOf("lost", DEFAULT.lost).forGetter(Wake::lost),
+                Weights.CODEC.optionalFieldOf("weights", DEFAULT.weights).forGetter(Wake::weights),
+                Codec.floatRange(0, 1).optionalFieldOf("spare", DEFAULT.spare).forGetter(Wake::spare),
+                Codec.doubleRange(0, 1).optionalFieldOf("whisper_chance", DEFAULT.whisperChance)
+                        .forGetter(Wake::whisperChance),
+                Codec.doubleRange(0, 1).optionalFieldOf("thought_chance", DEFAULT.thoughtChance)
+                        .forGetter(Wake::thoughtChance)).apply(i, Wake::new));
+    }
+
+    /**
+     * The trap camera and its photographs.
+     *
+     * @param range blocks it sees
+     * @param angle degrees to either side of where it points
+     * @param film sheets of paper it holds
+     */
+    public record Camera(double range, double angle, int film) {
+        static final Camera DEFAULT = new Camera(10, 35, 8);
+        static final Codec<Camera> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(1, 64).optionalFieldOf("range", DEFAULT.range).forGetter(Camera::range),
+                Codec.doubleRange(1, 90).optionalFieldOf("angle", DEFAULT.angle).forGetter(Camera::angle),
+                Codec.intRange(1, 64).optionalFieldOf("film", DEFAULT.film).forGetter(Camera::film))
+                .apply(i, Camera::new));
+    }
+
     public static final SilenceTuning DEFAULT = new SilenceTuning(Sight.DEFAULT, Whisper.DEFAULT, Discharge.DEFAULT,
             Stalk.DEFAULT, Haunt.DEFAULT, Nest.DEFAULT, Gear.DEFAULT, Aboard.DEFAULT, Order.DEFAULT,
-            Leader.DEFAULT, Ship.DEFAULT, Cover.DEFAULT);
+            Leader.DEFAULT, Ship.DEFAULT, Cover.DEFAULT, Wake.DEFAULT, Camera.DEFAULT);
 
     public static final Codec<SilenceTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Sight.CODEC.optionalFieldOf("sight", Sight.DEFAULT).forGetter(SilenceTuning::sight),
@@ -463,7 +552,9 @@ public record SilenceTuning(Sight sight, Whisper whisper, Discharge discharge, S
             Order.CODEC.optionalFieldOf("order", Order.DEFAULT).forGetter(SilenceTuning::order),
             Leader.CODEC.optionalFieldOf("confessor", Leader.DEFAULT).forGetter(SilenceTuning::confessor),
             Ship.CODEC.optionalFieldOf("ship", Ship.DEFAULT).forGetter(SilenceTuning::ship),
-            Cover.CODEC.optionalFieldOf("cover", Cover.DEFAULT).forGetter(SilenceTuning::cover))
+            Cover.CODEC.optionalFieldOf("cover", Cover.DEFAULT).forGetter(SilenceTuning::cover),
+            Wake.CODEC.optionalFieldOf("wake", Wake.DEFAULT).forGetter(SilenceTuning::wake),
+            Camera.CODEC.optionalFieldOf("camera", Camera.DEFAULT).forGetter(SilenceTuning::camera))
             .apply(i, SilenceTuning::new));
 
     private static final CodecJsonLoader<SilenceTuning> LOADER = new CodecJsonLoader<>("tardis/silence", CODEC);

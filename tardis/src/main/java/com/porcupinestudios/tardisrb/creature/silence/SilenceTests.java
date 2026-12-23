@@ -8,8 +8,11 @@ import com.porcupinestudios.tardisrb.core.TardisManager;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.creature.silence.block.TallyWallBlock;
 import com.porcupinestudios.tardisrb.creature.silence.block.TransmitterBlock;
+import com.porcupinestudios.tardisrb.creature.silence.block.TrapCameraBlock;
+import com.porcupinestudios.tardisrb.creature.silence.block.TrapCameraBlockEntity;
 import com.porcupinestudios.tardisrb.creature.silence.item.EyeDriveItem;
 import com.porcupinestudios.tardisrb.creature.silence.item.NanoRecorderItem;
+import com.porcupinestudios.tardisrb.creature.silence.item.PhotographItem;
 import com.porcupinestudios.tardisrb.event.JumpEvent;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
@@ -87,8 +90,21 @@ public final class SilenceTests {
         });
     }
 
-    /** A survival player in the level, looking south (+z) from the room's middle. */
+    /** Players who stay where they are when they forget, so a test can go on looking. */
+    private static final java.util.Set<UUID> STEADY = new java.util.HashSet<>();
+
+    static {
+        LostTime.unless(p -> STEADY.contains(p.getUUID()));
+    }
+
+    /** A survival player who loses no time, in the level, looking south (+z) from the room's middle. */
     private static ServerPlayer player(GameTestHelper h, String name) {
+        ServerPlayer p = somebody(h, name);
+        STEADY.add(p.getUUID());
+        return p;
+    }
+
+    private static ServerPlayer somebody(GameTestHelper h, String name) {
         ServerLevel level = h.getLevel();
         var cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), name), false);
         ServerPlayer p = new ServerPlayer(level.getServer(), level, cookie.gameProfile(),
@@ -156,13 +172,11 @@ public final class SilenceTests {
     public static void seenThenForgotten(GameTestHelper h) {
         run(h, 4, () -> {
             ServerPlayer p = player(h, "Amy");
-            p.getInventory().add(new ItemStack(Silence.TALLY_MARKER.get()));
             p.getInventory().add(new ItemStack(Silence.NANO_RECORDER.get()));
             SilentEntity s = silent(h, 0, 4);
             h.startSequence().thenWaitUntil(() -> h.assertTrue(Perception.witnessing(p), "sees it"))
                     .thenExecute(() -> {
                         h.assertTrue(s.observed() || s.tickCount < 5, "it knows");
-                        h.assertTrue(Silence.tally(p) == 1, "marked at first sight: " + Silence.tally(p));
                         h.assertTrue(Silence.memory(p).encounters == 0, "not over yet");
                         look(p, 180);
                     })
@@ -236,6 +250,180 @@ public final class SilenceTests {
                         g.setTarget(s);
                         h.assertTrue(g.getTarget() == null, "can't set out after what it can't see");
                     }).thenSucceed();
+        });
+    }
+
+    // ------------------------------------------------------------------ coming round elsewhere
+
+    @GameTest(template = EMPTY, batch = "silence_wake", timeoutTicks = 400)
+    public static void aGlimpseAndYouAreSomewhereElse(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        TestArea.whenLoaded(h, new BlockPos(-26, 0, -26), new BlockPos(26, 5, 26), 1, () -> {
+            clear(h);
+            // two halls and a door between them; the one to the north has a crafting table in a corner
+            for (int x = -25; x <= 25; x++) {
+                for (int z = -25; z <= 25; z++) {
+                    boolean wall = Math.abs(x) == 25 || Math.abs(z) == 25 || z == -6;
+                    for (int y = 1; y <= 5; y++) {
+                        h.setBlock(new BlockPos(x, y, z), y == 1 || y == 5 || wall ? Blocks.STONE : Blocks.AIR);
+                    }
+                }
+            }
+            BlockState door = Blocks.OAK_DOOR.defaultBlockState();
+            h.setBlock(new BlockPos(0, 2, -6), door);
+            h.setBlock(new BlockPos(0, 3, -6), door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+            BlockPos table = new BlockPos(20, 2, -20);
+            h.setBlock(table, Blocks.CRAFTING_TABLE);
+            ServerPlayer p = somebody(h, "Amelia");
+            p.getInventory().add(new ItemStack(Silence.NANO_RECORDER.get()));
+            Vec3 from = p.position();
+            long day = level.getServer().overworld().getDayTime();
+            boolean alone = level.getServer().getPlayerList().getPlayerCount() == 1;
+            SilentEntity s = silent(h, 0, 5);
+            h.startSequence()
+                    .thenWaitUntil(() -> h.assertTrue(LostTime.gone(p), "a glimpse is enough"))
+                    .thenExecute(() -> h.assertFalse(p.hurt(p.damageSources().generic(), 4), "nothing hurts meanwhile"))
+                    .thenWaitUntil(() -> h.assertFalse(LostTime.gone(p), "comes round"))
+                    .thenExecute(() -> {
+                        double d = p.position().distanceTo(from);
+                        h.assertTrue(d >= 11 && d <= 37, "somewhere near by: " + d);
+                        h.assertTrue(p.getZ() < from.z - 6, "through the door, where it can't be seen: "
+                                + p.position().subtract(from));
+                        h.assertFalse(Perception.sees(p, s), "it isn't there");
+                        h.assertTrue(level.noCollision(p), "there is room to stand");
+                        h.assertTrue(p.getFoodData().getFoodLevel() < 20 && p.getFoodData().getFoodLevel() >= 7,
+                                "hungrier: " + p.getFoodData().getFoodLevel());
+                        long lost = level.getServer().overworld().getDayTime() - day;
+                        h.assertTrue(!alone || lost >= 600 && lost < 3200, "later than it was: " + lost);
+                        h.assertTrue(NanoRecorderItem.of(Evidence.find(p, NanoRecorderItem.class)).unheard() == 1,
+                                "only the recorder knows");
+                        h.assertTrue(s.leaving(), "and it goes");
+                        // where people stand is likelier than the bare floor
+                        int stops = 0;
+                        p.moveTo(from.x, from.y, from.z, 0, 0);
+                        long began = System.nanoTime();
+                        for (int i = 0; i < 20; i++) {
+                            WakeSpots.Spot spot = WakeSpots.find(p, List.of(s));
+                            h.assertTrue(spot != null, "there is always a place here");
+                            if (BlockPos.containing(spot.at()).distSqr(h.absolutePos(table)) <= 1.1
+                                    || BlockPos.containing(spot.at()).distManhattan(h.absolutePos(new BlockPos(0, 2,
+                                            -6))) <= 1) {
+                                stops++;
+                            }
+                        }
+                        TardisRB.LOG.info("[silence] a place to come round takes {} ms", (System.nanoTime() - began)
+                                / 20 / 1_000_000.0);
+                        h.assertTrue(stops >= 10, "at the table or the door: " + stops + " of 20");
+                        if (alone) {
+                            level.getServer().overworld().setDayTime(day);
+                        }
+                        done(h, p);
+                    });
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_shut_in", timeoutTicks = 300)
+    public static void aPhotographKeepsYouThere(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = somebody(h, "Canton");
+            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Silence.PHOTOGRAPH.get()));
+            Vec3 from = p.position();
+            SilentEntity s = silent(h, 0, 4);
+            h.startSequence()
+                    .thenWaitUntil(() -> h.assertTrue(Perception.witnessing(p), "sees it"))
+                    .thenIdle(40)
+                    .thenExecute(() -> {
+                        h.assertTrue(Perception.remembers(p) && Perception.witnessing(p) && !LostTime.gone(p)
+                                && p.position().distanceTo(from) < 0.5, "and goes on seeing it");
+                        for (int i = 0; i < 4; i++) {
+                            PhotographItem.singe(p);
+                        }
+                        h.assertFalse(PhotographItem.held(p).isEmpty(), "singed");
+                        // put away: gone. There is nowhere to go in here, so they only turn round
+                        p.getInventory().setItem(20, p.getOffhandItem().copy());
+                        p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+                    })
+                    .thenWaitUntil(() -> h.assertTrue(LostTime.gone(p), "not with it in a pocket"))
+                    .thenWaitUntil(() -> h.assertFalse(LostTime.gone(p), "comes round"))
+                    .thenExecute(() -> {
+                        h.assertFalse(Perception.sees(p, s), "facing away");
+                        s.discard();
+                        done(h, p);
+                    });
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_struck", timeoutTicks = 300)
+    public static void whatItDidInBetweenDoesNotKill(GameTestHelper h) {
+        run(h, 4, () -> {
+            ServerPlayer p = somebody(h, "Joy");
+            p.setHealth(9);
+            SilentEntity s = silent(h, 0, 4);
+            s.setTarget(p);
+            look(p, 180);
+            h.startSequence()
+                    // nothing hurts a player who has only just joined
+                    .thenIdle(65)
+                    .thenExecute(() -> look(p, 0))
+                    .thenWaitUntil(() -> h.assertTrue(LostTime.gone(p), "gone"))
+                    .thenExecute(() -> h.assertTrue(p.getHealth() < 9 && p.getHealth() >= 6.9F, "hurt, not killed: "
+                            + p.getHealth()))
+                    .thenWaitUntil(() -> h.assertFalse(LostTime.gone(p), "comes round"))
+                    .thenExecute(() -> {
+                        h.assertTrue(s.getTarget() == null, "it is done with them");
+                        s.discard();
+                        done(h, p);
+                    });
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "silence_camera", timeoutTicks = 200)
+    public static void theTrapCameraCatchesOne(GameTestHelper h) {
+        run(h, 4, () -> {
+            BlockPos at = new BlockPos(0, 2, 0);
+            h.setBlock(at, Silence.TRAP_CAMERA.get().defaultBlockState().setValue(TrapCameraBlock.FACING,
+                    net.minecraft.core.Direction.SOUTH));
+            BlockPos abs = h.absolutePos(at);
+            ServerPlayer p = player(h, "Melody");
+            Vec3 aside = h.absoluteVec(new Vec3(-3.5, 2, -3.5));
+            p.moveTo(aside.x, aside.y, aside.z, 180, 0);
+            look(p, 180);
+            var hit = new BlockHitResult(Vec3.atCenterOf(abs), net.minecraft.core.Direction.UP, abs, false);
+            var camera = (TrapCameraBlockEntity) h.getLevel().getBlockEntity(abs);
+            SilentEntity behind = silent(h, 0, -4);
+            SilentEntity[] s = {null};
+            h.startSequence()
+                    .thenExecute(() -> {
+                        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PAPER, 10));
+                        h.getBlockState(at).useItemOn(p.getMainHandItem(), h.getLevel(), p, InteractionHand.MAIN_HAND,
+                                hit);
+                        h.assertTrue(camera.film() == 8 && p.getMainHandItem().getCount() == 2, "eight sheets: "
+                                + camera.film());
+                    })
+                    .thenIdle(12)
+                    .thenExecute(() -> {
+                        h.assertTrue(camera.print().isEmpty(), "nothing in front of it");
+                        behind.discard();
+                        s[0] = silent(h, 0, 4);
+                    })
+                    .thenWaitUntil(() -> h.assertTrue(h.getBlockState(at).getValue(TrapCameraBlock.PRINT), "click"))
+                    .thenExecute(() -> {
+                        h.assertTrue(camera.film() == 7 && h.getBlockState(at).getValue(TrapCameraBlock.FLASH),
+                                "a flash, one sheet less");
+                        h.assertTrue(s[0].leaving(), "it doesn't care to be photographed");
+                        s[0].discard();
+                        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                        h.getBlockState(at).useWithoutItem(h.getLevel(), p, hit);
+                        h.assertTrue(p.getMainHandItem().is(Silence.PHOTOGRAPH.get()) && Perception.remembers(p),
+                                "in hand, it is remembered");
+                    })
+                    .thenIdle(8)
+                    .thenExecute(() -> {
+                        BlockState b = h.getBlockState(at);
+                        h.assertFalse(b.getValue(TrapCameraBlock.PRINT) || b.getValue(TrapCameraBlock.FLASH), "dark");
+                        done(h, p);
+                    });
         });
     }
 
@@ -313,8 +501,6 @@ public final class SilenceTests {
         h.assertFalse(h.getBlockState(new BlockPos(-2, 2, 0)).getValue(CandleBlock.LIT), "the candle is put out");
         suggestion("sleep").action().tick(p, here, 0);
         h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "tired");
-        Silence.setTally(p, 40);
-        h.assertTrue(Math.abs(Suggestions.resistance(p) - 0.6) < 1.0E-6, "marks help, up to a point");
         done(h, p);
     }
 
@@ -410,14 +596,13 @@ public final class SilenceTests {
     public static void confessionTakesParadoxAndMemory(GameTestHelper h) {
         ServerPlayer p = player(h, "Tasha");
         p.setExperienceLevels(10);
-        Silence.setTally(p, 6);
         Paradox paradox = Paradox.get(p.server);
         paradox.setInstability(p.server, p.getUUID(), 40);
         SilentEntity s = silent(h, 0, 3);
         h.assertTrue(Confession.hear(s, p), "heard");
         h.assertTrue(Math.abs(paradox.instability(p.server, p.getUUID()) - 20) < 0.5, "half the instability is gone: "
                 + paradox.instability(p.server, p.getUUID()));
-        h.assertTrue(p.experienceLevel == 7 && Silence.tally(p) == 0, "it costs memories and marks: "
+        h.assertTrue(p.experienceLevel == 7, "it costs memories: "
                 + p.experienceLevel);
         h.assertFalse(Confession.hear(s, p), "once each");
         s.discard();
@@ -623,7 +808,7 @@ public final class SilenceTests {
         run(h, 4, () -> {
             ServerPlayer p = player(h, "Dorium");
             p.setItemInHand(InteractionHand.MAIN_HAND, recording());
-            Silence.setTally(p, 6);
+            p.getInventory().add(new ItemStack(Silence.PHOTOGRAPH.get()));
             h.assertTrue(OrderAgent.hasRecordings(p), "carries evidence");
             look(p, 180);
             h.assertTrue(Order.come(p, 2) >= 0, "asked for");
@@ -640,7 +825,7 @@ public final class SilenceTests {
                     .thenExecute(() -> {
                         h.assertTrue(shot[0] && p.isAlive() && p.getHealth() >= 4, "beaten, not killed: "
                                 + p.getHealth());
-                        h.assertTrue(Silence.tally(p) == 0, "arms washed");
+                        h.assertTrue(Evidence.find(p, PhotographItem.class).isEmpty(), "the photograph is taken");
                         h.assertTrue(p.getMainHandItem().is(Silence.NANO_RECORDER.get()), "the recorder itself is left");
                     })
                     .thenIdle(60)

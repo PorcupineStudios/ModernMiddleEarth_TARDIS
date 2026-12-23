@@ -9,9 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * The suggestions players carry: armed when they forget, waiting out their delay, then obeyed. A player with tally
- * marks on their arm may shrug one off, and one who hears it back on a recorder knows where the thought came from
- * and is free of it ({@link #expose}).
+ * The suggestions players carry: armed when they forget, waiting out their delay, then obeyed. A player who hears one
+ * back on a recorder knows where the thought came from and is free of it ({@link #expose}).
  */
 public final class Suggestions {
     private Suggestions() {}
@@ -30,12 +29,6 @@ public final class Suggestions {
         }
         SilenceMemory m = Silence.memory(p);
         m.pending.add(new SilenceMemory.Pending(id, where, s.delay(p.getRandom()), 0));
-    }
-
-    /** Chance (0-1) that this player shakes a suggestion off. */
-    public static double resistance(ServerPlayer p) {
-        SilenceTuning.Whisper t = SilenceTuning.get().whisper();
-        return Math.min(t.resistMax(), Silence.tally(p) * t.resistPerMark());
     }
 
     /** Whether a suggestion in force keeps this player from hurting Silents. */
@@ -69,11 +62,6 @@ public final class Suggestions {
                 continue;
             }
             if (q.age == 0) {
-                if (p.getRandom().nextDouble() < resistance(p)) {
-                    m.pending.remove(q);
-                    think(p, "silence.tardis_rb.resisted");
-                    continue;
-                }
                 think(p, s.thought());
             }
             boolean done;

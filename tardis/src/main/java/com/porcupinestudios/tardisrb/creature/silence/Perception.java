@@ -27,9 +27,10 @@ import net.minecraft.world.phys.Vec3;
  * Who sees which Silent, and the forgetting. Worked out on the server from where each player looks: a Silent within
  * {@code sight.view_angle} of a player's view with nothing solid between is seen, and {@code sight.forget_ticks} after
  * the last one leaves their sight the whole encounter is gone: the words, the wounds, the fact of it. What remains is
- * evidence the player set up beforehand (tally marks, a recorder) and the suggestion they were given.
+ * evidence the player set up beforehand (a recorder, a trap camera's photograph) and the suggestion they were given.
+ * Mostly it doesn't come to looking away: a glimpse is enough to lose the time as well ({@link LostTime}).
  *
- * <p>Players who {@link #remembers remember} (an eye drive; other systems add their own with
+ * <p>Players who {@link #remembers remember} (an eye drive, a photograph in hand; other systems add their own with
  * {@link #rememberIf}) lose nothing.
  */
 public final class Perception {
@@ -130,7 +131,7 @@ public final class Perception {
         if (server.getTickCount() % 2 != 0) {
             return;
         }
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+        for (ServerPlayer p : List.copyOf(server.getPlayerList().getPlayers())) {
             look(p);
         }
     }
@@ -139,16 +140,16 @@ public final class Perception {
     static void look(ServerPlayer p) {
         Set<SilentEntity> near = SilentEntity.in(p.serverLevel());
         Witness w = WITNESSES.get(p.getUUID());
-        if (near.isEmpty() && w == null) {
+        if (near.isEmpty() && w == null || LostTime.gone(p)) {
             return;
         }
         long now = p.serverLevel().getGameTime();
-        int seen = 0;
+        List<SilentEntity> seen = new ArrayList<>();
         for (SilentEntity s : List.copyOf(near)) {
             if (!s.isAlive() || !sees(p, s)) {
                 continue;
             }
-            seen++;
+            seen.add(s);
             if (w == null) {
                 w = new Witness(now);
                 WITNESSES.put(p.getUUID(), w);
@@ -163,8 +164,11 @@ public final class Perception {
             s.seenBy(p);
         }
         if (w != null) {
-            w.most = Math.max(w.most, seen);
-            if (seen == 0 && now - w.last >= SilenceTuning.get().sight().forgetTicks()) {
+            w.most = Math.max(w.most, seen.size());
+            if (!seen.isEmpty() && now - w.since >= SilenceTuning.get().wake().glimpseTicks()
+                    && LostTime.takes(p, seen)) {
+                LostTime.begin(p, seen);
+            } else if (seen.isEmpty() && now - w.last >= SilenceTuning.get().sight().forgetTicks()) {
                 forget(p);
             }
         }
@@ -186,7 +190,8 @@ public final class Perception {
             Suggestions.arm(p, w.suggestion, w.where);
         }
         if (!remembers) {
-            SilenceNet.forget(p, t.sight().forgetWounds() ? w.wounds : 0);
+            SilenceNet.forget(p, t.sight().forgetWounds() ? w.wounds : 0,
+                    LostTime.gone(p) ? t.wake().darkTicks() : 0);
         }
     }
 
