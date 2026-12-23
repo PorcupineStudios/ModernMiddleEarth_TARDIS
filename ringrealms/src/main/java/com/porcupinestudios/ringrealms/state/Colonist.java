@@ -64,6 +64,21 @@ public final class Colonist {
                 .apply(i, Life::new));
     }
 
+    /**
+     * Kept away from their life by something outside the colony (sim/Taken): asleep in a pod, aboard a ship.
+     *
+     * @param reason lang key of what the colony is told
+     * @param since when it began; their needs stand still from then
+     * @param secret the colony doesn't know, and shows them as if nothing were wrong
+     */
+    public record Held(String reason, long since, boolean secret) {
+        static final Codec<Held> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("reason").forGetter(Held::reason),
+                Codec.LONG.fieldOf("since").forGetter(Held::since),
+                Codec.BOOL.optionalFieldOf("secret", false).forGetter(Held::secret))
+                .apply(i, Held::new));
+    }
+
     /** Inventory slots: armour (head, chest, legs, feet), the tool hand, the off hand, then the pack. */
     public static final int HEAD = 0;
     public static final int CHEST = 1;
@@ -96,7 +111,8 @@ public final class Colonist {
             Codec.DOUBLE.optionalFieldOf("morality", 0.0).forGetter(c -> c.morality),
             Life.CODEC.forGetter(c -> new Life(c.alive, c.died, c.cause)),
             Social.CODEC.forGetter(c -> new Social(c.traits, c.acclimation, c.status, c.statusUntil, c.loot)),
-            ItemStack.OPTIONAL_CODEC.listOf().optionalFieldOf("inventory", List.of()).forGetter(c -> c.inventory))
+            ItemStack.OPTIONAL_CODEC.listOf().optionalFieldOf("inventory", List.of()).forGetter(c -> c.inventory),
+            Held.CODEC.optionalFieldOf("held").forGetter(c -> Optional.ofNullable(c.held)))
             .apply(i, Colonist::new));
 
     public final Who who;
@@ -126,12 +142,15 @@ public final class Colonist {
     public final Map<ResourceLocation, Integer> loot;
     /** What they wear and carry, {@link #INVENTORY_SIZE} slots (empty stacks where nothing is). */
     public final List<ItemStack> inventory;
+    /** Set while something outside the colony has them, else null ({@link Held}). */
+    public Held held;
     /** Not saved: the mood worked out at the last step. */
     public transient double mood = 50;
 
     private Colonist(Who who, Map<String, Double> skills, Map<String, NeedState> needs, List<Memory> memories,
             double health, int starvation, long starvationSince, Optional<ResourceLocation> job, int home, String state,
-            long stateUntil, double morality, Life life, Social social, List<ItemStack> inventory) {
+            long stateUntil, double morality, Life life, Social social, List<ItemStack> inventory, Optional<Held> held) {
+        this.held = held.orElse(null);
         this.who = who;
         this.skills = new HashMap<>(skills);
         this.needs = new HashMap<>(needs);
@@ -160,7 +179,7 @@ public final class Colonist {
 
     public Colonist(Who who, Map<String, Double> skills, double morality) {
         this(who, skills, Map.of(), List.of(), 100, 0, 0, Optional.empty(), -1, "ok", 0, morality,
-                new Life(true, 0, ""), new Social(List.of(), 0, FREE, 0, Map.of()), List.of());
+                new Life(true, 0, ""), new Social(List.of(), 0, FREE, 0, Map.of()), List.of(), Optional.empty());
     }
 
     public UUID id() {
@@ -188,8 +207,18 @@ public final class Colonist {
         return (now - who.born()) / (double) dayTicks;
     }
 
+    /** Alive and in the colony: not held somewhere ({@link Held}). */
+    public boolean present() {
+        return alive && held == null;
+    }
+
+    /** Their state as the colony sees it: "missing" once it knows that something has them. */
+    public String shownState() {
+        return held != null && !held.secret() ? "missing" : state;
+    }
+
     public boolean working() {
-        return alive && starvation < 3 && !state.equals("sick") && !state.equals("sulk") && !state.equals("wander")
+        return present() && starvation < 3 && !state.equals("sick") && !state.equals("sulk") && !state.equals("wander")
                 && !state.equals("away") && !status.equals(PRISONER);
     }
 

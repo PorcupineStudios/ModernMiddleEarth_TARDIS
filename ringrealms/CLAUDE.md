@@ -81,6 +81,11 @@ Depends on `ringbearer_api` only. It never depends on `lotr_port`, and `lotr_por
   (`world/BridgeScan`); a broken deck gives the bridge a problem and it stops counting. A caravan home again calls
   `Providers.travelled`, which wears LOTR's road works. The Caravans tab shows each destination's days and road
   share, or why there is no way.
+- Taken colonists (`sim/Taken`, API `people`, `api/docs/people.md`): another mod may hold a colonist
+  (`Colonist.held`): alive, but no body, needs, work or part in the simulation. Use `present()` where a system needs
+  someone who is there, `alive` where it counts who belongs (beds, population). A secret hold shows as normal
+  (`shownState()`), keeps the job, and housemates and workmates say odd things (event `colonist_odd`); a known one is
+  "missing" and frees the job. `Taken.recheck` brings home whoever no holder has. Tests: `TakenTests`.
 - Reaching screens (plan `docs/plans/ring-realms-ux.md`, slice 1 built 2026-12-07): the Steward's Ledger (`world/LedgerItem`,
   given to every founder, recipe book + feather) and the colony key (`client/ColonyKey`, default H; K and B are the
   pack's other mods') open the colony the player stands in, else their own nearest (`sim/ColonyAccess`). The Town

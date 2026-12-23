@@ -115,7 +115,7 @@ public record ColonistView(Head head, Lists lists) {
         String activity = Schedules.activity(c, level.getServer().overworld().getDayTime()).name()
                 .toLowerCase(Locale.ROOT);
         Head head = new Head(c.name(), sub == null ? race : sub + " (" + race + ")", (int) c.age(now, ColonySim.DAY),
-                job, home, colony.name, c.status, c.state, activity, c.health, c.mood, c.morality, c.acclimation,
+                job, home, colony.name, c.status, c.shownState(), activity, c.health, c.mood, c.morality, c.acclimation,
                 c.starvation, c.alive);
 
         List<Row> needs = new ArrayList<>();
