@@ -77,6 +77,8 @@ public final class TeselectaContent {
     /** Who can be hired for a player's own crew: a wristband, used on them aboard. */
     public static final TagKey<EntityType<?>> RECRUITS =
             TagKey.create(Registries.ENTITY_TYPE, TardisRB.id("teselecta_recruits"));
+    /** What her crew walk round rather than climb on. */
+    static final TagKey<Block> FURNITURE = TagKey.create(Registries.BLOCK, TardisRB.id("teselecta_furniture"));
 
     public static final ResourceKey<DamageType> HELL =
             ResourceKey.create(Registries.DAMAGE_TYPE, TardisRB.id("teselecta_hell"));

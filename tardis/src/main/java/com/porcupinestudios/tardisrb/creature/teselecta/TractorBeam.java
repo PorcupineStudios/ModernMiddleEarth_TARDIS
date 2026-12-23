@@ -15,6 +15,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -179,7 +180,9 @@ public final class TractorBeam extends Entity {
         setPos(along(inward(0)));
         Entity who = getFirstPassenger();
         if (level().isClientSide) {
-            if (who != null && who.getBbHeight() > 0.6F) { // sparks don't shrink with them
+            // sparks don't shrink with them, and right before your own eyes they hide everything
+            boolean own = who instanceof Player p && p.isLocalPlayer();
+            if (who != null && !own && who.getBbHeight() > 0.6F) {
                 for (int i = 0; i < 2; i++) {
                     level().addParticle(ParticleTypes.ELECTRIC_SPARK, who.getRandomX(0.7), who.getRandomY(),
                             who.getRandomZ(0.7), 0, 0.03, 0);
@@ -193,6 +196,9 @@ public final class TractorBeam extends Entity {
         } else if (m == null || m.offline()) {
             finish(l); // it lets go of them
         } else {
+            if (m.aiFree()) {
+                face(m, l);
+            }
             Fleet.scale(l, Math.pow(least() / from, smooth(inward(0) * 1.1F)) * from);
             if (age >= entityData.get(LENGTH)) {
                 if (outward()) {
@@ -208,6 +214,19 @@ public final class TractorBeam extends Entity {
                 }
             }
         }
+    }
+
+    /** It looks at whoever it has in its beam: the light comes from its eyes. */
+    private static void face(Teselecta m, LivingEntity who) {
+        Vec3 to = who.getEyePosition().subtract(m.getEyePosition());
+        if (to.horizontalDistanceSqr() < 0.01) {
+            return; // at the eye: no way to turn
+        }
+        float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
+        m.setYRot(Mth.approachDegrees(m.getYRot(), yaw, 15));
+        m.setYBodyRot(m.getYRot());
+        m.setYHeadRot(Mth.approachDegrees(m.getYHeadRot(), yaw, 25));
+        m.getLookControl().setLookAt(who, 25, 40);
     }
 
     /** Lets go: full size again, on their own feet. */

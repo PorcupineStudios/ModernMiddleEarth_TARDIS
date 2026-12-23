@@ -38,6 +38,11 @@ Read when: you touch `creature/teselecta/`. What it is for and how it plays: `..
 GameTests: batch `teselecta` (`TeselectaTests`), and `disguises`.
 
 ## Pitfalls
+- Crew find their way with `DeckNavigation`: what they must not climb on goes in the block tag `teselecta_furniture`. Off duty
+  they used to stand on the desks and railings.
+- Particles don't shrink: next to a shrunk player's own eyes they fill the screen (`TractorBeam` skips them for that player).
+- To watch it with two players: a dev server (`online-mode=false`) and the client's launch command run twice, with its own
+  `--gameDir`, `--username` and `--quickPlayMultiplayer localhost`. `/tick rate 2` and a 10x speed-up make smooth videos.
 - A block can only be clicked within its own cube: stations taller than one have a `StationTop` over them.
 - `Controls` lets go when nobody is aboard (`hold`, from `Fleet.tick`): tests call it themselves.
 - The inside only ticks near a player or a forced chunk. Tests force the chunks round what moves, or it stops half way.

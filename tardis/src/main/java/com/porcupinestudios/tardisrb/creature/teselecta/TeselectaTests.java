@@ -337,6 +337,25 @@ public final class TeselectaTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void crewKeepOffTheFurniture(GameTestHelper helper) {
+        Teselecta m = machine(helper, 2, 2);
+        ServerLevel inside = Fleet.get(m.getServer()).ensure(m.getServer(), m.vessel()).orElseThrow();
+        BlockPos corner = m.vessel().corner();
+        TeselectaTuning.Post legs = TeselectaTuning.get().crew().post("helmsman");
+        keepGoing(inside, corner.offset(legs.at()));
+        JusticeOfficer officer = TeselectaContent.OFFICER.get().create(inside);
+        officer.moveTo(Vec3.atBottomCenterOf(corner.offset(legs.at())));
+        officer.setOnGround(true);
+        for (BlockPos top : java.util.List.of(legs.desk().above(), new BlockPos(7, 4, 11), new BlockPos(17, 2, 7))) {
+            var path = officer.getNavigation().createPath(corner.offset(top), 0);
+            helper.assertTrue(path == null || !path.canReach(), "nobody climbs onto " + top);
+        }
+        var up = officer.getNavigation().createPath(corner.offset(9, 2, 10), 0);
+        helper.assertTrue(up != null && up.canReach(), "but the captain's step is a way up");
+        helper.succeed();
+    }
+
     @GameTest(template = EMPTY, batch = BATCH, timeoutTicks = 900)
     public static void crewWalkToTheirPosts(GameTestHelper helper) {
         Teselecta m = machine(helper, 2, 2);
