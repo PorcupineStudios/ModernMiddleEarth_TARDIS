@@ -600,14 +600,14 @@ def export(res):
 # size: [width, height] in blocks. shadesmar: a person's size; roshar: the small form. egg: spawn egg colours (in Java).
 # width and height in blocks, in Shadesmar (everyone a grown person, two blocks tall) and in Roshar (all under a block)
 SIZES = {
-    "honorspren": ([0.6, 2.0], [0.35, 0.55]), "highspren": ([0.6, 2.0], [0.35, 0.8]),
+    "honorspren": ([0.6, 2.0], [0.35, 0.6]), "highspren": ([0.6, 2.0], [0.35, 0.8]),
     "ashspren": ([0.6, 2.0], [0.5, 0.6]), "cultivationspren": ([0.6, 2.0], [0.4, 0.6]),
     "mistspren": ([0.6, 2.0], [0.5, 0.65]), "cryptic": ([0.6, 2.0], [0.6, 0.15]),
     "inkspren": ([0.6, 2.0], [0.35, 0.65]), "reacher": ([0.6, 2.0], [0.4, 0.5]), "peakspren": ([0.8, 2.0], [0.5, 0.6])}
 
 # what each is drawn as in Roshar (client/spren/SprenLooks): figure, height in blocks, middle, edge and light colours
 FIGURES = {
-    "honorspren": dict(figure="wisp", height=0.60, core="2E9BE8", rim="C4FAFF", light="3FB4FF"),
+    "honorspren": dict(figure="wisp", height=0.62, core="2E9BE8", rim="C4FAFF", light="3FB4FF"),
     "highspren": dict(figure="rift", height=0.80, core="05060F", rim="E8F0FF", light="5A78E0"),
     "ashspren": dict(figure="imp", height=0.75, core="E6ECFA", rim="FFFFFF", light="9CC4FF"),
     "cultivationspren": dict(figure="sprout", height=0.80, core="2F9E4E", rim="C8FFC0", light="5CE07A"),

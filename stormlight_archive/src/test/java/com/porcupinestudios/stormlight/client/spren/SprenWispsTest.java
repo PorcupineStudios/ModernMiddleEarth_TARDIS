@@ -53,7 +53,7 @@ class SprenWispsTest {
                 for (boolean moving : new boolean[] {false, true}) {
                     Sketch s = draw(look, t, moving, t);
                     assertFalse(s.broken, e.getKey() + " breaks at " + t);
-                    assertTrue(s.quads() > 200 && s.quads() < 2500, e.getKey() + ": " + s.quads() + " quads");
+                    assertTrue(s.quads() > 100 && s.quads() < 2500, e.getKey() + ": " + s.quads() + " quads");
                     // loose sparks may drift a little over a block; nothing else is near it
                     assertTrue(s.box().getYsize() * look.height() < 1.25, e.getKey() + " is " + s.box().getYsize() * look.height() + " tall");
                     assertTrue(s.box().minY * look.height() > -0.25, e.getKey() + " sinks into the ground");

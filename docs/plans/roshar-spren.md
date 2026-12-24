@@ -16,7 +16,7 @@ page for each kind, read 2026-12-22. The forms in Roshar and the Cryptic's robe 
 
 | Kind (order) | Shadesmar | Roshar (canon) | Roshar, as drawn |
 |---|---|---|---|
-| Honorspren (Windrunner) | Blue-white people; uniforms to flowing robes | Any shape, usually a glowing blue-white person about a handspan tall | `wisp`: a small blue person of light, hair a flame blown back, a tail for legs (nor's reference) |
+| Honorspren (Windrunner) | Blue-white people; uniforms to flowing robes | Any shape, usually a glowing blue-white person about a handspan tall | `wisp`: a small blue person of light, hair a flame blown back, a tail for legs (nor's reference). Built of see-through boxes with pixels, as Minecraft's own creatures are (nor, 2026-12-24: it should fit Minecraft better, the transparency is good): `SprenBlocks` |
 | Highspren (Skybreaker) | A person-shaped hole with stars in it | A black slit in the air that opens on stars | `rift`: a small tear full of stars, wisps rising off its lips |
 | Ashspren (Dustbringer) | Ash-white skin that blows away, showing white bone, then grows back | Cracks that branch over surfaces like trees, seeming to burn | `imp`: nor's white imp, crouched over its burning cracks. Which kind it belongs to is undecided; ashspren is a suggestion (ash white, bone thin, fire) |
 | Cultivationspren (Edgedancer) | Bodies of vines, faces like green string, crystal hands, eyes and teeth | A fast-growing vine flecked with quartz | `sprout`: tendrils of green light winding round each other, crystals caught in them |

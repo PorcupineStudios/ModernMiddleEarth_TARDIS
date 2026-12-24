@@ -24,7 +24,7 @@ final class SprenLooks implements ResourceManagerReloadListener {
     }
 
     /** The drawn figures by name. {@code pattern}, the flat one, is not here: {@link SprenFigures} lays it on the blocks. */
-    static final Map<String, Figure> FIGURES = Map.of("wisp", SprenWisps::wisp, "imp", SprenWisps::imp, "ink", SprenWisps::ink,
+    static final Map<String, Figure> FIGURES = Map.of("wisp", SprenBlocks::wisp, "imp", SprenWisps::imp, "ink", SprenWisps::ink,
             "sprout", SprenWisps::sprout, "bloom", SprenWisps::bloom, "comet", SprenWisps::comet, "ember", SprenWisps::ember,
             "rift", SprenWisps::rift);
 
@@ -38,7 +38,7 @@ final class SprenLooks implements ResourceManagerReloadListener {
     record Look(String figure, double height, SprenWisps.Tint tint, double strength, double halo) {
     }
 
-    private static final Look PLAIN = new Look("wisp", 0.6, new SprenWisps.Tint(0x2E9BE8, 0xC4FAFF, 0x3FB4FF), 0.6, 1);
+    private static final Look PLAIN = new Look("wisp", 0.62, new SprenWisps.Tint(0x2E9BE8, 0xC4FAFF, 0x3FB4FF), 0.6, 1);
     private static volatile Map<SprenKind, Look> looks = Map.of();
 
     static Look of(SprenKind kind) {

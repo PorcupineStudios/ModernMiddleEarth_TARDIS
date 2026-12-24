@@ -2,7 +2,7 @@
   "_comment": "What each kind is drawn as in Roshar; reload with F3+T. figure: wisp, imp, ink, sprout, bloom, comet, ember, rift, or pattern (flat on the blocks); give a kind another's by its name. height in blocks (the pattern's width); strength: how solid the pattern's lines are, 0 to 1; halo: how bright the light round it is, 1 the usual. Written by tools/spren.py.",
   "honorspren": {
     "figure": "wisp",
-    "height": 0.6,
+    "height": 0.62,
     "core": "2E9BE8",
     "rim": "C4FAFF",
     "light": "3FB4FF"
