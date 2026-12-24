@@ -13332,22 +13332,7 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.357,
-                            "max_threshold": 1000000000.0
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": {
-                              "Name": "minecraft:coarse_dirt"
-                            }
-                          }
-                        },
-                        {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:noise_threshold",
-                            "noise": "minecraft:patch",
-                            "min_threshold": 0.154,
+                            "min_threshold": 0.173,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {

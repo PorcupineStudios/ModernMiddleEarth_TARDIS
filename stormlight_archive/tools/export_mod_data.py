@@ -764,7 +764,7 @@ VARIANT_PATCH = {
     "storm_barrens_fulgurite_flats": ("deepslate", 0.3),
     "urithiru_glacier_tongues": ("packed_ice", 0.45),
     "frostlands_frostleaf_drifts": [("dripstone_block", 0.14), ("gravel", 0.12)],
-    "natanatan_prickletac_scrub": [("coarse_dirt", 0.14), ("dripstone_block", 0.18)],
+    "natanatan_prickletac_scrub": ("dripstone_block", 0.3),
     "jah_keved_quarry_hills": [("calcite", 0.1), ("diorite", 0.12)],
     "marat_crem_pans": (f"{NS}:hardened_crem", 0.35),
     "azir_walled_farms": ("coarse_dirt", 0.2),
