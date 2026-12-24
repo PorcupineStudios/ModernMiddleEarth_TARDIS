@@ -257,6 +257,7 @@
   "message.stormlight_archive.shape.no_stormlight": "Not enough Stormlight",
   "screen.stormlight_archive.map.roshar": "Roshar",
   "screen.stormlight_archive.map.shadesmar": "Shadesmar",
+  "stormlight_archive.configuration.bead_sea_detail": "Detailed bead sea",
   "stormlight_archive.configuration.map_teleport_level": "Permission level for teleporting from the map",
   "stormlight_archive.configuration.realm_command_level": "Permission level for /stormlight realm",
   "stormlight_archive.configuration.rendering": "Rendering",

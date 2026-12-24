@@ -39,11 +39,20 @@ leaves the better prices and firmness to Lightweavers and Elsecallers.
 - **Radiant Stormlight plugs in** through `StormlightSupply.register(Source)`: what it holds, its price
   (`costFactor`), how firm its shapes are (`firmness`), and whether it stands in for breath.
 - **Spren and other natives** go in the entity tag `stormlight_archive:bead_dwellers`: the beads leave them alone.
-- **Ripples**: a damped wave field, 128 cells of half a block round the camera, stirred by moving bodies; heights are
-  stepped and jittered so the beads shuffle. Only stirred cells are drawn, over the sea's still face.
-- **Vanishing patches** (fixed): vanilla could lay a section's old translucent draw order on its new mesh when a shape
-  rose and the camera moved with it, and the nearest faces were left out. `mixin/StaleSortMixin` drops an order of the
-  wrong length.
+- **Look** (2026-12-24, after nor asked why it hadn't been made any better looking):
+  - The sea near you (72 blocks) is `client/BeadSurface`: a sheet over the sea's flat face, heaving with a slow swell
+    that dies down at shores and round shapes. The shader `bead_sea` draws each bead on it as a ball of glass and a
+    road of light under the sun; far beads run together. Beyond it, and with the client setting `bead_sea_detail` off
+    or a shader pack on, you see the block's own texture (`tools/beads.py`, `sea`), kept to the shader's colours.
+  - Ripples: a damped wave field, 128 cells of half a block round the camera, stirred by moving bodies, handed to the
+    shader as a texture (`client/BeadSeaClient`).
+  - Under the beads: glass pressed against your eyes (shader `under_beads`), darker the deeper you are.
+  - Shapes: each face of a firm block is 8 by 8 beads in the colours of the object whose soul it is, read from the
+    game's own block textures (`client/FirmBeadsModel`, `SoulPicture`; `FirmBeadsBlockEntity` remembers which piece it
+    is). On the last step they go dark and beads drop out.
+  - The sky (`client/ShadesmarSky`): black, one small sun that never moves, long thin clouds that all point to it.
+  - The sea is no longer see-through, which also ends the vanishing patches (vanilla laid an old translucent draw order
+    on a rebuilt chunk section).
 
 ## Done when
 `gametest/BeadTests` (run inside `WorldTests.shadesmarHasBeadSeasOverRoshar`): bodies sink and are smothered but can
@@ -54,4 +63,3 @@ stands on the land; a shape costs Stormlight, lifts you, wears down, is renewed 
 - Ships on the beads (pulled by mandras) and the spren cities: phase 5 of `stormlight-archive.md`.
 - Beads swarming towards whoever holds Stormlight, and going home to their object if not stored.
 - Shapes that move, and steering a shape's form with the Transformation Surge.
-- A swell on the open sea; ripples over a dent cut into the sea's face rather than drawn on it.

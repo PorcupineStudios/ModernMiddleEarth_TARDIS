@@ -2,6 +2,7 @@ package com.porcupinestudios.stormlight.gametest;
 
 import com.porcupinestudios.stormlight.SAContent;
 import com.porcupinestudios.stormlight.block.FirmBeadsBlock;
+import com.porcupinestudios.stormlight.block.FirmBeadsBlockEntity;
 import com.porcupinestudios.stormlight.shadesmar.BeadSea;
 import com.porcupinestudios.stormlight.shadesmar.BeadSettings;
 import com.porcupinestudios.stormlight.shadesmar.BeadShaping;
@@ -13,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +30,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * {@link WorldTests#shadesmarHasBeadSeasOverRoshar}.
  */
 final class BeadTests {
+    private static final ResourceLocation DOOR = ResourceLocation.withDefaultNamespace("oak_door");
+
     private BeadTests() {
     }
 
@@ -90,7 +94,7 @@ final class BeadTests {
         BeadSouls.Soul door = BeadSouls.of(Blocks.OAK_DOOR);
         helper.assertTrue(door != null && door.width() == 3 && door.length() == 5, "an oak door's soul is " + door);
         Player player = player(helper, pool.getX() + 0.5, pool.getY() + 0.1, pool.getZ() + 0.5);
-        helper.assertTrue(BeadShaping.shape(level, player, door, pool, Direction.NORTH) == BeadShaping.Result.NO_STORMLIGHT,
+        helper.assertTrue(BeadShaping.shape(level, player, door, DOOR, pool, Direction.NORTH) == BeadShaping.Result.NO_STORMLIGHT,
                 "beads were shaped with no Stormlight");
         long now = level.getGameTime();
         ItemStack sphere = new ItemStack(Highstorms.SPHERE.get());
@@ -98,7 +102,7 @@ final class BeadTests {
         player.getInventory().setItem(3, sphere);
         double had = StormlightSupply.available(player);
         helper.assertTrue(Math.abs(had - 1) < 0.01, "a full mark holds " + had);
-        helper.assertTrue(BeadShaping.shape(level, player, door, pool, Direction.NORTH) == BeadShaping.Result.SHAPED,
+        helper.assertTrue(BeadShaping.shape(level, player, door, DOOR, pool, Direction.NORTH) == BeadShaping.Result.SHAPED,
                 "a sphere's Stormlight doesn't shape a door");
         double spent = had - StormlightSupply.available(player);
         helper.assertTrue(spent >= door.cost() * BeadSettings.get().sphereCostFactor() - 0.01 && spent < 1,
@@ -110,6 +114,9 @@ final class BeadTests {
                 firm++;
             }
         }
+        helper.assertTrue(level.getBlockEntity(pool.above()) instanceof FirmBeadsBlockEntity e && e.part() != null
+                && e.part().object().equals(DOOR) && e.part().across() == 1 && e.part().along() == 2,
+                "the middle of the door doesn't know it is one");
         helper.assertTrue(firm == 15, "a door of " + firm + " blocks, not 3 by 5");
         helper.assertTrue(Math.abs(player.getY() - (pool.getY() + 2)) < 1e-6, "not lifted onto the door: " + player.getY());
 

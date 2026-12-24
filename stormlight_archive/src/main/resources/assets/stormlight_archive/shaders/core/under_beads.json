@@ -1,0 +1,11 @@
+{
+  "vertex": "stormlight_archive:under_beads",
+  "fragment": "stormlight_archive:under_beads",
+  "samplers": [],
+  "uniforms": [
+    { "name": "Look", "type": "float", "count": 2, "values": [0.0, 0.0] },
+    { "name": "Aspect", "type": "float", "count": 1, "values": [1.78] },
+    { "name": "Depth", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Time", "type": "float", "count": 1, "values": [0.0] }
+  ]
+}

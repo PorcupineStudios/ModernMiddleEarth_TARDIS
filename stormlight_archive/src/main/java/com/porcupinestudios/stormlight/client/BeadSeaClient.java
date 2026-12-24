@@ -1,7 +1,13 @@
 package com.porcupinestudios.stormlight.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.porcupinestudios.stormlight.SAContent;
 import com.porcupinestudios.stormlight.StormlightArchive;
 import com.porcupinestudios.stormlight.shadesmar.BeadSea;
@@ -14,6 +20,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
@@ -27,11 +34,13 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The bead sea as seen. Under the beads you see almost nothing. On top, a heavily damped wave field round the camera:
  * bodies push dents and rims into it, heights are stepped and jittered so the beads shuffle rather than flow
- * (docs/plans/bead-ocean.md). Only the stirred cells are drawn, over the sea's still top face.
+ * (docs/plans/bead-ocean.md). {@link BeadSurface} draws the sea with it; where that can't run (shader packs, detail
+ * turned off) the stirred cells are drawn here, over the sea's still top face.
  */
 final class BeadSeaClient {
     /** Cells along a side of the field, each {@link #CELL} blocks: 32 blocks about the camera. */
@@ -45,6 +54,8 @@ final class BeadSeaClient {
     private static int cornerX;
     private static int cornerZ;
     private static boolean stirred;
+    @Nullable
+    static ShaderInstance underBeads;
 
     private BeadSeaClient() {
     }
@@ -78,23 +89,37 @@ final class BeadSeaClient {
         }
     }
 
-    /** Beads pressed against the eyes: the End's sky takes no fog, so without this you'd see out. */
+    /** Beads pressed against the eyes, slipping past as you turn (the shader {@code under_beads}). */
     static void overlay(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !under(mc.gameRenderer.getMainCamera())) {
             return;
         }
-        g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0xD8101428);
-        TextureAtlasSprite sprite = mc.getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(StormlightArchive.id("block/beads"));
-        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-        int size = 96;
-        int slip = (int) (mc.level.getGameTime() / 2 % size); // they never lie quite still
-        for (int x = -size; x < g.guiWidth(); x += size) {
-            for (int y = -size; y < g.guiHeight(); y += size) {
-                g.blit(x + slip / 2, y + slip, 0, size, size, sprite, 0.6f, 0.6f, 0.75f, 0.4f);
-            }
+        ShaderInstance s = underBeads;
+        if (s == null) {
+            g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0xF0060612);
+            return;
         }
-        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+        var camera = mc.gameRenderer.getMainCamera();
+        float side = mc.getWindow().getWidth() / (float) Math.max(1, mc.getWindow().getHeight());
+        s.safeGetUniform("Look").set((float) Math.toRadians(camera.getYRot()), (float) Math.toRadians(camera.getXRot()));
+        s.safeGetUniform("Aspect").set(side);
+        s.safeGetUniform("Depth").set((float) Math.max(0, mc.level.getSeaLevel() - camera.getPosition().y));
+        s.safeGetUniform("Time").set(BeadSurface.seconds(mc.level, delta.getGameTimeDeltaPartialTick(false)));
+        g.flush();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableDepthTest();
+        RenderSystem.disableCull();
+        RenderSystem.setShader(() -> s);
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        b.addVertex(-1, -1, 0);
+        b.addVertex(1, -1, 0);
+        b.addVertex(1, 1, 0);
+        b.addVertex(-1, 1, 0);
+        BufferUploader.drawWithShader(b.buildOrThrow());
+        RenderSystem.enableCull();
+        RenderSystem.enableDepthTest();
     }
 
     // ------------------------------------------------------------------ the wave field
@@ -133,6 +158,10 @@ final class BeadSeaClient {
         }
         if (stirred) {
             step();
+        }
+        if (BeadSurface.on()) {
+            BeadSurface.ripples(now, N);
+            BeadSurface.tick(mc.level, eye);
         }
     }
 
@@ -209,11 +238,18 @@ final class BeadSeaClient {
     }
 
     private static void render(RenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        if (BeadSurface.on()) {
+            if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS && level != null
+                    && Realms.isShadesmar(level) && !under(event.getCamera())) {
+                BeadSurface.render(event, level, cornerX * CELL, cornerZ * CELL, (float) (N * CELL));
+            }
+            return;
+        }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || !stirred) {
             return;
         }
-        Minecraft mc = Minecraft.getInstance();
-        ClientLevel level = mc.level;
         if (level == null || !Realms.isShadesmar(level) || under(event.getCamera())) {
             return;
         }
@@ -225,7 +261,7 @@ final class BeadSeaClient {
         Vec3 eye = event.getCamera().getPosition();
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
-        pose.translate(0, top - eye.y, 0); // x and z are taken off below: far out, floats are too coarse
+        pose.translate(0, top + BeadSurface.FACE - eye.y, 0); // x and z are taken off below: far out, floats are too coarse
         PoseStack.Pose last = pose.last();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int j = 1; j < N - 1; j++) {

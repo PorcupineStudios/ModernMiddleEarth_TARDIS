@@ -26,6 +26,8 @@ public final class SAClient {
     private static final net.neoforged.neoforge.common.ModConfigSpec CLIENT_SPEC;
     /** Stonegrass pulls in near movement (client/StonegrassMotion). */
     static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue STONEGRASS_MOTION;
+    /** The bead sea drawn by its shader (client/BeadSurface). */
+    static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue BEAD_SEA_DETAIL;
 
     static {
         var b = new net.neoforged.neoforge.common.ModConfigSpec.Builder();
@@ -33,6 +35,9 @@ public final class SAClient {
         STONEGRASS_MOTION = b.comment("Stonegrass pulls in as things move near it (off: it always stands).")
                 .translation("stormlight_archive.configuration.stonegrass_motion")
                 .define("stonegrass_motion", true);
+        BEAD_SEA_DETAIL = b.comment("Shadesmar's sea near you is drawn bead by bead and heaves (off: a still, plainer sea).")
+                .translation("stormlight_archive.configuration.bead_sea_detail")
+                .define("bead_sea_detail", true);
         b.pop();
         CLIENT_SPEC = b.build();
     }
@@ -60,6 +65,11 @@ public final class SAClient {
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
                 e.registerReloadListener(com.porcupinestudios.stormlight.client.highstorm.HighstormLook.RELOAD));
         com.porcupinestudios.stormlight.compat.dh.DhHighstorm.init();
+        modBus.addListener(ShadesmarSky::register);
+        modBus.addListener(SAClient::shaders);
+        modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders e) ->
+                e.register(com.porcupinestudios.stormlight.StormlightArchive.id("firm_beads"), new FirmBeadsModel.Loader()));
+        modBus.addListener((net.neoforged.neoforge.client.event.ModelEvent.BakingCompleted e) -> SoulPicture.forget());
         modBus.addListener(RosharSkyEffects::register); // the Overworld's sky without vanilla clouds
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(() ->
                 net.minecraft.client.renderer.item.ItemProperties.register(
@@ -98,4 +108,23 @@ public final class SAClient {
                         c -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(c, 2.5f, false)));
     }
 
+    /** Shadesmar's shaders: the bead sea, its sky and the view under the beads. */
+    private static void shaders(net.neoforged.neoforge.client.event.RegisterShadersEvent e) {
+        shader(e, "bead_sea", com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, s -> BeadSurface.shader = s);
+        shader(e, "shadesmar_sky", com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION, s -> ShadesmarSky.shader = s);
+        shader(e, "under_beads", com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION, s -> BeadSeaClient.underBeads = s);
+    }
+
+    /** A shader a graphics card won't take is left out: what it draws has a plainer way to be drawn. */
+    private static void shader(net.neoforged.neoforge.client.event.RegisterShadersEvent e, String name,
+            com.mojang.blaze3d.vertex.VertexFormat format,
+            java.util.function.Consumer<net.minecraft.client.renderer.ShaderInstance> to) {
+        to.accept(null);
+        try {
+            e.registerShader(new net.minecraft.client.renderer.ShaderInstance(e.getResourceProvider(),
+                    StormlightArchive.id(name), format), to);
+        } catch (java.io.IOException | RuntimeException ex) {
+            StormlightArchive.LOG.error("[beads] shader {} can't be loaded", name, ex);
+        }
+    }
 }

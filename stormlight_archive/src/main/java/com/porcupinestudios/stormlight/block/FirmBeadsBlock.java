@@ -17,6 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -29,7 +31,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * {@code firm_step_ticks}; on the last step it looks cracked, and then it is loose beads again (or nothing, above the
  * sea). An infused sphere touched to it, or a sneaking empty hand with Stormlight to spend, makes the whole shape firm.
  */
-public class FirmBeadsBlock extends Block {
+public class FirmBeadsBlock extends Block implements EntityBlock {
     public static final MapCodec<FirmBeadsBlock> CODEC = simpleCodec(FirmBeadsBlock::new);
     public static final int MOST = 7;
     public static final IntegerProperty FIRMNESS = IntegerProperty.create("firmness", 0, MOST);
@@ -49,6 +51,11 @@ public class FirmBeadsBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FIRMNESS, SEA);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new FirmBeadsBlockEntity(pos, state);
     }
 
     @Override

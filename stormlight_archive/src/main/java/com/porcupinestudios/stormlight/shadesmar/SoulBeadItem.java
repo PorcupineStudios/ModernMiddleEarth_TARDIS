@@ -51,7 +51,7 @@ public class SoulBeadItem extends Item {
         if (context.getLevel() instanceof ServerLevel level) {
             BeadSouls.Soul soul = BeadSouls.of(BuiltInRegistries.BLOCK.get(object));
             BeadShaping.Result result = soul == null ? null
-                    : BeadShaping.shape(level, player, soul, pos, player.getDirection());
+                    : BeadShaping.shape(level, player, soul, object, pos, player.getDirection());
             if (result == BeadShaping.Result.SHAPED) {
                 player.getCooldowns().addCooldown(this, BeadSettings.get().shapeCooldown());
             } else {

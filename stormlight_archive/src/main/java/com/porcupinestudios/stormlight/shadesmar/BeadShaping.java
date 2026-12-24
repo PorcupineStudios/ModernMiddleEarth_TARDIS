@@ -2,13 +2,16 @@ package com.porcupinestudios.stormlight.shadesmar;
 
 import com.porcupinestudios.stormlight.SAContent;
 import com.porcupinestudios.stormlight.block.FirmBeadsBlock;
+import com.porcupinestudios.stormlight.block.FirmBeadsBlockEntity;
 import java.util.ArrayDeque;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -46,7 +49,8 @@ public final class BeadShaping {
      * Shapes a soul on the sea over {@code bead}: round the player when they are in the beads themselves (they rise with
      * it), otherwise from there away from them.
      */
-    public static Result shape(ServerLevel level, Player player, BeadSouls.Soul soul, BlockPos bead, Direction facing) {
+    public static Result shape(ServerLevel level, Player player, BeadSouls.Soul soul, ResourceLocation object,
+            BlockPos bead, Direction facing) {
         boolean self = BeadSea.in(player);
         if (self) {
             bead = BeadSea.isBeads(level, player.blockPosition()) ? player.blockPosition()
@@ -58,13 +62,14 @@ public final class BeadShaping {
         BlockPos top = surface(level, bead);
         Direction right = facing.getClockWise();
         int back = self ? soul.length() / 2 : 0;
-        Set<BlockPos> flush = new LinkedHashSet<>();
+        Map<BlockPos, FirmBeadsBlockEntity.Part> flush = new LinkedHashMap<>();
         for (int l = 0; l < soul.length(); l++) {
             for (int w = 0; w < soul.width(); w++) {
                 BlockPos p = top.relative(facing, l - back).relative(right, w - soul.width() / 2);
                 BlockState there = level.getBlockState(p);
                 if (there.is(SAContent.BEADS.get()) || there.is(SAContent.FIRM_BEADS.get())) {
-                    flush.add(p);
+                    flush.put(p, new FirmBeadsBlockEntity.Part(object, facing, w, l, 0, soul.width(), soul.length(),
+                            soul.rise() + 1));
                 }
             }
         }
@@ -82,13 +87,16 @@ public final class BeadShaping {
         BlockState firm = SAContent.FIRM_BEADS.get().defaultBlockState()
                 .setValue(FirmBeadsBlock.FIRMNESS, Math.clamp(firmness, 0, FirmBeadsBlock.MOST));
         AABB box = new AABB(top);
-        for (BlockPos p : flush) {
+        for (var e : flush.entrySet()) {
+            BlockPos p = e.getKey();
+            FirmBeadsBlockEntity.Part part = e.getValue();
             boolean sea = level.getBlockState(p).getOptionalValue(FirmBeadsBlock.SEA).orElse(true);
-            level.setBlockAndUpdate(p, firm.setValue(FirmBeadsBlock.SEA, sea));
+            place(level, p, firm.setValue(FirmBeadsBlock.SEA, sea), part);
             box = box.minmax(new AABB(p));
             for (int up = 1; up <= soul.rise(); up++) {
                 if (level.getBlockState(p.above(up)).isAir()) {
-                    level.setBlockAndUpdate(p.above(up), firm.setValue(FirmBeadsBlock.SEA, false));
+                    place(level, p.above(up), firm.setValue(FirmBeadsBlock.SEA, false), new FirmBeadsBlockEntity.Part(object,
+                            facing, part.across(), part.along(), up, part.width(), part.length(), part.height()));
                     box = box.minmax(new AABB(p.above(up)));
                 }
             }
@@ -104,6 +112,13 @@ public final class BeadShaping {
         }
         level.playSound(null, top, SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.BLOCKS, 1.2f, 0.6f);
         return Result.SHAPED;
+    }
+
+    private static void place(ServerLevel level, BlockPos pos, BlockState firm, FirmBeadsBlockEntity.Part part) {
+        level.setBlockAndUpdate(pos, firm);
+        if (level.getBlockEntity(pos) instanceof FirmBeadsBlockEntity e) {
+            e.set(part);
+        }
     }
 
     /** Feeds a shape more Stormlight: every firm block joined to {@code pos} is as good as new. */
