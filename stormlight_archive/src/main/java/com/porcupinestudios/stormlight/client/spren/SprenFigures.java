@@ -16,8 +16,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Puts the spren's drawn figures into the world: the soft ones ({@link SprenWisps}) through {@link WorldBrush}, and the
- * two that lie on a surface, a Cryptic's pattern and the cracks an ashspren walks over.
+ * Puts the spren's drawn figures into the world: the soft ones ({@link SprenWisps}) and those of boxes ({@link SprenBlocks})
+ * through {@link WorldBrush}, and the one that lies on a surface, a Cryptic's pattern.
  */
 final class SprenFigures {
     static final RenderType GLOW = RenderType.entityTranslucentEmissive(SprenClient.texture("white"));
@@ -178,44 +178,4 @@ final class SprenFigures {
             }
         }
     }
-
-    /** Under an ashspren: cracks that branch out from where it is, burning at the tips, and close again behind it. */
-    static void cracks(RadiantSpren spren, SprenTrail trail, float age, Vec3 here, PoseStack.Pose pose, MultiBufferSource buffers) {
-        Plane p = under(spren, trail);
-        VertexConsumer to = buffers.getBuffer(GLOW);
-        for (int half = 0; half < 2; half++) { // a new one grows as the last closes, so it is never gone
-            double cycle = age / 90.0 + half * 0.5;
-            long turn = (long) Math.floor(cycle);
-            double f = cycle - turn;
-            double fade = f > 0.6 ? 1 - (f - 0.6) * 2.5 : 1;
-            crack(p, spren.getId() * 7L + turn * 2 + half, Math.min(1, 0.1 + f * 1.5), fade, 0.42, pose, to);
-        }
-        // where it has just been
-        Vec3 last = null;
-        for (SprenTrail.Mark m : trail.marks()) {
-            double old = (spren.tickCount - m.tick()) / 30.0;
-            if (old >= 1 || last != null && last.distanceToSqr(m.at()) < 0.35 * 0.35) {
-                continue;
-            }
-            last = m.at();
-            Vec3 rel = m.at().subtract(here);
-            Plane q = new Plane(p.at.add(rel), p.u, p.v, p.out);
-            crack(q, Math.round(m.at().x * 8) * 31 + Math.round(m.at().z * 8), 0.75, 1 - old, 0.25, pose, to);
-        }
-    }
-
-    private static void crack(Plane p, long seed, double grown, double fade, double size, PoseStack.Pose pose, VertexConsumer to) {
-        if (fade < 0.1) {
-            return;
-        }
-        SprenShapes.cracks(seed, grown, (x0, y0, x1, y1, w, s) -> {
-            Vec3 side = side(p, x1 - x0, y1 - y0);
-            double wide = 0.014 * w;
-            stroke(pose, to, p.on(x0 * size, y0 * size, 0.012), p.on(x1 * size, y1 * size, 0.012), side, wide, wide * 0.8,
-                    argb(0.7 * fade, 0x140C0A), LightTexture.FULL_BRIGHT);
-            stroke(pose, to, p.on(x0 * size, y0 * size, 0.018), p.on(x1 * size, y1 * size, 0.018), side, wide * 0.45, wide * 0.4,
-                    argb((0.55 + 0.45 * s) * fade, s > 0.6 ? 0xFFC060 : 0xF0641E), LightTexture.FULL_BRIGHT);
-        });
-    }
-
 }

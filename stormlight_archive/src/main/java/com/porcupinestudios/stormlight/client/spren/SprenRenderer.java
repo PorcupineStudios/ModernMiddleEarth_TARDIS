@@ -231,9 +231,6 @@ final class SprenRenderer extends EntityRenderer<RadiantSpren> {
             SprenFigures.pattern(spren, trail, look, age, here, pose.last(), buffers, light);
             return;
         }
-        if (kind == SprenKind.ASHSPREN) {
-            SprenFigures.cracks(spren, trail, age, here, pose.last(), buffers);
-        }
         double yaw = Math.toRadians(Mth.rotLerp(partial, spren.yBodyRotO, spren.yBodyRot));
         // its own space: forward, up and across, turned onto the wall when it climbs one
         Vec3 up = SoftShapes.UP;

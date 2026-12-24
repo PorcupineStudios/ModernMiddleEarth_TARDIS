@@ -24,7 +24,7 @@ final class SprenLooks implements ResourceManagerReloadListener {
     }
 
     /** The drawn figures by name. {@code pattern}, the flat one, is not here: {@link SprenFigures} lays it on the blocks. */
-    static final Map<String, Figure> FIGURES = Map.of("wisp", SprenBlocks::wisp, "imp", SprenWisps::imp, "ink", SprenWisps::ink,
+    static final Map<String, Figure> FIGURES = Map.of("wisp", SprenBlocks::wisp, "imp", SprenBlocks::imp, "ink", SprenWisps::ink,
             "sprout", SprenWisps::sprout, "bloom", SprenWisps::bloom, "comet", SprenWisps::comet, "ember", SprenWisps::ember,
             "rift", SprenWisps::rift);
 

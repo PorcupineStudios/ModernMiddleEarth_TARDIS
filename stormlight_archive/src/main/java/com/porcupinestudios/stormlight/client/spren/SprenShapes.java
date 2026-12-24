@@ -1,8 +1,7 @@
 package com.porcupinestudios.stormlight.client.spren;
 
 /**
- * The figures of the spren that have no body, as lines on a flat unit disc: a Cryptic's pattern and the cracks an
- * ashspren grows through. Plain geometry with no game classes, so it can be drawn and looked at outside the game
+ * A Cryptic's pattern, whole and broken, and its head, as lines on a flat unit disc. Plain geometry with no game classes, so it can be drawn and looked at outside the game
  * ({@code SprenShapesTest} writes pictures to {@code build/spren-preview/}).
  */
 public final class SprenShapes {
@@ -225,41 +224,6 @@ public final class SprenShapes {
             double y = (hash(seed, 600 + c) - 0.5) * 0.4;
             double l = 0.15 + 0.3 * hash(seed, 700 + c);
             out.line(x - l, y - l * 0.7, x + l, y + l * 0.7 + (hash(seed, 800 + c) - 0.5) * 0.2, 1.3, 1);
-        }
-    }
-
-    /**
-     * Cracks branching out from the middle like a tree seen from above. {@code growth} (0 to 1) is how far they have
-     * got. A line's strength is how fresh it is: 1 at the burning tips, falling toward the middle.
-     */
-    public static void cracks(long seed, double growth, Lines out) {
-        int arms = 4 + (int) (hash(seed, 0) * 3);
-        for (int a = 0; a < arms; a++) {
-            double angle = (a + 0.6 * hash(seed, a + 1)) * 2 * Math.PI / arms;
-            branch(seed * 131 + a, 0, 0, angle, 0, 1.6, growth, 0, out);
-        }
-    }
-
-    private static void branch(long seed, double x, double y, double angle, double from, double width, double growth,
-            int depth, Lines out) {
-        double at = from;
-        for (int i = 0; at < 1 && at < growth; i++) {
-            double step = 0.07 + 0.06 * hash(seed, i * 5);
-            double part = Math.min(1, (growth - at) / step); // the tip is still on its way
-            double bend = angle + (hash(seed, i * 5 + 1) - 0.5) * 1.5;
-            double x1 = x + Math.cos(bend) * step * part;
-            double y1 = y + Math.sin(bend) * step * part;
-            out.line(x, y, x1, y1, width * (1.05 - at), Math.max(0, 1 - (growth - at) * 1.6));
-            if (part < 1) {
-                return;
-            }
-            x = x1;
-            y = y1;
-            at += step;
-            if (depth < 3 && hash(seed, i * 5 + 2) < 0.42) {
-                double off = (hash(seed, i * 5 + 3) < 0.5 ? -1 : 1) * (0.5 + 0.5 * hash(seed, i * 5 + 4));
-                branch(seed * 131 + i + 7, x, y, angle + off, at + 0.08, width * 0.65, growth, depth + 1, out);
-            }
         }
     }
 }

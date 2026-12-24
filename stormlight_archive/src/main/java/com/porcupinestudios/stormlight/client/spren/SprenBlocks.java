@@ -16,11 +16,20 @@ import net.minecraft.world.phys.Vec3;
 final class SprenBlocks {
     /** Pixels in one unit of height. */
     static final double PIXELS = 12;
+    /** The imp's, which is a little taller, so its pixels are as big as the others'. */
+    private static final double IMP_PIXELS = 14.5;
 
     /** A joint: where it is and its three axes, each one pixel long. */
     private record Joint(Vec3 at, Vec3 x, Vec3 y, Vec3 z) {
         Vec3 on(double px, double py, double pz) {
             return at.add(x.scale(px)).add(y.scale(py)).add(z.scale(pz));
+        }
+
+        /** At a point, its y running to another so that {@code pixels} of them just reach; {@code front} is about where its +z goes. */
+        static Joint between(Vec3 from, Vec3 to, int pixels, double thick, Vec3 front) {
+            Vec3 y = to.subtract(from);
+            Vec3 x = y.cross(front).normalize();
+            return new Joint(from, x.scale(thick), y.scale(1.0 / pixels), x.cross(y).normalize().scale(thick));
         }
 
         Joint move(double px, double py, double pz) {
@@ -155,25 +164,36 @@ final class SprenBlocks {
             double[] l = locks[i];
             double beat = t * 3.0 + i * 1.7;
             Joint lock = head.move(l[0], l[1], l[2]).back(l[4] + 0.45 * back + 0.10 * Math.sin(beat)).side(l[0] * 0.14 + 0.08 * Math.sin(beat * 0.7));
-            int thick = (int) l[3];
-            int[][] parts = thick == 2 ? new int[][] {{2, 2}, {2, 1}, {1, 2}, {1, 1}} : new int[][] {{1, 2}, {1, 1}, {1, 1}};
-            double fade = 1;
-            int seed = 60 + i;
             boolean behind = l[2] < -2 && head.z.dot(to.eye().subtract(head.at)) > 0; // or it would shine through the face
-            boolean first = true;
-            for (int[] p : parts) {
-                double glow = fade * (first && behind ? 0.4 : 1); // brightest at the root
-                box(to, lock, -p[0] / 2.0, 0, -p[0] / 2.0, p[0], p[1], p[0], (face, x, y, w, h) -> argb(0.68 * glow, mix(c.core(), c.rim(), SHADES[face] * (0.35 + 0.65 * glow * glow)
-                        + 0.08 * hash(seed + face, y * 4 + x))));
-                lock = lock.move(0, p[1], 0).back(-0.22 + 0.16 * Math.sin(beat - 1.3) + 0.15 * back).side(0.16 * Math.sin(beat * 0.8 - 1));
-                fade *= 0.82;
-                first = false;
-            }
+            lock(to, lock, l[3] > 1 ? THICK_LOCK : THIN_LOCK, beat, 0.15 * back, 0.68, behind, 60 + i, c);
         }
-        // bits of flame that have come loose, square as everything else
-        Vec3 way = new Vec3(0, 0.55, -0.75).add(m.flow()).normalize();
+        loose(to, m, head, new Vec3(0, 0.55, -0.75).add(m.flow()).normalize(), c);
+    }
+
+    private static final int[][] THICK_LOCK = {{2, 2}, {2, 1}, {1, 2}, {1, 1}};
+    private static final int[][] THIN_LOCK = {{1, 2}, {1, 1}, {1, 1}};
+
+    /**
+     * A flame of stepped blocks, licking from its root: {@code parts} are how thick and how long each is. {@code faint}
+     * dims the first, which would shine through what is in front of it.
+     */
+    private static void lock(Brush to, Joint at, int[][] parts, double beat, double blown, double solid, boolean faint, int seed, Tint c) {
+        double fade = 1;
+        boolean first = true;
+        for (int[] p : parts) {
+            double glow = fade * (first && faint ? 0.4 : 1); // brightest at the root
+            box(to, at, -p[0] / 2.0, 0, -p[0] / 2.0, p[0], p[1], p[0], (face, x, y, w, h) -> argb(solid * glow, mix(c.core(), c.rim(),
+                    SHADES[face] * (0.35 + 0.65 * glow * glow) + 0.08 * hash(seed + face, y * 4 + x))));
+            at = at.move(0, p[1], 0).back(-0.22 + 0.16 * Math.sin(beat - 1.3) + blown).side(0.16 * Math.sin(beat * 0.8 - 1));
+            fade *= 0.82;
+            first = false;
+        }
+    }
+
+    /** Bits of flame that have come loose, square as everything else. */
+    private static void loose(Brush to, Moment m, Joint head, Vec3 way, Tint c) {
         for (int i = 0; i < 5; i++) {
-            double f = t * (0.35 + 0.2 * hash(m.seed(), i)) + hash(m.seed(), i + 50);
+            double f = m.t() * (0.35 + 0.2 * hash(m.seed(), i)) + hash(m.seed(), i + 50);
             long turn = (long) Math.floor(f);
             f -= turn;
             double size = f < 0.6 ? 1 : 0.5;
@@ -182,4 +202,90 @@ final class SprenBlocks {
             box(to, bit, -0.5, -0.5, -0.5, 1, 1, 1, light(c, 80 + i, 0.6, 1, Math.min(1, 2.2 * (1 - f))));
         }
     }
+
+    /**
+     * The white imp: a big square head with round-ringed dark eyes and a grin of pixel teeth, a flame of blocks for its
+     * back, hung low on four thin jointed limbs with long fingers, and a tail with a flame at its end.
+     */
+    static void imp(Brush to, Moment m, Tint c) {
+        double t = m.t();
+        double px = 1 / IMP_PIXELS;
+        double back = SoftShapes.clamp(-m.flow().z);
+        double drift = Math.max(-1, Math.min(1, m.flow().x));
+        double bob = 0.25 * Math.sin(t * 2.1) + 0.35 * Math.abs(Math.sin(m.step())) * m.stride();
+        to.halo(new Vec3(0, 0.50, 0), 0.60, c.light(), 0.36);
+        Vec3 front = new Vec3(0, 0, 1);
+        Tint skin = new Tint(mix(c.core(), c.light(), 0.38), c.rim(), c.light());
+        Joint chest = new Joint(new Vec3(0, (4.2 + bob) * px, -1.5 * px), new Vec3(px, 0, 0), new Vec3(0, px, 0), new Vec3(0, 0, px)).back(0.10);
+        box(to, chest, -1.5, -1, -4, 3, 2, 5, light(skin, 11, 0.86, 0.45, 1));
+
+        for (int i = 0; i < 4; i++) { // limbs: elbows and knees out and up, hands on the ground
+            int s = i % 2 == 0 ? -1 : 1;
+            boolean fore = i < 2;
+            double beat = m.step() + (i == 0 || i == 3 ? 0 : Math.PI);
+            double lift = Math.max(0, Math.cos(beat)) * 1.3 * m.stride();
+            Vec3 hip = chest.on(s * 1.3, 0, fore ? 0 : -3);
+            Vec3 foot = new Vec3(s * (fore ? 4.2 : 3.6), 1 + lift, (fore ? 2.4 : -5.8) + Math.sin(beat) * 1.5 * m.stride()).scale(px);
+            Vec3 knee = hip.add(foot).scale(0.5).add(new Vec3(s * 1.6, 2.3 + lift * 0.4, fore ? 0 : -0.8).scale(px));
+            Skin limb = light(skin, 20 + i, 0.86, 0.75, 1);
+            box(to, Joint.between(hip, knee, 3, px, front), -0.5, 0, -0.5, 1, 3, 1, limb);
+            box(to, Joint.between(knee, foot, 4, px, front), -0.5, 0, -0.5, 1, 4, 1, limb);
+            for (int k = -1; k <= 1; k++) {
+                Vec3 out = new Vec3(s * 0.35 + k * 0.75, 0, fore ? 1 : 0.6).normalize();
+                box(to, Joint.between(foot.add(0, -0.4 * px, 0), foot.add(out.scale(2 * px)).add(0, (-0.7 - lift * 0.3) * px, 0), 2, 0.55 * px, SoftShapes.UP),
+                        -0.5, 0, -0.5, 1, 2, 1, limb);
+            }
+        }
+
+        // the tail, up and over, and the flame on it
+        Joint tail = chest.move(0, 0.3, -3.6).back(1.35 + 0.05 * Math.sin(t * 1.6));
+        for (int i = 0; i < 4; i++) {
+            box(to, tail, -0.5, 0, -0.5, 1, 2, 1, light(skin, 30 + i, 0.86, 0.6, 1));
+            tail = tail.move(0, 2, 0).back(-0.34 + 0.10 * back).side(0.10 * Math.sin(t * 1.6 - i * 0.6) + 0.06);
+        }
+        lock(to, tail.move(0, -0.5, 0), THICK_LOCK, t * 3.0, 0.15 * back, 0.85, false, 40, c);
+
+        Joint head = chest.move(0, 0.2, 3.2).back(-0.06 - 0.10 * back).side(0.14 * Math.sin(t * 0.7) + 0.1 * drift);
+        // its back is all flame: where from, how it leans to the side, how far it starts leaning back
+        double[][] flames = {{0, 4.2, -2.4, 0, 0.42, 0}, {-2.0, 4.0, -1.8, -0.26, 0.30, 1}, {2.0, 4.0, -1.8, 0.26, 0.34, 1}, {-1.2, 3.0, -4.0, -0.14, 0.80, 1},
+                {1.2, 3.0, -4.0, 0.14, 0.86, 1}, {-3.0, 2.6, -2.4, -0.60, 0.55, 2}, {3.0, 2.6, -2.4, 0.60, 0.60, 2}};
+        Tint violet = new Tint(mix(c.core(), 0xB890F0, 0.45), c.rim(), c.light());
+        boolean ahead = head.z.dot(to.eye().subtract(head.at)) > 0;
+        for (int i = 0; i < flames.length; i++) {
+            double[] l = flames[i];
+            double beat = t * 3.0 + i * 1.7;
+            Joint root = head.move(l[0], l[1], l[2]).back(l[4] + 0.45 * back + 0.08 * Math.sin(beat)).side(l[3] + 0.06 * Math.sin(beat * 0.7));
+            lock(to, root, l[5] == 0 ? CROWN : l[5] == 1 ? THICK_LOCK : THIN_LOCK, beat, 0.12 * back, 0.80, ahead, 60 + i, i % 3 == 2 ? violet : c);
+        }
+
+        double blink = t % 5.1;
+        int dark = 0xFF14101E;
+        int ring = argb(1, mix(c.core(), 0x1E1A2C, 0.62));
+        int tooth = 0xFFF6F4FC;
+        Skin plain = light(new Tint(mix(c.core(), c.light(), 0.16), c.rim(), c.light()), 41, 0.95, 0.5, 1);
+        box(to, head, -3.5, -1.7, -3, 7, 6, 6, (face, x, y, w, h) -> {
+            if (face == 0) {
+                boolean eye = x <= 2 || x >= 4;
+                int in = x <= 2 ? x : 6 - x; // 0 at the outside
+                if (eye && in <= 1 && (y == 1 || y == 2)) {
+                    return blink < 0.15 ? y == 2 ? dark : plain.at(face, x, y, w, h) : in == 1 && y == 1 ? tooth : dark;
+                }
+                if (y == 4) { // the grin, a tooth in every other pixel
+                    return x % 2 == 1 ? tooth : dark;
+                }
+            }
+            // the grin runs on round the corners and up, and so do the rings of its eyes
+            int along = face == 2 ? x : face == 3 ? w - 1 - x : 9;
+            if (along == 0 && y == 4 || along == 1 && y == 3) {
+                return dark;
+            }
+            if (along == 0 && (y == 1 || y == 2)) {
+                return ring;
+            }
+            return plain.at(face, x, y, w, h);
+        });
+        loose(to, m, head, new Vec3(0, 1, -0.35).add(m.flow()).normalize(), c);
+    }
+
+    private static final int[][] CROWN = {{3, 2}, {2, 2}, {2, 2}, {1, 2}, {1, 2}};
 }

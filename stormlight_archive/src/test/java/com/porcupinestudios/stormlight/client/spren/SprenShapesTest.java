@@ -13,7 +13,7 @@ import java.io.File;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
-/** The drawn spren's figures stay on their disc, move smoothly and grow; pictures in {@code build/spren-preview/}. */
+/** The drawn spren's figures stay on their disc, and move smoothly; pictures in {@code build/spren-preview/}. */
 class SprenShapesTest {
     private static final int SIZE = 250;
 
@@ -48,30 +48,16 @@ class SprenShapesTest {
     }
 
     @Test
-    void cracksOnlyGrow() {
-        for (int seed = 0; seed < 20; seed++) {
-            double before = 0;
-            for (double g = 0.1; g <= 1; g += 0.1) {
-                double[] length = {0};
-                SprenShapes.cracks(seed, g, (x0, y0, x1, y1, w, s) -> length[0] += Math.hypot(x1 - x0, y1 - y0));
-                assertTrue(length[0] > before, "shorter at " + g);
-                before = length[0];
-            }
-        }
-    }
-
-    @Test
     void picturesToLookAt() throws Exception {
-        BufferedImage sheet = new BufferedImage(SIZE * 6, SIZE * 4, BufferedImage.TYPE_INT_RGB);
+        BufferedImage sheet = new BufferedImage(SIZE * 6, SIZE * 3, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = sheet.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setColor(new Color(150, 140, 130));
         g.fillRect(0, 0, sheet.getWidth(), sheet.getHeight());
         for (int c = 0; c < 6; c++) {
             SprenShapes.pattern(c / 3, c * 0.9, ink(g, c, 0));
-            SprenShapes.crown(7, c * 0.9, ink(g, c, 3));
+            SprenShapes.crown(7, c * 0.9, ink(g, c, 2));
             SprenShapes.brokenPattern(c, ink(g, c, 1));
-            SprenShapes.cracks(3 + c / 3, 0.2 + 0.16 * c, ink(g, c, 2));
         }
         File out = new File("build/spren-preview/shapes.png");
         out.getParentFile().mkdirs();
@@ -83,7 +69,7 @@ class SprenShapesTest {
         double cy = SIZE * (row + 0.5);
         double r = SIZE * 0.45;
         return (x0, y0, x1, y1, w, s) -> {
-            g.setColor(new Color(row == 2 ? 200 : 20, row == 2 ? 80 : 18, 30, (int) (60 + 195 * s)));
+            g.setColor(new Color(20, 18, 30, (int) (60 + 195 * s)));
             g.setStroke(new BasicStroke((float) (w * 2)));
             g.draw(new Line2D.Double(cx + x0 * r, cy + y0 * r, cx + x1 * r, cy + y1 * r));
         };
