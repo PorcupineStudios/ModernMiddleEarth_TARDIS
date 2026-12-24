@@ -14,8 +14,14 @@ public final class SkinCanvas {
     private final int[] out;
     public final List<UvFace> faces;
     public final long seed;
+    /** The regions labelled by hand, or {@link Masks#AUTO}. */
+    public final Masks masks;
 
     public SkinCanvas(int width, int height, int[] source, List<UvFace> faces, long seed) {
+        this(width, height, source, faces, seed, Masks.AUTO);
+    }
+
+    public SkinCanvas(int width, int height, int[] source, List<UvFace> faces, long seed, Masks masks) {
         if (source.length != width * height) {
             throw new IllegalArgumentException("source is " + source.length + " pixels, not " + width + "x" + height);
         }
@@ -23,8 +29,9 @@ public final class SkinCanvas {
         this.height = height;
         this.source = source;
         this.out = source.clone();
-        this.faces = List.copyOf(faces);
+        this.faces = List.copyOf(masks.mark(faces));
         this.seed = seed;
+        this.masks = masks;
     }
 
     public boolean inside(int x, int y) {

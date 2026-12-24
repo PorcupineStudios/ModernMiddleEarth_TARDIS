@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LightTexture;
@@ -36,12 +35,12 @@ final class ModelCapture implements VertexConsumer {
     private final float[] pz = new float[4];
     private final float[] pu = new float[4];
 
-    private ModelCapture() {}
+    ModelCapture() {}
 
     /** The faces of {@code model} (already posed for an entity) on a {@code width x height} texture. */
-    static List<UvFace> faces(Consumer<VertexConsumer> draw, Optional<ModelPart> head, int width, int height) {
+    static List<UvFace> faces(Consumer<VertexConsumer> draw, List<ModelPart> head, int width, int height) {
         Map<String, UvFace> out = new LinkedHashMap<>();
-        head.filter(h -> h.visible).ifPresent(h -> {
+        head.stream().filter(h -> h.visible).forEach(h -> {
             ModelCapture capture = new ModelCapture();
             float x = h.xRot;
             float y = h.yRot;
@@ -61,6 +60,13 @@ final class ModelCapture implements VertexConsumer {
         ModelCapture capture = new ModelCapture();
         draw.accept(capture);
         capture.collect(width, height, false, out);
+        return List.copyOf(out.values());
+    }
+
+    /** What this has read so far, as faces on a texture of this size; none of them the head's. */
+    List<UvFace> faces(int width, int height) {
+        Map<String, UvFace> out = new LinkedHashMap<>();
+        collect(width, height, false, out);
         return List.copyOf(out.values());
     }
 

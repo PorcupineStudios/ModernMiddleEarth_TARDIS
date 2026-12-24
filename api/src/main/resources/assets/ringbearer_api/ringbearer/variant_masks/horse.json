@@ -1,0 +1,7 @@
+{
+  "for": ["net.minecraft.client.model.HorseModel"],
+  "head": {
+    "part": "headParts/head",
+    "with": ["headParts/upper_mouth"]
+  }
+}

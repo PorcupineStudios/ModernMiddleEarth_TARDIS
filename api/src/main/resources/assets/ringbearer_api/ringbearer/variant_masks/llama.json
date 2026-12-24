@@ -1,0 +1,7 @@
+{
+  "for": ["net.minecraft.client.model.LlamaModel"],
+  "head": {
+    "part": "head",
+    "box": [-4, -16, -6, 4, -8, 0]
+  }
+}

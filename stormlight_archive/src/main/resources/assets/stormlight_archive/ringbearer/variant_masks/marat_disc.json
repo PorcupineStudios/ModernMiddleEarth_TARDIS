@@ -1,0 +1,6 @@
+{
+  "for": ["com.porcupinestudios.stormlight.client.MaratDiscModel"],
+  "head": {
+    "part": "shell"
+  }
+}

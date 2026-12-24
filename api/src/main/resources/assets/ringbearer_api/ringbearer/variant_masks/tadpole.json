@@ -1,0 +1,6 @@
+{
+  "for": ["net.minecraft.client.model.TadpoleModel"],
+  "head": {
+    "part": "root/body"
+  }
+}

@@ -3,6 +3,7 @@ package com.porcupinestudios.lotrport.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.porcupinestudios.lotrport.mount.LotrHorse;
+import com.porcupinestudios.ringbearer.api.client.variant.VariantBody;
 import java.util.Set;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -14,7 +15,7 @@ import net.minecraft.util.Mth;
  * Minecraft 1.7.10's horse model, because LOTR's zebra and horse armour textures are painted for it; its animation
  * (walk, rearing, grazing, the open mouth, the tail, stirrups and reins) is written here from 1.7.10's numbers.
  */
-public class MountModel extends EntityModel<LotrHorse> {
+public class MountModel extends EntityModel<LotrHorse> implements VariantBody {
     private static final Set<String> TACK = Set.of("saddle_bottom", "saddle_front", "saddle_back", "left_saddle_metal",
             "left_saddle_rope", "right_saddle_metal", "right_saddle_rope", "left_face_metal", "right_face_metal",
             "face_ropes");
@@ -62,6 +63,21 @@ public class MountModel extends EntityModel<LotrHorse> {
         } else {
             body.renderToBuffer(pose, buffer, light, overlay, color);
         }
+    }
+
+    @Override
+    public Object variantShape() {
+        return body.variantShape();
+    }
+
+    @Override
+    public ModelPart variantPart(String name) {
+        return body.variantPart(name);
+    }
+
+    @Override
+    public void atEach(String part, PoseStack pose, Runnable draw) {
+        body.atEach(part, pose, !oldHorse && body.hasDraws(), draw);
     }
 
     /** The 1.7.10 horse: its body, and with {@code tack} the saddle, bridle and reins painted on the same texture. */

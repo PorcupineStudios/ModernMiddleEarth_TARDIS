@@ -424,6 +424,13 @@ class Machine:
             return None
         if isinstance(target, Obj) and name == "func_78085_a":  # ModelBase.setTextureOffset(name, u, v)
             return None
+        if isinstance(target, Obj) and owner.startswith("lotr/client/model/"):
+            # a helper of the model's own: the ent's setRotation(part, degrees) turns its branches
+            cf = self.cls(target.cls)
+            while cf is not None and cf.methods.get((name, desc)) is None:
+                cf = self.cls(cf.super_name) if cf.super_name.startswith("lotr/") else None
+            if cf is not None:
+                return self.run(cf, cf.methods[(name, desc)], [target] + args)
         return None
 
     def renderer_call(self, rd, name, args):

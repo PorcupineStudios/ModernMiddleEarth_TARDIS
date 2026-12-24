@@ -1,0 +1,7 @@
+{
+  "for": ["lotr_port:textures/entity/rig/stone_giant.png"],
+  "texture_size": [64, 64],
+  "masks": {
+    "eyes": [[1, 1, 2, 1], [7, 1, 2, 1]]
+  }
+}

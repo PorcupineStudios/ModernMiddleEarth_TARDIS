@@ -1,0 +1,56 @@
+# LOTR's creatures as a mob variant: a plain bear and troll beside marked ones, then trolls with outfits, armour and two
+# heads, wargs and others. Needs the Cyber data in the save as a datapack and its skin recipe as a resource pack
+# (api/docs/mob-variants.md, last pitfall), and the LOTR jar in run/mods. In a roofed, lit hall: trolls burn in the sun.
+wait 200
+/gamerule doMobSpawning false
+/gamerule doDaylightCycle false
+/time set 6000
+/weather clear
+hud off
+/effect give @p minecraft:night_vision infinite 0 true
+/fill -14 220 -6 14 220 16 minecraft:smooth_stone
+/fill -14 221 -6 14 231 16 minecraft:air
+/fill -14 232 -6 14 232 16 minecraft:smooth_stone
+/fill -14 221 -6 14 231 -6 minecraft:light_blue_concrete
+/fill -14 224 0 14 224 0 minecraft:light[level=15]
+/fill -14 228 5 14 228 5 minecraft:light[level=15]
+/tp @p 0.5 222 9.5 180 3
+wait 100
+close
+/summon lotr_port:npc -5.5 221 1.5 {NpcType:"lotr_port:bear",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Rotation:[20f,0f]}
+/summon lotr_port:npc -2.5 221 1.5 {NpcType:"lotr_port:bear",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Tags:["cy"],Rotation:[20f,0f]}
+/summon lotr_port:npc 1.5 221 1.5 {NpcType:"lotr_port:troll",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}
+/summon lotr_port:npc 5.5 221 1.5 {NpcType:"lotr_port:troll",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Tags:["cy"],Rotation:[0f,0f]}
+wait 20
+/variant apply @e[tag=cy] tardis_rb:cyber
+wait 40
+noscreen
+shot variant_bear_troll
+/kill @e[type=!player]
+wait 40
+/summon lotr_port:npc -8 221 0.5 {NpcType:"lotr_port:mountain_troll",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Tags:["cy"],Rotation:[0f,0f]}
+/summon lotr_port:npc -3 221 0.5 {NpcType:"lotr_port:olog_hai",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Tags:["cy"],Rotation:[0f,0f]}
+/summon lotr_port:npc 2 221 0.5 {NpcType:"lotr_port:mirk_troll",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Tags:["cy"],Rotation:[0f,0f]}
+/summon lotr_port:npc 7 221 0.5 {NpcType:"lotr_port:mountain_troll_chieftain",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Tags:["cy"],Rotation:[0f,0f]}
+/tp @p 0.5 223 13.5 180 2
+wait 20
+/variant apply @e[tag=cy] tardis_rb:cyber
+wait 40
+noscreen
+shot variant_trolls
+/kill @e[type=!player]
+wait 40
+/summon lotr_port:npc -7 221 1.5 {NpcType:"lotr_port:mordor_warg",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Tags:["cy"],Rotation:[25f,0f]}
+/summon lotr_port:npc -4 221 1.5 {NpcType:"lotr_port:deer",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Tags:["cy"],Rotation:[25f,0f]}
+/summon lotr_port:npc -1 221 1.5 {NpcType:"lotr_port:aurochs",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Tags:["cy"],Rotation:[25f,0f]}
+/summon lotr_port:npc 2 221 1.5 {NpcType:"lotr_port:half_troll",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Tags:["cy"],Rotation:[0f,0f]}
+/summon lotr_port:npc 5 221 1.5 {NpcType:"lotr_port:ent",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Tags:["cy"],Rotation:[0f,0f]}
+/summon lotr_port:npc 8.5 221 1.5 {NpcType:"lotr_port:huorn",Fresh:1b,NoAI:1b,PersistenceRequired:1b,Tags:["cy"],Rotation:[0f,0f]}
+/tp @p 0.5 222.5 10.5 180 3
+wait 20
+/variant apply @e[tag=cy] tardis_rb:cyber
+wait 40
+noscreen
+shot variant_others
+wait 10
+quit

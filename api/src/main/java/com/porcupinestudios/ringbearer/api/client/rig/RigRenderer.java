@@ -3,6 +3,10 @@ package com.porcupinestudios.ringbearer.api.client.rig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.porcupinestudios.ringbearer.api.client.variant.Skull;
+import com.porcupinestudios.ringbearer.api.client.variant.VariantClient;
+import com.porcupinestudios.ringbearer.api.client.variant.VariantMasks;
+import com.porcupinestudios.ringbearer.api.client.variant.VariantSkins;
 import com.porcupinestudios.ringbearer.api.rig.RigDriver;
 import com.porcupinestudios.ringbearer.api.rig.RigHost;
 import com.porcupinestudios.ringbearer.api.rig.RigDef;
@@ -13,6 +17,7 @@ import com.porcupinestudios.ringbearer.api.rig.RigVoxels;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -32,6 +37,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -49,6 +55,7 @@ public final class RigRenderer {
     /** IK and ground feet within this many blocks; further out legs keep their rest pose. */
     private static final double IK_RANGE = 64;
     private static final Map<RigSkeleton, ModelPart[]> MESHES = new IdentityHashMap<>();
+    private static final Map<RigSkeleton, Skull> SKULLS = new IdentityHashMap<>();
     private static final Map<RigSkeleton, TextureAtlasSprite[][]> TILES = new IdentityHashMap<>();
     private static float shake;
     private static float shakePrev;
@@ -107,68 +114,103 @@ public final class RigRenderer {
             stack.mulPose(Axis.ZP.rotationDegrees(Math.min(f, 1f) * 90f));
         }
         stack.scale(body.scale, body.scale, body.scale);
+        Optional<VariantMasks.Head> label = VariantMasks.head(sk, texture);
+        int head = sk.bone(label.map(VariantMasks.Head::part).orElse("head"));
         // a marked NPC (a Cyber troll) wears its variant skin, painted over the rig's own meshes
-        ResourceLocation skin = com.porcupinestudios.ringbearer.api.client.variant.VariantSkins.skinFor(npc, texture,
+        ResourceLocation skin = VariantSkins.skinFor(npc, texture,
                 sk, capture -> {
                     for (ModelPart part : parts) {
                         if (part != null) {
                             part.render(new PoseStack(), capture, light, OverlayTexture.NO_OVERLAY);
                         }
                     }
-                }, java.util.Optional.empty());
+                }, head < 0 ? Optional.empty() : Optional.ofNullable(parts[head]));
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(skin));
-        VertexConsumer blockVc = null;
         int overlay = LivingEntityRenderer.getOverlayCoords(npc, 0f);
         float tile = 16f / body.scale; // model pixels a block's texture covers, so it tiles at real block size
+        // one pass per texture, so no buffer is left mid-batch; a severed limb isn't drawn
         for (int b = 0; b < sk.count; b++) {
-            if (parts[b] == null && tiles[b] == null || state.cut[b]) { // a severed limb isn't drawn
+            if (parts[b] != null && !state.cut[b]) {
+                pushBone(stack, pose, b);
+                parts[b].render(stack, vc, light, overlay, -1);
+                stack.popPose();
+            }
+        }
+        for (int b = 0; b < sk.count; b++) {
+            if (tiles[b] == null || state.cut[b]) {
                 continue;
             }
-            stack.pushPose();
-            Matrix4f m = pose.bones[b];
-            stack.last().pose().mul(m);
-            stack.last().normal().mul(new Matrix3f(m).normal());
-            stack.scale(1, -1, -1); // model pixels: y down, head to -z
-            if (parts[b] != null) {
-                parts[b].render(stack, vc, light, overlay, -1);
-            }
-            if (tiles[b] != null) {
-                if (blockVc == null) {
-                    blockVc = buffers.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
-                }
-                List<RigDef.Cube> cubes = sk.bones[b].cubes();
-                for (int c = 0; c < cubes.size(); c++) {
-                    if (tiles[b][c] != null) {
-                        tiledCube(cubes.get(c), tiles[b][c], tile, stack.last(), blockVc, light, overlay);
-                    }
+            pushBone(stack, pose, b);
+            List<RigDef.Cube> cubes = sk.bones[b].cubes();
+            for (int c = 0; c < cubes.size(); c++) {
+                if (tiles[b][c] != null) {
+                    Tile t = tile(npc, tiles[b][c]);
+                    tiledCube(cubes.get(c), t, tile, stack.last(),
+                            buffers.getBuffer(RenderType.entityCutoutNoCull(t.texture())), light, overlay);
                 }
             }
             stack.popPose();
         }
-        if (glow != null && !npc.isInvisible()) { // a second pass, so the skin's buffer is never left mid-batch
+        if (glow != null && !npc.isInvisible()) {
             VertexConsumer gv = buffers.getBuffer(RenderType.eyes(glow));
             for (int b = 0; b < sk.count; b++) {
-                if (parts[b] == null || state.cut[b]) {
-                    continue;
+                if (parts[b] != null && !state.cut[b]) {
+                    pushBone(stack, pose, b);
+                    parts[b].render(stack, gv, 0xF000F0, OverlayTexture.NO_OVERLAY, -1);
+                    stack.popPose();
                 }
-                stack.pushPose();
-                Matrix4f m = pose.bones[b];
-                stack.last().pose().mul(m);
-                stack.last().normal().mul(new Matrix3f(m).normal());
-                stack.scale(1, -1, -1);
-                parts[b].render(stack, gv, 0xF000F0, OverlayTexture.NO_OVERLAY, -1);
-                stack.popPose();
             }
+        }
+        if (head >= 0 && !state.cut[head] && !sk.bones[head].cubes().isEmpty()) {
+            pushBone(stack, pose, head);
+            Skull skull = SKULLS.computeIfAbsent(sk, k -> Skull.of(k.bones[head].cubes().stream().map(RigRenderer::box)
+                    .toList(), label.map(l -> l.boxOr(null)).orElse(null)));
+            VariantClient.drawParts(npc, skull, stack, buffers, light);
+            stack.popPose();
         }
         stack.popPose();
         return true;
+    }
+
+    /** Pushes a bone's frame: model pixels, y down, front to -z. */
+    private static void pushBone(PoseStack stack, RigPose pose, int bone) {
+        stack.pushPose();
+        Matrix4f m = pose.bones[bone];
+        stack.last().pose().mul(m);
+        stack.last().normal().mul(new Matrix3f(m).normal());
+        stack.scale(1, -1, -1);
+    }
+
+    private static float[] box(RigDef.Cube c) {
+        float x = c.origin().get(0);
+        float y = c.origin().get(1);
+        float z = c.origin().get(2);
+        return new float[] {x, y, z, x + c.size().get(0), y + c.size().get(1), z + c.size().get(2)};
+    }
+
+    /** A texture and the part of it that is one block's face. */
+    private record Tile(ResourceLocation texture, float u0, float v0, float u1, float v1) {}
+
+    /** What a block-textured box is drawn with: the block's own sprite, or for a variant its texture painted over. */
+    private static Tile tile(LivingEntity npc, TextureAtlasSprite sprite) {
+        ResourceLocation file = sprite.contents().name().withPath(p -> "textures/" + p + ".png");
+        ResourceLocation skin = VariantSkins.skinFor(npc, file, "block", vc -> {
+            for (int i = 0; i < 4; i++) {
+                float u = i == 1 || i == 2 ? 1 : 0;
+                float v = i >= 2 ? 1 : 0;
+                vc.addVertex(u, v, 0).setUv(u, v).setNormal(0, 0, -1);
+            }
+        }, Optional.empty());
+        return skin.equals(file)
+                ? new Tile(TextureAtlas.LOCATION_BLOCKS, sprite.getU0(), sprite.getV0(), sprite.getU1(), sprite.getV1())
+                : new Tile(skin, 0, 0, 1, 1);
     }
 
     /**
      * A box in a block's texture, repeated every {@code tile} model pixels from its corner, so it shows at the same
      * size as the blocks around it (and as the blocks the creature hides as).
      */
-    private static void tiledCube(RigDef.Cube c, TextureAtlasSprite sprite, float tile, PoseStack.Pose pose,
+    private static void tiledCube(RigDef.Cube c, Tile sprite, float tile, PoseStack.Pose pose,
             VertexConsumer vc, int light, int overlay) {
         float g = c.inflate();
         float[] lo = {c.origin().get(0) - g, c.origin().get(1) - g, c.origin().get(2) - g};
@@ -183,10 +225,10 @@ public final class RigRenderer {
                     float u1 = Math.min(hi[ua], u0 + tile);
                     for (float v0 = lo[va]; v0 < hi[va] - 1e-4f; v0 += tile) {
                         float v1 = Math.min(hi[va], v0 + tile);
-                        float su0 = sprite.getU0();
-                        float sw = sprite.getU1() - su0;
-                        float sv0 = sprite.getV0();
-                        float sh = sprite.getV1() - sv0;
+                        float su0 = sprite.u0();
+                        float sw = sprite.u1() - su0;
+                        float sv0 = sprite.v0();
+                        float sh = sprite.v1() - sv0;
                         float tu1 = su0 + sw * (u1 - u0) / tile;
                         float tv1 = sv0 + sh * (v1 - v0) / tile;
                         float[][] corners = {{u0, v0, su0, sv0}, {u1, v0, tu1, sv0}, {u1, v1, tu1, tv1},
