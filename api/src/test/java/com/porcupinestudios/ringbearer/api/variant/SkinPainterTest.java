@@ -8,6 +8,7 @@ import com.mojang.serialization.JsonOps;
 import com.porcupinestudios.ringbearer.api.variant.skin.BevelPass;
 import com.porcupinestudios.ringbearer.api.variant.skin.BoxUv;
 import com.porcupinestudios.ringbearer.api.variant.skin.FacePass;
+import com.porcupinestudios.ringbearer.api.variant.skin.Masks;
 import com.porcupinestudios.ringbearer.api.variant.skin.PlatesPass;
 import com.porcupinestudios.ringbearer.api.variant.skin.RivetsPass;
 import com.porcupinestudios.ringbearer.api.variant.skin.SkinRecipe;
@@ -16,6 +17,7 @@ import com.porcupinestudios.ringbearer.api.variant.skin.UvFace;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -125,6 +127,40 @@ class SkinPainterTest {
         int[] b = new SkinRecipe(List.of(face), List.of()).paint(w, h, src, horse, 1);
         assertTrue(!darkIn(b, w, 8, 8, 14, 14), "no eyes on the hidden front");
         assertTrue(darkIn(b, w, 0, 8, 8, 14) && darkIn(b, w, 14, 8, 22, 14), "an eye on each side");
+    }
+
+    @Test
+    void aNeckIsNotAFace() {
+        // a deer: a 5x4 head on a 4x7 neck, whose front is the bigger of the two
+        List<UvFace> deer = new ArrayList<>(box(0, 0, -2.5f, -8, -6, 5, 4, 7));
+        deer.addAll(box(32, 0, -2, -4, -4, 4, 7, 4));
+        int[] a = new SkinRecipe(List.of(new FacePass("#000000", Optional.empty(), 0.42f, 0.28f, 0.76f, 0.2f, 6)),
+                List.of()).paint(64, 32, flat(64, 32, 0xFFE0A0A0), deer, 1);
+        assertTrue(darkIn(a, 64, 7, 7, 12, 11), "eyes on the head");
+        assertTrue(!darkIn(a, 64, 36, 4, 40, 11), "nothing on the neck");
+    }
+
+    @Test
+    void labelledMasksReplaceTheAutomaticFace() {
+        int w = 128;
+        int h = 128;
+        int[] src = flat(w, h, 0xFFE0A0A0);
+        SkinRecipe recipe = new SkinRecipe(List.of(
+                new FacePass("#000000", Optional.empty(), 0.42f, 0.28f, 0.76f, 0.2f, 6)), List.of());
+        List<UvFace> head = BoxUv.faces(0, 0, 16, 16, 16, true);
+        // measured on a 64x64 texture, so everything is twice as big here
+        Masks masks = new Masks(Map.of(Masks.EYES, List.of(new Masks.Rect(9, 9, 2, 2)),
+                Masks.MOUTH, List.of(new Masks.Rect(10, 14, 4, 1)))).scaled(2, 2);
+        int[] a = recipe.paint(w, h, src, head, 1, masks);
+        assertTrue(darkIn(a, w, 18, 18, 22, 22), "the labelled eye");
+        assertTrue(darkIn(a, w, 20, 28, 28, 30), "the labelled mouth");
+        assertTrue(!darkIn(a, w, 24, 16, 32, 27), "no automatic second eye");
+        // a body with no head at all still gets the eyes it is labelled with
+        int[] b = recipe.paint(w, h, src, BoxUv.faces(0, 0, 16, 16, 16, false), 1, masks);
+        assertTrue(darkIn(b, w, 18, 18, 22, 22), "eyes on a headless body");
+        // a head region flattens nothing by itself, and leaves the face to be found automatically
+        int[] c = recipe.paint(w, h, src, head, 1, new Masks(Map.of(Masks.HEAD, List.of(new Masks.Rect(0, 0, 64, 32)))));
+        assertTrue(Arrays.equals(recipe.paint(w, h, src, head, 1), c), "only the head labelled: automatic face");
     }
 
     private static int lum(int c) {

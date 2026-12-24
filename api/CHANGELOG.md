@@ -7,6 +7,9 @@ All notable changes to this mod. Format: [Keep a Changelog](https://keepachangel
 First release (0.1.0) in development. Nothing has been released yet.
 
 ### Added
+- Mob variants find a mob's eyes, mouth and head by themselves, or take them from a hand-made label
+  (`ringbearer/variant_masks/*.json`, any mod or resource pack); they now reach slimes, young animals, saddles, glowing
+  eyes, rigged creatures and other mods' GeckoLib mobs, and 3D pieces keep clear of horns and ears.
 - Climbing with weight (gait `climb_surge`): while more of a climber's feet than usual are off the rock its body sags
   back down the wall, and once they grip it pulls itself up past where it was and settles.
 - Falling (gait `fall_reach`, `land_give`): once a rig has dropped further than its legs reach, its feet let go and
@@ -58,3 +61,6 @@ First release (0.1.0) in development. Nothing has been released yet.
 - Big creatures' feet stay on the rock's face, not in it (`Ground.solid`), never fold shut under their hips, reach
   round edges for the rock's other face, and stay on their own sides after going over a roof's edge; knees ease
   near full reach and don't jump sides; long catch-up steps take longer; necks and tails keep out of walls too.
+
+### Fixed
+- A duplicate entry in the mixin list switched off the sky layers mixin (the highstorm sky).

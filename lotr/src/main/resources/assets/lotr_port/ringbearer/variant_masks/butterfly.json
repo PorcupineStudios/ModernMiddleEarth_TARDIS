@@ -1,0 +1,7 @@
+{
+  "for": ["lotr_port:butterfly"],
+  "head": {
+    "part": "body",
+    "box": [-1, -6, -1, 1, -3, 1]
+  }
+}

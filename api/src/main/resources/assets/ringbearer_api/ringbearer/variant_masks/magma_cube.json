@@ -1,0 +1,7 @@
+{
+  "for": ["net.minecraft.client.model.LavaSlimeModel"],
+  "head": {
+    "part": "inside_cube",
+    "box": [-4, 16, -4, 4, 24, 4]
+  }
+}

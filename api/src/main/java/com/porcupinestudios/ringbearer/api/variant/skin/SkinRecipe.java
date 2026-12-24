@@ -15,9 +15,19 @@ public record SkinRecipe(List<SkinPass> passes, List<PartSpec> parts) {
             PartSpec.CODEC.listOf().optionalFieldOf("parts", List.of()).forGetter(SkinRecipe::parts))
             .apply(i, SkinRecipe::new));
 
+    /** Whether it paints a face of its own on the head, so the mob's old eyes are gone. */
+    public boolean givesFace() {
+        return passes.stream().anyMatch(FacePass.class::isInstance);
+    }
+
     /** Paints {@code source} (ARGB, {@code width x height}) for the given model faces. */
     public int[] paint(int width, int height, int[] source, List<UvFace> faces, long seed) {
-        SkinCanvas canvas = new SkinCanvas(width, height, source, faces, seed);
+        return paint(width, height, source, faces, seed, Masks.AUTO);
+    }
+
+    /** {@link #paint} with the mob's own regions, labelled by hand. */
+    public int[] paint(int width, int height, int[] source, List<UvFace> faces, long seed, Masks masks) {
+        SkinCanvas canvas = new SkinCanvas(width, height, source, faces, seed, masks);
         for (SkinPass pass : passes) {
             pass.paint(canvas);
         }

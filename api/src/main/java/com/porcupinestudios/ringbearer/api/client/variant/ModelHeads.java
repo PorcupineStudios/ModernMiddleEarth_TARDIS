@@ -4,20 +4,22 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.WeakHashMap;
+import net.minecraft.client.model.AgeableListModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 
 /**
- * Finds the head of any entity model: what a {@link VariantBody} says, else {@link HeadedModel#getHead()}, else a
- * {@code ModelPart} field named {@code head} (NeoForge runs with Mojang's names, so vanilla and most mods' models have
- * one), else a part named {@code head} under a {@link HierarchicalModel}'s root. Also gives the chain of parts from the
- * root down to it (to place 3D parts on it) and the head's box in pixels. Reflection results are cached per model class.
+ * Finds the head of any entity model: what a {@link VariantBody} says, else a {@link VariantMasks} label, else
+ * {@link HeadedModel#getHead()}, else a {@code ModelPart} field named {@code head} (NeoForge runs with Mojang's names,
+ * so vanilla and most mods' models have one), else a part with one of {@link #NAMES} under a
+ * {@link HierarchicalModel}'s root (a ghast is all body). Found once per model.
  */
 final class ModelHeads {
     private static final ClassValue<Optional<Field>> HEAD_FIELD = new ClassValue<>() {
@@ -39,29 +41,35 @@ final class ModelHeads {
             return Optional.empty();
         }
     };
+    /** Part names tried in order: a model without a head is all body (a ghast, a squid). */
+    private static final List<String> NAMES = List.of("head", "skull", "body");
     private static final Field CHILDREN = fieldOfType(Map.class);
     private static final Field CUBES = fieldOfType(List.class);
 
+    private static final Map<EntityModel<?>, Optional<Head>> FOUND = new WeakHashMap<>();
+    private static final Map<ModelPart, Optional<Skull>> SKULLS = new WeakHashMap<>();
+
     /**
-     * The head and the parts above it, root first; the head is last. {@code chain} is empty when the head was found
-     * but the model places it in its own way (a model built from a file): its faces still get the face pass, but no
-     * 3D parts are hung on it. Such a model can place them itself: {@code host} is it when it is a
-     * {@link VariantBody}, else null.
+     * A model's head.
+     *
+     * @param faces the parts the face is painted on: the head, then what goes with it
+     * @param part  the part 3D pieces hang on: the head, or the part inside it that holds the skull
+     * @param chain the parts from the model's root down to {@code part}, which is last
+     * @param host  the model, when it places its heads itself ({@link VariantBody}), else null
+     * @param name  what the host calls the head, else null
+     * @param skull the skull in {@code part}'s frame, with its horns and ears; null if it has none
      */
-    record Head(ModelPart part, List<ModelPart> chain, VariantBody host) {
-        Head(ModelPart part, List<ModelPart> chain) {
-            this(part, chain, null);
-        }
-
-        /** Whether 3D parts can be hung on it. */
-        boolean placed() {
-            return host != null || !chain.isEmpty();
-        }
-
+    record Head(List<ModelPart> faces, ModelPart part, List<ModelPart> chain, VariantBody host, String name, Skull skull) {
         /** Runs {@code draw} with {@code pose} in the head's frame, once per head. */
-        void at(PoseStack pose, Runnable draw) {
+        void at(EntityModel<?> model, PoseStack pose, Runnable draw) {
             if (host != null) {
-                host.atEachHead(pose, draw);
+                host.atEach(name, pose, draw);
+                return;
+            }
+            // these two draw their parts just as they stand; the others, and young animals, scale or move the head
+            boolean plain = (model instanceof HierarchicalModel<?> || model instanceof AgeableListModel<?>)
+                    && !model.young;
+            if (!plain && HeadProbe.at(model, part, pose, draw)) {
                 return;
             }
             pose.pushPose();
@@ -85,9 +93,41 @@ final class ModelHeads {
         throw new IllegalStateException("ModelPart has no " + type.getSimpleName() + " field");
     }
 
+    static void clear() {
+        FOUND.clear();
+        SKULLS.clear();
+    }
+
     static Optional<Head> find(EntityModel<?> model) {
-        if (model instanceof VariantBody host) {
-            return Optional.ofNullable(host.variantHead()).map(p -> new Head(p, List.of(), host));
+        if (model instanceof VariantBody host) { // one model, many bodies: ask every time
+            var label = VariantMasks.head(host.variantShape(), null);
+            String name = label.map(VariantMasks.Head::part).orElse("head");
+            ModelPart part = host.variantPart(name);
+            return part == null ? Optional.empty() : Optional.of(new Head(List.of(part), part, List.of(), host, name,
+                    skull(part, label.map(l -> l.boxOr(null)).orElse(null))));
+        }
+        Optional<Head> head = FOUND.get(model);
+        if (head == null) {
+            head = search(model);
+            FOUND.put(model, head);
+        }
+        return head;
+    }
+
+    private static Optional<Head> search(EntityModel<?> model) {
+        Optional<VariantMasks.Head> label = VariantMasks.head(model.getClass(), null);
+        if (label.isPresent()) {
+            List<ModelPart> path = resolve(model, label.get().part());
+            if (path != null) {
+                List<ModelPart> faces = new ArrayList<>(List.of(path.get(path.size() - 1)));
+                for (String with : label.get().with()) {
+                    List<ModelPart> p = resolve(model, with);
+                    if (p != null) {
+                        faces.add(p.get(p.size() - 1));
+                    }
+                }
+                return Optional.of(head(faces, path, label.get().boxOr(null)));
+            }
         }
         ModelPart head = null;
         if (model instanceof HeadedModel headed) {
@@ -103,20 +143,75 @@ final class ModelHeads {
             }
         }
         if (model instanceof HierarchicalModel<?> h) {
-            ModelPart root = h.root();
             List<ModelPart> path = new ArrayList<>();
-            if (head != null ? pathTo(root, head, path) : pathToNamed(root, "head", path)) {
-                return Optional.of(new Head(path.get(path.size() - 1), List.copyOf(path)));
+            if (head != null && pathTo(h.root(), head, path)) {
+                return Optional.of(head(List.of(head), path, null));
             }
-            return Optional.empty();
-        }
-        if (head != null && model instanceof net.minecraft.client.model.AgeableListModel<?>) {
-            return Optional.of(new Head(head, List.of(head)));
+            for (String name : NAMES) {
+                path.clear();
+                if (pathToNamed(h.root(), name, path)) {
+                    return Optional.of(head(List.of(path.get(path.size() - 1)), path, null));
+                }
+            }
         }
         if (head == null) {
             head = searchFields(model, 0);
         }
-        return Optional.ofNullable(head).map(p -> new Head(p, List.of()));
+        return Optional.ofNullable(head).map(p -> head(List.of(p), List.of(p), null));
+    }
+
+    /** With the skull found: the head's own boxes, or those of a part inside it when it has none (a wolf's) or only ears (a goat's). */
+    private static Head head(List<ModelPart> faces, List<ModelPart> path, float[] box) {
+        List<ModelPart> chain = new ArrayList<>(path);
+        ModelPart part = chain.get(chain.size() - 1);
+        if (box == null) {
+            box = box(part);
+            while (!children(part).isEmpty() && volume(part) > 4 * (box == null ? 0 : Skull.volume(box))) {
+                part = children(part).values().stream().max(Comparator.comparingDouble(ModelHeads::volume)).get();
+                chain.add(part);
+                box = box(part);
+            }
+        }
+        return new Head(List.copyOf(faces), part, List.copyOf(chain), null, null, box == null ? null : skull(part, box));
+    }
+
+    /** The biggest box on a part or below it. */
+    private static double volume(ModelPart part) {
+        float[] box = box(part);
+        double own = box == null ? 0 : Skull.volume(box);
+        return Math.max(own, children(part).values().stream().mapToDouble(ModelHeads::volume).max().orElse(0));
+    }
+
+    /** Follows a {@link VariantMasks.Head} path; null if the model has no such part. */
+    private static List<ModelPart> resolve(EntityModel<?> model, String path) {
+        List<ModelPart> out = new ArrayList<>();
+        ModelPart at = model instanceof HierarchicalModel<?> h ? h.root() : null;
+        if (at != null) {
+            out.add(at);
+        }
+        for (String step : path.split("/")) {
+            at = at == null ? field(model, step) : children(at).get(step);
+            if (at == null) {
+                return null;
+            }
+            out.add(at);
+        }
+        return out;
+    }
+
+    private static ModelPart field(EntityModel<?> model, String name) {
+        for (Class<?> c = model.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            try {
+                Field f = c.getDeclaredField(name);
+                f.setAccessible(true);
+                return f.get(model) instanceof ModelPart part ? part : null;
+            } catch (NoSuchFieldException ignored) {
+                // maybe on its superclass
+            } catch (RuntimeException | IllegalAccessException e) {
+                return null;
+            }
+        }
+        return null;
     }
 
     /**
@@ -192,25 +287,50 @@ final class ModelHeads {
         return false;
     }
 
-    /** The head's own cubes' box in pixels {minX, minY, minZ, maxX, maxY, maxZ}, or empty if it has none. */
-    static Optional<float[]> box(ModelPart head) {
-        Collection<?> cubes;
+    /** The biggest of a part's own boxes, in pixels {minX, minY, minZ, maxX, maxY, maxZ}; null if it has none. */
+    private static float[] box(ModelPart part) {
+        List<ModelPart.Cube> cubes = cubes(part);
+        return cubes.isEmpty() ? null : Skull.biggest(cubes.stream()
+                .map(c -> new float[] {c.minX, c.minY, c.minZ, c.maxX, c.maxY, c.maxZ}).toList());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<ModelPart.Cube> cubes(ModelPart part) {
         try {
-            cubes = (Collection<?>) CUBES.get(head);
+            return (List<ModelPart.Cube>) CUBES.get(part);
         } catch (IllegalAccessException e) {
-            return Optional.empty();
+            return List.of();
         }
-        float[] b = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE,
-                -Float.MAX_VALUE};
-        for (Object o : cubes) {
-            ModelPart.Cube c = (ModelPart.Cube) o;
-            b[0] = Math.min(b[0], c.minX);
-            b[1] = Math.min(b[1], c.minY);
-            b[2] = Math.min(b[2], c.minZ);
-            b[3] = Math.max(b[3], c.maxX);
-            b[4] = Math.max(b[4], c.maxY);
-            b[5] = Math.max(b[5], c.maxZ);
+    }
+
+    /** A part's skull ({@code labelled}, or its biggest box) and all else on it and below it, as it is posed now. */
+    private static Skull skull(ModelPart part, float[] labelled) {
+        return SKULLS.computeIfAbsent(part, p -> {
+            float[] box = labelled != null ? labelled : box(p);
+            if (box == null) {
+                return Optional.empty();
+            }
+            Skull.Builder b = new Skull.Builder(box);
+            bumps(p, new PoseStack(), b, labelled == null ? box : null);
+            return Optional.of(b.build());
+        }).orElse(null);
+    }
+
+    private static void bumps(ModelPart part, PoseStack pose, Skull.Builder out, float[] skull) {
+        for (ModelPart.Cube c : cubes(part)) {
+            boolean itself = skull != null && c.minX == skull[0] && c.minY == skull[1] && c.minZ == skull[2]
+                    && c.maxX == skull[3] && c.maxY == skull[4] && c.maxZ == skull[5];
+            if (!itself) {
+                out.add(pose.last(), c.minX, c.minY, c.minZ, c.maxX, c.maxY, c.maxZ);
+            }
         }
-        return cubes.isEmpty() ? Optional.empty() : Optional.of(b);
+        for (ModelPart child : children(part).values()) {
+            if (child.visible) {
+                pose.pushPose();
+                child.translateAndRotate(pose);
+                bumps(child, pose, out, null);
+                pose.popPose();
+            }
+        }
     }
 }

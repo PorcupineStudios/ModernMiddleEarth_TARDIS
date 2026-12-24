@@ -1,0 +1,12 @@
+{
+  "for": ["net.minecraft.client.model.SlimeModel"],
+  "head": {
+    "part": "cube",
+    "box": [-4, 16, -4, 4, 24, 4]
+  },
+  "texture_size": [64, 32],
+  "masks": {
+    "eyes": [[34, 2, 2, 2], [34, 6, 2, 2]],
+    "mouth": [[33, 9, 1, 1]]
+  }
+}

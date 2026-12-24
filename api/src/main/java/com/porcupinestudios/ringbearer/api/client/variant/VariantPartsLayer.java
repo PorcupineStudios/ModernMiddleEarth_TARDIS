@@ -2,13 +2,9 @@ package com.porcupinestudios.ringbearer.api.client.variant;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.porcupinestudios.ringbearer.api.variant.MobVariants;
-import com.porcupinestudios.ringbearer.api.variant.VariantMark;
 import java.util.Optional;
-import net.minecraft.client.model.AgeableListModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,32 +18,17 @@ final class VariantPartsLayer<T extends LivingEntity, M extends EntityModel<T>> 
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float limbSwing,
                        float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        VariantMark mark = MobVariants.get(entity);
-        if (mark.isNone() || entity.isInvisible()) {
+        if (MobVariants.get(entity).isNone() || entity.isInvisible()) {
             return;
         }
         M model = getParentModel();
-        if (model instanceof AgeableListModel<?> && model.young) {
-            return; // baby heads are scaled inside the model's own render
-        }
-        var recipe = VariantSkins.recipe(mark.variant());
-        if (recipe.isEmpty()) {
-            return;
-        }
         Optional<ModelHeads.Head> head = ModelHeads.find(model);
-        if (head.isEmpty() || !head.get().placed() || !head.get().part().visible) {
+        if (head.isEmpty() || head.get().skull() == null || !head.get().part().visible) {
             return;
         }
-        Optional<float[]> box = ModelHeads.box(head.get().part());
-        if (box.isEmpty()) {
-            return;
+        VariantParts.Built parts = VariantParts.of(entity, head.get().skull());
+        if (parts != null) {
+            head.get().at(model, pose, () -> parts.draw(entity, pose, buffers, light));
         }
-        VariantParts.Built parts = VariantParts.get(mark.variant(), recipe.get(), box.get());
-        if (parts == null) {
-            return;
-        }
-        int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0);
-        head.get().at(pose, () -> parts.model().render(pose,
-                buffers.getBuffer(RenderType.entityCutoutNoCull(parts.texture())), light, overlay));
     }
 }

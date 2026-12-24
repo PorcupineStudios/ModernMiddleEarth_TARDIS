@@ -71,13 +71,13 @@ public class MountModel extends EntityModel<LotrHorse> implements VariantBody {
     }
 
     @Override
-    public ModelPart variantHead() {
-        return body.variantHead();
+    public ModelPart variantPart(String name) {
+        return body.variantPart(name);
     }
 
     @Override
-    public void atEachHead(PoseStack pose, Runnable draw) {
-        body.atEachHead(pose, !oldHorse && body.hasDraws(), draw);
+    public void atEach(String part, PoseStack pose, Runnable draw) {
+        body.atEach(part, pose, !oldHorse && body.hasDraws(), draw);
     }
 
     /** The 1.7.10 horse: its body, and with {@code tack} the saddle, bridle and reins painted on the same texture. */

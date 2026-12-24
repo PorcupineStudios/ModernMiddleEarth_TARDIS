@@ -12,12 +12,12 @@ public interface VariantBody {
     /** Names this body's shape: two bodies that lay their boxes out differently on a texture need different names. */
     Object variantShape();
 
-    /** The head's part, or null if this body has none (a fish, a butterfly). */
-    ModelPart variantHead();
+    /** The part of this name, or null if this body has none. The head is {@code "head"} unless a label says otherwise. */
+    ModelPart variantPart(String name);
 
     /**
-     * Runs {@code draw} once for each head the model drew this frame, with {@code pose} moved into that head's frame.
-     * {@code pose} is as it was when the model was rendered, and must be left that way.
+     * Runs {@code draw} once for each time the model drew that part this frame, with {@code pose} moved into the part's
+     * frame. {@code pose} is as it was when the model was rendered, and must be left that way.
      */
-    void atEachHead(PoseStack pose, Runnable draw);
+    void atEach(String part, PoseStack pose, Runnable draw);
 }

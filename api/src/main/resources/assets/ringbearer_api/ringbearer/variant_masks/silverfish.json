@@ -1,0 +1,6 @@
+{
+  "for": ["net.minecraft.client.model.SilverfishModel", "net.minecraft.client.model.EndermiteModel"],
+  "head": {
+    "part": "segment0"
+  }
+}

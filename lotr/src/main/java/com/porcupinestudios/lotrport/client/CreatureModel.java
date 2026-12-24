@@ -368,22 +368,22 @@ public class CreatureModel extends EntityModel<LotrNpc> implements VariantBody {
     }
 
     @Override
-    public ModelPart variantHead() {
-        return named.get("head");
+    public ModelPart variantPart(String name) {
+        return named.get(name);
     }
 
-    /** Each of LOTR's draw calls that drew the head this frame: two for a two-headed troll, the small one for a cub. */
+    /** Each of LOTR's draw calls that drew the part this frame: two heads for a two-headed troll, the small one for a cub. */
     @Override
-    public void atEachHead(PoseStack pose, Runnable draw) {
-        atEachHead(pose, hasDraws(), draw);
+    public void atEach(String part, PoseStack pose, Runnable draw) {
+        atEach(part, pose, hasDraws(), draw);
     }
 
     boolean hasDraws() {
         return !draws.isEmpty();
     }
 
-    void atEachHead(PoseStack pose, boolean viaDraws, Runnable draw) {
-        List<String> path = paths.get("head");
+    void atEach(String part, PoseStack pose, boolean viaDraws, Runnable draw) {
+        List<String> path = paths.get(part);
         if (path == null) {
             return;
         }

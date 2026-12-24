@@ -13,13 +13,18 @@
     "EntityVariantNameMixin",
     "GameTestPartsMixin"
   ],
-  "client": [
-    "SkyLayersMixin"
-  ],
   "injectors": {
     "defaultRequire": 1
   },
   "client": [
+    "SkyLayersMixin",
+    "client.CompositeRenderTypeAccessor",
+    "client.CompositeStateAccessor",
+    "client.EntityRenderDispatcherVariantMixin",
+    "client.HttpTextureAccessor",
+    "client.ModelPartProbeMixin",
+    "client.RenderStateNameAccessor",
+    "client.TextureStateInvoker",
     "client.LivingEntityRendererVariantMixin",
     "client.RenderLayerVariantMixin",
     "client.HumanoidArmorLayerVariantMixin"
