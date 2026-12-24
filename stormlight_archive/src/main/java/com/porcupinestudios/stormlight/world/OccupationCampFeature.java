@@ -181,7 +181,7 @@ public class OccupationCampFeature extends Feature<OccupationCampFeature.Config>
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, FeatureSurface.height(level, x, z), z);
         while (m.getY() > level.getMinBuildHeight() + 1) {
             BlockState below = level.getBlockState(m.below());
-            if (!below.isAir() && !below.canBeReplaced() && !below.is(Blocks.MOSS_CARPET)
+            if (!below.isAir() && !below.canBeReplaced() && !below.is(Blocks.MOSS_CARPET) && !below.is(com.porcupinestudios.stormlight.SAContent.ROCK_MOSS_CARPET.get())
                     && !below.hasProperty(BlockStateProperties.WATERLOGGED)) {
                 break;
             }

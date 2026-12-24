@@ -18,3 +18,6 @@ python3 export_mod_data.py globe shadesmar ..              # the mod's src/gener
 - `export_mod_data.py` holds the tuning tables: ground mixes and rock per biome (`GROUND`), hills (`ROUGH`), climate,
   blocks per pixel, sea level, Shadesmar's `hv`. Change them there and re-run; don't edit the generated files.
 - The seed (1173) fixes the map. A new seed gives a different coastline wobble, islands and rivers.
+- `biome_colours.py` scores every biome's ground and plants against the colour rules
+  (`docs/plans/roshar-regions/colours.md`). The export runs it last and fails on a clash; run it alone to list them.
+  `vanilla_colours.json` holds the average colours of the vanilla blocks it may meet.

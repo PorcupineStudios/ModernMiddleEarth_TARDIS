@@ -49,6 +49,8 @@ features it adds, and ends with the canon review's findings and what was changed
 | [The seas and the polar ice](seas.md) | `shallow_sea`, `ocean`, `pack_ice`, `polar_ice_sheet` | `claude/roshar-region-seas` (stacked on Makabak) | First pass 2026-12-15 |
 | [Shadesmar's land](shadesmar.md) | Shadesmar's obsidian biomes | `claude/roshar-region-shadesmar` (stacked on the seas) | First pass 2026-12-15 |
 
+Ground and plant colours follow one set of rules in every region: [colours.md](colours.md).
+
 ## Checks
 `RegionTests` (GameTest): on a patch of each region's ground built in the test world, every new feature is placed and
 must leave its blocks.

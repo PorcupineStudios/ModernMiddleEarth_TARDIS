@@ -39,7 +39,8 @@
                 ],
                 "blocks": [
                   "minecraft:air",
-                  "minecraft:moss_carpet"
+                  "minecraft:moss_carpet",
+                  "stormlight_archive:rock_moss_carpet"
                 ]
               },
               {

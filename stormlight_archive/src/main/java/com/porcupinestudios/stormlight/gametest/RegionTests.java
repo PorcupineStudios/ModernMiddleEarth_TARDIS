@@ -229,7 +229,7 @@ public final class RegionTests {
             place(level, "pool_moss", ground.offset((i % 4 < 2 ? 1 : -1) * (i % 2 == 0 ? 9 : 4), 1, (i % 4 < 2 ? 1 : -1) * (i % 2 == 0 ? 4 : 9)), 1600 + i);
         }
         int water = count(level, ground, 8, p -> p.getY() <= ground.getY() && level.getFluidState(p).is(Fluids.WATER));
-        int moss = count(level, ground, 15, p -> level.getBlockState(p).is(Blocks.MOSS_CARPET));
+        int moss = count(level, ground, 15, p -> level.getBlockState(p).is(SAContent.ROCK_MOSS_CARPET.get()));
         helper.succeedIf(() -> {
             helper.assertTrue(pool && water >= 6, "a hot pool opens in the slate (" + water + " water)");
             helper.assertTrue(moss > 0, "moss rings the pool");
@@ -304,7 +304,7 @@ public final class RegionTests {
             place(level, "granite_moss", ground.offset(-4, 1, -4), 2300 + i);
         }
         int lavis = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.LAVIS_POLYP.get()));
-        int moss = count(level, ground, 10, p -> level.getBlockState(p).is(Blocks.MOSS_CARPET));
+        int moss = count(level, ground, 10, p -> level.getBlockState(p).is(SAContent.ROCK_MOSS_CARPET.get()));
         helper.succeedIf(() -> {
             helper.assertTrue(lavis >= 3, "lavis polyps cluster (" + lavis + ")");
             helper.assertTrue(moss >= 5, "moss on the granite (" + moss + ")");
@@ -2582,7 +2582,7 @@ public final class RegionTests {
                 walls++;
                 if (p.getY() >= centre.getY() + 3) tall++;
             }
-            if (s.is(Blocks.MOSS_CARPET)) moss++;
+            if (s.is(SAContent.ROCK_MOSS_CARPET.get())) moss++;
         }
         final int w = walls, t = tall, m = moss;
         helper.succeedIf(() -> {
@@ -3676,6 +3676,21 @@ public final class RegionTests {
             helper.assertTrue(state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD), "worldgen treats it as natural stone");
             helper.assertTrue(state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE), "a pickaxe mines it");
             helper.assertTrue(state.getSoundType() == net.minecraft.world.level.block.SoundType.MOSS, "it sounds like moss");
+        });
+    }
+
+    /** Loess, the dry lands' ground: a spade digs it, pools may cut into it, and stonegrass roots on it. */
+    @GameTest(template = "empty", batch = "regions_loess", timeoutTicks = 20)
+    public static void loessIsGroundForPlantsAndPools(GameTestHelper helper) {
+        net.minecraft.world.level.block.state.BlockState loess = SAContent.LOESS.get().defaultBlockState();
+        BlockPos ground = BlockPos.ZERO.above();
+        helper.setBlock(ground, loess);
+        helper.succeedIf(() -> {
+            helper.assertTrue(loess.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL), "a spade digs it");
+            helper.assertTrue(loess.is(net.minecraft.tags.BlockTags.create(com.porcupinestudios.stormlight.StormlightArchive.id("pool_replaceable"))),
+                    "ponds may form in it");
+            helper.assertTrue(SAContent.STONEGRASS.get().defaultBlockState().canSurvive(helper.getLevel(), helper.absolutePos(ground.above())),
+                    "stonegrass roots on it");
         });
     }
 

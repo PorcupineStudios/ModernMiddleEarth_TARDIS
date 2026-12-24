@@ -4,6 +4,7 @@
     "stormlight_archive:crem",
     "stormlight_archive:crem_layer",
     "stormlight_archive:dried_crem",
+    "stormlight_archive:loess",
     "stormlight_archive:beads"
   ]
 }

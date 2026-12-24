@@ -5,6 +5,9 @@
     "minecraft:snow",
     "minecraft:powder_snow",
     "stormlight_archive:stonegrass",
-    "stormlight_archive:crem"
+    "stormlight_archive:crem",
+    "stormlight_archive:dried_crem",
+    "stormlight_archive:hardened_crem",
+    "stormlight_archive:loess"
   ]
 }

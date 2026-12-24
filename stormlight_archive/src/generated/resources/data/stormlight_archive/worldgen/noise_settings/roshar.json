@@ -353,7 +353,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -419,7 +419,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -479,13 +479,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
+                            "min_threshold": 0.357,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:coarse_dirt"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
                             "min_threshold": 0.173,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:brown_terracotta"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -647,7 +662,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -839,13 +854,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.223,
+                            "min_threshold": 0.173,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:yellow_terracotta"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -860,7 +875,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -926,7 +941,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -1012,7 +1027,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -1159,7 +1174,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:white_terracotta"
+                              "Name": "stormlight_archive:hardened_crem"
                             }
                           }
                         },
@@ -1302,13 +1317,43 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.388,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:calcite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:diorite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:andesite"
                             }
                           }
                         },
@@ -1383,13 +1428,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:granite"
                             }
                           }
                         },
@@ -1613,13 +1673,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.255,
+                            "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:brown_terracotta"
+                              "Name": "minecraft:coarse_dirt"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.233,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -1694,13 +1769,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:calcite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:diorite"
                             }
                           }
                         },
@@ -1715,7 +1805,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:clay"
                             }
                           }
                         },
@@ -1841,13 +1931,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.255,
+                            "min_threshold": 0.233,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:packed_mud"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -2090,7 +2180,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -2237,7 +2327,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:gravel"
                             }
                           }
                         },
@@ -2318,7 +2408,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:clay"
                             }
                           }
                         },
@@ -2452,7 +2542,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -2812,7 +2902,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -2995,7 +3085,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -3025,7 +3115,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:packed_mud"
+                              "Name": "stormlight_archive:crem"
                             }
                           }
                         },
@@ -3091,7 +3181,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:rock_moss"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -3253,7 +3343,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:gray_terracotta"
+                              "Name": "minecraft:light_gray_terracotta"
                             }
                           }
                         },
@@ -3400,7 +3490,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:packed_mud"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -3475,13 +3565,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.255,
+                            "min_threshold": 0.233,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:packed_mud"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -3556,13 +3646,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.255,
+                            "min_threshold": 0.233,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:packed_mud"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -3718,13 +3808,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.223,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:cobblestone"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -3799,13 +3889,43 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.127,
+                            "min_threshold": 0.302,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:sand"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:loess"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.084,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:granite"
                             }
                           }
                         },
@@ -3880,13 +4000,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.342,
+                            "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:smooth_sandstone"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -3901,7 +4021,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -3961,13 +4081,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.342,
+                            "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:tuff"
+                              "Name": "minecraft:andesite"
                             }
                           }
                         },
@@ -4042,13 +4162,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.342,
+                            "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:moss_block"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -4123,13 +4243,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.342,
+                            "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:mossy_cobblestone"
+                              "Name": "minecraft:cobblestone"
                             }
                           }
                         },
@@ -4204,13 +4324,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.357,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "stormlight_archive:rock_moss"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.212,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:gravel"
                             }
                           }
                         },
@@ -4225,7 +4360,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:gravel"
                             }
                           }
                         },
@@ -4285,13 +4420,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.423,
+                            "min_threshold": 0.342,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:polished_andesite"
+                              "Name": "stormlight_archive:hardened_crem"
                             }
                           }
                         },
@@ -4447,13 +4582,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.127,
+                            "min_threshold": 0.315,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:coarse_dirt"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.11,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -4534,7 +4684,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:gravel"
                             }
                           }
                         },
@@ -4594,7 +4744,7 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.084,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
@@ -4615,7 +4765,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:gravel"
                             }
                           }
                         },
@@ -4675,13 +4825,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.357,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:coarse_dirt"
+                              "Name": "minecraft:dripstone_block"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.212,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:gravel"
                             }
                           }
                         },
@@ -4696,7 +4861,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:gravel"
                             }
                           }
                         },
@@ -4762,7 +4927,22 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:brown_terracotta"
+                              "Name": "minecraft:dripstone_block"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.136,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:gravel"
                             }
                           }
                         },
@@ -4777,7 +4957,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:gravel"
                             }
                           }
                         },
@@ -5155,7 +5335,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -5236,7 +5416,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -5317,7 +5497,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -5398,7 +5578,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -5458,13 +5638,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.127,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:yellow_terracotta"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -5479,7 +5659,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -5545,7 +5725,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:smooth_sandstone"
+                              "Name": "stormlight_archive:lakebed_stone"
                             }
                           }
                         },
@@ -5560,7 +5740,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -5620,13 +5800,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.223,
+                            "min_threshold": 0.328,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:mud"
+                              "Name": "minecraft:dripstone_block"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -5641,7 +5836,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -5701,13 +5896,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.302,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:mud"
+                              "Name": "minecraft:packed_mud"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.154,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -5722,7 +5932,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -5782,7 +5992,7 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.058,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
@@ -5869,7 +6079,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:packed_mud"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -5884,7 +6094,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -5950,7 +6160,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:clay"
+                              "Name": "stormlight_archive:hardened_crem"
                             }
                           }
                         },
@@ -6046,7 +6256,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -6127,7 +6337,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:clay"
                             }
                           }
                         },
@@ -6187,13 +6397,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:granite"
                             }
                           }
                         },
@@ -6268,13 +6493,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.302,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:smooth_sandstone"
+                              "Name": "stormlight_archive:loess"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.154,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:granite"
                             }
                           }
                         },
@@ -6517,7 +6757,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:granite"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -6598,7 +6838,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:mud"
+                              "Name": "minecraft:coarse_dirt"
                             }
                           }
                         },
@@ -6673,13 +6913,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:rooted_dirt"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.136,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -6694,7 +6949,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -6754,13 +7009,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.388,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:mud"
+                              "Name": "minecraft:packed_mud"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.233,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -6775,7 +7045,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -6835,13 +7105,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.388,
+                            "min_threshold": 0.342,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:dirt_path"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -6856,7 +7126,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -6922,7 +7192,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -6982,13 +7252,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.084,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:tuff"
+                              "Name": "minecraft:granite"
                             }
                           }
                         },
@@ -7231,7 +7501,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:rock_moss"
+                              "Name": "minecraft:mossy_cobblestone"
                             }
                           }
                         },
@@ -7246,7 +7516,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -7312,7 +7582,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -7615,13 +7885,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
+                            "min_threshold": 0.328,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:coarse_dirt"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
                             "min_threshold": 0.173,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:mud"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -7702,7 +7987,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:packed_mud"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -7717,7 +8002,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -7777,13 +8062,43 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.328,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "stormlight_archive:dead_carapace"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.192,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:loess"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.101,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -7798,7 +8113,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -7858,13 +8173,43 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.328,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:mud"
+                              "Name": "minecraft:coarse_dirt"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.192,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:dripstone_block"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.118,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -7879,7 +8224,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -8040,13 +8385,43 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.223,
+                            "min_threshold": 0.302,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "stormlight_archive:rock_moss"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.212,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:tuff"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.118,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -8061,7 +8436,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -8289,7 +8664,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:pink_terracotta"
+                              "Name": "minecraft:granite"
                             }
                           }
                         },
@@ -8364,13 +8739,43 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.388,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:calcite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:diorite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:andesite"
                             }
                           }
                         },
@@ -8607,13 +9012,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.127,
+                            "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:mud"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.118,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:deepslate"
                             }
                           }
                         },
@@ -8694,7 +9114,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:rooted_dirt"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -8931,13 +9351,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.342,
+                            "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:cyan_terracotta"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -9174,13 +9594,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.328,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:coarse_dirt"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.154,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -9255,13 +9690,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.388,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:mud"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.233,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:deepslate"
                             }
                           }
                         },
@@ -9417,7 +9867,7 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.223,
+                            "min_threshold": 0.041,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
@@ -9498,13 +9948,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.223,
+                            "min_threshold": 0.173,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:rooted_dirt"
+                              "Name": "stormlight_archive:rock_moss"
                             }
                           }
                         },
@@ -9660,13 +10110,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.223,
+                            "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:red_terracotta"
+                              "Name": "minecraft:terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:granite"
                             }
                           }
                         },
@@ -9747,7 +10212,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:red_terracotta"
+                              "Name": "stormlight_archive:azish_stone"
                             }
                           }
                         },
@@ -9822,13 +10287,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:coarse_dirt"
+                              "Name": "minecraft:dripstone_block"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.136,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -9843,7 +10323,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -9903,13 +10383,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.223,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:white_terracotta"
+                              "Name": "stormlight_archive:lakebed_stone"
                             }
                           }
                         },
@@ -9924,7 +10404,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -10005,7 +10485,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -10086,7 +10566,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:hardened_crem"
                             }
                           }
                         },
@@ -10167,7 +10647,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -10233,7 +10713,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -10293,13 +10773,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.278,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:coarse_dirt"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.136,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -10455,13 +10950,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.223,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:gravel"
+                              "Name": "minecraft:deepslate"
                             }
                           }
                         },
@@ -10536,13 +11031,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
+                            "min_threshold": 0.357,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:coarse_dirt"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
                             "min_threshold": 0.173,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:brown_terracotta"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -10617,13 +11127,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:calcite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:diorite"
                             }
                           }
                         },
@@ -10638,7 +11163,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:clay"
                             }
                           }
                         },
@@ -10779,13 +11304,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.067,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:calcite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": -0.101,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:diorite"
                             }
                           }
                         },
@@ -10800,7 +11340,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:clay"
                             }
                           }
                         },
@@ -10880,13 +11420,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.223,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:calcite"
+                              "Name": "stormlight_archive:dead_carapace"
                             }
                           }
                         },
@@ -10901,7 +11441,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -10981,13 +11521,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.223,
+                            "min_threshold": 0.357,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:sand"
+                              "Name": "minecraft:packed_mud"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.192,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -11002,7 +11557,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -11088,7 +11643,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -11229,13 +11784,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.223,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:cobblestone"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -11310,13 +11865,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:coarse_dirt"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -11472,13 +12042,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.223,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:cyan_terracotta"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -11493,7 +12063,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -11553,13 +12123,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.223,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:calcite"
+                              "Name": "minecraft:deepslate"
                             }
                           }
                         },
@@ -11715,13 +12285,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:calcite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.255,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:diorite"
                             }
                           }
                         },
@@ -11736,7 +12321,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:hardened_crem"
                             }
                           }
                         },
@@ -11796,13 +12381,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.423,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:terracotta"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.173,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:granite"
                             }
                           }
                         },
@@ -11877,13 +12477,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.302,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:calcite"
+                              "Name": "stormlight_archive:dead_carapace"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.154,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:gravel"
                             }
                           }
                         },
@@ -11958,13 +12573,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.127,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:smooth_sandstone"
+                              "Name": "minecraft:granite"
                             }
                           }
                         },
@@ -12120,13 +12735,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.223,
+                            "min_threshold": 0.127,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:orange_terracotta"
+                              "Name": "minecraft:packed_mud"
                             }
                           }
                         },
@@ -12282,13 +12897,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.223,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:red_sand"
+                              "Name": "minecraft:granite"
                             }
                           }
                         },
@@ -12369,7 +12984,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:clay"
+                              "Name": "stormlight_archive:hardened_crem"
                             }
                           }
                         },
@@ -12444,13 +13059,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.357,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:smooth_sandstone"
+                              "Name": "minecraft:dripstone_block"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.192,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -12465,7 +13095,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -12525,13 +13155,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.212,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:packed_mud"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.084,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -12546,7 +13191,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -12612,7 +13257,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:hardened_crem"
+                              "Name": "minecraft:gravel"
                             }
                           }
                         },
@@ -12687,13 +13332,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.127,
+                            "min_threshold": 0.173,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:tuff"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -12774,7 +13419,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:dripstone_block"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -12789,7 +13434,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "stormlight_archive:loess"
                             }
                           }
                         },
@@ -13032,7 +13677,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -13098,7 +13743,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:coarse_dirt"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -13113,7 +13758,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -13173,13 +13818,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.278,
+                            "min_threshold": 0.173,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:smooth_basalt"
+                              "Name": "minecraft:deepslate"
                             }
                           }
                         },
@@ -13194,7 +13839,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:tuff"
                             }
                           }
                         },
@@ -13254,13 +13899,28 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.302,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
                               "Name": "minecraft:calcite"
+                            }
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:patch",
+                            "min_threshold": 0.154,
+                            "max_threshold": 1000000000.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": {
+                              "Name": "minecraft:diorite"
                             }
                           }
                         },
@@ -13275,7 +13935,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:clay"
                             }
                           }
                         },
@@ -13437,7 +14097,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "stormlight_archive:crem"
+                              "Name": "minecraft:clay"
                             }
                           }
                         },
@@ -13497,13 +14157,13 @@
                           "if_true": {
                             "type": "minecraft:noise_threshold",
                             "noise": "minecraft:patch",
-                            "min_threshold": 0.173,
+                            "min_threshold": 0.223,
                             "max_threshold": 1000000000.0
                           },
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:gravel"
+                              "Name": "minecraft:deepslate"
                             }
                           }
                         },
@@ -13584,7 +14244,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:coarse_dirt"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },
@@ -13665,7 +14325,7 @@
                           "then_run": {
                             "type": "minecraft:block",
                             "result_state": {
-                              "Name": "minecraft:brown_terracotta"
+                              "Name": "minecraft:dripstone_block"
                             }
                           }
                         },

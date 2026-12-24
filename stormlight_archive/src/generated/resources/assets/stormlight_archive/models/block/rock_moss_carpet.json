@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "stormlight_archive:block/rock_moss_carpet"
+  }
+}

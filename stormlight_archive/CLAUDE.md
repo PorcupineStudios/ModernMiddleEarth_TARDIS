@@ -41,6 +41,10 @@ there). Never add a texture without its licence and author.
   is Azish stone with scrub and boulders, Emul redrock, the Frostlands pale shale, Alethkar and the eastern hills
   rockbuds and shalebark fans; on the Shattered Plains, shalebark plateaus carry fans and mounds and the chasms hang
   with chasmvine. Keep each feature step in one order across biomes (Minecraft refuses a cycle).
+- **Colour rules** (2026-12-24, `docs/plans/roshar-regions/colours.md`): `tools/biome_colours.py` checks every biome's
+  ground, crem, stonegrass and plants for clashes at the end of the export, which fails on one. A strong patch steps
+  down to its ground in rings (a list in `GROUND_PATCH`/`VARIANT_PATCH`), `CREM_KIND` says how crem lies in each land,
+  and `loess` is the dry lands' tan ground.
 - **Regions designed from canon** (2026-12-15, Aaron's standing loop): one doc per region in
   `docs/plans/roshar-regions/` (canon vs guesses, blocks, features, the canon review), one branch each, checked by
   `gametest/RegionTests`. Done: the Purelake (lakebed stone, gnarlroot trees in the shallows, ribbonfrond, stagm,
