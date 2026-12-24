@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "stormlight_archive:firm_beads",
+  "textures": {
+    "all": "stormlight_archive:block/firm_beads",
+    "particle": "stormlight_archive:block/firm_beads"
+  }
+}

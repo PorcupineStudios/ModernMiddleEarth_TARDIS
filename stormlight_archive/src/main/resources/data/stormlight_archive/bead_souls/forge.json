@@ -1,0 +1,20 @@
+{
+  "blocks": [
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "minecraft:smoker",
+    "minecraft:cauldron",
+    "#minecraft:anvil"
+  ],
+  "objects": [
+    "minecraft:furnace",
+    "minecraft:anvil"
+  ],
+  "size": [
+    3,
+    3
+  ],
+  "rise": 1,
+  "cost": 0.18,
+  "weight": 5
+}

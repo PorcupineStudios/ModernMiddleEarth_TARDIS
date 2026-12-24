@@ -15,14 +15,15 @@ there). Never add a texture without its licence and author.
 | Package / folder | What |
 |---|---|
 | `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `RosharRivers` (the rivers' reaches, weirs and channels), `RiverFluidPicker` (river water above sea level, fitted by `mixin/NoiseBasedChunkGeneratorMixin`), `RiverSpillFeature` (the weirs' falls), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`, from `RosharRock`), `PlainsSupport` (`:plains_support`, from `LooseRock`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (Roshar's seam and walking over the poles), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
-| `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
+| `shadesmar/` | The bead sea in play (`docs/plans/bead-ocean.md`): `BeadSea` (sinking, breath, currents, closing over holes), `BeadSouls` (which object a bead is), `BeadShaping` (firm shapes), `StormlightSupply` (what pays: a Radiant's Stormlight registers here); seen by `client/BeadSeaClient`. Film: `devscripts/bead_shots.txt` |
+| `block/` | `BeadsBlock`, `FirmBeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
 | `entity/` | `Chull` (the first creature), `Cremling` (ambient), `Lurg` (cocoons: `block/LurgCocoonBlock`), `MaratDisc` (eats Marat grain, leaves polyps: `block/MaratPolypBlock`), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
 | `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `RosharAtlas` (Roshar's and Shadesmar's painted maps, labels, plains layer and teleport on the API's ink map, `api/docs/ink-map.md`), `DevScript` (dev only: scripted screenshots), `HighstormSky` and `highstorm/` (the highstorm as seen) |
 | `compat/dh/` | Distant Horizons (optional): the highstorm's foot among its far terrain |
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
 | `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, push and damage; numbers `data/stormlight_archive/stormlight/highstorms.json`), `shelter/` (the storm shadow map: `LeeField` the sweep, `StormShelter` in play, numbers `stormlight/shelter.json`) |
-| `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's; `RegionTests`; `FaunaTests`; `ShelterTests`: the storm shadow map |
+| `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's; `RegionTests`; `BeadTests` (the bead sea, run from `WorldTests`); `FaunaTests`; `ShelterTests`: the storm shadow map |
 | `mixin/` | `LevelChunkShelterMixin`: block changes that move a column's top; `NoiseBasedChunkGeneratorMixin` (`stormlight_archive.mixins.json`) |
 | `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export); `fauna.py` (axehound, chasmfiend, skyeel); `mesh_to_block.py` (free 3D models into block models, run by the export, table `MESH_BLOCKS`) |
 | `src/generated/resources/` | Everything `export_mod_data.py` writes: the map, biomes, noise settings, dimensions, world type, models, textures, lang. Don't edit by hand; change the script's tables and re-run |
@@ -70,7 +71,7 @@ there). Never add a texture without its licence and author.
   `ShadesmarMap.toShadesmar`/`toRoshar` (block positions and heights; null off the patch): everything that crosses
   calls only those, never the warp tables or `HeightMapping` itself. `shadesmar_warp.bin` holds the tables; heights
   cross with `HeightMapping` (log above sea level, `hv` 24). Physical land is a sea of beads (`stormlight_archive:beads`,
-  the dimension's default fluid, climbable, no collision); physical sea is obsidian. Its floor under the beads is as
+  the dimension's default fluid, no collision: you sink and are smothered, `shadesmar/BeadSea`); physical sea is obsidian. Its floor under the beads is as
   deep as the land above it was high. Build height -32 to 160.
 - **The map** is the API's ink map (2026-12-17, `api/docs/ink-map.md`): the painted sheet with the explored chunks
   drawn block by block over it, framed or fullscreen, scroll to zoom, drag or WASD, labels fading by zoom, biome and
@@ -144,4 +145,4 @@ the run, else set the API config `worlds.startWorld`), run the server once, copy
 
 ## Not built yet (see the roadmap)
 Stonegrass tufts and their retraction renderer, crem deposition (highstorms are built; they don't lay crem yet), the Weeping,
-more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, other worlds on the plain between worlds, spren, Surgebinding.
+more plants and creatures (the chull is the first), ships on the beads, perpendicularities and Oathgates, other worlds on the plain between worlds, spren, Surgebinding.

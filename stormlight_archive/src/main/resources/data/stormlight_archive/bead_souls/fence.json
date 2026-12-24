@@ -1,0 +1,19 @@
+{
+  "blocks": [
+    "#minecraft:fences",
+    "#minecraft:fence_gates",
+    "minecraft:ladder",
+    "minecraft:scaffolding"
+  ],
+  "objects": [
+    "minecraft:oak_fence",
+    "minecraft:ladder"
+  ],
+  "size": [
+    1,
+    7
+  ],
+  "rise": 0,
+  "cost": 0.08,
+  "weight": 8
+}

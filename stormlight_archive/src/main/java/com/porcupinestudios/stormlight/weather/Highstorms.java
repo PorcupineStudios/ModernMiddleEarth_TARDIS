@@ -152,6 +152,16 @@ public final class Highstorms {
         stack.set(STORMLIGHT.get(), now + Math.round(settings.sphereHoldDays() * 24000));
     }
 
+    /** Leaves a sphere {@code share} (0-1) of a full charge at {@code now}; at 0 it is dun. */
+    public static void setCharge(ItemStack stack, long now, double share) {
+        long left = Math.round(Math.min(1, share) * settings.sphereHoldDays() * 24000);
+        if (left <= 0) {
+            stack.remove(STORMLIGHT.get());
+        } else {
+            stack.set(STORMLIGHT.get(), now + left);
+        }
+    }
+
     /** The highstorm over a place in Roshar now (with the land's shelter), or null. */
     public static StormWalls.Passage at(Level level, double x, double z) {
         if (!(level instanceof ServerLevel) || !Realms.isRoshar(level)) {

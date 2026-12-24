@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "stormlight_archive:block/beads"
-    }
+    "": [
+      {
+        "model": "stormlight_archive:block/beads"
+      },
+      {
+        "model": "stormlight_archive:block/beads",
+        "y": 90
+      },
+      {
+        "model": "stormlight_archive:block/beads",
+        "y": 180
+      },
+      {
+        "model": "stormlight_archive:block/beads",
+        "y": 270
+      }
+    ]
   }
 }

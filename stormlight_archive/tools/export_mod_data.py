@@ -1913,7 +1913,7 @@ write(os.path.join(DATA, "dimension_type", "shadesmar.json"), {
     "monster_spawn_light_level": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 0},
     "monster_spawn_block_light_limit": 0, "piglin_safe": False, "bed_works": False, "respawn_anchor_works": False,
     "has_raids": False, "logical_height": 192, "min_y": -32, "height": 192,
-    "infiniburn": "#minecraft:infiniburn_end", "effects": "minecraft:the_end"})
+    "infiniburn": "#minecraft:infiniburn_end", "effects": "stormlight_archive:shadesmar"})
 roshar_dim = {"type": f"{NS}:roshar", "generator": {"type": "minecraft:noise", "settings": f"{NS}:roshar",
                                                      "biome_source": {"type": f"{NS}:roshar"}}}
 write(os.path.join(DATA, "dimension", "roshar.json"), roshar_dim)
@@ -1922,7 +1922,6 @@ write(os.path.join(DATA, "dimension", "shadesmar.json"), {
                                             "biome_source": {"type": f"{NS}:shadesmar"}}})
 # No world preset: Roshar is always its own dimension and the Overworld stays vanilla (2026-12-08,
 # docs/plans/world-structure.md).
-write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"), {"replace": False, "values": [f"{NS}:beads"]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "pickaxe.json"),
       {"replace": False, "values": [f"{NS}:rockbud"]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "shovel.json"),
@@ -2132,21 +2131,6 @@ save_rgba("prickletac_spines", sprite([
     ".O..O..O...O...O",
     "y...y..y...y...y",
 ], {**SPINE_PAL, "C": (124, 112, 98)}, jitter=4, seed=16))
-beads = np.zeros((16, 16, 4))
-pal = np.array([[70, 60, 150], [40, 100, 170], [120, 60, 150], [90, 150, 200], [230, 160, 90]])
-for by in range(0, 16, 4):
-    for bx in range(0, 16, 4):
-        c = pal[rng.choice(len(pal), p=[0.3, 0.3, 0.2, 0.15, 0.05])]
-        for y in range(4):
-            for x in range(4):
-                d = (x - 1.5) ** 2 + (y - 1.5) ** 2
-                if d < 3.2:
-                    shade = 1.25 if (x == 1 and y == 1) else 1.0 - d * 0.08
-                    beads[by + y, bx + x, :3] = c * shade
-                    beads[by + y, bx + x, 3] = 225
-                else:
-                    beads[by + y, bx + x] = [20, 18, 40, 170]
-Image.fromarray(np.clip(beads, 0, 255).astype(np.uint8), "RGBA").save(os.path.join(tex, "beads.png"))
 
 # ------------------------------------------------------------------ third-party textures, recoloured for Roshar
 # Free texture packs (tools/third_party/README.md): each block's texture is a source file run through a recolour.
@@ -2770,9 +2754,6 @@ model("rockbud", {"parent": "minecraft:block/block", "textures": {"all": f"{NS}:
                                {"from": [5, 6, 5], "to": [11, 8, 11], "faces": {d: {"texture": "#all", "uv": [5, 5, 11, 11] if d in ("up", "down") else [5, 8, 11, 10]} for d in ("north", "south", "east", "west", "up")}}]})
 state("rockbud", {"": {"model": f"{NS}:block/rockbud"}})
 item("rockbud")
-model("beads", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent",
-                "textures": {"all": f"{NS}:block/beads"}})
-state("beads", {"": {"model": f"{NS}:block/beads"}})
 item("beads")
 # Hexi's storm ripple: a low lichen crust on the east (stormward) side, grass laid flat to the west behind it; three
 # shapes picked at random so the rows don't read as laid bars
@@ -2930,7 +2911,7 @@ write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "axe.j
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "mineable", "hoe.json"),
       {"replace": False, "values": [f"{NS}:prickletac_spines"] + [f"{NS}:{n}" for n in LEAVES]})
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "climbable.json"),
-      {"replace": False, "values": [f"{NS}:beads", f"{NS}:chasmvine"]})
+      {"replace": False, "values": [f"{NS}:chasmvine"]})
 # Roshar's own rock counts as natural stone (forest_rock boulders settle on it; carvers and ores treat it as stone)
 write(os.path.join(RES, "data", "minecraft", "tags", "block", "base_stone_overworld.json"),
       {"replace": False, "values": [f"{NS}:azish_stone", f"{NS}:redrock", f"{NS}:frostland_shale", f"{NS}:lakebed_stone",
@@ -3250,6 +3231,8 @@ _fe, _fl = fauna_tool.export(RES)
 sound_entries.update(_fe)
 sound_lang.update(_fl)
 fauna_tool.export_data(RES, write, lang)
+import beads as beads_tool  # the sea's beads, firm beads and the soul bead (docs/plans/bead-ocean.md)
+lang.update(beads_tool.export(RES))
 write(os.path.join(ASSETS, "sounds.json"), sound_entries)
 lang.update(sound_lang)
 # the chull's numbers (read at startup by entity/CreatureStats), its food (a tag, reloadable)

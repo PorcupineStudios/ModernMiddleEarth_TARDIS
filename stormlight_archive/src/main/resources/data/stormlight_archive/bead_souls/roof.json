@@ -1,0 +1,18 @@
+{
+  "blocks": [
+    "#minecraft:stairs",
+    "#minecraft:slabs"
+  ],
+  "objects": [
+    "minecraft:stone_brick_stairs",
+    "minecraft:spruce_stairs",
+    "minecraft:brick_slab"
+  ],
+  "size": [
+    7,
+    7
+  ],
+  "rise": 0,
+  "cost": 0.5,
+  "weight": 4
+}
