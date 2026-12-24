@@ -1,5 +1,6 @@
 package com.porcupinestudios.ringbearer.api.client.variant;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -13,10 +14,10 @@ import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 
 /**
- * Finds the head of any entity model: {@link HeadedModel#getHead()}, else a {@code ModelPart} field named
- * {@code head} (NeoForge runs with Mojang's names, so vanilla and most mods' models have one), else a part named
- * {@code head} under a {@link HierarchicalModel}'s root. Also gives the chain of parts from the root down to it (to
- * place 3D parts on it) and the head's box in pixels. Reflection results are cached per model class.
+ * Finds the head of any entity model: what a {@link VariantBody} says, else {@link HeadedModel#getHead()}, else a
+ * {@code ModelPart} field named {@code head} (NeoForge runs with Mojang's names, so vanilla and most mods' models have
+ * one), else a part named {@code head} under a {@link HierarchicalModel}'s root. Also gives the chain of parts from the
+ * root down to it (to place 3D parts on it) and the head's box in pixels. Reflection results are cached per model class.
  */
 final class ModelHeads {
     private static final ClassValue<Optional<Field>> HEAD_FIELD = new ClassValue<>() {
@@ -44,9 +45,33 @@ final class ModelHeads {
     /**
      * The head and the parts above it, root first; the head is last. {@code chain} is empty when the head was found
      * but the model places it in its own way (a model built from a file): its faces still get the face pass, but no
-     * 3D parts are hung on it.
+     * 3D parts are hung on it. Such a model can place them itself: {@code host} is it when it is a
+     * {@link VariantBody}, else null.
      */
-    record Head(ModelPart part, List<ModelPart> chain) {}
+    record Head(ModelPart part, List<ModelPart> chain, VariantBody host) {
+        Head(ModelPart part, List<ModelPart> chain) {
+            this(part, chain, null);
+        }
+
+        /** Whether 3D parts can be hung on it. */
+        boolean placed() {
+            return host != null || !chain.isEmpty();
+        }
+
+        /** Runs {@code draw} with {@code pose} in the head's frame, once per head. */
+        void at(PoseStack pose, Runnable draw) {
+            if (host != null) {
+                host.atEachHead(pose, draw);
+                return;
+            }
+            pose.pushPose();
+            for (ModelPart p : chain) {
+                p.translateAndRotate(pose);
+            }
+            draw.run();
+            pose.popPose();
+        }
+    }
 
     private ModelHeads() {}
 
@@ -61,6 +86,9 @@ final class ModelHeads {
     }
 
     static Optional<Head> find(EntityModel<?> model) {
+        if (model instanceof VariantBody host) {
+            return Optional.ofNullable(host.variantHead()).map(p -> new Head(p, List.of(), host));
+        }
         ModelPart head = null;
         if (model instanceof HeadedModel headed) {
             head = headed.getHead();

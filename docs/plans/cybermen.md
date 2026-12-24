@@ -85,8 +85,8 @@ painter pass; in-game screenshots of 16 vanilla mobs are in the project files (`
 
 ## Not done / open
 - LOTR (2026-12-10, screenshots in `cybermen/v1-lotr/`): hobbits, orcs and their armour, elves, dwarves, men, lions,
-  crocodiles, giraffes, zebras and rhinos convert. Bears and trolls are marked and named but keep their skin (draw
-  path not traced yet). The rig renderer (spiders, mûmakil, dragons) is hooked but not seen on screen yet.
+  crocodiles, giraffes, zebras and rhinos convert. Bears, trolls, wargs and the other creatures do since 2026-12-24.
+  What still doesn't: `api/docs/mob-variants.md`, last section. The rig renderer (spiders, mûmakil, dragons) is hooked but not seen on screen yet.
 - GeckoLib models and renderers that replace `getRenderType` likewise.
 - Cyber mobs that burn in daylight (zombies, skeletons) still burn.
 - Player skins are not converted (players can't be Cyber).

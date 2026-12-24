@@ -78,7 +78,9 @@ public final class VariantSkins extends SimpleJsonResourceReloadListener {
     public static ResourceLocation skinFor(Model model, LivingEntity entity, ResourceLocation original) {
         Optional<ModelPart> head = model instanceof EntityModel<?> em
                 ? ModelHeads.find(em).map(ModelHeads.Head::part) : Optional.empty();
-        return skinFor(entity, original, model.getClass(),
+        // one class can draw many bodies: a troll's shirt and trousers share a texture, but not their boxes
+        Object shape = model instanceof VariantBody body ? body.variantShape() : model.getClass();
+        return skinFor(entity, original, shape,
                 vc -> model.renderToBuffer(new PoseStack(), vc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1),
                 head);
     }

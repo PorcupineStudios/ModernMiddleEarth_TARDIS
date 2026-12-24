@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.porcupinestudios.lotrport.mount.LotrHorse;
 import com.porcupinestudios.lotrport.mount.MountArmorItem;
 import com.porcupinestudios.lotrport.mount.Mounts;
+import com.porcupinestudios.ringbearer.api.client.variant.VariantSkins;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -88,12 +89,14 @@ public class MountRenderer extends MobRenderer<LotrHorse, MountModel> {
             if (main.oldHorse) {
                 int marking = horse.markingIndex();
                 if (marking >= 0 && marking < breed.markings().size()) {
-                    main.renderHorse(pose, buffers.getBuffer(RenderType.entityTranslucent(breed.markings().get(marking))),
+                    main.renderHorse(pose, buffers.getBuffer(RenderType.entityTranslucent(
+                            VariantSkins.skinFor(main, horse, breed.markings().get(marking)))),
                             light, overlay, -1, false);
                 }
                 ResourceLocation worn = armourTexture(armour);
                 if (worn != null) {
-                    main.renderHorse(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(worn)), light, overlay, -1,
+                    main.renderHorse(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(
+                            VariantSkins.skinFor(main, horse, worn))), light, overlay, -1,
                             false);
                 }
                 return;
@@ -109,7 +112,8 @@ public class MountRenderer extends MobRenderer<LotrHorse, MountModel> {
             over.ctx.partial = partialTick;
             over.setupAnimFor(horse, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             if (horse.isSaddled() && breed.saddle() != null) {
-                over.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(breed.saddle())), light, overlay,
+                over.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(
+                        VariantSkins.skinFor(over, horse, breed.saddle()))), light, overlay,
                         -1);
             }
             if (armour.getItem() instanceof BlockItem block && block.getBlock() instanceof WoolCarpetBlock carpet
@@ -122,7 +126,8 @@ public class MountRenderer extends MobRenderer<LotrHorse, MountModel> {
             } else {
                 ResourceLocation worn = armourTexture(armour);
                 if (worn != null) {
-                    over.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(worn)), light, overlay, -1);
+                    over.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(
+                            VariantSkins.skinFor(over, horse, worn))), light, overlay, -1);
                 }
             }
         }

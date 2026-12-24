@@ -13,4 +13,6 @@ First release (0.1.0) in development. Nothing has been released yet.
   welcome quest gives the Red Book and three small pouches.
 
 ### Fixed
+- Bears, trolls, wargs, ents and most other creatures take a mob variant's look (Cyber): their skin, and a troll's outfit,
+  armour and weapon; the 3D parts sit on the head, on both heads of a two-headed troll.
 - Undyed pouches are light brown again, as in LOTR, instead of white.

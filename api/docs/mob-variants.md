@@ -47,8 +47,13 @@ reload.
   a mob marked in its spawn tick was already paired with its armour, and its own change check sees no change.
 - Armour is plated too (`HumanoidArmorLayerVariantMixin`: the layer's render keeps the wearer for the draw call).
 - Names hook `Entity.getName` (not `getTypeName`): LOTR's NPCs override the type name without calling up.
-- Open (2026-12-10): LOTR bears and trolls are marked and named but their skin isn't swapped: their draw never reaches
-  `getRenderType` or `RigRenderer`; not traced yet.
+- A renderer that overrides `getRenderType` and names its own texture skips the mixin: it must ask
+  `VariantSkins.skinFor(model, entity, texture)` itself. That was why LOTR's bears, trolls, wargs and most other
+  creatures kept their skin until 2026-12-24 (`CreatureRenderer` draws any body with a colour as translucent). So must
+  every extra pass (troll outfits and weapons, horse markings, saddles). A renderer held inside another isn't
+  registered, so it adds the 3D parts with `VariantClient.addParts`.
+- Skins are kept per model class. A class that draws many bodies (LOTR's `CreatureModel`), or that moves or doubles its
+  head in its own way (two-headed trolls), implements `VariantBody`: the body's name, its head, and where each head is.
 - Goals aren't saved, so `MobVariants` puts them back on `EntityJoinLevelEvent`; "fearless" goal removal comes back
   only when the mob reloads after `clear`.
 - Players, armour stands and bosses: `#ringbearer_api:variant_immune`.
@@ -56,3 +61,17 @@ reload.
   in the save as a datapack and the skin recipe and lang in `lotr/run/resourcepacks` (listed in `options.txt`), with
   the LOTR jar in `lotr/run/mods` and `showLoadWarnings = false` in `config/neoforge-client.toml`. Trolls turn to stone
   in daylight: shoot at night with night vision.
+
+## Models that don't convert by themselves (checked 2026-12-24)
+Every living entity of vanilla, LOTR (jar loaded), Stormlight, Ring Realms and the TARDIS mod was marked Cyber and drawn
+once in a dev client, noting each texture used. All others got the skin and the 3D parts. A gas mask or anything else on
+the face needs the head columns.
+- **No skin**: huorns (drawn from blocks), the ender dragon (own renderer; immune anyway), GeckoLib mobs (none of
+  GeckoLib's renderers are `LivingEntityRenderer`s: one adapter would do them all).
+- **Skin, but no face or 3D parts, head known to the model**: rigs (`RigRenderer` passes no head: LOTR's spiders, mûmak,
+  stone giant, dragon, Great Goblin, Stormlight's fauna), vanilla horses, donkeys, llamas, rabbits, wolves, armadillos,
+  bees. Young vanilla animals get no 3D parts.
+- **Skin, but no head at all**: ents (the face is on the trunk), fish, butterflies, midges, squid, slimes, magma cubes,
+  ghasts, striders, tadpoles, silverfish, endermites, cremlings, lurgs, Marat discs.
+- **Old glow or outer layer shows through**: eyes of spiders, endermen, phantoms and breezes, a slime's jelly, a
+  shulker's lid, a trader llama's blanket.

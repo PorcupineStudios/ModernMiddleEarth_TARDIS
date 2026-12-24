@@ -72,7 +72,7 @@ public final class MachineRenderers {
                     JsonObject def = JsonParser.parseReader(in).getAsJsonObject();
                     def.remove("anim");
                     def.remove("renderers");
-                    return new CreatureModel(def);
+                    return new CreatureModel(file.toString(), def);
                 } catch (Exception e) {
                     LogUtils.getLogger().warn("Could not build block model {}", file, e);
                     return null;

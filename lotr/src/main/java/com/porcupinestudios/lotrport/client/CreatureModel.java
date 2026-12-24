@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.porcupinestudios.lotrport.npc.LotrNpc;
+import com.porcupinestudios.ringbearer.api.client.variant.VariantBody;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -37,7 +38,9 @@ import org.joml.Quaternionf;
  * </ul>
  * Inputs come from the NPC: walk, look, age, attack swing, and its synced creature state.
  */
-public class CreatureModel extends EntityModel<LotrNpc> {
+public class CreatureModel extends EntityModel<LotrNpc> implements VariantBody {
+    /** The model file's id. */
+    private final String id;
     private final ModelPart root;
     private final Map<String, ModelPart> named = new LinkedHashMap<>();
     private final Map<String, List<String>> paths = new LinkedHashMap<>();
@@ -60,10 +63,11 @@ public class CreatureModel extends EntityModel<LotrNpc> {
     record Op(String kind, CreatureAnim.Expr[] args, String part, CreatureAnim.Expr cond, List<Op> group) {}
 
     /** One of LOTR's renderers for this model: its preRenderCallback and extra passes. */
-    record Renderer(List<Op> pre, CreatureAnim.Expr[] color, boolean blend, List<JsonObject> layers,
+    record Renderer(String name, List<Op> pre, CreatureAnim.Expr[] color, boolean blend, List<JsonObject> layers,
             List<List<Draw>> layerDraws) {}
 
-    public CreatureModel(JsonObject def) {
+    public CreatureModel(String id, JsonObject def) {
+        this.id = id;
         MeshDefinition mesh = new MeshDefinition();
         JsonObject json = def.getAsJsonObject("parts");
         for (Map.Entry<String, JsonElement> e : json.entrySet()) {
@@ -140,7 +144,7 @@ public class CreatureModel extends EntityModel<LotrNpc> {
                 layerDraws.add(ds);
             }
         }
-        return new Renderer(pre, color, blend, layers, layerDraws);
+        return new Renderer(r.get("name").getAsString(), pre, color, blend, layers, layerDraws);
     }
 
     boolean translucent(int renderer) {
@@ -354,12 +358,60 @@ public class CreatureModel extends EntityModel<LotrNpc> {
                 }
             }
         }
+        down(path, pose);
+        return true;
+    }
+
+    @Override
+    public Object variantShape() {
+        return id;
+    }
+
+    @Override
+    public ModelPart variantHead() {
+        return named.get("head");
+    }
+
+    /** Each of LOTR's draw calls that drew the head this frame: two for a two-headed troll, the small one for a cub. */
+    @Override
+    public void atEachHead(PoseStack pose, Runnable draw) {
+        atEachHead(pose, hasDraws(), draw);
+    }
+
+    boolean hasDraws() {
+        return !draws.isEmpty();
+    }
+
+    void atEachHead(PoseStack pose, boolean viaDraws, Runnable draw) {
+        List<String> path = paths.get("head");
+        if (path == null) {
+            return;
+        }
+        ModelPart top = root.getChild(path.get(0));
+        if (!viaDraws) {
+            pose.pushPose();
+            down(path, pose);
+            draw.run();
+            pose.popPose();
+            return;
+        }
+        for (Draw d : draws) {
+            if (d.part == top && d.cond.eval(ctx) != 0) {
+                pose.pushPose();
+                apply(d.ops, pose);
+                down(path, pose);
+                draw.run();
+                pose.popPose();
+            }
+        }
+    }
+
+    private void down(List<String> path, PoseStack pose) {
         ModelPart p = root;
         for (String step : path) {
             p = p.getChild(step);
             p.translateAndRotate(pose);
         }
-        return true;
     }
 
     /** Draws a list of LOTR draw calls (or the whole model when LOTR's render() wasn't converted). */
