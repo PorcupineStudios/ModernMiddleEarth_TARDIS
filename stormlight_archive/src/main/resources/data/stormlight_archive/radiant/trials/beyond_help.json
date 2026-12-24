@@ -1,0 +1,11 @@
+{
+  "deed": "stayed_with_dying",
+  "person": "minecraft:villager",
+  "health": 0.15,
+  "doomed": true,
+  "doomed_ticks": 2400,
+  "call": {
+    "translate": "radiant.stormlight_archive.trial.beyond_help",
+    "fallback": "Someone is asking whether anyone is there"
+  }
+}

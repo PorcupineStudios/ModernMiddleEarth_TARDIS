@@ -1,0 +1,201 @@
+{
+ "_comment": "Written by stormlight_archive/tools/spren.py. Model pixels, y down, -z forward.",
+ "texture": [
+  128,
+  96
+ ],
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "boxes": [
+    {
+     "origin": [
+      -3.5,
+      0,
+      -2
+     ],
+     "size": [
+      7,
+      12,
+      4
+     ],
+     "uv": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "head",
+   "parent": null,
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "boxes": [
+    {
+     "origin": [
+      -3.5,
+      -8,
+      -4.4
+     ],
+     "size": [
+      7,
+      8,
+      1
+     ],
+     "uv": [
+      46,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "arm_right",
+   "parent": null,
+   "pivot": [
+    -5,
+    1.5,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "boxes": [
+    {
+     "origin": [
+      -1.5,
+      -1.5,
+      -1.5
+     ],
+     "size": [
+      3,
+      4,
+      3
+     ],
+     "uv": [
+      62,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "arm_left",
+   "parent": null,
+   "pivot": [
+    5,
+    1.5,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "boxes": [
+    {
+     "origin": [
+      -1.5,
+      -1.5,
+      -1.5
+     ],
+     "size": [
+      3,
+      4,
+      3
+     ],
+     "uv": [
+      74,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leg_right",
+   "parent": null,
+   "pivot": [
+    -1.9,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "boxes": [
+    {
+     "origin": [
+      -1.6,
+      0,
+      -1.5
+     ],
+     "size": [
+      3,
+      8,
+      3
+     ],
+     "uv": [
+      22,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leg_left",
+   "parent": null,
+   "pivot": [
+    1.9,
+    12,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "boxes": [
+    {
+     "origin": [
+      -1.6,
+      0,
+      -1.5
+     ],
+     "size": [
+      3,
+      8,
+      3
+     ],
+     "uv": [
+      34,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

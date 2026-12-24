@@ -1,0 +1,12 @@
+{
+  "deed": "heard_testimony",
+  "person": "minecraft:villager",
+  "max_health": 60,
+  "foes": [
+    "minecraft:pillager"
+  ],
+  "call": {
+    "translate": "radiant.stormlight_archive.trial.witness",
+    "fallback": "Someone is being robbed"
+  }
+}

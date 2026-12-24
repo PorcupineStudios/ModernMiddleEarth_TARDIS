@@ -1,0 +1,53 @@
+# One spren through a Radiant's oaths (docs/plans/roshar-spren.md): courting and welcomed in Roshar, a person in
+# Shadesmar, a deadeye after the betrayal, and no body back in Roshar. The chat shows what it says.
+wait 100
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/gamerule sendCommandFeedback false
+/time set 1000
+/weather clear
+/gamemode creative
+/execute in stormlight_archive:roshar run tp @s 0.5 202 0.5 0 0
+wait 200
+/execute in stormlight_archive:roshar run fill -12 199 -12 12 199 12 minecraft:smooth_stone
+/execute in stormlight_archive:roshar run tp @s 0.5 200 0.5 0 0
+wait 100
+/stormlight radiant court stormlight_archive:windrunner
+wait 60
+shot bond_0_seen
+/execute at @s anchored eyes run tp @s ~ ~ ~ facing entity @e[type=#stormlight_archive:radiant_spren,limit=1,sort=nearest]
+wait 20
+shot bond_1_courting
+# killed as the bond is made: it must come back whole
+/kill @e[type=#stormlight_archive:radiant_spren]
+interact
+/stormlight radiant accept
+wait 60
+/execute at @s anchored eyes run tp @s ~ ~ ~ facing entity @e[type=#stormlight_archive:radiant_spren,limit=1,sort=nearest]
+wait 20
+shot bond_2_welcomed
+/execute in stormlight_archive:shadesmar run tp @s 0.5 142 0.5 0 0
+wait 200
+/execute in stormlight_archive:shadesmar run fill -16 139 -16 16 139 16 minecraft:obsidian
+/execute in stormlight_archive:shadesmar run fill -16 143 -16 16 143 -16 minecraft:light[level=15]
+/execute in stormlight_archive:shadesmar run fill -4 144 -4 4 144 4 minecraft:light[level=15]
+/execute in stormlight_archive:shadesmar run tp @s 0.5 140 0.5 0 0
+wait 100
+/execute at @s anchored eyes run tp @s ~ ~ ~ facing entity @e[type=#stormlight_archive:radiant_spren,limit=1,sort=nearest]
+wait 20
+shot bond_3_shadesmar
+interact
+wait 60
+shot bond_4_talking
+/stormlight radiant deed killed_charge
+wait 60
+/execute at @s anchored eyes run tp @s ~ ~ ~ facing entity @e[type=#stormlight_archive:radiant_spren,limit=1,sort=nearest]
+wait 20
+shot bond_5_deadeye
+/execute in stormlight_archive:roshar run tp @s 0.5 200 0.5 0 30
+wait 100
+interact
+view back
+wait 10
+shot bond_6_roshar_after
+quit

@@ -1,0 +1,14 @@
+{
+  "deed": "clean_defence",
+  "person": "minecraft:villager",
+  "max_health": 80,
+  "foes": [
+    "minecraft:pillager",
+    "minecraft:pillager",
+    "minecraft:pillager"
+  ],
+  "call": {
+    "translate": "radiant.stormlight_archive.trial.ambush_among_homes",
+    "fallback": "You hear raiders, and one frightened voice"
+  }
+}

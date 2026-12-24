@@ -54,7 +54,7 @@ positions: jofwu/roshar-map's `locations.json` (MIT, The 17th Shard), read by th
 | 3 | Highstorms: the storm wall from the east, Stormlight charging spheres, shelter, the Weeping | A storm crosses Roshar east to west and charges spheres left out | Slice 1 built 2026-12-10 (on the API's weather model, moved there from the LOTR port; GameTests `HighstormTests`; the wall as seen reworked 2026-12-10 after Aaron found it blurry: towering hard-edged cloud, blue lightning, works under shader packs and Distant Horizons); the Weeping and crem from storms to come; how it all should play: `docs/plans/highstorm-gameplay.md` |
 | 4 | Flora and fauna from the field guide: rockbuds that close, vinebud, shalebark, markel and stumpweight trees, chulls, axehounds, cremlings, skyeels, whitespines, chasmfiends | Each biome spawns its field-guide creatures | Planned |
 | 5 | Shadesmar travel: perpendicularities and Oathgates using the warp tables, bead ripples, ships on beads, spren cities | Crossing at Urithiru lands at Nohadon's Stairways; ripples cost under 0.2 ms at 200 entities | Planned |
-| 6 | Spren and Surgebinding (pole crossing built early, 2026-12-20); links to the TARDIS through the API's providers | | Later |
+| 6 | Spren and Surgebinding (pole crossing built early, 2026-12-20); links to the TARDIS through the API's providers; orders, Ideals and oaths: `docs/plans/radiant-ideals.md` | | Intelligent spren built 2026-12-22 (`roshar-spren.md`), and oaths for five orders; the rest later |
 
 ## Field guide
 Biomes by country with block palettes and wildlife, and the ground-mix chart:

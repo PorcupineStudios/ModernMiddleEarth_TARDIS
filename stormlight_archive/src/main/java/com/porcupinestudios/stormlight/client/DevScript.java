@@ -2,7 +2,9 @@ package com.porcupinestudios.stormlight.client;
 
 import com.porcupinestudios.stormlight.StormlightArchive;
 import java.nio.file.Files;
+import java.util.Arrays;
 import java.util.List;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -11,10 +13,13 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * Dev only, like the LOTR port's: drives the client from a script to check screens with no mouse or keyboard (a
  * Claude session, the cloud sandbox). Off unless the JVM has {@code -Dstormlight_archive.devscript=<file in the run
  * folder>}; with {@code -PquickPlay=<save>} the client opens the save and runs it once the player is in. One step per
- * line: {@code wait <ticks>}, {@code /<command>}, {@code goto_biome <id>} (singleplayer: the nearest column of a biome), {@code clack} (chulls nearby clack), {@code hud on|off}, {@code map} (the shared map key, as if pressed), {@code mouse <x> <y>}
+ * line: {@code wait <ticks>}, {@code /<command>}, {@code goto_biome <id>} (singleplayer: the nearest column of a biome), {@code clack} (chulls nearby clack), {@code hud on|off}, {@code view first|back}, {@code interact} (right-click
+ * the nearest intelligent spren), {@code map} (the shared map key, as if pressed), {@code mouse <x> <y>}
  * (window pixels), {@code click <x> <y>} (GUI-scaled, in the open screen), {@code key <glfw key>} (in the open screen),
  * {@code scroll <n>} (in the open screen), {@code shot <name>} ({@code screenshots/<name>.png}), {@code quit};
  * {@code #} starts a comment.
+ * <p>Playing with the keys: {@code press <key mapping>} (once, as {@code key.use} or {@code key.stormlight_archive.oaths}),
+ * {@code hold <key mapping> on|off}, {@code say <words>} (in chat).
  */
 final class DevScript {
     private static final String FILE = System.getProperty("stormlight_archive.devscript");
@@ -61,6 +66,15 @@ final class DevScript {
                 }
                 case "goto_biome" -> gotoBiome(mc, w[1]);
                 case "hud" -> mc.options.hideGui = "off".equals(w[1]); // hud off: hide the hotbar, hand and chat
+                case "view" -> mc.options.setCameraType("back".equals(w[1]) ? net.minecraft.client.CameraType.THIRD_PERSON_BACK
+                        : net.minecraft.client.CameraType.FIRST_PERSON);
+                case "interact" -> // right-click the nearest intelligent spren within 8 blocks
+                        mc.level.getEntitiesOfClass(com.porcupinestudios.stormlight.entity.spren.RadiantSpren.class,
+                                        mc.player.getBoundingBox().inflate(8)).stream()
+                                .min(java.util.Comparator.comparingDouble(mc.player::distanceToSqr))
+                                .ifPresentOrElse(s -> StormlightArchive.LOG.info("[devscript] {} answers {}", s.getName().getString(),
+                                                mc.gameMode.interact(mc.player, s, net.minecraft.world.InteractionHand.MAIN_HAND)),
+                                        () -> StormlightArchive.LOG.warn("[devscript] no spren here"));
                 case "clack" -> {
                     var server = mc.getSingleplayerServer();
                     java.util.UUID who = mc.player.getUUID();
@@ -109,6 +123,9 @@ final class DevScript {
                         mc.screen.mouseScrolled(0, 0, 0, Double.parseDouble(w[1]));
                     }
                 }
+                case "press" -> KeyMapping.click(mapping(mc, w[1]).getKey());
+                case "hold" -> mapping(mc, w[1]).setDown("on".equals(w[2]));
+                case "say" -> mc.player.connection.sendChat(line.substring(4));
                 case "quit" -> {
                     mc.stop();
                     return;
@@ -122,6 +139,10 @@ final class DevScript {
                 }
             }
         }
+    }
+
+    private static KeyMapping mapping(Minecraft mc, String name) {
+        return Arrays.stream(mc.options.keyMappings).filter(k -> k.getName().equals(name)).findFirst().orElseThrow();
     }
 
     /** Singleplayer only: moves the player to the nearest column of a biome (within 6400 blocks), on its surface. */

@@ -1,0 +1,63 @@
+{
+  "_comment": "What each kind is drawn as in Roshar; reload with F3+T. figure: wisp, imp, ink, bloom, comet, ember, rift, pattern (flat on the blocks) or rig (a creature on legs, data/stormlight_archive/rig/<kind>.json, whose own size counts); give a kind another's by its name. height in blocks (the pattern's width); strength: how solid the pattern's lines are, 0 to 1; halo: how bright the light round it is, 1 the usual. Written by tools/spren.py.",
+  "honorspren": {
+    "figure": "wisp",
+    "height": 0.62,
+    "core": "2E9BE8",
+    "rim": "C4FAFF",
+    "light": "3FB4FF"
+  },
+  "highspren": {
+    "figure": "rift",
+    "height": 0.8,
+    "core": "05060F",
+    "rim": "E8F0FF",
+    "light": "5A78E0"
+  },
+  "ashspren": {
+    "figure": "imp",
+    "height": 0.75,
+    "core": "E6ECFA",
+    "rim": "FFFFFF",
+    "light": "9CC4FF"
+  },
+  "cultivationspren": {
+    "figure": "rig",
+    "height": 0.5
+  },
+  "mistspren": {
+    "figure": "bloom",
+    "height": 0.75,
+    "core": "EAF2FF",
+    "rim": "FFFFFF",
+    "light": "DCE8FF"
+  },
+  "cryptic": {
+    "figure": "pattern",
+    "height": 0.75,
+    "core": "14111C",
+    "rim": "E6E2F2",
+    "strength": 0.62
+  },
+  "inkspren": {
+    "figure": "ink",
+    "height": 0.7,
+    "core": "07070D",
+    "rim": "8FA0D8",
+    "light": "222244"
+  },
+  "reacher": {
+    "figure": "comet",
+    "height": 0.7,
+    "core": "E8942A",
+    "rim": "FFF0B0",
+    "light": "FFB040"
+  },
+  "peakspren": {
+    "figure": "ember",
+    "height": 0.75,
+    "core": "3B3836",
+    "rim": "FFD080",
+    "light": "FF6A20"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "_comment": "Reloads with /reload (entity/spren/SprenTuning). talk_lines: how many spren.stormlight_archive.inkspren.talk.<n> lines the language file has, from 1. Written by tools/spren.py.",
+  "names": [
+    "Onyxe",
+    "Deliberate",
+    "Umber",
+    "Exact",
+    "Jet",
+    "Reserved",
+    "Sable",
+    "Considered"
+  ],
+  "talk_lines": 5,
+  "voice": "minecraft:block.glass.step",
+  "voice_pitch": 0.6
+}

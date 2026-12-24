@@ -17,11 +17,13 @@ there). Never add a texture without its licence and author.
 | `world/` | `RosharMap` and `ShadesmarMap` (the bundled maps), `RosharRivers` (the rivers' reaches, weirs and channels), `RiverFluidPicker` (river water above sea level, fitted by `mixin/NoiseBasedChunkGeneratorMixin`), `RiverSpillFeature` (the weirs' falls), `MapBiomes` (biome sources `stormlight_archive:roshar`, `:shadesmar`), `MapTerrain` (density function `stormlight_archive:map_terrain`), `RosharDensity` (3D, `:roshar_density`, from `RosharRock`), `PlainsSupport` (`:plains_support`, from `LooseRock`), `ShatteredPlains`, `HeightMapping` (heights between realms), `PeriodicNoise`, `WorldWrap` (Roshar's seam and walking over the poles), `Realms` (which level is which, crossing), `SAWorldgen` (registration) |
 | `block/` | `BeadsBlock`, `CremLayerBlock`, `RockbudBlock`, `RockPlantBlock` (plants on bare rock), `HangingVineBlock`; `SAContent` registers them with stonegrass, crem and the regional stones, shalebark, sphere lamp and Shadesmar glass |
 | `entity/` | `Chull` (the first creature), `Cremling` (ambient), `Lurg` (cocoons: `block/LurgCocoonBlock`), `MaratDisc` (eats Marat grain, leaves polyps: `block/MaratPolypBlock`), `SAEntities` (types, attributes, spawn rules, spawn eggs), `SASounds`, `CreatureStats` (a creature's numbers from `data/stormlight_archive/creature/<name>.json`, read at startup) |
+| `entity/spren/`, `client/spren/` | The nine intelligent spren: one entity class (`RadiantSpren`, `SprenKind`), kept with their player as companions (`SprenCompanions`), drawn as people two blocks tall in Shadesmar and as small wisps in Roshar (`SprenRenderer`; figures of pixel boxes in `SprenBlocks`, `SprenWisps` and `SprenFigures`, or an API rig, chosen by `assets/stormlight_archive/spren/figures.json`); Cryptics glide over block faces (`SprenGlide`) |
 | `command/` | `/stormlight realm` (cross at the matching place), `/stormlight where` |
 | `client/` | `SAClient` (config screen, keys, renderers), `JsonEntityModel` (a creature's rig from `models/entity/<name>.json`), `ChullModel` (its animations) and `ChullRenderer`, `RosharAtlas` (Roshar's and Shadesmar's painted maps, labels, plains layer and teleport on the API's ink map, `api/docs/ink-map.md`), `DevScript` (dev only: scripted screenshots), `HighstormSky` and `highstorm/` (the highstorm as seen) |
 | `compat/dh/` | Distant Horizons (optional): the highstorm's foot among its far terrain |
 | `net/` | `MapNet`: the map's packets (open, data with the plains overlay, teleport) |
 | `weather/` | `RosharWeather` (Roshar on the API's weather model: its map, settings `data/stormlight_archive/weather/roshar.json`, `/roshar_weather`), `Highstorms` (spheres charging, push and damage; numbers `data/stormlight_archive/stormlight/highstorms.json`), `shelter/` (the storm shadow map: `LeeField` the sweep, `StormShelter` in play, numbers `stormlight/shelter.json`) |
+| `radiant/` | Knights Radiant (`docs/plans/radiant-ideals.md`, "As built"): `Radiant` is what everything else calls (order, Ideal, unlocks, `surge`, Stormlight), `Bond` (courting, Ideals, lapses, amends, betrayal), `Deeds` (names what players do; Ideals ask for deeds through API conditions), `Standing` (spren peoples), `Trials` (situations the world sets up), `Stormlight`, `Blade`, `Plate`, `Squires`; data `data/stormlight_archive/radiant/`, words and names `tools/radiant_lang.json`, art `tools/radiant_art.py`; tests `RadiantTests` (in the package); film `devscripts/oath_shots.txt` (plays a bond with the real keys) |
 | `gametest/` | `WorldTests`: phase 1's done-when; `HighstormTests`: phase 3's; `RegionTests`; `FaunaTests`; `ShelterTests`: the storm shadow map |
 | `mixin/` | `LevelChunkShelterMixin`: block changes that move a column's top; `NoiseBasedChunkGeneratorMixin` (`stormlight_archive.mixins.json`) |
 | `tools/` | The map pipeline, in order: `roshar_globe_gen.py`, `shadesmar_warp.py`, `export_mod_data.py` (README there); `chull.py` (the chull's rig, skin and sounds, run by the export); `fauna.py` (axehound, chasmfiend, skyeel); `mesh_to_block.py` (free 3D models into block models, run by the export, table `MESH_BLOCKS`) |
@@ -99,6 +101,11 @@ there). Never add a texture without its licence and author.
   All API rigs made by `tools/fauna.py` (rigs, skins, sounds, numbers; run by the export); behaviour numbers in
   `data/stormlight_archive/fauna/<name>.json` (reloadable, `FaunaTuning`), storm timing via `StormSense`. Luckspren
   and smokespren are particles. Tests: `gametest/FaunaTests`, `FaunaRigTest`. Film: `devscripts/fauna_shots.txt`.
+- **Intelligent spren** (2026-12-22, `docs/plans/roshar-spren.md`): the form follows the realm. Bodies, skins, words and
+  numbers from `tools/spren.py` (run by the export; alone, `python3 tools/spren.py src/generated/resources` rewrites just
+  the spren); behaviour in `data/stormlight_archive/spren/*.json` (reloadable, `SprenTuning`). Oaths and standing are not
+  theirs: whatever bonds them calls `setCompanion`, `setDeadeye`, `speak` and listens to `SprenInteractEvent`. Tests:
+  `gametest/SprenTests`, `SprenShapesTest`, `SprenWispsTest` (pictures in `build/spren-preview/`). Film: `devscripts/spren_shots.txt`.
 - **Weather and highstorms** (2026-12-10): Roshar runs on the shared weather model (`api/docs/weather.md`) with its
   own settings (`weather/roshar.json`: 133.6 m a block, as the map is a whole globe; Kholinar at 21.45 S; trade winds
   from the east; a 500-day year with little season). Highstorms are the API's storm walls: from `origin_x` 36000 (the
@@ -136,7 +143,8 @@ there). Never add a texture without its licence and author.
 ## Tests
 `./gradlew :stormlight_archive:runGameTestServer` (CI matrix entry `stormlight_archive`) and
 `./gradlew :stormlight_archive:test` (JUnit; Shattered Plains previews in `build/plains-preview/`).
-Screens, headless: make a creative Roshar save (a normal world; Roshar is the start world when the LOTR port isn't in
+On GitHub: a push that changes a script in `devscripts/` runs it (`.github/workflows/screenshots.yml`, pictures on the
+`ci-screenshots` branch). Screens, headless: make a creative Roshar save (a normal world; Roshar is the start world when the LOTR port isn't in
 the run, else set the API config `worlds.startWorld`), run the server once, copy the world to `run/saves/roshar`, set `allowCommands` and `confirmedExperimentalSettings` in its
 `level.dat`; `run/options.txt` `onboardAccessibility:false`), then
 `JAVA_TOOL_OPTIONS=-Dstormlight_archive.devscript=../devscripts/ink_map_shots.txt xvfb-run -a ./gradlew
@@ -144,4 +152,4 @@ the run, else set the API config `worlds.startWorld`), run the server once, copy
 
 ## Not built yet (see the roadmap)
 Stonegrass tufts and their retraction renderer, crem deposition (highstorms are built; they don't lay crem yet), the Weeping,
-more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, other worlds on the plain between worlds, spren, Surgebinding.
+more plants and creatures (the chull is the first), the bead ripples, perpendicularities and Oathgates, other worlds on the plain between worlds, spren cities, Surgebinding.

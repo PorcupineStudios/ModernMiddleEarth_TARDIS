@@ -136,12 +136,22 @@ public final class FaunaTests {
      */
 
     /**
+     * A chasmfiend smells bait 24 blocks off, so one test's fiend set out for another's. The bait tests run in batches of
+     * their own, and first take away what earlier batches left lying near.
+     */
+    private static void clearOtherBait(GameTestHelper helper) {
+        AABB near = new AABB(helper.absolutePos(new BlockPos(8, 2, 12))).inflate(64);
+        helper.getLevel().getEntitiesOfClass(ItemEntity.class, near).forEach(ItemEntity::discard);
+    }
+
+    /**
      * A chasm floor blocked by a rockfall too high to climb straight over (five blocks, for a young one that
      * climbs 2.5): a chasmfiend going for bait beyond it crawls along the
      * chasm wall sideways (rolled, its legs on the rock), over the rockfall, and back down to the floor past it.
      */
-    @GameTest(template = "chasm", timeoutTicks = 900)
+    @GameTest(template = "chasm", timeoutTicks = 900, batch = "chasmfiend_rockfall")
     public static void aChasmfiendCrawlsAlongTheWallPastARockfall(GameTestHelper helper) {
+        clearOtherBait(helper);
         int cx = 8;
         int half = 4;
         for (int z = -2; z <= 28; z++) {
@@ -182,8 +192,9 @@ public final class FaunaTests {
      * A wall across the chasm floor lower than it can climb over (two blocks, for a young one that steps 2.5): it goes
      * straight over, walking, without crawling along the chasm wall.
      */
-    @GameTest(template = "chasm", timeoutTicks = 600)
+    @GameTest(template = "chasm", timeoutTicks = 600, batch = "chasmfiend_low_wall")
     public static void aChasmfiendClimbsStraightOverALowWall(GameTestHelper helper) {
+        clearOtherBait(helper);
         int cx = 8;
         int half = 4;
         for (int z = -2; z <= 28; z++) {

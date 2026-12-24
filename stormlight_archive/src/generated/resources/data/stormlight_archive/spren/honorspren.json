@@ -1,0 +1,16 @@
+{
+  "_comment": "Reloads with /reload (entity/spren/SprenTuning). talk_lines: how many spren.stormlight_archive.honorspren.talk.<n> lines the language file has, from 1. Written by tools/spren.py.",
+  "names": [
+    "Aurelan",
+    "Veshira",
+    "Tolmen",
+    "Sarielle",
+    "Corvane",
+    "Ilthuin",
+    "Maressa",
+    "Dauntel"
+  ],
+  "talk_lines": 5,
+  "voice": "minecraft:block.amethyst_block.chime",
+  "voice_pitch": 1.7
+}

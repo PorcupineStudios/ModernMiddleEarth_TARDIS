@@ -1,0 +1,16 @@
+{
+  "_comment": "Reloads with /reload (entity/spren/SprenTuning). talk_lines: how many spren.stormlight_archive.peakspren.talk.<n> lines the language file has, from 1. Written by tools/spren.py.",
+  "names": [
+    "Ko'anatu",
+    "Lua'mari",
+    "Hapa'tolo",
+    "Ni'olanu",
+    "Tu'akepa",
+    "Ala'unomi",
+    "Mako'ali",
+    "Puna'iki"
+  ],
+  "talk_lines": 5,
+  "voice": "minecraft:block.grindstone.use",
+  "voice_pitch": 0.6
+}

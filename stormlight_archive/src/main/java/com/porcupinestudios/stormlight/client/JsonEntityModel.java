@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -19,7 +20,7 @@ import net.minecraft.util.Mth;
  * A creature's rig from a JSON file in the mod jar ({@code assets/stormlight_archive/models/entity/<name>.json}, written
  * by the creature's tool, e.g. {@code tools/chull.py}): bones with a parent, a pivot (relative to the parent's, in model
  * pixels, y down, -z forward) and a rotation in degrees, each with boxes (origin relative to the pivot, size, texture
- * offset). Parents come before their children. The bones become named model parts, so a model's animations find
+ * offset, and "grow", how much bigger than its texture it is drawn). Parents come before their children. The bones become named model parts, so a model's animations find
  * them by name. Read when the game registers layer definitions (before resource packs load), so it is the jar's copy.
  */
 public final class JsonEntityModel {
@@ -47,7 +48,8 @@ public final class JsonEntityModel {
                 float[] o = floats(box, "origin");
                 float[] s = floats(box, "size");
                 float[] uv = floats(box, "uv");
-                cubes.texOffs((int) uv[0], (int) uv[1]).addBox(o[0], o[1], o[2], s[0], s[1], s[2]);
+                cubes.texOffs((int) uv[0], (int) uv[1]).addBox(o[0], o[1], o[2], s[0], s[1], s[2],
+                        new CubeDeformation(box.has("grow") ? box.get("grow").getAsFloat() : 0));
             }
             float[] p = floats(b, "pivot");
             float[] r = floats(b, "rotation");

@@ -57,5 +57,8 @@ Read when touching the API's `navigation/` (`SizeProfile`, `LargeNavigation`, `P
   `SurfaceWalkerTest` (flat, up a wall and over, onto a ceiling, big steps, sideways) and
   `api/tools/rig_course/Surface.java` (a made-up rough course: boulders, a rough cliff, ledges, big steps, a cave
   roof) film it with the real rig. The route planner doesn't plan ceiling moves yet.
+- **Flat things on block faces** (`FaceWalk`, 2026-12-23): for what has no body (Stormlight's Cryptics): a point and a
+  heading go straight on over the faces of blocks, up at a wall and over at an edge; `nearest` finds the face to take hold
+  of. The client lays a drawing's lines with the same walk, so it bends round corners. `FaceWalkTest`.
 - Not built yet (later phases of the plan): the coarse height field for huge creatures (over 6 blocks), flight, long
   trips on a worker thread.
