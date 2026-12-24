@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -269,6 +270,43 @@ public final class FaunaTests {
             helper.assertTrue(climbed[0], "it never climbed (y " + y + ", z " + z + "; " + f.routeDebug() + "; " + f.crawlDebug() + ")");
             helper.assertTrue(y > top && z > 15 && f.life() == Chasmfiend.Life.PROWL,
                     "up on the plateau: y " + y + ", z " + z + "; " + f.routeDebug());
+        });
+    }
+
+    /**
+     * Every chasmfiend goes for bait, whatever its entity id: a mob checks whether its goals can start only on ticks
+     * where its tick count plus its id is even, and the feeding goal once never started for one with an odd id. A batch
+     * of its own, so its bait draws no other test's chasmfiend.
+     */
+    @GameTest(template = "chasm", timeoutTicks = 400, batch = "chasmfiend_ids")
+    public static void chasmfiendsFeedWhateverTheirId(GameTestHelper helper) {
+        floor(helper, 0, 0, 20, 34);
+        Chasmfiend a = helper.spawn(Fauna.CHASMFIEND.get(), new BlockPos(10, 2, 4));
+        Chasmfiend made = Fauna.CHASMFIEND.get().create(helper.getLevel());
+        if ((a.getId() + made.getId()) % 2 == 0) { // one even id and one odd: use up an id, then make it anew
+            new ItemEntity(helper.getLevel(), 0, 0, 0, ItemStack.EMPTY);
+            made = Fauna.CHASMFIEND.get().create(helper.getLevel());
+        }
+        Chasmfiend b = made;
+        helper.assertTrue((a.getId() + b.getId()) % 2 != 0, "ids " + a.getId() + " and " + b.getId());
+        b.moveTo(helper.absolutePos(new BlockPos(10, 2, 30)).getBottomCenter());
+        helper.getLevel().addFreshEntity(b);
+        a.setSize(0.5);
+        b.setSize(0.5);
+        Vec3 at = helper.absolutePos(new BlockPos(10, 2, 17)).getBottomCenter();
+        ItemEntity bait = new ItemEntity(helper.getLevel(), at.x, at.y, at.z, new ItemStack(Items.BEEF, 16));
+        bait.setNeverPickUp();
+        bait.setUnlimitedLifetime();
+        helper.getLevel().addFreshEntity(bait);
+        boolean[] fed = new boolean[2];
+        helper.onEachTick(() -> {
+            fed[0] |= "feed".equals(a.rig().action());
+            fed[1] |= "feed".equals(b.rig().action());
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(fed[0], "id " + a.getId() + " never fed: " + a.crawlDebug());
+            helper.assertTrue(fed[1], "id " + b.getId() + " never fed: " + b.crawlDebug());
+            bait.discard();
         });
     }
 
