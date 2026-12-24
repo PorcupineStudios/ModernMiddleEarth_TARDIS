@@ -62,7 +62,9 @@ public record FacePass(String socket, Optional<String> glow, float eyeRow, float
             c.set(e.x() + e.w() / 2, e.y() + e.h() / 2, SkinMath.parse(glow.get()));
         }
         int x = e.x() + e.w() / 2;
-        int length = Math.max(1, Math.round(e.on().height() * tear));
+        // a labelled face can be a whole tall body (an ent's trunk): no longer than on a square one
+        int face = c.masks.hasFace() ? Math.min(e.on().height(), e.on().width()) : e.on().height();
+        int length = Math.max(1, Math.round(face * tear));
         for (int k = 0; k < length; k++) {
             int y = e.y() + e.h() + k;
             if (c.masks.hasFace() && y >= e.on().y1()) {

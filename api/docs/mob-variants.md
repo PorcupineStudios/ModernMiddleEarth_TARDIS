@@ -35,7 +35,7 @@ one. Passes ask for marks (`FaceMarks`: eyes, mouths, vents) and never care whic
   "for": ["lotr_port:ent"],
   "head": {"part": "trunk", "with": [], "box": [-8, -48, -6, 8, -32, 6]},
   "texture_size": [128, 128],
-  "masks": {"eyes": [[57, 30, 3, 3]], "mouth": [], "head": []}
+  "masks": {"eyes": [[15, 23, 3, 2], [22, 23, 3, 2]], "mouth": [], "head": []}
 }
 ```
 - `for`: model class names (subclasses count), a LOTR creature model's id, a renderer class (GeckoLib and such), or a
