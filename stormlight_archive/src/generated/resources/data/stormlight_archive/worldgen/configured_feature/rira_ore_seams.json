@@ -43,7 +43,7 @@
                 "type": "minecraft:matching_blocks",
                 "blocks": [
                   "minecraft:stone",
-                  "minecraft:brown_terracotta",
+                  "minecraft:deepslate",
                   "minecraft:grass_block",
                   "minecraft:mud",
                   "minecraft:coarse_dirt",

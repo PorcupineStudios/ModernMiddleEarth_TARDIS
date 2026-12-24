@@ -18,7 +18,8 @@
       "blocks": [
         "minecraft:andesite",
         "minecraft:stone",
-        "stormlight_archive:crem"
+        "stormlight_archive:crem",
+        "stormlight_archive:hardened_crem"
       ]
     },
     "radius": {

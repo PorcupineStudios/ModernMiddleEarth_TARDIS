@@ -66,6 +66,9 @@ public final class SAContent {
     public static final DeferredBlock<Block> HARDENED_CREM = BLOCKS.registerSimpleBlock("hardened_crem",
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.25f, 4.2f)
                     .requiresCorrectToolForDrops().sound(SoundType.STONE));
+    /** Loess: crem dust and sand carried and laid down again by the wind, the tan ground of Roshar's dry lands. */
+    public static final DeferredBlock<Block> LOESS = BLOCKS.registerSimpleBlock("loess",
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.9f).sound(SoundType.PACKED_MUD));
     /** One to eight layers of crem, like snow. */
     public static final DeferredBlock<CremLayerBlock> CREM_LAYER = BLOCKS.registerBlock("crem_layer", CremLayerBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.3f).sound(SoundType.MUD)
@@ -282,6 +285,9 @@ public final class SAContent {
             net.minecraft.world.level.block.CarpetBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.1f).noOcclusion().replaceable()
                     .sound(SoundType.MOSS_CARPET).pushReaction(PushReaction.DESTROY));
+    /** Rock moss as a carpet, greener where water reaches it: chasm floors, warm pools, mines. */
+    public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> ROCK_MOSS_CARPET = BLOCKS.registerBlock("rock_moss_carpet",
+            net.minecraft.world.level.block.CarpetBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.MOSS_CARPET));
     /** Fulgurite (ours; docs/plans/roshar-regions/stormbarrens.md): glassy tubes of fused rock where the storms'
      *  lightning struck, branching up out of the ground; the Storm Barrens take more strikes than anywhere. */
     public static final DeferredBlock<RockPlantBlock> FULGURITE = BLOCKS.registerBlock("fulgurite", RockPlantBlock::new,
@@ -791,6 +797,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(STONEFIST);
         ITEMS.registerSimpleBlockItem(NOOKWORT);
         ITEMS.registerSimpleBlockItem(STORMLICHEN);
+        ITEMS.registerSimpleBlockItem(ROCK_MOSS_CARPET);
         ITEMS.registerSimpleBlockItem(FULGURITE);
         ITEMS.registerSimpleBlockItem(DRIPGRASS);
         ITEMS.registerSimpleBlockItem(STORMBENT_LOG);
@@ -849,6 +856,7 @@ public final class SAContent {
         ITEMS.registerSimpleBlockItem(CREM);
         ITEMS.registerSimpleBlockItem(DRIED_CREM);
         ITEMS.registerSimpleBlockItem(HARDENED_CREM);
+        ITEMS.registerSimpleBlockItem(LOESS);
         ITEMS.registerSimpleBlockItem(CREM_LAYER);
         ITEMS.registerSimpleBlockItem(ROCKBUD);
         ITEMS.registerSimpleBlockItem(VINEBUD);

@@ -44,8 +44,11 @@
                 "blocks": [
                   "minecraft:smooth_sandstone",
                   "stormlight_archive:stonegrass",
-                  "minecraft:yellow_terracotta",
-                  "stormlight_archive:crem",
+                  "stormlight_archive:loess",
+                  "stormlight_archive:lakebed_stone",
+                  "minecraft:dripstone_block",
+                  "minecraft:packed_mud",
+                  "minecraft:gravel",
                   "minecraft:mud"
                 ]
               },

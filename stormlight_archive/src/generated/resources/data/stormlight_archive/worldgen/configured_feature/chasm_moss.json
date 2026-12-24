@@ -14,7 +14,7 @@
               {
                 "weight": 6,
                 "data": {
-                  "Name": "minecraft:moss_carpet"
+                  "Name": "stormlight_archive:rock_moss_carpet"
                 }
               },
               {
@@ -46,7 +46,7 @@
               {
                 "type": "minecraft:would_survive",
                 "state": {
-                  "Name": "minecraft:moss_carpet"
+                  "Name": "stormlight_archive:rock_moss_carpet"
                 }
               },
               {

@@ -11,7 +11,7 @@
       "Name": "minecraft:cobblestone"
     },
     "moss": {
-      "Name": "minecraft:moss_carpet"
+      "Name": "stormlight_archive:rock_moss_carpet"
     },
     "min_radius": 5,
     "max_radius": 9,

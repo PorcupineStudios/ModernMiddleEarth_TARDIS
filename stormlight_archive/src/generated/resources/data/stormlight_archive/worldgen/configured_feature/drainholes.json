@@ -32,7 +32,8 @@
             "blocks": [
               "stormlight_archive:lakebed_stone",
               "minecraft:gravel",
-              "stormlight_archive:crem"
+              "stormlight_archive:crem",
+              "stormlight_archive:loess"
             ]
           },
           "prioritize_tip": false

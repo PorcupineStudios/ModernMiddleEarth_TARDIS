@@ -59,6 +59,7 @@ Textures recoloured for Roshar from free texture packs, under their original lic
 | `stormlight_archive:stormbent_log_top` | Pixel Perfection CE `dark_oak_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:hexi_lichen` | ambientCG `Moss002` (https://ambientcg.com/view?id=Moss002) | ambientCG (CC0), downscaled to 16 px and recoloured |
 | `stormlight_archive:rock_moss` | ambientCG `Moss002` (https://ambientcg.com/view?id=Moss002) | ambientCG (CC0), downscaled to 16 px and recoloured |
+| `stormlight_archive:rock_moss_carpet` | ambientCG `Moss002` (https://ambientcg.com/view?id=Moss002) | ambientCG (CC0), downscaled to 16 px and recoloured |
 | `stormlight_archive:hexi_flatgrass` | Pixel Perfection CE `grass.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:hunchwood_log` | Pixel Perfection CE `acacia_log.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |
 | `stormlight_archive:hunchwood_log_top` | Pixel Perfection CE `acacia_log_top.png` | XSSheep and the Pixel Perfection CE contributors (CC BY-SA 4.0) |

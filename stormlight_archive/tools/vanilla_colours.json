@@ -1,0 +1,1322 @@
+{
+"amethyst_block": [
+140,
+104,
+194
+],
+"ancient_debris": [
+103,
+80,
+73
+],
+"andesite": [
+137,
+137,
+138
+],
+"anvil": [
+69,
+69,
+69
+],
+"azalea": [
+103,
+126,
+48
+],
+"bamboo_block": [
+145,
+146,
+67
+],
+"bamboo_fence_gate_particle": [
+207,
+186,
+85
+],
+"bamboo_fence_particle": [
+207,
+186,
+85
+],
+"bamboo_mosaic": [
+193,
+172,
+79
+],
+"bamboo_stalk": [
+97,
+148,
+33
+],
+"barrel": [
+136,
+101,
+59
+],
+"barrel_top_open": [
+102,
+75,
+41
+],
+"basalt": [
+86,
+86,
+89
+],
+"beacon": [
+148,
+223,
+217
+],
+"bedrock": [
+95,
+95,
+95
+],
+"bee_nest": [
+211,
+174,
+81
+],
+"beehive_end": [
+181,
+147,
+91
+],
+"black_terracotta": [
+37,
+23,
+16
+],
+"blackstone": [
+44,
+39,
+47
+],
+"blast_furnace": [
+83,
+82,
+83
+],
+"blue_ice": [
+117,
+168,
+253
+],
+"blue_terracotta": [
+74,
+60,
+91
+],
+"bone_block": [
+210,
+207,
+181
+],
+"bookshelf": [
+134,
+108,
+78
+],
+"brewing_stand_base": [
+118,
+107,
+107
+],
+"bricks": [
+153,
+101,
+89
+],
+"brown_mushroom_block": [
+149,
+112,
+81
+],
+"brown_terracotta": [
+77,
+51,
+36
+],
+"budding_amethyst": [
+142,
+105,
+191
+],
+"calcite": [
+225,
+226,
+222
+],
+"calibrated_sculk_sensor": [
+70,
+86,
+113
+],
+"cartography_table": [
+130,
+119,
+110
+],
+"carved_pumpkin": [
+168,
+103,
+24
+],
+"cauldron_inner": [
+50,
+50,
+54
+],
+"chiseled_bookshelf": [
+179,
+146,
+90
+],
+"chiseled_bookshelf_empty": [
+115,
+91,
+54
+],
+"chiseled_bookshelf_occupied": [
+141,
+108,
+84
+],
+"chiseled_deepslate": [
+57,
+57,
+58
+],
+"chiseled_nether_bricks": [
+50,
+25,
+30
+],
+"chiseled_polished_blackstone": [
+57,
+53,
+62
+],
+"chiseled_quartz_block": [
+232,
+227,
+218
+],
+"chiseled_red_sandstone": [
+184,
+98,
+30
+],
+"chiseled_sandstone": [
+217,
+204,
+158
+],
+"chiseled_stone_bricks": [
+122,
+121,
+122
+],
+"chiseled_tuff": [
+97,
+101,
+94
+],
+"chiseled_tuff_bricks": [
+113,
+115,
+108
+],
+"chorus_flower": [
+170,
+149,
+170
+],
+"chorus_flower_dead": [
+102,
+73,
+99
+],
+"chorus_plant": [
+98,
+65,
+98
+],
+"clay": [
+161,
+167,
+180
+],
+"coal_block": [
+18,
+17,
+17
+],
+"coarse_dirt": [
+125,
+90,
+63
+],
+"cobbled_deepslate": [
+81,
+81,
+83
+],
+"cobblestone": [
+132,
+132,
+132
+],
+"comparator": [
+172,
+171,
+168
+],
+"cracked_deepslate_bricks": [
+69,
+69,
+70
+],
+"cracked_deepslate_tiles": [
+55,
+55,
+55
+],
+"cracked_nether_bricks": [
+43,
+21,
+25
+],
+"cracked_polished_blackstone_bricks": [
+47,
+42,
+50
+],
+"cracked_stone_bricks": [
+120,
+119,
+120
+],
+"crafter": [
+119,
+114,
+114
+],
+"crafter_east": [
+136,
+122,
+103
+],
+"crafter_east_crafting": [
+137,
+122,
+103
+],
+"crafter_east_triggered": [
+137,
+122,
+103
+],
+"crafter_north": [
+121,
+115,
+109
+],
+"crafter_north_crafting": [
+114,
+106,
+98
+],
+"crafter_south": [
+130,
+119,
+105
+],
+"crafter_south_triggered": [
+133,
+119,
+105
+],
+"crafter_top_crafting": [
+145,
+115,
+115
+],
+"crafter_top_triggered": [
+121,
+114,
+114
+],
+"crafter_west": [
+138,
+123,
+105
+],
+"crafter_west_crafting": [
+139,
+123,
+105
+],
+"crafter_west_triggered": [
+139,
+123,
+105
+],
+"crafting_table": [
+134,
+83,
+48
+],
+"crimson_nylium": [
+133,
+38,
+38
+],
+"crimson_stem": [
+116,
+51,
+74
+],
+"crying_obsidian": [
+49,
+13,
+92
+],
+"cut_red_sandstone": [
+190,
+103,
+33
+],
+"cut_sandstone": [
+218,
+207,
+162
+],
+"cyan_terracotta": [
+87,
+91,
+91
+],
+"dark_prismarine": [
+53,
+95,
+78
+],
+"daylight_detector": [
+151,
+137,
+119
+],
+"daylight_detector_inverted": [
+121,
+129,
+140
+],
+"deepslate": [
+89,
+89,
+91
+],
+"deepslate_bricks": [
+75,
+75,
+75
+],
+"deepslate_tiles": [
+57,
+57,
+57
+],
+"diamond_block": [
+113,
+238,
+229
+],
+"diorite": [
+193,
+193,
+193
+],
+"dirt": [
+138,
+99,
+70
+],
+"dirt_path": [
+149,
+122,
+65
+],
+"dragon_egg": [
+15,
+10,
+18
+],
+"dried_kelp": [
+64,
+69,
+51
+],
+"dripstone_block": [
+136,
+110,
+94
+],
+"emerald_block": [
+57,
+206,
+99
+],
+"enchanting_table": [
+137,
+128,
+122
+],
+"end_portal_frame": [
+122,
+140,
+109
+],
+"end_stone": [
+220,
+224,
+159
+],
+"end_stone_bricks": [
+220,
+226,
+164
+],
+"farmland": [
+147,
+106,
+73
+],
+"farmland_moist": [
+85,
+47,
+19
+],
+"fletching_table": [
+200,
+183,
+140
+],
+"flowering_azalea": [
+117,
+124,
+85
+],
+"frosted_ice_0": [
+142,
+182,
+253
+],
+"frosted_ice_1": [
+141,
+181,
+253
+],
+"frosted_ice_2": [
+140,
+180,
+252
+],
+"frosted_ice_3": [
+137,
+179,
+252
+],
+"furnace": [
+114,
+114,
+114
+],
+"gilded_blackstone": [
+72,
+56,
+44
+],
+"glowstone": [
+184,
+151,
+111
+],
+"gold_block": [
+247,
+211,
+69
+],
+"granite": [
+152,
+106,
+89
+],
+"grass_block": [
+149,
+149,
+149
+],
+"grass_block_snow": [
+181,
+173,
+165
+],
+"gravel": [
+133,
+129,
+128
+],
+"gray_terracotta": [
+58,
+42,
+36
+],
+"green_terracotta": [
+76,
+83,
+42
+],
+"hay_block": [
+167,
+141,
+13
+],
+"honey_block": [
+251,
+187,
+64
+],
+"honeycomb_block": [
+231,
+155,
+51
+],
+"hopper_inside": [
+50,
+50,
+54
+],
+"hopper_outside": [
+69,
+68,
+70
+],
+"ice": [
+146,
+184,
+254
+],
+"iron_block": [
+221,
+221,
+221
+],
+"jack_o_lantern": [
+219,
+164,
+73
+],
+"jigsaw": [
+117,
+101,
+117
+],
+"jigsaw_lock": [
+69,
+60,
+70
+],
+"jukebox": [
+103,
+68,
+49
+],
+"lapis_block": [
+31,
+69,
+141
+],
+"lava_flow": [
+208,
+98,
+26
+],
+"lava_still": [
+217,
+111,
+33
+],
+"lectern": [
+175,
+139,
+85
+],
+"lectern_base": [
+166,
+127,
+78
+],
+"light_blue_terracotta": [
+114,
+109,
+138
+],
+"light_gray_terracotta": [
+135,
+107,
+98
+],
+"lime_terracotta": [
+104,
+118,
+53
+],
+"lodestone": [
+149,
+152,
+156
+],
+"loom": [
+154,
+131,
+108
+],
+"magenta_terracotta": [
+150,
+88,
+109
+],
+"magma": [
+162,
+77,
+35
+],
+"melon": [
+120,
+147,
+31
+],
+"moss_block": [
+91,
+111,
+46
+],
+"mossy_cobblestone": [
+114,
+121,
+103
+],
+"mossy_stone_bricks": [
+118,
+123,
+110
+],
+"mud": [
+61,
+58,
+61
+],
+"mud_bricks": [
+139,
+105,
+80
+],
+"muddy_mangrove_roots": [
+71,
+59,
+47
+],
+"mushroom_block_inside": [
+202,
+170,
+120
+],
+"mushroom_stem": [
+203,
+197,
+186
+],
+"mycelium": [
+112,
+99,
+102
+],
+"nether_bricks": [
+46,
+23,
+27
+],
+"nether_portal": [
+94,
+18,
+193
+],
+"nether_wart_block": [
+117,
+4,
+3
+],
+"netherite_block": [
+68,
+64,
+66
+],
+"netherrack": [
+99,
+40,
+40
+],
+"note_block": [
+98,
+63,
+44
+],
+"observer": [
+107,
+107,
+107
+],
+"observer_back": [
+78,
+77,
+77
+],
+"obsidian": [
+21,
+14,
+35
+],
+"ochre_froglight": [
+251,
+246,
+211
+],
+"orange_terracotta": [
+162,
+84,
+38
+],
+"packed_ice": [
+143,
+180,
+251
+],
+"packed_mud": [
+143,
+107,
+80
+],
+"pearlescent_froglight": [
+246,
+241,
+241
+],
+"pink_terracotta": [
+162,
+78,
+79
+],
+"piston": [
+159,
+135,
+102
+],
+"piston_inner": [
+105,
+104,
+104
+],
+"piston_top_sticky": [
+134,
+158,
+108
+],
+"podzol": [
+95,
+65,
+24
+],
+"polished_andesite": [
+135,
+137,
+136
+],
+"polished_basalt": [
+103,
+102,
+104
+],
+"polished_blackstone": [
+55,
+51,
+60
+],
+"polished_blackstone_bricks": [
+51,
+46,
+55
+],
+"polished_deepslate": [
+76,
+76,
+76
+],
+"polished_diorite": [
+197,
+197,
+198
+],
+"polished_granite": [
+156,
+109,
+92
+],
+"polished_tuff": [
+99,
+105,
+101
+],
+"powder_snow": [
+248,
+253,
+253
+],
+"prismarine": [
+104,
+165,
+150
+],
+"prismarine_bricks": [
+102,
+173,
+161
+],
+"pumpkin": [
+201,
+122,
+29
+],
+"purple_terracotta": [
+118,
+70,
+86
+],
+"purpur_block": [
+171,
+128,
+171
+],
+"purpur_pillar": [
+173,
+130,
+172
+],
+"quartz_block": [
+236,
+230,
+223
+],
+"quartz_bricks": [
+235,
+229,
+222
+],
+"quartz_pillar": [
+235,
+230,
+223
+],
+"raw_gold_block": [
+224,
+177,
+61
+],
+"raw_iron_block": [
+173,
+142,
+116
+],
+"red_mushroom_block": [
+201,
+57,
+55
+],
+"red_nether_bricks": [
+74,
+8,
+10
+],
+"red_sand": [
+191,
+103,
+33
+],
+"red_sandstone": [
+182,
+98,
+32
+],
+"red_terracotta": [
+143,
+61,
+47
+],
+"reinforced_deepslate": [
+91,
+96,
+87
+],
+"repeater": [
+165,
+165,
+164
+],
+"respawn_anchor": [
+84,
+33,
+162
+],
+"respawn_anchor_top_off": [
+46,
+30,
+74
+],
+"rooted_dirt": [
+148,
+107,
+82
+],
+"sand": [
+219,
+208,
+164
+],
+"sandstone": [
+224,
+214,
+171
+],
+"sculk": [
+13,
+31,
+37
+],
+"sculk_catalyst": [
+18,
+47,
+53
+],
+"sculk_catalyst_top_bloom": [
+18,
+51,
+56
+],
+"sculk_sensor": [
+16,
+72,
+86
+],
+"sculk_shrieker_can_summon_inner": [
+68,
+93,
+87
+],
+"sculk_shrieker_inner": [
+68,
+82,
+74
+],
+"sea_lantern": [
+184,
+206,
+197
+],
+"shroomlight": [
+242,
+157,
+93
+],
+"slime_block": [
+112,
+192,
+93
+],
+"smithing_table": [
+58,
+60,
+73
+],
+"smoker": [
+93,
+91,
+90
+],
+"smooth_basalt": [
+75,
+75,
+79
+],
+"smooth_red_sandstone": [
+182,
+98,
+32
+],
+"smooth_sandstone": [
+224,
+214,
+171
+],
+"smooth_stone": [
+160,
+160,
+160
+],
+"snow": [
+249,
+254,
+254
+],
+"snow_block": [
+249,
+254,
+254
+],
+"soul_sand": [
+84,
+64,
+53
+],
+"soul_soil": [
+78,
+59,
+48
+],
+"sponge": [
+197,
+194,
+75
+],
+"stone": [
+126,
+126,
+126
+],
+"stone_bricks": [
+124,
+124,
+124
+],
+"stonecutter": [
+125,
+121,
+117
+],
+"stripped_bamboo_block": [
+184,
+164,
+77
+],
+"stripped_crimson_stem": [
+123,
+57,
+83
+],
+"stripped_warped_stem": [
+53,
+131,
+127
+],
+"structure_block": [
+122,
+102,
+122
+],
+"structure_block_corner": [
+98,
+82,
+98
+],
+"structure_block_data": [
+112,
+93,
+112
+],
+"structure_block_load": [
+99,
+81,
+99
+],
+"structure_block_save": [
+116,
+95,
+117
+],
+"suspicious_gravel_0": [
+131,
+127,
+126
+],
+"suspicious_gravel_1": [
+130,
+126,
+126
+],
+"suspicious_gravel_2": [
+128,
+124,
+123
+],
+"suspicious_gravel_3": [
+127,
+122,
+122
+],
+"suspicious_sand_0": [
+218,
+205,
+161
+],
+"suspicious_sand_1": [
+217,
+204,
+158
+],
+"suspicious_sand_2": [
+214,
+200,
+154
+],
+"suspicious_sand_3": [
+211,
+195,
+148
+],
+"target": [
+228,
+193,
+178
+],
+"terracotta": [
+152,
+94,
+68
+],
+"tnt": [
+163,
+77,
+72
+],
+"trial_spawner_top_active": [
+85,
+88,
+99
+],
+"trial_spawner_top_active_ominous": [
+53,
+95,
+109
+],
+"trial_spawner_top_ejecting_reward": [
+78,
+71,
+78
+],
+"trial_spawner_top_ejecting_reward_ominous": [
+41,
+80,
+90
+],
+"trial_spawner_top_inactive": [
+65,
+91,
+106
+],
+"trial_spawner_top_inactive_ominous": [
+53,
+80,
+97
+],
+"tuff": [
+111,
+111,
+105
+],
+"tuff_bricks": [
+102,
+105,
+98
+],
+"vault": [
+64,
+78,
+86
+],
+"vault_top_ejecting": [
+57,
+64,
+68
+],
+"vault_top_ejecting_ominous": [
+59,
+63,
+62
+],
+"vault_top_ominous": [
+74,
+78,
+75
+],
+"verdant_froglight": [
+231,
+245,
+231
+],
+"warped_nylium": [
+51,
+117,
+104
+],
+"warped_stem": [
+55,
+117,
+115
+],
+"warped_wart_block": [
+23,
+122,
+122
+],
+"water_flow": [
+170,
+170,
+170
+],
+"water_overlay": [
+165,
+165,
+165
+],
+"water_still": [
+178,
+178,
+178
+],
+"wet_sponge": [
+173,
+183,
+71
+],
+"white_terracotta": [
+210,
+178,
+161
+],
+"yellow_terracotta": [
+186,
+133,
+35
+]
+}

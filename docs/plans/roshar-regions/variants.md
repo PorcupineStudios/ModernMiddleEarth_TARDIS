@@ -239,3 +239,7 @@ A fourth Uncharted Isles sub-biome (canon says nothing of these isles): low isle
 
 ## Pikeleaf (pass 162, ours)
 A storm-proof plant for Emul's war marches: a tight sheaf of stiff red-brown blades, every one turned edge-on to the storms so the wind slides past. Patches of 40 tries, four a chunk. Block stormlight_archive:pikeleaf (RockPlantBlock), drawn texture, GameTest pikeleavesStandOnRedRock. Close-up: /mnt/project-files/stormlight/regions/kr_pikeleaf_close_b.jpg
+
+## Ground colours retuned (2026-12-24)
+Many of the second grounds named in the passes above have changed: the mixes are now scored against the rules in
+[colours.md](colours.md). The current blocks are in `GROUND_PATCH`, `VARIANT_PATCH` and `CREM_KIND` in the export.
