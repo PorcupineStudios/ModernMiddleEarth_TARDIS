@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "phase=sleeping": {
+      "model": "tardis_rb:block/shelter_core_sleeping"
+    },
+    "phase=dormant": {
+      "model": "tardis_rb:block/shelter_core_dormant"
+    },
+    "phase=stirring": {
+      "model": "tardis_rb:block/shelter_core_stirring"
+    },
+    "phase=awake": {
+      "model": "tardis_rb:block/shelter_core_awake"
+    }
+  }
+}

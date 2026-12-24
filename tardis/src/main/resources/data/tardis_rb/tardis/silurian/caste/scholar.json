@@ -1,0 +1,9 @@
+{
+  "health": 20,
+  "armour": 0,
+  "damage": 3,
+  "speed": 0.27,
+  "eye": true,
+  "wakes": "stirring",
+  "loot": "tardis_rb:entities/silurian_scholar"
+}

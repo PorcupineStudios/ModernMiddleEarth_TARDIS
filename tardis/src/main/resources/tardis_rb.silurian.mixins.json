@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.porcupinestudios.tardisrb.creature.silurian.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MaskSightMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

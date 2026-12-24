@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "tardis_rb:silurian_stone"
+  },
+  "result": {
+    "id": "tardis_rb:silurian_stairs",
+    "count": 1
+  }
+}

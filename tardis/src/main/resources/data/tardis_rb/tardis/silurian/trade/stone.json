@@ -1,0 +1,12 @@
+{
+  "cost": {
+    "id": "minecraft:deepslate_bricks",
+    "count": 16
+  },
+  "result": {
+    "id": "tardis_rb:silurian_stone",
+    "count": 16
+  },
+  "uses": 16,
+  "standing": 10
+}

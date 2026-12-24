@@ -1,0 +1,9 @@
+{
+  "type": "tardis_rb:silurian_shelter",
+  "biomes": "#tardis_rb:has_structure/silurian_shelter",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "depth_min": 38,
+  "depth_max": 56
+}

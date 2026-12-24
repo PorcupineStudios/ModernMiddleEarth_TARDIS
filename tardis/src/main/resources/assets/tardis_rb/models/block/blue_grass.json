@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_bottom_top",
+  "textures": {
+    "top": "tardis_rb:block/silurian/blue_grass_top",
+    "side": "tardis_rb:block/silurian/blue_grass_side",
+    "bottom": "minecraft:block/dirt"
+  }
+}

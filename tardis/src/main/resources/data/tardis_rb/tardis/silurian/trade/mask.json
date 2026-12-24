@@ -1,0 +1,12 @@
+{
+  "cost": {
+    "id": "minecraft:diamond",
+    "count": 4
+  },
+  "result": {
+    "id": "tardis_rb:warrior_mask",
+    "count": 1
+  },
+  "uses": 1,
+  "standing": 50
+}

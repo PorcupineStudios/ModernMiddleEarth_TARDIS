@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ss",
+    "ss"
+  ],
+  "key": {
+    "s": {
+      "item": "tardis_rb:silurian_stone"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:silurian_tiles",
+    "count": 4
+  }
+}

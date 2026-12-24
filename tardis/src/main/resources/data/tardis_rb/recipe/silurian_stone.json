@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "dpd",
+    "pdp",
+    "dpd"
+  ],
+  "key": {
+    "d": {
+      "item": "minecraft:deepslate_bricks"
+    },
+    "p": {
+      "item": "minecraft:prismarine_shard"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:silurian_stone",
+    "count": 8
+  }
+}

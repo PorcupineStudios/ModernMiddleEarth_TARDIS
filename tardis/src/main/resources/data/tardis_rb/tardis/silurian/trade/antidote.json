@@ -1,0 +1,12 @@
+{
+  "cost": {
+    "id": "minecraft:honey_bottle",
+    "count": 2
+  },
+  "result": {
+    "id": "tardis_rb:silurian_antidote",
+    "count": 1
+  },
+  "uses": 6,
+  "standing": 10
+}

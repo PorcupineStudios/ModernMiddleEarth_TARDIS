@@ -1,0 +1,12 @@
+{
+  "health": 26,
+  "armour": 6,
+  "damage": 5,
+  "speed": 0.31,
+  "masked": true,
+  "fights": true,
+  "ray": true,
+  "tongue": true,
+  "wakes": "awake",
+  "loot": "tardis_rb:entities/silurian_warrior"
+}

@@ -1,0 +1,8 @@
+{
+  "health": 30,
+  "armour": 2,
+  "damage": 3,
+  "speed": 0.24,
+  "speaks": true,
+  "wakes": "stirring"
+}

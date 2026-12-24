@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " s ",
+    "sgs",
+    " s "
+  ],
+  "key": {
+    "s": {
+      "item": "tardis_rb:silurian_stone"
+    },
+    "g": {
+      "item": "minecraft:glowstone"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:silurian_lamp",
+    "count": 4
+  }
+}
