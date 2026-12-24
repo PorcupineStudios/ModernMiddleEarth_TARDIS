@@ -1,0 +1,11 @@
+{
+  "_comment": "Only free Ood have a song of their own to sing.",
+  "sort": 60,
+  "conditions": [
+    "wild",
+    "free"
+  ],
+  "type": "tardis_rb:sing",
+  "radius": 10,
+  "period": 60
+}

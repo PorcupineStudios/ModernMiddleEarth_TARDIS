@@ -1,0 +1,8 @@
+{
+  "weight": 3,
+  "standing": "kin",
+  "type": "way",
+  "structures": "minecraft:eye_of_ender_located",
+  "chunks": 100,
+  "line": "ood.tardis_rb.dream.stronghold"
+}

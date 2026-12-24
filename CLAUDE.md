@@ -62,7 +62,9 @@ session couldn't open them; the index says how to bring them in):
   sails and windmills: `Providers.wind`), the air temperature in degrees C (`Providers.temperature`; LOTR's seasons),
   roads near a place and their wear (`Providers.road`/`travelled`, for Ring Realms' caravans; LOTR answers with
   `road/CaravanRoads`), world maps (`MapProvider`: the one map key, M, `client/MapKey`, opens the map of where the
-  player is: Middle-earth's, Roshar's, Shadesmar's, any mod's that registers one); registered on the mod bus.
+  player is: Middle-earth's, Roshar's, Shadesmar's, any mod's that registers one), colonist races
+  from any mod (`ColonistRaceProvider`: would one join this owner; `client/ColonistHeads`: the race's own head on a Ring
+  Realms colonist; how: `tardis/docs/ood.md`); registered on the mod bus.
 - **map**: the ink map, the pack's one world map (replaces JourneyMap and Xaero's): explored chunks drawn block by
   block over each dimension's painted map (`client/map/MapAtlas`), styles (`assets/<ns>/map_styles/*.json` with
   parents), layers and ink markings any mod adds, fog of war and hidden layers from the server (`map/MapRules`,

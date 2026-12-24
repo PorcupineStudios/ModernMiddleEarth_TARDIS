@@ -1,0 +1,10 @@
+{
+  "weight": 1,
+  "great_brain": true,
+  "dreams": true,
+  "scale": 0.96,
+  "health": 30,
+  "looks": {
+    "wild": "tardis_rb:textures/entity/ood/elder.png"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "weight": 8,
+  "type": "way",
+  "structures": "tardis_rb:ood_compound",
+  "chunks": 60,
+  "line": "ood.tardis_rb.dream.captives"
+}

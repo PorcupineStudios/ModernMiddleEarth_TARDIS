@@ -24,6 +24,7 @@ public final class Providers {
     private static List<WindProvider> winds = List.of();
     private static List<TemperatureProvider> temperatures = List.of();
     private static List<RoadProvider> roads = List.of();
+    private static List<ColonistRaceProvider> colonistRaces = List.of();
     private static List<SeasonProvider> seasons = List.of();
     private static List<DayModelProvider> dayModels = List.of();
     private static List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = List.of();
@@ -48,6 +49,7 @@ public final class Providers {
             winds = List.copyOf(builder.winds);
             temperatures = List.copyOf(builder.temperatures);
             roads = List.copyOf(builder.roads);
+            colonistRaces = List.copyOf(builder.colonistRaces);
             seasons = List.copyOf(builder.seasons);
             dayModels = List.copyOf(builder.dayModels);
             List<com.porcupinestudios.ringbearer.api.time.TimeLayer> layers = new ArrayList<>(builder.timeLayers);
@@ -209,6 +211,18 @@ public final class Providers {
         return best;
     }
 
+    /**
+     * How willing a race is to settle in this owner's colony, a factor on its weight (1 = no opinion): the answers of
+     * the {@link ColonistRaceProvider}s multiplied. Server side.
+     */
+    public static double colonistWilling(ServerLevel level, UUID owner, net.minecraft.resources.ResourceLocation race) {
+        double factor = 1;
+        for (ColonistRaceProvider p : colonistRaces) {
+            factor *= Math.max(0, p.willing(level, owner, race).orElse(1));
+        }
+        return factor;
+    }
+
     /** Tells every {@link RoadProvider} something travelled this route (each point standing for {@code radius}). */
     public static void travelled(net.minecraft.server.level.ServerLevel level,
             List<net.minecraft.core.BlockPos> route, int radius) {
@@ -290,6 +304,7 @@ public final class Providers {
         final List<WindProvider> winds = new ArrayList<>();
         final List<TemperatureProvider> temperatures = new ArrayList<>();
         final List<RoadProvider> roads = new ArrayList<>();
+        final List<ColonistRaceProvider> colonistRaces = new ArrayList<>();
         final List<SeasonProvider> seasons = new ArrayList<>();
         final List<DayModelProvider> dayModels = new ArrayList<>();
         final List<com.porcupinestudios.ringbearer.api.time.TimeLayer> timeLayers = new ArrayList<>();

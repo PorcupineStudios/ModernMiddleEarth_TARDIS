@@ -6,7 +6,7 @@ adds races, needs and the rest by adding files; it overrides one by using the sa
 
 | Kind | Fields (defaults in brackets) |
 |---|---|
-| `race` | `name`, `weight` [1], `skins`, `scale` [1], `adult_age` [18], `lifespan` [80, 0 = never], `food_per_day` [4], `need_rates` (need -> factor), `stats` (stat -> `{min, max}`), `passions` (skill -> chance), `barred_jobs`, `job_factors` (job id -> factor), `morality` [0], `corruption_resistance` [0.5], `nocturnal`, `names`, `schedule`, `min_temperature` [0], `max_temperature` [1.2] |
+| `race` | `name`, `weight` [1], `skins`, `scale` [1], `adult_age` [18], `lifespan` [80, 0 = never], `food_per_day` [4], `need_rates` (need -> factor), `stats` (stat -> `{min, max}`), `passions` (skill -> chance), `barred_jobs`, `job_factors` (job id -> factor), `morality` [0], `corruption_resistance` [0.5], `nocturnal`, `names`, `schedule`, `min_temperature` [0], `max_temperature` [1.2]. A mod's `ColonistRaceProvider` (shared API) can scale `weight` by owner, and its `ColonistHeads` entry draws the race's own head |
 | `subrace` | `race`, `name`, `weight` [1, 0 = never rolled], `skill_bonus` (skill -> levels), `names`, `home_faction`, `skins` |
 | `need` | `name`, `decay_per_day` [50], `start` [80], `thoughts` (`{max, min?, thought}`), `races` (empty = all). The need's id path is its key: `food`, `rest`, `recreation`, `social`, `beauty`, `comfort`, `safety`, `temperature` have built-in supplies; others use `ColonySim.needSource` |
 | `thought` | `name`, `mood`, `days` [0 = while its cause holds], `stack` [1], `stack_factor` [0.5] |

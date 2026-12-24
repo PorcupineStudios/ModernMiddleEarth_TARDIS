@@ -1,0 +1,16 @@
+{
+  "_comment": "The Beast, imprisoned far below: it reaches Ood taken deep underground. A telepathic damper keeps it out.",
+  "eyes": "#ff3a00",
+  "reach": {
+    "max_y": -40,
+    "buried": true,
+    "chance": 0.004
+  },
+  "spreads": 0.08,
+  "lines": [
+    "ood.tardis_rb.influence.beast.1",
+    "ood.tardis_rb.influence.beast.2",
+    "ood.tardis_rb.influence.beast.3",
+    "ood.tardis_rb.influence.beast.4"
+  ]
+}

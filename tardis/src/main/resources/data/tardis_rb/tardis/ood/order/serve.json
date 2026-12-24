@@ -1,0 +1,6 @@
+{
+  "sort": 50,
+  "type": "tardis_rb:serve",
+  "radius": 16,
+  "hunger": 14
+}

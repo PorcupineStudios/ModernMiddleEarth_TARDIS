@@ -36,6 +36,7 @@ Read both with the Claude Docs tools, not a web fetch. Add notes in `docs/<area>
 | The engine (furnace-boiler under the Create room's console) and its ports (`engine/`, `tools/engine_room.py`) | `docs/engine.md` |
 | The console room, the console, its stations, sockets, tiers and interior styles (data `tardis/station/`, `tardis/control/`, `tools/console_stations.py`, `tools/console_kinds.py`), clicking controls, the monitor per side, Jade | `docs/console.md` |
 | The Cyberman Mod (required, private dependency; its jar brings Immersive Portals): the addon plan, `compat/cyberman`, faction bridge | `../docs/plans/cyberman-addon.md` |
+| The Ood: the shared song (grief, red eyes, dampers), standing, orders, communion, dreams, the Ood Sphere and its structures (`creature/ood`, data `tardis/ood/`, `tools/ood_*.py`) | `docs/ood.md` |
 
 ## Build
 From the repo root: `./gradlew :tardis:build` (jar in `tardis/build/libs/`), `:tardis:runClient`, `:tardis:runServer`,

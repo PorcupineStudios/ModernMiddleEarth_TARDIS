@@ -9,3 +9,4 @@ First release (0.1.0) in development. Nothing has been released yet.
 ### Added
 - Colonies with colonists, needs and moods, buildings by plaque, rule blocks and policies.
 - Real work (farms, quarries, pastures), research, machines, markets, caravans and justice.
+- Colonist races from other mods: a mod can answer whether its people would join an owner, and give them their own head.

@@ -1,0 +1,12 @@
+{
+  "_comment": "Ood Sigma: only placed on purpose (weight 0). /summon tardis_rb:ood ~ ~ ~ {Role:\"tardis_rb:sigma\",Condition:\"free\"}",
+  "weight": 0,
+  "dreams": true,
+  "health": 40,
+  "names": [
+    "Sigma"
+  ],
+  "looks": {
+    "wild": "tardis_rb:textures/entity/ood/sigma.png"
+  }
+}

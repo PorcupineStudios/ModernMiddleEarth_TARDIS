@@ -1,0 +1,8 @@
+{
+  "type": "tardis_rb:ood",
+  "kind": "compound",
+  "max_slope": 14,
+  "biomes": "#tardis_rb:is_ood_sphere",
+  "step": "surface_structures",
+  "spawn_overrides": {}
+}

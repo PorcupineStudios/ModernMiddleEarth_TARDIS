@@ -1,0 +1,8 @@
+{
+  "type": "tardis_rb:ood",
+  "kind": "circle",
+  "max_slope": 7,
+  "biomes": "#tardis_rb:is_ood_sphere",
+  "step": "surface_structures",
+  "spawn_overrides": {}
+}

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "powered=false": {
+   "model": "tardis_rb:block/telepathic_damper"
+  },
+  "powered=true": {
+   "model": "tardis_rb:block/telepathic_damper_off"
+  }
+ }
+}

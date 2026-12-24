@@ -1,0 +1,12 @@
+{
+  "values": [
+    "minecraft:chest",
+    "minecraft:trapped_chest",
+    "minecraft:barrel",
+    "#minecraft:shulker_boxes",
+    {
+      "id": "create:item_vault",
+      "required": false
+    }
+  ]
+}
