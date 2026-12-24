@@ -23,9 +23,10 @@ final class SprenLooks implements ResourceManagerReloadListener {
         void draw(Brush to, SprenWisps.Moment moment, SprenWisps.Tint tint);
     }
 
-    /** The drawn figures by name. {@code pattern}, the flat one, is not here: {@link SprenFigures} lays it on the blocks. */
+    /** The drawn figures by name. Not here: {@code pattern}, the flat one, which {@link SprenFigures} lays on the blocks,
+     * and {@code rig}, a creature on legs ({@code data/stormlight_archive/rig/<kind>.json}). */
     static final Map<String, Figure> FIGURES = Map.of("wisp", SprenBlocks::wisp, "imp", SprenBlocks::imp, "ink", SprenWisps::ink,
-            "sprout", SprenWisps::sprout, "bloom", SprenWisps::bloom, "comet", SprenWisps::comet, "ember", SprenWisps::ember,
+            "bloom", SprenWisps::bloom, "comet", SprenWisps::comet, "ember", SprenWisps::ember,
             "rift", SprenWisps::rift);
 
     /**
@@ -64,7 +65,7 @@ final class SprenLooks implements ResourceManagerReloadListener {
             if (e != null && e.isJsonObject()) {
                 JsonObject o = e.getAsJsonObject();
                 String figure = o.has("figure") ? o.get("figure").getAsString() : PLAIN.figure;
-                if (!figure.equals("pattern") && !FIGURES.containsKey(figure)) {
+                if (!figure.equals("pattern") && !figure.equals("rig") && !FIGURES.containsKey(figure)) {
                     StormlightArchive.LOG.error("spren/figures.json: {} has no figure {}", kind.id(), figure);
                     figure = PLAIN.figure;
                 }

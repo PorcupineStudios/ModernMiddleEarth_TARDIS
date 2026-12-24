@@ -2,9 +2,10 @@
 their data (docs/plans/roshar-spren.md says what is canon and what is our guess).
 
 Writes, under the mod's generated resources:
-- assets/stormlight_archive/models/entity/spren/<rig>.json: rigs read by client/JsonEntityModel, all 32 pixels tall
+- assets/stormlight_archive/models/entity/spren/<rig>.json: rigs read by client/JsonEntityModel, all about 32 pixels tall
 - assets/stormlight_archive/textures/entity/spren/*.png: skins (<rig>.png, <rig>_dead.png for a deadeye, <rig>_glow.png
   where cracks shine) and tiles (stars, fog, sheen, light, white)
+- data/stormlight_archive/rig/cultivationspren.json: its form in Roshar, a plant that walks on its roots (api/docs/rigs.md)
 - data/stormlight_archive/creature/spren.json (sizes and attributes, read at startup), spren/<kind>.json and
   spren/common.json (behaviour, reloadable), the entity tags, spawn egg models and the words
 
@@ -12,12 +13,15 @@ Everything is drawn here, nothing is copied. Run by export_mod_data.py; or alone
 file and the spawns to Shadesmar's biomes: python3 spren.py <generated resources folder>.
 """
 import json
+import math
 import os
 import sys
 import zlib
 
 import numpy as np
 from PIL import Image
+
+import fauna  # the big creatures' rig writer: the cultivationspren's Roshar form walks on one
 
 NS = "stormlight_archive"
 
@@ -325,33 +329,169 @@ def vines(col, dead=False):
     return paint
 
 
-CRYSTAL = (214, 238, 236)
+def bark(col, streak, n=0.4):
+    """Pale living wood: grain running down it, some of the grain green."""
+    def paint(face, w, h, rng):
+        out = base(col, 0.06, 0.16)(face, w, h, rng)
+        for i in range(w):
+            if rng.random() < n:
+                a, b = sorted(rng.integers(0, h + 1, 2))
+                out[a:b, i, :3] = out[a:b, i, :3] * 0.35 + np.array(streak, float) * 0.65
+            if rng.random() < 0.3:
+                out[:, i, :3] *= 0.88
+        return out
+    return paint
 
 
-def crystal_flecks(n=0.05):
-    def d(a, face, w, h, rng):
-        hit = rng.random((h, w)) < n
-        a[hit, :3] = np.array(CRYSTAL, float) * 0.95
-    return d
+def blank_face(a, face, w, h, rng):
+    """No face at all: smooth and pale, going to sea green toward the chin and the edges."""
+    deep = np.array((104, 186, 188), float)
+    for j in range(h):
+        for i in range(w):
+            k = 0.62 * (j / max(h - 1, 1)) ** 2 if face != "bottom" else 0.6
+            if face == "north" and i in (0, w - 1):
+                k += 0.16
+            k += 0.08 * (rng.random() - 0.5)
+            a[j, i, :3] = a[j, i, :3] * (1 - k) + deep * k
+
+
+def tendril(r, name, parent, at, rot, lengths, bend, wood, leaf=None):
+    """A vine that grows out of {parent} and rolls up: each piece turned {bend} degrees from the last; a leaf at its end."""
+    for k, n in enumerate(lengths):
+        bone = name if k == 0 else f"{name}_{k}"
+        r.bone(bone, parent, at if k == 0 else (0, -lengths[k - 1] + 0.3, 0), rot if k == 0 else bend)
+        r.box(bone, (-0.5, -n, -0.5), (1, n, 1), wood, 0.02 * (k % 3))
+        parent = bone
+    if leaf:
+        r.bone(name + "_leaf", parent, (0, -lengths[-1], 0), (20, 0, 35))
+        r.box(name + "_leaf", (-1.5, -1, 0), (3, 1, 1), leaf)
+        r.box(name + "_leaf", (-0.5, -2, 0), (1, 1, 1), leaf)
 
 
 def cultivationspren(look):
-    green = (86, 142, 62)
-    string = (112, 168, 82)
-    cloth = [(196, 182, 148), (150, 78, 88)][look]
-    head = over(vines(string), crystal_flecks(0.03), face_of(CRYSTAL, (70, 112, 52), None, (246, 255, 252)),
-                on(("north",), S(6, 7), S(2, 5), CRYSTAL))
-    if look == 0:
-        torso = over(base(cloth), folds(0.12), on(("north",), S(0, 4), S(3, 4), green), on(SIDES, S(8, 9), S(None), (116, 92, 60)))
-    else:       # a havah: buttoned up the side, a long left sleeve
-        torso = over(base(cloth), buttons((230, 206, 140), (1,), 1, 2), on(SIDES, S(0, 1), S(None), (230, 206, 140)))
-    crystal = over(base(CRYSTAL, 0.12, 0.25), on(SIDES, S(None), S(0, 1), (150, 206, 200)))
-    r = person(f"cultivationspren_{look}", head, torso, over(base(cloth), folds(0.12)), crystal, vines(green), vines(green))
-    skirt(r, over(base(cloth, 0.08, 0.12), folds(0.14)), 9, 11, hem=(230, 206, 140))
-    # cords that hang and curl like hair
-    for k, (x, z, n) in enumerate(((-3.2, 2.5, 8), (-1.2, 3.2, 10), (1.0, 3.2, 9), (2.8, 2.4, 7), (-3.6, -0.5, 5), (3.2, -0.6, 6))):
-        r.bone(f"strand_{k}", "head", (x, -7.5, z), (6, 0, (-1) ** k * 5))
-        r.box(f"strand_{k}", (-0.5, 0, -0.5), (1, n, 1), over(vines(green), crystal_flecks(0.12)))
+    """After nor's picture: a stooped, long-limbed body of pale living wood, a smooth blank face, and a cowl of dark vines
+    over its head and back that curl up and hang down to the ground."""
+    green, wood = [((44, 104, 44), (206, 222, 200)), ((62, 112, 40), (196, 190, 164))][look]
+    cord, limb = vines(green), bark(wood, (92, 150, 84))
+    leaf = base((98, 176, 66), 0.14, 0.1)
+    face = over(base((236, 248, 246), 0.02, 0), blank_face)
+    r = Rig(f"cultivationspren_{look}")
+    r.bone("body", None, (0, 12.5, 1), (13, 0, 0)).bone("head", None, (0, 2.2, -2.2), (0, 0, 0))
+    r.box("body", (-2.5, -4.5, -1.5), (5, 5, 3), over(limb, on(SIDES, S(-1, None), S(None), green, 0.8)))
+    r.box("body", (-3.5, -9.5, -2), (7, 5, 4), limb)
+    r.box("body", (-4.5, -11.5, -1.2), (9, 4, 4), cord)             # the cowl, over the shoulders
+    r.box("body", (-3.5, -7.5, 0.6), (7, 8, 3), cord, 0.04)
+    r.box("body", (-3.8, -5.5, -2.3), (1, 6, 2), cord).box("body", (0.5, -8, -2.5), (1, 5, 1), cord)
+    r.box("head", (-3, -6.5, -4.5), (6, 7, 6), face)
+    r.box("head", (-2, -5.5, -5.5), (4, 5, 1), face)
+    r.box("head", (-3.5, -7.5, -3), (7, 2, 6), cord)
+    r.box("head", (-3.5, -6, 0), (7, 8, 3), cord, 0.03)
+    r.box("head", (-3.5, -6, -1.5), (1, 6, 2), cord, 0.06).box("head", (2.5, -6, -2.5), (1, 4, 3), cord, 0.06)
+    for side, x in (("right", -1), ("left", 1)):
+        r.bone(f"arm_{side}", None, (x * 4.8, 3.2, -1.4), (0, 0, 0))
+        r.box(f"arm_{side}", (-1, -1, -1), (2, 8, 2), limb)
+        r.box(f"arm_{side}", (-1.5, -1.5, -1.5), (3, 3, 3), cord)
+        r.bone(f"fore_{side}", f"arm_{side}", (0, 6.6, 0), (-12, 0, 0))
+        r.box(f"fore_{side}", (-1, 0, -1), (2, 7, 2), limb, 0.01)
+        r.box(f"fore_{side}", (-1.5, 6.5, -1), (3, 2, 2), limb)
+        for k in range(3):
+            r.box(f"fore_{side}", (-1.5 + k, 8.5, -1 + k % 2), (1, 3 + (k == 1), 1), limb)
+        r.bone(f"leg_{side}", None, (x * 1.9, 12.2, 0.8))
+        r.box(f"leg_{side}", (-1.5, 0, -1.5), (3, 6, 3), limb)
+        r.box(f"leg_{side}", (-1, 5.5, -1), (2, 6, 2), limb)
+        r.box(f"leg_{side}", (-1.5, 10.8, -3), (3, 1, 5), limb)
+        for k in (-1, 1):                                            # toes like roots
+            r.box(f"leg_{side}", (k - 0.5, 10.8, -4), (1, 1, 1), limb)
+        r.box(f"leg_{side}", (-1.5, 2 if look else 3, -1.5), (3, 2, 3), cord, 0.15)
+    curls = [((-2, -7, -1), (-10, 0, -20), (3, 2, 2, 2, 1), (0, 0, -58)), ((1, -7.2, 0), (15, 0, 12), (4, 3, 2, 2, 1, 1), (0, 0, 55)),
+             ((2.8, -6, 1), (0, 0, 55), (3, 2, 2, 1), (0, 0, -62)), ((-3, -5, 1.5), (0, 0, -70), (3, 2, 2, 1), (0, 0, 60)),
+             ((0, -6.5, 2.5), (-50, 0, 0), (3, 3, 2, 1, 1), (58, 0, 0)), ((2, -2, 2.8), (-85, 25, 0), (3, 2, 2, 1), (60, 0, 0))]
+    for k, (at, rot, lengths, bend) in enumerate(curls):
+        if look and k in (1, 3):
+            rot = (rot[0], rot[1], rot[2] - 14)
+        tendril(r, f"strand_{k}", "head", at, rot, lengths, bend, cord, leaf if k % 2 == look else None)
+    back = [((-3, -7, 3.2), (-70, -20, 0), (3, 2, 2, 1), (62, 0, 0)), ((2.6, -4, 3.2), (-80, 20, 0), (3, 2, 2, 1), (-60, 0, 0))]
+    for k, (at, rot, lengths, bend) in enumerate(back):
+        tendril(r, f"strand_{len(curls) + k}", "body", at, rot, lengths, bend, cord, leaf)
+    hang = [(-2.8, 13), (-0.9, 15), (1.0, 14), (2.9, 12)] + ([(-3.9, 10), (3.9, 9)] if look else [])
+    for k, (x, n) in enumerate(hang):                                # vines hanging from its back, to the ground
+        vine = f"strand_{len(curls) + len(back) + k}"
+        r.bone(vine, "body", (x, -3, 3), (-15, 0, (-1) ** k * 3))
+        r.box(vine, (-0.5, 0, -0.5), (1, n - 3, 1), cord)
+        r.bone(f"trail_{k}", vine, (0, n - 3, 0), (14, 0, (-1) ** k * 10))
+        r.box(f"trail_{k}", (-0.5, 0, -0.5), (1, 5, 1), cord)
+        if k % 2 == 0:
+            r.box(f"trail_{k}", (-1.5, 1, 0), (2, 2, 1), leaf)
+    return r
+
+
+def cryptic(look):
+    """A stiff robe of dark glass with bright seams, tall collar points, wide cuffs, long bony hands. Its head, a wheel of
+    lines, is drawn over it (client/spren/SprenFigures.symbol)."""
+    glass, edge = [((52, 47, 74), (158, 150, 214)), ((74, 64, 86), (206, 188, 214))][look]
+    bone = base([(24, 22, 32), (228, 224, 232)][look], 0.08, 0.1)
+
+    def panes(a, f, w, h, rng):
+        """Facets: each pane split corner to corner, one half lighter; seams between them."""
+        step = 4
+        for j in range(h):
+            for i in range(w):
+                pane = (j // step) * 7 + i // step
+                k = 0.72 + 0.10 * ((pane * 13 + look) % 5)
+                if (i % step) + (j % step) * (1 if pane % 2 else -1) > (step - 1 if pane % 2 else 0):
+                    k += 0.30
+                a[j, i, :3] *= k
+
+    def seams(top=False, bottom=False, sides=True):
+        def d(a, f, w, h, rng):
+            if f not in SIDES:
+                return
+            e = np.array(edge, float)
+            if sides:
+                a[:, 0, :3] = a[:, 0, :3] * 0.35 + e * 0.65
+            if top:
+                a[0, :, :3] = e
+            if bottom:
+                a[-1, :, :3] = e * 0.95
+        return d
+    cloth = lambda **kw: over(base(glass, 0.06, 0.12), panes, seams(**kw))
+
+    def breast(a, f, w, h, rng):                 # a deep V, dark inside, bright along it
+        if f == "north":
+            for j in range(min(6, h)):
+                half = (6 - j) // 2
+                for i in range(w):
+                    off = abs(i - (w - 1) / 2)
+                    if off < half:
+                        a[j, i, :3] = (14, 12, 20)
+                    elif off < half + 1:
+                        a[j, i, :3] = edge
+    r = Rig(f"cryptic_{look}", (128, 128))
+    r.bone("body", None, (0, 0, 0)).bone("head", None, (0, 0, 0))
+    r.box("body", (-4, 2, -2), (8, 11, 4), over(cloth(), breast))
+    r.box("body", (-5, 2, -2.5), (3, 2, 5), cloth(bottom=True)).box("body", (2, 2, -2.5), (3, 2, 5), cloth(bottom=True))
+    for side, x in (("right", -1), ("left", 1)):
+        r.bone(f"collar_{side}", "body", (x * 2.8, 3, -0.5), (6, 0, x * 17))
+        r.box(f"collar_{side}", (-1.5, -5, -1), (3, 6, 2), cloth(top=True))
+        r.box(f"collar_{side}", (-1 if x > 0 else 0, -8, -0.5), (1, 3, 1), cloth(top=True))
+        r.box(f"collar_{side}", (-0.5 if x > 0 else -0.5, -6.5, -0.7), (1, 2, 1), cloth(top=True), 0.1)
+        right = side == "right"
+        # one hand held before the breast, the other open at its side
+        r.bone(f"arm_{side}", None, (x * 5, 3.5, 0), (-52, -26, 0) if right else (-24, 0, -8))
+        r.box(f"arm_{side}", (-1.5, -1.5, -1.5), (3, 5, 3), cloth())
+        r.box(f"arm_{side}", (-2, 2.5, -2), (4, 5, 4), cloth(bottom=True))
+        r.box(f"arm_{side}", (-1.5, 5.5, 1), (3, 4, 1), cloth(bottom=True))       # the cuff's long corner
+        r.box(f"arm_{side}", (-1, 7, -0.5), (2, 2, 1), bone)
+        for k in range(4):
+            r.box(f"arm_{side}", (-1.5 + k * 0.75, 9 - (k in (0, 3)) * 0.5, -0.5), (1, 3, 1), bone, -0.18)
+    r.bone("leg_right", None, (-1.9, 12, 0)).bone("leg_left", None, (1.9, 12, 0))
+    r.bone("skirt", None, (0, 12, 0))
+    for k, (y, n, w, d) in enumerate(((0, 4, 8, 5), (4, 4, 9, 6), (8, 4, 11, 8))):
+        r.box("skirt", (-w / 2, y, -d / 2), (w, n, d), cloth(bottom=k == 2), 0.04)
+    # splinters of the hem, stiff and uneven
+    for k, (x, z, w, h, d) in enumerate(((-6, -3, 2, 6, 3), (4, -4, 2, 5, 4), (-4, -5, 3, 4, 2), (1, -5, 3, 7, 1), (-3, 3.5, 4, 5, 2),
+                                         (2, 3, 3, 7, 2), (-6, 1, 1, 4, 3), (5, 1, 1, 3, 3))):
+        r.box("skirt", (x, 12 - h, z), (w, h, d), cloth(top=True))
     return r
 
 
@@ -474,7 +614,7 @@ def peakspren(look, glow=False):
 
 BODIES = {"honorspren": (honorspren, 3), "highspren": (highspren, 2), "ashspren": (ashspren_skin, 2),
           "cultivationspren": (cultivationspren, 2), "mistspren": (mistspren, 2),
-          "inkspren": (inkspren, 2), "reacher": (reacher, 2), "peakspren": (peakspren, 3)}
+          "cryptic": (cryptic, 2), "inkspren": (inkspren, 2), "reacher": (reacher, 2), "peakspren": (peakspren, 3)}
 
 
 def dead(kind):
@@ -541,6 +681,89 @@ def tiles(rng):
     return {k: Image.fromarray(np.clip(v, 0, 255).astype(np.uint8), "RGBA") for k, v in out.items()}
 
 
+# ---------------------------------------------------------------- the cultivationspren in Roshar
+def rootwalker(res):
+    """A small plant that walks on its roots, half a block tall, on the big creatures' rig: four roots are legs that plant
+    on the ground, two feel ahead, one trails; its flower is the head that looks about."""
+    r = fauna.Rig("cultivationspren", 0.5)
+    r.bone("trunk", None, (0, 16.5, 0))
+    for lo, s, role in [((-3, 15.6, -3.2), (6, 4, 6.4), "bulb"), ((-2.2, 14.6, -2.4), (4.4, 1.2, 4.8), "crown"),
+                        ((-2.2, 19.3, -2.4), (4.4, 1.2, 4.8), "root")]:
+        r.abox("trunk", lo, s, role)
+    legs = []
+    # lateral sequence, a heavy quadruped's walk: left hind, left fore, right hind, right fore
+    for g, (sx, sz) in enumerate([(1, 1), (1, -1), (-1, 1), (-1, -1)]):
+        n = ("left" if sx > 0 else "right") + ("_hind" if sz > 0 else "_fore")
+        hip, knee, foot = (sx*2.3, 18.4, sz*2.4), (sx*5.4, 16.8, sz*4.7), (sx*6.3, 24, sz*5.8)
+        r.limb(n+"_upper", "trunk", hip, knee, 2.4, role="root", roll=20*sx, extra=[((-0.5, 1, 1), (0.8, 0.8, 1.6), "hair")])
+        r.limb(n+"_lower", n+"_upper", knee, foot, 1.9, role="root", taper=1.2, extra=[
+            ((0.6, 2.2, -0.3), (1.7, 0.6, 0.6), "hair"), ((-2.0, 4.2, -0.2), (1.6, 0.6, 0.6), "hair")])
+        ln = float(np.linalg.norm(np.subtract(foot, knee)))
+        for k, a in enumerate((-50, 0, 50)):   # toes: the root splays where it meets the ground
+            a = math.atan2(foot[2], foot[0]) + math.radians(a)
+            s = np.array(foot) + (0, -0.5, 0)
+            r.limb(f"{n}_toe{k}", n+"_lower", s, s + (1.9*math.cos(a), 0.35, 1.9*math.sin(a)), 0.7, role="hair")
+        legs.append({"upper": n+"_upper", "lower": n+"_lower", "foot": None, "group": g, "spread": 1.0, "_l": ln})
+    def chain(names, parent, pts, w, role):
+        for i, n in enumerate(names):
+            r.limb(n, parent, pts[i], pts[i + 1], w[i], role=role)
+            parent = n
+    chain(["tap1", "tap2", "tap3"], "trunk", [(0,18.4,2.6), (0,19.6,5.4), (0,21.4,7.6), (0,22.4,10)], (1.6, 1.1, .7), "root")
+    for s, q in ((1, "l"), (-1, "r")):
+        chain([f"feel_{q}1", f"feel_{q}2"], "trunk", [(s*1,18.8,-2.8), (s*1.6,20.6,-4.8), (s*1.5,21.6,-6.8)], (.8, .6), "hair")
+    chain(["stem1", "stem2"], "trunk", [(0,15,-.8), (0,12.4,-2.2), (0,10.9,-3)], (1.3, 1.1), "stem")
+    r.bone("bud", "stem2", (0, 10.9, -3.2), fauna.rot((14, 0, 0)))
+    r.box("bud", (-1.5, -1.5, -2.6), (3, 3, 2.8), "bud")
+    r.box("bud", (-1.8, -1.8, -.5), (3.6, 3.6, .9), "stem")
+    r.box("bud", (-.7, -.7, -3.2), (1.4, 1.4, .8), "heart")
+    for k, (x, y, w, h) in enumerate([(-1.4,-2.5,2.8,1), (-1.4,1.5,2.8,1), (-2.5,-1.4,1,2.8), (1.5,-1.4,1,2.8)]):
+        r.box("bud", (x, y, -2.9), (w, h, 1.8), "petal")
+    leaves = []
+    for k, deg in enumerate((28, 100, 152, 208, 260, 332)):   # 0 = +x; none straight ahead of the bud
+        a = math.radians(deg)
+        d = np.array([math.cos(a), 0, math.sin(a)])
+        b = np.array([0, 15, .5]) + d*1.6
+        m = b + d*2.3 + (0, -3.6 - .8*(k % 2), 0)
+        e = m + d*3.6 + (0, -1.7, 0)
+        for i, (p, q, w) in enumerate(((b, m, 2.8), (m, e, 4))):
+            length = float(np.linalg.norm(q - p))
+            y = (q - p) / length
+            x = np.cross(y, (0, 1.0, 0))
+            x /= np.linalg.norm(x)
+            bx = [((-w/2, 0, -.3), (w, length, .6), "leaf"), ((-.35, 0, -.45), (.7, length, .9), "rib")]
+            if i:
+                bx.append(((-w / 4, length, -.3), (w / 2, 1.3, .6), "leaf"))
+            r.bone(f"leaf{k}_{i + 1}", f"leaf{k}_1" if i else "trunk", p, np.stack([x, y, np.cross(x, y)], 1), bx)
+        leaves.append([f"leaf{k}_1", f"leaf{k}_2"])
+    for l in legs:
+        l["foot"] = r.foot(l["lower"], l.pop("_l"))
+    data = {"_comment": "Written by stormlight_archive/tools/spren.py: the cultivationspren in Roshar (32 model pixels a block).", 
+            "scale": .5, "body": "trunk", "look": "bud", "legs": legs, "parts": [],
+      "gait": {"step_distance": .42, "step_ticks": 6, "step_height": .24, "lead": 2.5, "reach_up": 1.1, "reach_down": 1.6,
+               "max_tilt": 24, "body_spring": .3, "heavy": 0, "stomp": 0, "overlap": .6, "duty": .68, "body_damping": .7, "climb_tilt": 40},
+      "sways": [{"bone": "trunk", "axis": "z", "amount": .8, "speed": .25, "walk": 4},
+                {"bone": "stem1", "axis": "x", "amount": 2, "speed": .09, "walk": 2}],
+      "chains": [{"bones": ["tap1","tap2","tap3"], "drag": .6, "stiffness": .14, "wobble": .6, "bounce": 4},
+                 {"bones": ["stem1","stem2"], "drag": .4, "stiffness": .18, "wobble": .6, "bounce": 8}]
+              + [{"bones": [f"feel_{q}1", f"feel_{q}2"], "drag": .8, "stiffness": .1, "wobble": .8, "bounce": 8} for q in "lr"]
+              + [{"bones": l, "drag": .4, "stiffness": .16, "wobble": .7, "bounce": 12} for l in leaves]}
+
+    def P(top, side, bottom, **more):
+        return {"top": top, "side": side, "bottom": bottom, **more}
+    pal = {"bulb": P((126,142,70), (142,108,68), (96,70,46), mottle=.2, spots=(.12,(104,136,58))),
+      "crown": P((92,138,56), (84,126,52), (70,100,44)),
+      "root": P((150,114,76), (134,98,64), (104,74,48), mottle=.2, blob=2, shade=-.15),
+      "hair": P((190,160,116), (178,146,104), (150,120,84)),
+      "stem": P((112,164,66), (98,150,58), (80,124,50)),
+      "leaf": P((82,152,58), (76,146,54), (58,116,46), mottle=.18, shade=.1, rim=.2),
+      "rib": P((156,200,104), (146,192,96), (120,166,80), rim=0, shade=0),
+      "bud": P((238,120,104), (226,100,92), (196,78,82)), "petal": P((250,156,126), (246,140,116), (220,110,100), shade=.05),
+      "heart": P((250,214,96), (246,204,84), (226,176,70))}
+    size = fauna.write_rig(res, "cultivationspren", r, data)
+    skin, _ = fauna.paint(r, size, pal, 7)
+    fauna.save_skin(res, "spren/cultivationspren", skin)
+
+
 ASH_STAGES = 6
 
 
@@ -592,6 +815,7 @@ def export(res):
             g = peakspren(look, True)
             g.pack()
             g.paint().save(os.path.join(tex, r.name + "_glow.png"))
+    rootwalker(res)
     for name, img in tiles(np.random.default_rng(1173)).items():
         img.save(os.path.join(tex, name + ".png"))
 
@@ -601,7 +825,7 @@ def export(res):
 # width and height in blocks, in Shadesmar (everyone a grown person, two blocks tall) and in Roshar (all under a block)
 SIZES = {
     "honorspren": ([0.6, 2.0], [0.35, 0.6]), "highspren": ([0.6, 2.0], [0.35, 0.8]),
-    "ashspren": ([0.6, 2.0], [0.5, 0.6]), "cultivationspren": ([0.6, 2.0], [0.4, 0.6]),
+    "ashspren": ([0.6, 2.0], [0.5, 0.6]), "cultivationspren": ([0.6, 2.0], [0.45, 0.5]),
     "mistspren": ([0.6, 2.0], [0.5, 0.65]), "cryptic": ([0.6, 2.0], [0.6, 0.15]),
     "inkspren": ([0.6, 2.0], [0.35, 0.65]), "reacher": ([0.6, 2.0], [0.4, 0.5]), "peakspren": ([0.8, 2.0], [0.5, 0.6])}
 
@@ -610,7 +834,7 @@ FIGURES = {
     "honorspren": dict(figure="wisp", height=0.62, core="2E9BE8", rim="C4FAFF", light="3FB4FF"),
     "highspren": dict(figure="rift", height=0.80, core="05060F", rim="E8F0FF", light="5A78E0"),
     "ashspren": dict(figure="imp", height=0.75, core="E6ECFA", rim="FFFFFF", light="9CC4FF"),
-    "cultivationspren": dict(figure="sprout", height=0.80, core="2F9E4E", rim="C8FFC0", light="5CE07A"),
+    "cultivationspren": dict(figure="rig", height=0.50),
     "mistspren": dict(figure="bloom", height=0.75, core="EAF2FF", rim="FFFFFF", light="DCE8FF"),
     "cryptic": dict(figure="pattern", height=0.75, core="14111C", rim="E6E2F2", strength=0.62),
     "inkspren": dict(figure="ink", height=0.70, core="07070D", rim="8FA0D8", light="222244"),
@@ -707,8 +931,8 @@ def export_data(res, write, lang):
         "teleport_distance": 24.0, "fly_speed": 0.09, "glide_speed": 0.14, "glide_wander_speed": 0.05, "hover_side": 1.0, "hover_ahead": 0.9, "hover_height": 1.5, "wander_radius": 6.0,
         "wander_ticks": 60, "deadeye_speed": 0.6, "talk_cooldown": 40, "voice_chance": 0.004})
     write(os.path.join(res, "assets", NS, "spren", "figures.json"), {
-        "_comment": "What each kind is drawn as in Roshar; reload with F3+T. figure: wisp, imp, ink, sprout, bloom, comet, ember, "
-                    "rift, or pattern (flat on the blocks); give a kind another's by its name. height in blocks (the pattern's "
+        "_comment": "What each kind is drawn as in Roshar; reload with F3+T. figure: wisp, imp, ink, bloom, comet, ember, "
+                    "rift, pattern (flat on the blocks) or rig (a creature on legs, data/stormlight_archive/rig/<kind>.json, whose own size counts); give a kind another's by its name. height in blocks (the pattern's "
                     "width); strength: how solid the pattern's lines are, 0 to 1; halo: how bright the light round it is, 1 "
                     "the usual. Written by tools/spren.py.", **FIGURES})
     every = [f"{NS}:{k}" for k in KINDS]

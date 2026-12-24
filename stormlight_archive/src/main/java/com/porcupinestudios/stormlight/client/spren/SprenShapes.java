@@ -1,15 +1,16 @@
 package com.porcupinestudios.stormlight.client.spren;
 
 /**
- * A Cryptic's pattern, whole and broken, and its head, as lines on a flat unit disc. Plain geometry with no game classes, so it can be drawn and looked at outside the game
- * ({@code SprenShapesTest} writes pictures to {@code build/spren-preview/}).
+ * A Cryptic's pattern, whole and broken, and the wheel it has for a head, in pixels on a square grid. Plain numbers with
+ * no game classes, so they can be drawn and looked at outside the game ({@code SprenShapesTest} writes pictures to
+ * {@code build/spren-preview/}).
  */
 public final class SprenShapes {
-    /** Takes one line: its ends, how wide it is (1 the usual) and how strong (0 to 1). */
-    @FunctionalInterface
-    public interface Lines {
-        void line(double x0, double y0, double x1, double y1, double width, double strength);
-    }
+    /** Pixels across a pattern lying on the blocks. */
+    public static final int PATTERN = 21;
+    /** Pixels across a Cryptic's head. */
+    public static final int WHEEL = 17;
+    private static final double FRAMES = 6; // a second: it moves as Minecraft's animated textures do
 
     private SprenShapes() {
     }
@@ -25,205 +26,89 @@ public final class SprenShapes {
         return (h >>> 11) * 0x1.0p-53;
     }
 
-    private static int pick(long seed, int i, int from, int to) {
-        return from + (int) (hash(seed, i) * (to - from + 1));
+    /** How far a point (radius, angle) is from the nearest of {@code n} arms; an arm is bent by {@code bend} at its tip. */
+    private static double arm(double r, double a, int n, double turn, double bend) {
+        double p = (a - turn - bend * r) * n / (2 * Math.PI);
+        return Math.abs(p - Math.round(p)) * 2 * Math.PI * r / n / Math.hypot(1, bend * r); // square to the arm, or a slanting one breaks into dots
     }
 
     /**
-     * A Cryptic's pattern at time {@code t} (seconds, about): a wheel of curling arms, ribbed like ferns, with thin
-     * beaded stems between them that end in spirals. It is never still: the arms wind and unwind, a wave runs along
-     * them, the spirals roll up and open. A wide faint line is smoke, for the shading behind the drawn ones.
+     * A Cryptic's pattern at time {@code t} (seconds): eight arms curling out from the middle, four of them great and four
+     * thin, each thin one with a bar across it. It is never still: the arms turn, wind and unwind. By row
+     * and column, how solid each pixel is, 0 to 1; under 0.5 is smoke.
      */
-    public static void pattern(long seed, double t, Lines out) {
-        int n = pick(seed, 0, 7, 9);
+    public static double[][] pattern(long seed, double t) {
+        double at = Math.floor(t * FRAMES) / FRAMES;
         double hand = hash(seed, 1) < 0.5 ? -1 : 1;
-        double spin = hand * t * 0.12 + hash(seed, 2) * 6;
-        double wind = 0.95 + 0.35 * Math.sin(t * 0.37 + hash(seed, 3) * 6);
-        for (int i = 0; i < n; i++) {
-            double at = spin + i * 2 * Math.PI / n;
-            // a great arm: an S, thick in its first half
-            int steps = 9;
-            double[] px = new double[steps + 1];
-            double[] py = new double[steps + 1];
-            double reach = 0.90 + 0.08 * Math.sin(t * 0.8 + i * 2.4);
-            for (int k = 0; k <= steps; k++) {
-                double f = k / (double) steps;
-                double a = at + hand * wind * (1.15 * Math.sin(f * 2.6) - 0.45 * f * f) + 0.07 * Math.sin(t * 1.7 - f * 6 + i * 1.3);
-                px[k] = Math.cos(a) * reach * f;
-                py[k] = Math.sin(a) * reach * f;
-            }
-            for (int k = 0; k < steps; k++) {
-                double f = (k + 0.5) / steps;
-                out.line(px[k], py[k], px[k + 1], py[k + 1], 0.8 + 2.6 * Math.sin(Math.PI * Math.min(1, f * 1.15)) * (1 - f * 0.6), 1);
-                double dx = px[k + 1] - px[k];
-                double dy = py[k + 1] - py[k];
-                double l = Math.max(1e-6, Math.hypot(dx, dy));
-                double sx = -dy / l * hand;
-                double sy = dx / l * hand;
-                if (k > 1) { // ribs off its hollow side, bent toward the tip
-                    double rib = 0.17 * Math.sin(Math.PI * Math.min(1, f * 1.05)) * (0.85 + 0.15 * Math.sin(t * 2 + k + i));
-                    double mx = px[k] + sx * rib * 0.6 + dx / l * rib * 0.12;
-                    double my = py[k] + sy * rib * 0.6 + dy / l * rib * 0.12;
-                    out.line(px[k], py[k], mx, my, 0.55, 0.8);
-                    out.line(mx, my, px[k] + sx * rib + dx / l * rib * 0.5, py[k] + sy * rib + dy / l * rib * 0.5, 0.4, 0.7);
+        double turn = hand * at * 0.16 + hash(seed, 2) * 6;
+        double wind = hand * (1.9 + 0.7 * Math.sin(at * 0.37 + hash(seed, 3) * 6));
+        double pulse = 0.5 + 0.5 * Math.sin(at * 0.9);
+        double half = PATTERN / 2.0;
+        double px = 1 / half;
+        double[][] out = new double[PATTERN][PATTERN];
+        for (int j = 0; j < PATTERN; j++) {
+            for (int i = 0; i < PATTERN; i++) {
+                double x = (i + 0.5 - half) * px;
+                double y = (j + 0.5 - half) * px;
+                double r = Math.hypot(x, y);
+                double a = Math.atan2(y, x);
+                if (r > 0.99) {
+                    continue;
                 }
-                if (k > 0 && k % 2 == 1 && k < steps - 1) { // the smoke
-                    out.line(px[k] + sx * 0.06, py[k] + sy * 0.06, px[k + 2] + sx * 0.05, py[k + 2] + sy * 0.05, 11 * (1 - f * 0.8), 0.18 * (1 - f));
+                double great = arm(r, a, 4, turn, wind);
+                double small = arm(r, a, 4, turn + Math.PI / 4, wind * 0.8);
+                if (r < px * 1.2 || great < px * (0.7 - 0.15 * r) || r > 0.30 && r < 0.80 && small < px * 0.5
+                        || r > 0.62 && r < 0.62 + px * (1 + 0.4 * pulse) && small < px * 1.1) {
+                    out[j][i] = 1;
+                } else if (r < 0.85 && great < px * (1.3 - 0.4 * r)) {
+                    out[j][i] = 0.25 * (1 - r * 0.6);
                 }
-            }
-            // a thin stem between two arms, beads along it and a spiral at its end
-            double b = at + Math.PI / n + hand * 0.10 * Math.sin(t * 0.6 + i);
-            double x = 0;
-            double y = 0;
-            for (int k = 1; k <= 5; k++) {
-                double f = k / 5.0;
-                double a = b + hand * wind * 0.55 * f;
-                double nx = Math.cos(a) * 0.66 * f;
-                double ny = Math.sin(a) * 0.66 * f;
-                out.line(x, y, nx, ny, 1.3 - 0.8 * f, 0.9);
-                if (k > 2) {
-                    double bx = nx - Math.sin(a) * 0.035 * hand;
-                    double by = ny + Math.cos(a) * 0.035 * hand;
-                    out.line(bx - 0.012, by, bx + 0.012, by, 1.7, 0.9);
-                }
-                x = nx;
-                y = ny;
-            }
-            double from = b + hand * wind * 0.55;
-            double turns = (1.35 + 0.35 * Math.sin(t * 0.9 + i * 1.9)) * 2 * Math.PI;
-            double big = 0.085;
-            double cx = x + Math.cos(from) * big;
-            double cy = y + Math.sin(from) * big;
-            for (int k = 1; k <= 9; k++) {
-                double f = k / 9.0;
-                double a = from + Math.PI + hand * turns * f;
-                double nx = cx + Math.cos(a) * big * (1 - 0.8 * f);
-                double ny = cy + Math.sin(a) * big * (1 - 0.8 * f);
-                out.line(x, y, nx, ny, 0.8 - 0.3 * f, 0.9);
-                x = nx;
-                y = ny;
             }
         }
+        return out;
     }
 
-    /**
-     * What a Cryptic has for a head in Shadesmar: a rosette of loops, and round it long thorned lines that curl away like
-     * a wheel turning.
-     */
-    public static void crown(long seed, double t, Lines out) {
-        int n = pick(seed, 0, 11, 13);
+    /** What a Cryptic has for a head: long arms curling away like a wheel turning, thorned, and a rosette in the middle. */
+    public static double[][] wheel(long seed, double t) {
+        double at = Math.floor(t * FRAMES) / FRAMES;
         double hand = hash(seed, 1) < 0.5 ? -1 : 1;
-        double spin = hand * t * 0.25;
-        for (int i = 0; i < n; i++) {
-            double at = spin + i * 2 * Math.PI / n;
-            double x = Math.cos(at) * 0.10;
-            double y = Math.sin(at) * 0.10;
-            double curl = 1.25 + 0.30 * Math.sin(t * 0.5 + i * 0.5);
-            for (int k = 1; k <= 8; k++) {
-                double f = k / 8.0;
-                double a = at + hand * curl * f * f;
-                double r = 0.10 + 0.88 * Math.sin(f * 1.45) * (0.94 + 0.06 * Math.sin(t * 1.1 + i * 2.1));
-                double nx = Math.cos(a) * r;
-                double ny = Math.sin(a) * r;
-                out.line(x, y, nx, ny, 1.5 - 0.9 * f, 1);
-                if (k > 2) { // a thorn on each side by turns
-                    double l = Math.max(1e-6, Math.hypot(nx - x, ny - y));
-                    double s = k % 2 == 0 ? 0.045 : -0.045;
-                    out.line(nx, ny, nx - (ny - y) / l * s + (nx - x) / l * 0.03, ny + (nx - x) / l * s + (ny - y) / l * 0.03, 0.8, 1);
+        double turn = hand * at * 0.25;
+        double half = WHEEL / 2.0;
+        double px = 1 / half;
+        double[][] out = new double[WHEEL][WHEEL];
+        for (int j = 0; j < WHEEL; j++) {
+            for (int i = 0; i < WHEEL; i++) {
+                double x = (i + 0.5 - half) * px;
+                double y = (j + 0.5 - half) * px;
+                double r = Math.hypot(x, y);
+                double a = Math.atan2(y, x);
+                if (r > 0.99) {
+                    continue;
                 }
-                x = nx;
-                y = ny;
+                double arms = arm(r, a, 8, turn, hand * (1.3 + 0.3 * Math.sin(at * 0.5)));
+                double petals = arm(r, a, 8, -turn, -hand * 0.8);
+                if (r < px * 0.6 || r > 0.22 && arms < px * 0.52 || r > 0.62 && r < 0.62 + px && arms < px) {
+                    out[j][i] = 1;
+                } else if (r > px && r < 0.46 && petals < px * 0.55) {
+                    out[j][i] = 0.7;
+                }
             }
-            // two rows of petals, turning against each other
-            petal(-spin * 0.7 + i * 2 * Math.PI / n, 0.50 + 0.03 * Math.sin(t + i), 0.10, 0.9, out);
-            petal(spin * 0.6 + (i + 0.5) * 2 * Math.PI / n, 0.28, 0.06, 0.75, out);
         }
+        return out;
     }
 
-    private static void petal(double angle, double length, double half, double width, Lines out) {
-        double c = Math.cos(angle);
-        double s = Math.sin(angle);
-        for (int side = -1; side <= 1; side += 2) {
-            double x = 0;
-            double y = 0;
-            for (int k = 1; k <= 5; k++) {
-                double f = k / 5.0;
-                double w = side * half * Math.sin(Math.PI * Math.pow(f, 1.6));
-                double nx = c * length * f - s * w;
-                double ny = s * length * f + c * w;
-                out.line(x, y, nx, ny, width, 0.9);
-                x = nx;
-                y = ny;
+    /** A dead one's: stopped, whole rows of it slipped aside and the middle scraped through. */
+    public static double[][] broken(long seed, double[][] whole) {
+        int n = whole.length;
+        double[][] out = new double[n][n];
+        for (int j = 0; j < n; j++) {
+            int slip = hash(seed, 700 + j / 2) < 0.5 ? (int) (hash(seed, 800 + j / 2) * 5) - 2 : 0;
+            for (int i = 0; i < n; i++) {
+                int from = i - slip;
+                boolean scraped = Math.abs(i - j + (hash(seed, 900 + j) - 0.5) * 2) < 1.4 && Math.abs(j - n / 2) < n / 3;
+                out[j][i] = scraped || from < 0 || from >= n || hash(seed, 1000 + j * n + i) < 0.18 ? 0 : whole[j][from];
             }
         }
-    }
-
-    private static void figure(long seed, int k, double t, double strength, double size, Lines out) {
-        if (strength < 0.04) {
-            return;
-        }
-        long s = seed * 31 + k;
-        int n = pick(s, 0, 5, 9);
-        int skip = pick(s, 1, 2, (n - 1) / 2);
-        int innerSkip = pick(s, 2, 1, (n - 1) / 2);
-        int m = pick(s, 3, 3, 5);
-        double turn = t * (hash(s, 4) < 0.5 ? 0.35 : -0.35) + hash(s, 5) * 6;
-        double inner = 0.38 + 0.2 * hash(s, 6);
-        double small = 0.16 + 0.1 * hash(s, 7);
-        double[] ox = new double[n];
-        double[] oy = new double[n];
-        double[] ix = new double[n];
-        double[] iy = new double[n];
-        for (int i = 0; i < n; i++) {
-            double a = turn + i * 2 * Math.PI / n;
-            double r = size * (0.76 + 0.06 * Math.sin(t * 1.3 + i * 2 * Math.PI * innerSkip / n));
-            ox[i] = Math.cos(a) * r;
-            oy[i] = Math.sin(a) * r;
-            double b = -turn * 1.6 + (i + 0.5) * 2 * Math.PI / n;
-            double q = size * inner * (1 + 0.18 * Math.sin(t * 1.9 + i * 2 * Math.PI * skip / n));
-            ix[i] = Math.cos(b) * q;
-            iy[i] = Math.sin(b) * q;
-        }
-        for (int i = 0; i < n; i++) {
-            int j = (i + skip) % n;
-            out.line(ox[i], oy[i], ox[j], oy[j], 1.2, strength);
-            j = (i + innerSkip) % n;
-            out.line(ix[i], iy[i], ix[j], iy[j], 0.9, strength);
-            out.line(ox[i], oy[i], ix[(i + 1) % n], iy[(i + 1) % n], 0.6, strength * 0.7);
-            // the same figure again, smaller, on each point
-            double spin = -turn * 3 + i;
-            for (int c = 0; c < m; c++) {
-                double a = spin + c * 2 * Math.PI / m;
-                double b = spin + (c + 1) * 2 * Math.PI / m;
-                double r = size * small;
-                double x0 = ox[i] + Math.cos(a) * r;
-                double y0 = oy[i] + Math.sin(a) * r;
-                double x1 = ox[i] + Math.cos(b) * r;
-                double y1 = oy[i] + Math.sin(b) * r;
-                out.line(x0, y0, x1, y1, 0.7, strength * 0.9);
-                double h = 0.45; // and once more inside it
-                out.line(ox[i] + (x0 - ox[i]) * h, oy[i] + (y0 - oy[i]) * h, (x0 + x1) / 2, (y0 + y1) / 2, 0.5, strength * 0.7);
-            }
-        }
-    }
-
-    /** A dead Cryptic's pattern: one figure stopped, bent and jagged, with its middle scraped through. */
-    public static void brokenPattern(long seed, Lines out) {
-        int[] i = {0};
-        figure(seed, 0, 0, 1, 1, (x0, y0, x1, y1, w, s) -> {
-            int c = i[0]++;
-            double mx = (x0 + x1) / 2 + (hash(seed, c * 3) - 0.5) * 0.2;
-            double my = (y0 + y1) / 2 + (hash(seed, c * 3 + 1) - 0.5) * 0.2;
-            out.line(x0, y0, mx, my, w, s);
-            if (hash(seed, c * 3 + 2) > 0.25) {
-                out.line(mx, my, x1, y1, w, s);
-            }
-        });
-        for (int c = 0; c < 14; c++) {
-            double x = (hash(seed, 500 + c) - 0.5) * 0.5;
-            double y = (hash(seed, 600 + c) - 0.5) * 0.4;
-            double l = 0.15 + 0.3 * hash(seed, 700 + c);
-            out.line(x - l, y - l * 0.7, x + l, y + l * 0.7 + (hash(seed, 800 + c) - 0.5) * 0.2, 1.3, 1);
-        }
+        return out;
     }
 }

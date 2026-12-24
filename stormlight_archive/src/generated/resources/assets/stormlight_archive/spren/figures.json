@@ -1,5 +1,5 @@
 {
-  "_comment": "What each kind is drawn as in Roshar; reload with F3+T. figure: wisp, imp, ink, sprout, bloom, comet, ember, rift, or pattern (flat on the blocks); give a kind another's by its name. height in blocks (the pattern's width); strength: how solid the pattern's lines are, 0 to 1; halo: how bright the light round it is, 1 the usual. Written by tools/spren.py.",
+  "_comment": "What each kind is drawn as in Roshar; reload with F3+T. figure: wisp, imp, ink, bloom, comet, ember, rift, pattern (flat on the blocks) or rig (a creature on legs, data/stormlight_archive/rig/<kind>.json, whose own size counts); give a kind another's by its name. height in blocks (the pattern's width); strength: how solid the pattern's lines are, 0 to 1; halo: how bright the light round it is, 1 the usual. Written by tools/spren.py.",
   "honorspren": {
     "figure": "wisp",
     "height": 0.62,
@@ -22,11 +22,8 @@
     "light": "9CC4FF"
   },
   "cultivationspren": {
-    "figure": "sprout",
-    "height": 0.8,
-    "core": "2F9E4E",
-    "rim": "C8FFC0",
-    "light": "5CE07A"
+    "figure": "rig",
+    "height": 0.5
   },
   "mistspren": {
     "figure": "bloom",

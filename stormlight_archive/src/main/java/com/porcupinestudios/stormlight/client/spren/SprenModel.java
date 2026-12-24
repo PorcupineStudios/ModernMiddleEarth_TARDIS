@@ -27,6 +27,11 @@ public class SprenModel extends EntityModel<RadiantSpren> {
     private final ModelPart hair;
     @Nullable
     private final ModelPart sword;
+    @Nullable
+    private static final int MAX_STRANDS = 24;
+    private final ModelPart foreRight;
+    @Nullable
+    private final ModelPart foreLeft;
     private final List<ModelPart> strands = new ArrayList<>();
 
     public SprenModel(ModelPart root) {
@@ -39,9 +44,15 @@ public class SprenModel extends EntityModel<RadiantSpren> {
         skirt = child(root, "skirt");
         hair = child(head, "hair");
         sword = child(root, "sword");
-        for (int i = 0; head.hasChild("strand_" + i); i++) {
-            strands.add(head.getChild("strand_" + i));
+        for (ModelPart of : List.of(head, root.getChild("body"))) {
+            for (int i = 0; i < MAX_STRANDS; i++) { // numbered through the whole body, so a part can start at any number
+                if (of.hasChild("strand_" + i)) {
+                    strands.add(of.getChild("strand_" + i));
+                }
+            }
         }
+        foreRight = child(armRight, "fore_right");
+        foreLeft = child(armLeft, "fore_left");
     }
 
     @Nullable
@@ -76,6 +87,15 @@ public class SprenModel extends EntityModel<RadiantSpren> {
         }
         if (hair != null) {
             hair.xRot += 0.06f + walkAmount * 0.35f + (dead ? 0 : Mth.sin(age * 0.05f) * 0.03f);
+        }
+        if (foreRight != null && foreLeft != null && !dead) { // standing, it thinks: one hand to its chin, the other under that elbow
+            float rest = Math.max(0, 1 - walkAmount * 5);
+            armRight.xRot += 0.20f * rest;
+            foreRight.xRot -= 2.35f * rest;
+            foreRight.yRot -= 0.35f * rest;
+            armLeft.xRot -= 0.10f * rest;
+            foreLeft.xRot -= 1.15f * rest;
+            foreLeft.yRot += 1.05f * rest;
         }
         if (sword != null) { // it hangs in the air, not on a belt
             sword.y += dead ? 0 : Mth.sin(age * 0.06f) * 0.6f;

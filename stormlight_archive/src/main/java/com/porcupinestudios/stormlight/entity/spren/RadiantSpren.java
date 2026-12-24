@@ -1,5 +1,10 @@
 package com.porcupinestudios.stormlight.entity.spren;
 
+import com.porcupinestudios.ringbearer.api.rig.RigDriver;
+import com.porcupinestudios.ringbearer.api.rig.RigHost;
+import com.porcupinestudios.ringbearer.api.rig.RigSkeleton;
+import com.porcupinestudios.ringbearer.api.rig.Rigs;
+import com.porcupinestudios.stormlight.StormlightArchive;
 import com.porcupinestudios.stormlight.entity.CreatureStats;
 import com.porcupinestudios.stormlight.world.Realms;
 import java.util.EnumSet;
@@ -60,7 +65,7 @@ import net.neoforged.neoforge.common.NeoForge;
  * ({@link #speak}, {@link SprenInteractEvent}) and be a deadeye ({@link #setDeadeye}). It knows nothing of oaths or
  * standing: those are kept with the player, and {@link SprenBonds} calls these.
  */
-public class RadiantSpren extends PathfinderMob {
+public class RadiantSpren extends PathfinderMob implements RigHost {
     /** Which form it shows. {@code REALM} is the rule; the others are for commands, scenes and tests. */
     public enum Form {
         REALM, ROSHAR, SHADESMAR
@@ -107,6 +112,10 @@ public class RadiantSpren extends PathfinderMob {
     private SprenTrail trail;
     @Nullable
     private SprenGlide glide;
+    @Nullable
+    private RigDriver rig; // client only: a Roshar form that walks on legs
+    private float climb;
+    private float climbBefore;
 
     public RadiantSpren(EntityType<? extends RadiantSpren> type, Level level) {
         super(type, level);
@@ -432,6 +441,11 @@ public class RadiantSpren extends PathfinderMob {
                 trail = new SprenTrail();
             }
             trail.tick(position(), tickCount, position().subtract(xo, yo, zo), gliding() ? face() : kind().flies() ? Direction.UP : surface());
+            climbBefore = climb;
+            climb += ((trail.surface() == Direction.UP ? 0 : 80) - climb) * 0.25f;
+            if (rig != null) {
+                rig.tick();
+            }
         } else if (level().isClientSide && kind() == SprenKind.ASHSPREN && !isDeadeye() && random.nextInt(5) == 0) {
             level().addParticle(ParticleTypes.WHITE_ASH, getRandomX(0.6), getRandomY(), getRandomZ(0.6), 0, 0, 0);
         }
@@ -567,6 +581,41 @@ public class RadiantSpren extends PathfinderMob {
     @Nullable
     public SprenTrail trail() {
         return trail;
+    }
+
+    // ---------------------------------------------------------------- the rig of a form that walks on legs
+
+    /** Made the first time it is drawn on one ({@code client/spren/SprenLooks}); it has no hitboxes, so only the client runs it. */
+    @Override
+    public RigDriver rig() {
+        if (rig == null) {
+            rig = new RigDriver(this);
+        }
+        return rig;
+    }
+
+    /** {@code data/stormlight_archive/rig/<kind>.json}. */
+    @Nullable
+    @Override
+    public RigSkeleton findRig() {
+        return Rigs.byId(level(), StormlightArchive.id(kind().id()));
+    }
+
+    @Override
+    public float rigState(String key) {
+        return 0; // no actions, nothing to hide as
+    }
+
+    @Override
+    public void setRigState(String key, float value) {
+    }
+
+    /** Nose up as it climbs a wall. */
+    @Nullable
+    @Override
+    public float[] rigTilt(float partial) {
+        float tilt = Mth.lerp(partial, climbBefore, climb);
+        return tilt < 0.5f ? null : new float[] {tilt, 0};
     }
 
     /** Walks after its companion; a deadeye slowly and to their very side, as it is drawn to its Blade. */

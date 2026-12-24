@@ -11,15 +11,17 @@ Code: `stormlight_archive/.../entity/spren` (one entity class, nine types), `cli
 ## How each looks
 nor's direction (2026-12-23), over canon where they differ: in Roshar they are small, wisp-like and ethereal, a block tall
 at most, each kind its own; in Shadesmar they are full people two blocks tall. Canon is paraphrased from Coppermind's
-page for each kind, read 2026-12-22. The forms in Roshar and the Cryptic's robe are drawn by code (`SprenWisps`,
-`SprenFigures`, `SprenRobe`), not models; `SprenWispsTest` and `SprenShapesTest` paint them into `build/spren-preview/`.
+page for each kind, read 2026-12-22. Every form is built of pixel boxes (nor, 2026-12-24: "voxelize the rest of the
+spren"). The forms in Roshar are drawn by code (`SprenBlocks`, `SprenWisps`, `SprenFigures`), but for the
+cultivationspren's, which is a rig; the bodies in Shadesmar are models from `tools/spren.py`; `SprenWispsTest` and
+`SprenShapesTest` paint them into `build/spren-preview/`.
 
 | Kind (order) | Shadesmar | Roshar (canon) | Roshar, as drawn |
 |---|---|---|---|
 | Honorspren (Windrunner) | Blue-white people; uniforms to flowing robes | Any shape, usually a glowing blue-white person about a handspan tall | `wisp`: a small blue person of light, hair a flame blown back, a tail for legs (nor's reference). Built of see-through boxes with pixels, as Minecraft's own creatures are (nor, 2026-12-24: it should fit Minecraft better, the transparency is good): `SprenBlocks` |
 | Highspren (Skybreaker) | A person-shaped hole with stars in it | A black slit in the air that opens on stars | `rift`: a small tear full of stars, wisps rising off its lips |
 | Ashspren (Dustbringer) | Ash-white skin that blows away, showing white bone, then grows back | Cracks that branch over surfaces like trees, seeming to burn | `imp`: nor's white imp, built from pixel boxes like the honorspren (nor 2026-12-24: more voxel, and just the imp, without the burning cracks it stood on). Which kind it belongs to is undecided; ashspren is a suggestion (ash white, bone thin, fire) |
-| Cultivationspren (Edgedancer) | Bodies of vines, faces like green string, crystal hands, eyes and teeth | A fast-growing vine flecked with quartz | `sprout`: tendrils of green light winding round each other, crystals caught in them |
+| Cultivationspren (Edgedancer) | Bodies of vines, faces like green string, crystal hands, eyes and teeth | A fast-growing vine flecked with quartz | `rig`: a small plant half a block tall that walks on four roots and climbs walls, a flower for a face (nor, 2026-12-24). It uses the API's rig of the big creatures: `data/stormlight_archive/rig/cultivationspren.json`, from `rootwalker` in `tools/spren.py`. Its body in Shadesmar follows a picture nor sent instead of canon: stooped, of pale living wood, a smooth blank face, a cowl of curling vines; standing, it holds a hand to its chin |
 | Mistspren (Truthwatcher) | Fog in a person's shape with a porcelain mask | Light as if off a crystal; when it is still, light grows up from it like plants | `bloom`: a ring of mist, flowers of light rising when it rests |
 | Cryptic (Lightweaver) | A robe of glassy facets with tall collar points, bony hands of obsidian or marble, a wheel of thorned lines for a head (nor's reference) | A shifting pattern slightly raised from a surface; hums | `pattern`: a wheel of ribbed curling arms, flat on the blocks, never still; dark lines a little see-through |
 | Inkspren (Elsecaller) | Black and angular, with an oily rainbow sheen; some have a sword hanging beside them | The same, at any size | `ink`: a slip of ink in a coat that trails off, oil's colours on its edges, a thin blade beside it |

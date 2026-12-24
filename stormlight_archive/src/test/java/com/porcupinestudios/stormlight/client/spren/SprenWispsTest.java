@@ -46,8 +46,8 @@ class SprenWispsTest {
             var look = e.getValue();
             assertTrue(figures.add(look.figure()), e.getKey() + " looks like another");
             assertTrue(look.height() <= 1, e.getKey() + " is " + look.height());
-            if (look.figure().equals("pattern")) {
-                continue;
+            if (!SprenLooks.FIGURES.containsKey(look.figure())) {
+                continue; // laid on the blocks, or on a rig
             }
             for (double t = 0; t < 40; t += 1.7) {
                 for (boolean moving : new boolean[] {false, true}) {
@@ -64,20 +64,9 @@ class SprenWispsTest {
     }
 
     @Test
-    void aCrypticsRobeIsTwoBlocksTall() {
-        for (int look = 0; look < 2; look++) {
-            Sketch s = new Sketch(new Vec3(1.5, 1.4, 3.5));
-            SprenRobe.draw(s, new SprenRobe.Stance(look, false, 1, 0.5, 1));
-            assertFalse(s.broken);
-            assertEquals(2, SprenRobe.HEAD.y + SprenRobe.HEAD_RADIUS, 0.05);
-            assertTrue(s.box().maxY < 1.9 && s.box().minY > -0.05, "robe " + s.box());
-        }
-    }
-
-    @Test
     void picturesToLookAt() throws Exception {
         var looks = looks();
-        BufferedImage sheet = new BufferedImage(SIZE * 4, SIZE * 9, BufferedImage.TYPE_INT_RGB);
+        BufferedImage sheet = new BufferedImage(SIZE * 4, SIZE * looks.size(), BufferedImage.TYPE_INT_RGB);
         int row = 0;
         for (var look : looks.values()) {
             for (int c = 0; c < 4; c++) {
@@ -88,11 +77,7 @@ class SprenWispsTest {
                 }
                 Vec3 middle = new Vec3(0, 0.5, 0);
                 double angle = new double[] {0.35, 0.6, 1.45, 2.6}[c];
-                if (look.figure().equals("pattern")) {
-                    Sketch s = new Sketch(new Vec3(Math.sin(angle) * 4, 2.2, Math.cos(angle) * 4));
-                    SprenRobe.draw(s, new SprenRobe.Stance(c % 2, false, c, 0, 0));
-                    s.paint(sheet, c * SIZE, row * SIZE, SIZE, new Vec3(0, 1, 0), 2.4);
-                } else {
+                if (SprenLooks.FIGURES.containsKey(look.figure())) {
                     draw(look, 3.1 + c * 0.8, c == 2, angle).paint(sheet, c * SIZE, row * SIZE, SIZE, middle, 1.3);
                 }
             }

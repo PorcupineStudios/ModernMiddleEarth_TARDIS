@@ -1,34 +1,33 @@
 package com.porcupinestudios.stormlight.client.spren;
 
-import static com.porcupinestudios.stormlight.client.spren.SoftShapes.UP;
 import static com.porcupinestudios.stormlight.client.spren.SoftShapes.argb;
-import static com.porcupinestudios.stormlight.client.spren.SoftShapes.ball;
-import static com.porcupinestudios.stormlight.client.spren.SoftShapes.curve;
-import static com.porcupinestudios.stormlight.client.spren.SoftShapes.flame;
-import static com.porcupinestudios.stormlight.client.spren.SoftShapes.lick;
 import static com.porcupinestudios.stormlight.client.spren.SoftShapes.mix;
-import static com.porcupinestudios.stormlight.client.spren.SoftShapes.patch;
-import static com.porcupinestudios.stormlight.client.spren.SoftShapes.sparks;
-import static com.porcupinestudios.stormlight.client.spren.SoftShapes.square;
-import static com.porcupinestudios.stormlight.client.spren.SoftShapes.tube;
+import static com.porcupinestudios.stormlight.client.spren.SprenBlocks.box;
+import static com.porcupinestudios.stormlight.client.spren.SprenBlocks.light;
+import static com.porcupinestudios.stormlight.client.spren.SprenBlocks.lock;
+import static com.porcupinestudios.stormlight.client.spren.SprenBlocks.loose;
+import static com.porcupinestudios.stormlight.client.spren.SprenBlocks.solid;
 import static com.porcupinestudios.stormlight.client.spren.SprenShapes.hash;
 
-import com.porcupinestudios.stormlight.client.spren.SoftShapes.Glow;
+import com.porcupinestudios.stormlight.client.spren.SprenBlocks.Joint;
+import com.porcupinestudios.stormlight.client.spren.SprenBlocks.Skin;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The small, wisp-like forms people see in Roshar, as figures of light (docs/plans/roshar-spren.md). Each stands on the
- * origin, faces +z and is about one unit tall; {@link SprenLooks} says which kind wears which, how big and in what
- * colours. No game classes but {@link Vec3}, so {@code SprenWispsTest} can draw them.
+ * What people in Roshar see of the intelligent spren: small beings of light, no two kinds alike, built of see-through
+ * pixel boxes ({@link SprenBlocks}, which also has the honorspren's and the imp). Each is drawn about one unit tall,
+ * standing on the origin and facing +z; which kind wears which, how big and in what colours is data
+ * ({@link SprenLooks}).
  */
 final class SprenWisps {
     /**
-     * The moment a figure is drawn in.
+     * A figure's moment.
      *
-     * @param t seconds, for everything that moves by itself
-     * @param flow the way the air streams past it, in its own space: nothing at rest, about 1 at full speed
-     * @param step where it is in its stride, in radians, and {@code stride} how long that is (0 standing)
-     * @param still 0 on the move, 1 at rest
+     * @param t seconds, its own clock
+     * @param flow the way the air streams past it, in its own space (ahead is +z): nothing at rest, about 1 at full speed
+     * @param step how far it has walked, for its feet, in radians; {@code stride} how much it is walking, 0 to 1
+     * @param still 0 on the move, 1 after a second at rest
+     * @param seed its own number
      */
     record Moment(double t, Vec3 flow, double step, double stride, double still, long seed) {
     }
@@ -44,48 +43,80 @@ final class SprenWisps {
         return new Vec3(x, y, z);
     }
 
+    /** Upright, facing ahead, {@code px} to a pixel; the point is given in pixels. */
+    private static Joint upright(double x, double y, double z, double px) {
+        return new Joint(v(x * px, y * px, z * px), v(px, 0, 0), v(0, px, 0), v(0, 0, px));
+    }
+
+    /** One small cube, turned about the way up. */
+    private static void bit(Brush to, Vec3 at, double size, double turn, Skin skin) {
+        double c = Math.cos(turn) * size;
+        double s = Math.sin(turn) * size;
+        box(to, new Joint(at, v(c, 0, s), v(0, size, 0), v(-s, 0, c)), -0.5, -0.5, -0.5, 1, 1, 1, skin);
+    }
+
     // ---------------------------------------------------------------- inkspren
 
-    /** A slip of living ink: the shape of someone in a long coat, black and see-through, oil's colours on its edges. */
+    /** A slip of living ink: someone in a long coat that trails off in blocks, black, oil's colours sliding on the edges. */
     static void ink(Brush to, Moment m, Tint c) {
         double t = m.t;
-        Vec3 blown = m.flow;
-        Vec3 head = v(0, 0.80 + Math.sin(t * 1.4) * 0.008, 0.01);
-        // the edge's colour slides with time and place, as on oil
-        java.util.function.DoubleFunction<Glow> oil = p -> new Glow(c.core, 0.88, mix(rainbow(p + t * 0.06), c.rim, 0.25), 0.95, 2.2);
-        tube(to, curve(5, v(0, 0.70, 0), v(0, 0.58, 0.005), v(0, 0.42, 0), v(0, 0.30, -0.01)), 0.088, f -> 0.45 + 1.6 * f * Math.exp(-3 * f) + 0.15 * f, 9,
-                oil.apply(0.1), f -> 1);
-        for (int i = 0; i < 9; i++) { // the coat: long tongues hanging down and trailing off as smoke
-            double a = i * 2 * Math.PI / 9 + 0.35;
-            Vec3 out = v(Math.sin(a), 0, Math.cos(a));
-            Vec3 down = v(out.x * 0.32, -1, out.z * 0.32 - 0.12).add(blown.scale(0.9));
-            flame(to, lick(v(out.x * 0.055, 0.50, out.z * 0.045), out.scale(0.35).add(0, -1, 0), down, 0.50 + 0.07 * hash(3, i), 0.13, t * 0.7, i * 0.7, 9),
-                    0.056, 7, oil.apply(0.15 + i * 0.11));
+        double px = 1 / 14.5;
+        double back = SoftShapes.clamp(-m.flow.z);
+        double bob = 0.2 * Math.sin(t * 1.4);
+        to.halo(v(0, 0.5, 0), 0.5, c.light, 0.20);
+        Joint waist = upright(0, 6 + bob, 0, px).back(-0.25 * back);
+        box(to, waist, -1.5, 0, -1, 3, 4, 2, oil(c, t, 1, 1));
+        // the coat: a panel to each side, each hanging in ever thinner pieces
+        for (int i = 0; i < 6; i++) {
+            double a = i * Math.PI / 3 + Math.PI / 6;
+            double cos = Math.cos(a);
+            double sin = Math.sin(a);
+            Joint panel = new Joint(waist.on(sin * 1.1, 0.6, cos * 0.8), waist.x().scale(cos).subtract(waist.z().scale(sin)), waist.y(),
+                    waist.x().scale(sin).add(waist.z().scale(cos)));
+            panel = panel.back(0.24 + (cos < 0 ? 0.35 : -0.25) * back);
+            for (int k = 0; k < 3; k++) {
+                int wide = 2 - k / 2;
+                box(to, panel, -wide / 2.0, -2, -0.5, wide, 2, 1, oil(c, t, 10 + i * 3 + k, 1 - 0.22 * k));
+                panel = panel.move(0, -2, 0).back(0.06 + 0.12 * Math.sin(t * 1.5 + i - k)).side(0.12 * Math.sin(t * 1.1 + i * 2 - k));
+            }
         }
         for (int s = -1; s <= 1; s += 2) { // sharp shoulders, straight arms
-            flame(to, lick(v(s * 0.05, 0.665, 0), v(s, 0.12, -0.1), v(s, 0.35, -0.35), 0.17, 0.02, t, 0.2, 5), 0.044, 6, oil.apply(0.3 + s * 0.1));
-            double swing = Math.sin(m.step) * 0.06 * m.stride * s;
-            tube(to, curve(4, v(s * 0.10, 0.655, 0), v(s * 0.135, 0.52, -0.015), v(s * 0.115, 0.385, 0.03 + swing)), 0.027, f -> 1 - 0.5 * f, 6,
-                    oil.apply(0.55 + s * 0.1), f -> 1);
+            box(to, waist.move(s * 1.4, 3.2, 0).side(s * 0.5), -0.5 + s * 0.6, 0, -1, 1, 1, 2, oil(c, t, 40 + s, 1));
+            Joint arm = waist.move(s * 2.1, 3.6, 0).side(-s * 0.16).back(0.5 * Math.sin(m.step) * m.stride * s + 0.3 * back);
+            box(to, arm, -0.5, -4, -0.5, 1, 4, 1, oil(c, t, 43 + s, 0.95));
         }
-        ball(to, head, v(0.075, 0, 0), v(0, 0.095, 0), v(0, 0, 0.08), 14, 9, oil.apply(0.6));
-        for (int i = 0; i < 6; i++) { // hair like ink let into water
-            double a = (i - 2.5) * 0.42;
-            Vec3 out = v(Math.sin(a), 0.75, -0.4).normalize();
-            flame(to, lick(head.add(out.scale(0.062)), out, v(Math.sin(a) * 0.4, 0.05, -1).add(blown.scale(1.2)), 0.24, 0.35, t * 0.8, i * 0.53, 8), 0.034, 7,
-                    oil.apply(0.7 + i * 0.07));
+        Joint head = waist.move(0, 4.2, 0).back(0.08 * Math.sin(t * 0.9)).side(0.06 * Math.sin(t * 0.7));
+        double[][] hair = {{0, 3.6, -1.2, 0.9}, {-1.2, 3.2, -1.4, 1.2}, {1.2, 3.2, -1.4, 1.3}, {0, 1.6, -1.8, 1.7}};
+        for (int i = 0; i < hair.length; i++) { // like ink let into water
+            double beat = t * 1.8 + i * 1.7;
+            Joint l = head.move(hair[i][0], hair[i][1], hair[i][2]).back(hair[i][3] + 0.3 * back + 0.08 * Math.sin(beat)).side(hair[i][0] * 0.2);
+            for (int k = 0; k < 3; k++) {
+                box(to, l, -0.5, 0, -0.5, 1, 2 - k / 2, 1, oil(c, t, 50 + i * 3 + k, 0.95 - 0.25 * k));
+                l = l.move(0, 2 - k / 2, 0).back(-0.25 + 0.2 * Math.sin(beat - k)).side(0.15 * Math.sin(beat * 0.7 - k));
+            }
         }
-        for (int s = -1; s <= 1; s += 2) {
-            Vec3 n = v(s * 0.40, 0.03, 0.90).normalize();
-            Vec3 a = UP.cross(n).normalize();
-            patch(to, head.add(n.x * 0.078, n.y * 0.098, n.z * 0.083), a.scale(0.018), UP.scale(0.009).add(a.scale(s * 0.004)), argb(0.95, 0xDCE4FF));
-        }
+        Skin face = oil(c, t, 2, 1);
+        double blink = t % 4.7;
+        box(to, head, -2, 0, -2, 4, 4, 4, (f, x, y, w, h) -> f == 0 && y == 2 && (x == 0 || x == 3) && blink > 0.15 ? argb(1, 0xE6ECFF) : face.at(f, x, y, w, h));
         // the blade that hangs in the air beside it
-        double hang = Math.sin(t * 1.2) * 0.012;
-        Vec3 hilt = v(-0.235, 0.60 + hang, 0.0);
-        tube(to, curve(3, hilt.add(0, 0.09, 0), hilt, hilt.add(0, -0.40, 0.02)), 0.014, f -> f < 0.2 ? 0.6 : 1.15 * (1 - f), 4, oil.apply(0.45), f -> 1);
-        tube(to, new Vec3[] {hilt.add(-0.05, 0.015, 0), hilt.add(0.05, 0.015, 0)}, 0.009, f -> 1, 4, oil.apply(0.5), f -> 1);
-        sparks(to, v(0, 0.16, -0.05), v(0, -0.25, -0.35).add(blown).normalize(), 0.22, 0.16, 0.018, 7, t * 0.8, m.seed, oil.apply(0.2));
+        Joint blade = upright(-3.9, 9 + 0.35 * Math.sin(t * 1.2), 0.3, px * 0.8).side(0.05);
+        box(to, blade, -0.5, 0, -0.5, 1, 2, 1, oil(c, t, 70, 1));
+        box(to, blade, -1.5, -1, -0.5, 3, 1, 1, oil(c, t, 71, 1));
+        box(to, blade, -0.5, -8, -0.5, 1, 7, 1, (f, x, y, w, h) -> argb(0.95, mix(c.core, rainbow(t * 0.08 + y * 0.09), f == 0 || f == 2 ? 0.6 : 0.3)));
+        for (int i = 0; i < 5; i++) { // drops of it, falling up as often as down
+            double f = (t * 0.3 + hash(m.seed, i)) % 1;
+            bit(to, v(0.24 * (hash(m.seed, i + 9) - 0.5), 0.12 + 0.12 * f, -0.10 - 0.25 * f).add(m.flow.scale(0.3 * f)), px * (0.9 - 0.5 * f), i, oil(c, t, 80 + i, 1 - f));
+        }
+    }
+
+    /** Black, with the rainbow of oil along its edges, sliding with time and place. */
+    private static Skin oil(Tint c, double t, int seed, double fade) {
+        return (face, x, y, w, h) -> {
+            boolean rim = w > 1 && (x == 0 || x == w - 1) && (y + seed) % 3 != 0 || h > 2 && y == 0;
+            int shine = mix(rainbow(t * 0.06 + seed * 0.13 + y * 0.07 + face * 0.1), c.rim, 0.25);
+            double n = hash(seed + face, y * 16 + x);
+            return argb(0.92 * fade, mix(c.core, shine, rim ? 0.45 + 0.2 * n : 0.05 + 0.13 * n));
+        };
     }
 
     private static int rainbow(double p) {
@@ -96,295 +127,199 @@ final class SprenWisps {
         return out;
     }
 
-    // ---------------------------------------------------------------- cultivationspren
-
-    /** A shoot of green light that never stops growing: tendrils winding up round each other, leaves, flecks of crystal. */
-    static void sprout(Brush to, Moment m, Tint c) {
-        double t = m.t;
-        Vec3 blown = m.flow;
-        Glow stem = new Glow(c.core, 0.55, c.rim, 1.0, 1.5);
-        Glow leaf = new Glow(mix(c.core, c.light, 0.4), 0.34, c.rim, 0.95, 1.3);
-        Glow crystal = new Glow(0xBFEFE8, 0.55, 0xFFFFFF, 1.0, 1.1);
-        to.halo(v(0, 0.45, 0), 0.52, c.light, 0.26);
-        for (int s = 0; s < 4; s++) {
-            Vec3[] cord = new Vec3[21];
-            for (int k = 0; k < cord.length; k++) {
-                double f = k / 20.0;
-                double a = f * (7.2 - s * 0.5) + s * Math.PI / 2 + t * 0.35;
-                double r = 0.155 * Math.sin(Math.PI * Math.pow(f, 0.75) * 0.93 + 0.2) * (1 + 0.07 * Math.sin(t * 1.3 + s * 2 + f * 5));
-                double h = f * (0.70 - 0.05 * s);
-                cord[k] = v(Math.cos(a) * r, 0.01 + h, Math.sin(a) * r).add(blown.scale(0.28 * f * f));
-            }
-            tube(to, cord, 0.026, f -> 1.05 - 0.8 * f, 7, stem, f -> 1);
-            for (int k = 4 + s; k < 19; k += 4) {
-                Vec3 out = v(cord[k].x, 0, cord[k].z);
-                out = out.lengthSqr() < 1e-6 ? v(1, 0, 0) : out.normalize();
-                double beat = 0.10 * Math.sin(t * 1.7 + k);
-                leaf(to, cord[k], out.add(0, 0.75 + beat, 0), 0.15 * (1.1 - k / 26.0), leaf);
-            }
-            // each ends in a curl, like a fern's
-            Vec3 at = cord[20];
-            Vec3 out = v(Math.cos(s * 1.57 + t * 0.35), 0, Math.sin(s * 1.57 + t * 0.35));
-            Vec3[] curl = new Vec3[14];
-            for (int k = 0; k < curl.length; k++) {
-                double f = k / 13.0;
-                double a = f * 5.6;
-                double r = 0.055 * (1 - 0.8 * f);
-                curl[k] = at.add(out.scale(0.055 - Math.cos(a) * r)).add(0, Math.sin(a) * r, 0);
-            }
-            tube(to, curl, 0.010, f -> 1 - 0.5 * f, 6, stem, f -> 1);
-        }
-        for (int i = 0; i < 5; i++) { // crystals caught in it
-            double a = i * 2.4 + t * 0.35;
-            double y = 0.14 + 0.11 * i;
-            gem(to, v(Math.cos(a) * 0.15, y, Math.sin(a) * 0.15).add(blown.scale(0.28 * y * y * 2)), 0.026 + 0.008 * hash(9, i), crystal);
-        }
-        // two crystal eyes, looking out of it
-        for (int s = -1; s <= 1; s += 2) {
-            Vec3 at = v(s * 0.058, 0.50, 0.150).add(blown.scale(0.10));
-            to.halo(at, 0.07, 0xBFF0E8, 0.5);
-            gem(to, at, 0.030, crystal);
-        }
-        sparks(to, v(0, 0.35, 0), v(0, 1, 0).add(blown).normalize(), 0.50, 0.24, 0.012, 8, t * 0.7, m.seed, leaf);
-    }
-
-    private static void leaf(Brush to, Vec3 root, Vec3 way, double length, Glow glow) {
-        Vec3 w = way.normalize();
-        Vec3 side = square(w);
-        Vec3 out = w.cross(side);
-        Vec3[] mid = new Vec3[6];
-        for (int i = 0; i < 6; i++) {
-            double f = i / 5.0;
-            mid[i] = root.add(w.scale(length * f)).add(0, -0.35 * length * f * f, 0);
-        }
-        int rim = glow.at(1, 1);
-        int core = glow.at(0, 1);
-        for (int i = 0; i < 5; i++) {
-            double a = 0.27 * length * Math.sin(Math.PI * Math.pow(i / 5.0, 0.8));
-            double b = 0.27 * length * Math.sin(Math.PI * Math.pow((i + 1) / 5.0, 0.8));
-            for (int s = -1; s <= 1; s += 2) {
-                Vec3 fold = side.scale(s).add(out.scale(0.35));
-                to.soft(mid[i], mid[i + 1], mid[i + 1].add(fold.scale(b)), mid[i].add(fold.scale(a)), core, core, rim, rim);
-            }
-        }
-    }
-
-    private static void gem(Brush to, Vec3 at, double r, Glow glow) {
-        tube(to, new Vec3[] {at.add(0, -r * 1.5, 0), at.add(0, r * 0.3, 0), at.add(0, r * 1.7, 0)}, r, f -> f > 0.3 && f < 0.7 ? 1 : 0, 5, glow, f -> 1);
-    }
-
     // ---------------------------------------------------------------- mistspren
 
-    /** Light with no lamp: a ring of mist turning over the ground, and when it rests, stems of light opening like flowers. */
+    /** Light with no lamp: a ring of mist in slabs turning over the ground, and when it rests, flowers of light on thin stems. */
     static void bloom(Brush to, Moment m, Tint c) {
         double t = m.t;
-        Vec3 blown = m.flow;
-        int[] tints = {0xFFFFFF, 0xD2E6FF, 0xFFE9CC, 0xE6D4FF, 0xCFFFEC};
+        double px = 1 / 14.0;
+        int[] tints = {0xFFFFFF, 0xBCD8FF, 0xFFDDB0, 0xDCC0FF, 0xB4FFE0};
         to.halo(v(0, 0.10, 0), 0.60, c.light, 0.30);
-        to.halo(v(0, 0.40, 0), 0.42, c.light, 0.20);
-        for (int i = 0; i < 6; i++) { // mist
-            double a0 = i * Math.PI / 3 + t * (0.45 + 0.05 * i);
-            Vec3[] ring = new Vec3[14];
-            for (int k = 0; k < ring.length; k++) {
-                double f = k / 13.0;
-                double a = a0 + f * 2.3;
-                double r = 0.25 + 0.07 * Math.sin(t * 0.8 + i * 2 + f * 3);
-                ring[k] = v(Math.cos(a) * r, 0.05 + 0.10 * f * hash(5, i) + 0.02 * Math.sin(t + i + f * 4), Math.sin(a) * r).add(blown.scale(0.35 * (1 - f)));
-            }
-            tube(to, ring, 0.042, f -> Math.sin(Math.PI * f), 7, new Glow(c.core, 0.10, mix(c.rim, tints[i % 5], 0.5), 0.34, 0.8), f -> 1);
+        to.halo(v(0, 0.45, 0), 0.42, c.light, 0.22);
+        for (int i = 0; i < 9; i++) { // mist
+            double a = i * 2 * Math.PI / 9 + t * 0.4;
+            double r = 3.6 + 0.8 * Math.sin(t * 0.8 + i * 2);
+            Joint slab = new Joint(v(Math.cos(a) * r * px, (0.4 + 0.9 * hash(5, i) + 0.25 * Math.sin(t + i)) * px, Math.sin(a) * r * px).add(m.flow.scale(0.15)),
+                    v(-Math.sin(a) * px, 0, Math.cos(a) * px), v(0, px, 0), v(-Math.cos(a) * px, 0, -Math.sin(a) * px));
+            Tint mist = new Tint(mix(c.core, tints[i % 5], 0.35), c.rim, c.light);
+            box(to, slab, -1.5, 0, -1, 3, 1, 2, light(mist, 100 + i, 0.16, 0.25, 0.75));
         }
-        double up = 0.35 + 0.65 * m.still;
-        for (int i = 0; i < 7; i++) {
-            double a = i * 2.4 + 0.3 * Math.sin(t * 0.3 + i);
-            double r = i == 0 ? 0 : 0.05 + 0.017 * i;
-            double h = up * (i == 0 ? 0.80 : 0.34 + 0.34 * hash(21, i));
-            Vec3 foot = v(Math.cos(a) * r, 0.02, Math.sin(a) * r);
-            Vec3 lean = v(Math.cos(a) * r * 2.0, 1, Math.sin(a) * r * 2.0).add(blown.scale(0.9));
-            Vec3[] stem = lick(foot, UP, lean, h, 0.10, t * 0.5, i * 0.77, 8);
-            int tint = tints[i % 5];
-            Glow g = new Glow(mix(c.core, tint, 0.5), 0.35, mix(c.rim, tint, 0.6), 0.95, 1.3);
-            tube(to, stem, 0.013, f -> 1 - 0.5 * f, 6, g, f -> 0.35 + 0.65 * f);
-            // the flower: petals of clear light, opening and closing
-            double open = 0.45 + 0.30 * Math.sin(t * 0.9 + i * 1.3);
-            Vec3 top = stem[8];
-            int petals = i == 0 ? 7 : 5;
-            for (int k = 0; k < petals; k++) {
-                double b = k * 2 * Math.PI / petals + i + t * 0.12;
-                leaf(to, top, v(Math.cos(b) * open, 1 - open * 0.7, Math.sin(b) * open), (i == 0 ? 0.20 : 0.13) * up, g);
+        double up = 0.4 + 0.6 * m.still;
+        // where each stem stands, how tall, how big its flower
+        double[][] stems = {{0, 0, 10, 2}, {-2.2, 1.2, 6.5, 1}, {2.3, 0.6, 7.5, 1}, {0.8, 2.4, 4.6, 1}, {-1.0, -2.2, 7.8, 1}, {1.8, -1.9, 5.4, 1}};
+        for (int i = 0; i < stems.length; i++) {
+            double[] s = stems[i];
+            Tint tint = new Tint(mix(c.core, tints[i % 5], 0.65), mix(c.rim, tints[i % 5], 0.25), c.light);
+            Joint stem = upright(s[0], 0.3, s[1], px).side(s[0] * 0.05 + 0.3 * m.flow.x).back(-s[1] * 0.05 - 0.3 * m.flow.z);
+            int parts = 3;
+            for (int k = 0; k < parts; k++) {
+                double tall = s[2] * up / parts;
+                int n = (int) Math.max(1, Math.round(tall));
+                Joint thin = new Joint(stem.at(), stem.x().scale(0.55), stem.y().scale(tall / n), stem.z().scale(0.55));
+                box(to, thin, -0.5, 0, -0.5, 1, n, 1, light(tint, 120 + i * 4 + k, 0.50, 0.5, 0.55 + 0.15 * k));
+                stem = stem.move(0, tall, 0).side(0.10 * Math.sin(t * 0.9 + i * 1.7 - k)).back(0.10 * Math.sin(t * 0.7 + i - k));
             }
-            to.halo(top.add(0, 0.03, 0), i == 0 ? 0.13 : 0.08, mix(tint, c.light, 0.3), 0.55);
+            // the flower: a heart and square petals, opening and closing
+            int big = (int) s[3];
+            double open = 0.75 + 0.35 * Math.sin(t * 0.9 + i * 1.3);
+            for (int k = 0; k < 4; k++) {
+                double a = k * Math.PI / 2 + i * 0.5 + t * 0.1;
+                Vec3 x = stem.x().scale(Math.cos(a)).add(stem.z().scale(Math.sin(a)));
+                Vec3 z = stem.z().scale(Math.cos(a)).subtract(stem.x().scale(Math.sin(a)));
+                Joint petal = new Joint(stem.at(), x, stem.y(), z).move(0, 0.4, 0.4 * big).back(-open);
+                box(to, petal, -big / 2.0, 0, -0.5, big, big + 1, 1, light(tint, 150 + i * 5 + k, 0.45, 0.85, 0.9));
+            }
+            box(to, stem, -big / 2.0, 0, -big / 2.0, big, big, big, light(new Tint(0xFFF4D8, 0xFFFFFF, c.light), 180 + i, 0.8, 0.8, 1));
+            to.halo(stem.on(0, 1, 0), big == 2 ? 0.17 : 0.11, mix(tints[i % 5], c.light, 0.3), 0.5);
         }
-        sparks(to, v(0, 0.2, 0), v(0, 1, 0).add(blown).normalize(), 0.62, 0.26, 0.011, 9, t * 0.55, m.seed, new Glow(0xFFFFFF, 0.8, c.rim, 1, 1));
+        loose(to, m, upright(0, 0, 1, px), v(0, 1, 0).add(m.flow).normalize(), c);
     }
 
     // ---------------------------------------------------------------- Reachers
 
-    /** A little comet: a bright heart in a skin of light, tails of flame blown out behind, motes circling it. */
+    /** A little comet: a bright cube of a heart turning in a clear one, tails of flame blown out behind, motes circling it. */
     static void comet(Brush to, Moment m, Tint c) {
         double t = m.t;
+        double px = 1 / 13.5;
         double mood = 0.85 + 0.15 * Math.sin(t * 1.4 + Math.sin(t * 0.46) * 2);
-        Vec3 at = v(0, 0.5, 0);
-        Vec3 way = m.flow.scale(1.6).add(0, 0.55, -0.55);
+        Vec3 at = v(0, 0.5, 0.05);
+        Vec3 way = m.flow.scale(1.6).add(0, 0.75, -0.6).normalize();
         to.halo(at, 0.72 * mood, c.light, 0.40);
-        to.halo(at, 0.34, c.light, 0.55 * mood);
-        Glow fire = new Glow(c.core, 0.30, c.rim, 0.95, 1.3);
-        double run = 0.55 + 0.45 * Math.min(1, m.flow.length());
-        for (int i = 0; i < 8; i++) {
-            double a = i * 2 * Math.PI / 7 + t * 0.5;
-            Vec3 side = square(way);
-            Vec3 other = way.normalize().cross(side);
-            Vec3 out = i == 7 ? Vec3.ZERO : side.scale(Math.cos(a)).add(other.scale(Math.sin(a)));
-            flame(to, lick(at.add(out.scale(0.10)), out.add(way.scale(0.4)), way.subtract(out.scale(0.25)), run * (i == 7 ? 1.0 : 0.55 + 0.2 * hash(2, i)), 0.28, t * 1.3,
-                    i * 0.51, 10), i == 7 ? 0.13 : 0.075, 8, fire);
+        to.halo(at, 0.30, c.light, 0.50 * mood);
+        Joint tail = Joint.between(at, at.add(way.scale(px)), 1, px, v(0, 0.2, 1));
+        double[][] tails = {{0, 0, 0, 0}, {-1.8, 0.4, -0.45, 1}, {1.8, 0.4, 0.45, 1}, {0, 1.9, 0, 1}, {-1.2, -1.6, -0.3, 2}, {1.2, -1.6, 0.3, 2}};
+        Tint fire = new Tint(c.core, mix(c.rim, c.light, 0.35), c.light);
+        for (int i = 0; i < tails.length; i++) {
+            double[] l = tails[i];
+            Joint root = tail.move(l[0], 2.4, l[1]).side(l[2]).back(-l[1] * 0.18);
+            int[][] parts = l[3] == 0 ? new int[][] {{3, 2}, {2, 2}, {2, 2}, {1, 2}, {1, 1}} : l[3] == 1 ? SprenBlocks.THICK_LOCK : SprenBlocks.THIN_LOCK;
+            lock(to, root, parts, t * 3.4 + i * 1.7, 0.16, 0.74, false, 200 + i, fire);
         }
-        Vec3 shell = v(0.150 + 0.008 * Math.sin(t * 2.3), 0, 0);
-        ball(to, at, shell, v(0, 0.150, 0), v(0, 0, 0.150), 16, 10, new Glow(c.core, 0.22, c.rim, 0.85, 1.8));
-        SoftShapes.rim(to, at, shell, v(0, 0.150, 0), v(0, 0, 0.150), 0.010, c.rim, q -> 0.8);
-        ball(to, at, v(0.070, 0, 0), v(0, 0.070, 0), v(0, 0, 0.070), 12, 8, new Glow(0xFFFFFF, 1, mix(c.rim, 0xFFFFFF, 0.5), 0.6, 1));
-        to.halo(at, 0.17, 0xFFFFFF, 0.8 * mood);
-        for (int i = 0; i < 3; i++) { // motes going round, each with a thread of light behind it
-            Vec3[] arc = new Vec3[9];
-            for (int k = 0; k < arc.length; k++) {
-                double a = t * (1.5 + 0.35 * i) + i * 2.1 - k * 0.13;
-                Vec3 flat = v(Math.cos(a) * 0.31, 0, Math.sin(a) * 0.31);
+        Joint shell = upright(0, 0, 0, px).back(0.35 * Math.sin(t * 0.8)).side(0.35 * Math.cos(t * 0.7));
+        shell = new Joint(at, shell.x(), shell.y(), shell.z());
+        Joint heart = shell.back(t * 0.9).side(t * 0.7);
+        box(to, heart, -1.5, -1.5, -1.5, 3, 3, 3, (f, x, y, w, h) -> argb(1, mix(0xFFFFFF, c.rim, (x == 1 && y == 1 ? 0 : 0.55) * (f % 2 == 0 ? 0.6 : 1))));
+        to.halo(at, 0.22, 0xFFFFFF, 0.6 * mood);
+        Skin glass = light(c, 210, 0.22, 0.95, 1);
+        box(to, shell, -2.5, -2.5, -2.5, 5, 5, 5, glass);
+        for (int i = 0; i < 3; i++) { // motes going round, each with two smaller after it
+            for (int k = 0; k < 3; k++) {
+                double a = t * (1.5 + 0.35 * i) + i * 2.1 - k * 0.30;
+                Vec3 flat = v(Math.cos(a) * 0.33, 0, Math.sin(a) * 0.33);
                 double lean = 0.5 + i * 0.9;
-                arc[k] = at.add(flat.x, flat.z * Math.sin(lean), flat.z * Math.cos(lean));
+                bit(to, at.add(flat.x, flat.z * Math.sin(lean), flat.z * Math.cos(lean)), px * (1 - 0.28 * k), a, light(c, 220 + i, 0.8, 1, 1 - 0.3 * k));
             }
-            tube(to, arc, 0.020, f -> Math.sqrt(Math.min(1, f * 5 + 0.02)) * Math.pow(1 - f, 1.2), 6, new Glow(0xFFFFFF, 0.9, c.rim, 1, 1), f -> 1 - f);
         }
-        sparks(to, at.add(way.normalize().scale(0.25)), way.normalize(), 0.55, 0.12, 0.022, 6, t, m.seed, fire);
     }
 
     // ---------------------------------------------------------------- peakspren
 
-    /** An ember that wears stones: a low, heavy flame with two hot eyes, and broken rock hanging round it in the shape of a hunched back. */
+    /** An ember that wears stones: a low, heavy block of fire with two hot eyes, broken rock hanging round it like a hunched back, two great fists. */
     static void ember(Brush to, Moment m, Tint c) {
         double t = m.t;
-        Vec3 blown = m.flow;
-        double breath = Math.sin(t * 1.3) * 0.5 + 0.5;
-        Glow fire = new Glow(c.light, 0.50, c.rim, 0.95, 1.3);
-        Vec3 heart = v(0, 0.33 + breath * 0.012, 0);
-        to.halo(heart, 0.52, c.light, 0.34 + 0.10 * breath);
-        ball(to, heart, v(0.150, 0, 0), v(0, 0.165, 0), v(0, 0, 0.145), 14, 10, fire);
-        SoftShapes.rim(to, heart, v(0.150, 0, 0), v(0, 0.165, 0), v(0, 0, 0.145), 0.008, c.rim, q -> 0.7 - 0.8 * q.y);
-        double[][] tongues = {{0, 0, 0.44, 0.120}, {-0.55, 0.1, 0.30, 0.075}, {0.55, -0.1, 0.32, 0.075}, {0.1, -0.7, 0.34, 0.080}, {-0.15, 0.6, 0.22, 0.060}};
-        for (int i = 0; i < tongues.length; i++) {
-            double[] l = tongues[i];
-            Vec3 root = heart.add(l[0] * 0.13, 0.055, l[1] * 0.13);
-            Vec3[] line = lick(root, v(l[0], 1, l[1]), v(-l[0] * 0.2, 1, -0.12 - l[1] * 0.2).add(blown.scale(1.1)), l[2], 0.42, t * 1.2, i * 0.57, 11);
-            flame(to, line, l[3], 8, fire);
-            SoftShapes.outline(to, line, l[3], SoftShapes.FLAME, 0.006, c.rim, f -> SoftShapes.clamp((f - 0.2) * 4) * 0.8 * (1 - f * 0.5));
+        double px = 1 / 14.0;
+        double back = SoftShapes.clamp(-m.flow.z);
+        double breath = 0.5 + 0.5 * Math.sin(t * 1.3);
+        Joint heart = upright(0, 4.6 + 0.2 * breath, 0, px).back(-0.06 - 0.12 * back);
+        to.halo(heart.at(), 0.55, c.light, 0.36 + 0.10 * breath);
+        Tint fire = new Tint(c.light, c.rim, c.light);
+        // the stones first, or the fire would not cover those behind it: over its brow, back and shoulders, apart from it
+        // and each other as it breathes
+        double apart = 0.25 * breath;
+        int[][] stones = {{-3, 3, -3, 6, 1, 5}, {-3, -1, -4, 6, 4, 2}, {-5, 0, -2, 2, 3, 4}, {3, 0, -2, 2, 3, 4}, {-2, -4, 2, 4, 2, 1}, {-2, 4, -3, 3, 1, 3}};
+        double[][] off = {{0, 0.1, 0.1}, {0, 0, -0.4}, {-0.2, 0.2, 0}, {0.2, 0.2, 0}, {0, 0.1, 0.4}, {0, 0.2, 0}};
+        for (int i = 0; i < stones.length; i++) {
+            int[] b = stones[i];
+            Joint j = heart.move(off[i][0] * (1 + 3 * apart), off[i][1] * (1 + 3 * apart), off[i][2] * (1 + 3 * apart));
+            solid(to, j, b[0], b[1], b[2], b[3], b[4], b[5], rock(c, 270 + i));
         }
-        for (int i = 0; i < 5; i++) { // what it stands on: thin roots of fire, feeling for the ground
-            double a = i * 2 * Math.PI / 5 + 0.3;
-            Vec3 out = v(Math.sin(a), 0, Math.cos(a));
-            flame(to, lick(heart.add(out.scale(0.07)).add(0, -0.10, 0), out.scale(0.4).add(0, -1, 0), v(out.x * 0.3, -1, out.z * 0.3).add(blown), 0.21, 0.25, t, i * 0.4, 7), 0.045, 7, fire);
+        Vec3[] fists = new Vec3[2];
+        for (int s = -1; s <= 1; s += 2) {
+            double swing = Math.sin(m.step) * 1.6 * m.stride * s;
+            fists[(s + 1) / 2] = v(s * 5.0 * px, (2.6 + 0.3 * Math.sin(t * 1.1 + s)) * px, (1.4 + swing) * px);
+            solid(to, new Joint(fists[(s + 1) / 2], heart.x(), heart.y(), heart.z()).side(s * 0.12), -1.5, -2.2, -1.5, 3, 3, 3, rock(c, 300 + s));
         }
-        // the stones: a mantle over back and shoulders, two great fists, chips drifting under
-        double[][] rocks = {{0, 0.50, -0.13, 0.115, 0.060, 0.080}, {-0.135, 0.455, -0.07, 0.085, 0.070, 0.085}, {0.135, 0.460, -0.07, 0.085, 0.075, 0.085},
-                {-0.170, 0.330, -0.06, 0.055, 0.075, 0.070}, {0.172, 0.325, -0.06, 0.055, 0.075, 0.070}, {0, 0.350, -0.185, 0.095, 0.090, 0.045},
-                {-0.09, 0.215, -0.12, 0.060, 0.050, 0.055}, {0.09, 0.210, -0.12, 0.060, 0.050, 0.055}, {0, 0.180, 0.125, 0.080, 0.048, 0.045}};
-        for (int i = 0; i < rocks.length; i++) {
-            double[] p = rocks[i];
-            double apart = 1.05 + 0.07 * breath + 0.03 * Math.sin(t * 0.9 + i * 1.7);
-            stone(to, v(p[0] * apart, heart.y + (p[1] - 0.33) * apart, p[2] * apart), p[3], p[4], p[5], 61 + i, c.core);
+        for (int i = 0; i < 5; i++) { // chips going slowly round
+            double a = i * 1.26 + t * 0.4;
+            Joint chip = new Joint(v(Math.cos(a) * 0.40, 0.25 + 0.42 * hash(6, i) + 0.02 * Math.sin(t + i), Math.sin(a) * 0.40), v(px * 0.8, 0, 0), v(0, px * 0.8, 0), v(0, 0, px * 0.8)).side(a);
+            solid(to, chip, -0.5, -0.5, -0.5, 1, 1, 1, rock(c, 310 + i));
         }
         for (int s = -1; s <= 1; s += 2) {
-            double swing = Math.sin(m.step) * 0.08 * m.stride * s;
-            Vec3 fist = v(s * 0.245, 0.150 + 0.015 * Math.sin(t * 1.1 + s), 0.09 + swing);
-            stone(to, fist, 0.078, 0.070, 0.078, 31 + s, c.core);
-            tube(to, curve(5, heart.add(s * 0.11, 0.06, 0.01), v(s * 0.225, 0.33, 0.03 + swing * 0.5), fist), 0.030, f -> 0.9 - 0.5 * f, 6, fire, f -> 0.8);
-            Vec3 at = heart.add(s * 0.052, 0.035, 0.136);
-            to.halo(at, 0.050, c.rim, 0.8);
-            patch(to, at, v(0.022, s * 0.007, 0), v(0, 0.013, 0), argb(1, mix(c.rim, 0xFFFFFF, 0.7)));
+            box(to, Joint.between(heart.on(s * 4, 0.5, 0), fists[(s + 1) / 2], 3, px, v(0, 0, 1)), -0.5, 0, -0.5, 1, 3, 1, light(fire, 290 + s, 0.75, 0.8, 1));
         }
-        for (int i = 0; i < 6; i++) { // chips going slowly round
-            double a = i * 1.05 + t * 0.4;
-            double r = 0.25 + 0.05 * hash(4, i);
-            stone(to, v(Math.cos(a) * r, 0.20 + 0.42 * hash(6, i) + 0.02 * Math.sin(t + i), Math.sin(a) * r), 0.022, 0.020, 0.022, 91 + i, c.core);
+        double[][] flames = {{0, 2.5, -0.5, 0, 0.10, 0}, {-1.8, 2.3, 0, -0.3, 0.05, 1}, {1.8, 2.3, 0, 0.3, 0.12, 1}, {0.4, 2.0, -2, 0.1, 0.5, 1}};
+        for (int i = 0; i < flames.length; i++) {
+            double[] l = flames[i];
+            double beat = t * 3.2 + i * 1.7;
+            lock(to, heart.move(l[0], l[1], l[2]).side(l[3] + 0.06 * Math.sin(beat * 0.7)).back(l[4] + 0.4 * back), l[5] == 0
+                    ? new int[][] {{3, 2}, {2, 2}, {2, 1}, {1, 2}} : SprenBlocks.THICK_LOCK, beat, 0.14 + 0.12 * back, 0.82, false, 240 + i, fire);
         }
-        sparks(to, heart.add(0, 0.15, 0), v(0, 1, -0.1).add(blown).normalize(), 0.50, 0.18, 0.012, 9, t, m.seed, fire);
+        double[][] legs = {{-1.6, 1.0}, {1.6, 1.0}, {-1.5, -1.5}, {1.5, -1.5}};
+        for (int i = 0; i < legs.length; i++) { // short legs of fire
+            double beat = m.step + (i == 0 || i == 3 ? 0 : Math.PI);
+            Vec3 foot = v(legs[i][0] * 1.2 * px, 0.2 * px + Math.max(0, Math.cos(beat)) * px * m.stride, (legs[i][1] + Math.sin(beat) * m.stride) * px);
+            box(to, Joint.between(foot, heart.on(legs[i][0], -2, legs[i][1]), 3, px, v(0, 0, 1)), -0.5, 0, -0.5, 1, 3, 1, light(fire, 250 + i, 0.72, 0.8, 1));
+        }
+        Skin glow = light(fire, 260, 0.62, 0.70, 1);
+        int hot = argb(1, mix(c.rim, 0xFFFFFF, 0.75));
+        int dark = argb(0.95, mix(c.light, 0x240A04, 0.75));
+        box(to, heart, -2.5, -2.5, -2, 5, 5, 4, (f, x, y, w, h) -> f == 0 && y == 1 && x != 2 ? x == 0 || x == 4 ? dark : hot
+                : f == 0 && y == 3 && x > 0 && x < 4 ? dark : glow.at(f, x, y, w, h));
+        loose(to, m, heart, v(0, 1, -0.1).add(m.flow).normalize(), fire);
+    }
+
+    /** Stone in pixels, a hot crack here and there. */
+    private static Skin rock(Tint c, int seed) {
+        return (face, x, y, w, h) -> {
+            double n = hash(seed + face * 7, y * 16 + x);
+            boolean crack = w > 2 && h > 1 && n > 0.93;
+            return 0xFF000000 | (crack ? mix(c.light, c.rim, 0.3) : scale(c.core, (n < 0.2 ? 0.95 : 1.25) + 0.45 * n + (y == 0 ? 0.25 : 0)));
+        };
     }
 
     // ---------------------------------------------------------------- highspren
 
-    /** A tear in the air with the night behind it: a tall slit full of stars, its lips curling like smoke. */
+    /** A tear in the air with the night behind it: a tall stepped slit full of stars, its lips bright, blocks of smoke curling off them. */
     static void rift(Brush to, Moment m, Tint c) {
         double t = m.t;
-        Vec3 blown = m.flow;
+        double px = 1 / 16.0;
         // it always turns its opening to whoever looks
         Vec3 view = v(to.eye().x, 0, to.eye().z);
         view = view.lengthSqr() < 1e-6 ? v(0, 0, 1) : view.normalize();
-        Vec3 side = UP.cross(view);
+        Vec3 side = SoftShapes.UP.cross(view);
         to.halo(v(0, 0.5, 0).subtract(view.scale(0.05)), 0.60, c.light, 0.34);
-        int n = 26;
-        Vec3[] left = new Vec3[n + 1];
-        Vec3[] right = new Vec3[n + 1];
-        Vec3[] mid = new Vec3[n + 1];
-        for (int i = 0; i <= n; i++) {
-            double f = i / (double) n;
-            double w = 0.125 * Math.pow(Math.sin(Math.PI * f), 1.4) * (1 + 0.10 * Math.sin(t * 1.1 + f * 4));
-            double lean = 0.035 * Math.sin(f * 5.5 + t * 0.7) + 0.022 * Math.sin(f * 13 - t * 0.9);
-            mid[i] = v(0, 0.05 + 0.90 * f, 0).add(side.scale(lean)).add(blown.scale(0.22 * f * f));
-            left[i] = mid[i].add(side.scale(-w * (1 + 0.16 * Math.sin(f * 17 + t))));
-            right[i] = mid[i].add(side.scale(w * (1 + 0.16 * Math.sin(f * 14 - t * 1.2))));
+        int[] wide = {1, 2, 3, 4, 5, 6, 7, 7, 7, 6, 5, 4, 3, 2, 1};
+        double[] middle = new double[wide.length];
+        for (int k = 0; k < wide.length; k++) {
+            double f = k / (double) (wide.length - 1);
+            // whole pixels, so the slit is stepped like everything else here
+            middle[k] = Math.round((0.9 * Math.sin(f * 5.5 + t * 0.7) + 0.4 * Math.sin(f * 11 - t * 0.9)) * 2) / 2.0;
         }
-        int deep = argb(0.97, c.core);
-        int lip = argb(0.92, mix(c.core, c.light, 0.45));
-        for (int i = 0; i < n; i++) {
-            to.soft(left[i], left[i + 1], mid[i + 1], mid[i], lip, lip, deep, deep);
-            to.soft(mid[i], mid[i + 1], right[i + 1], right[i], deep, deep, lip, lip);
+        Joint foot = new Joint(v(0, 0.5 * px, 0), side.scale(px), v(0, px, 0), view.scale(px));
+        double[][] smoke = {{3, -1}, {5, 1}, {7, -1}, {9, 1}, {11, -1}, {13, 1}};
+        Tint wisp = new Tint(mix(c.core, c.light, 0.75), mix(c.light, c.rim, 0.45), c.light);
+        for (int i = 0; i < smoke.length; i++) {
+            int k = (int) smoke[i][0];
+            double s = smoke[i][1];
+            double beat = t * 2.2 + i * 1.9;
+            Joint root = foot.move(middle[k] + s * wide[k] * 0.5, k + 0.5, -0.5).side(s * (0.75 - 0.03 * k) + 0.1 * Math.sin(beat * 0.6)).back(0.15);
+            lock(to, root, i % 3 == 0 ? SprenBlocks.THICK_LOCK : SprenBlocks.THIN_LOCK, beat, 0.2, 0.60, false, 320 + i, wisp);
         }
-        for (int i = 0; i < 34; i++) { // stars, fixed in the night behind and so sliding a little as you walk past
-            double f = 0.08 + 0.84 * hash(77, i);
-            int k = (int) (f * n);
-            double drift = (hash(78, i) * 2 - 1 + Math.atan2(view.x, view.z) * 0.8) % 2;
-            drift = drift > 1 ? drift - 2 : drift < -1 ? drift + 2 : drift;
-            double half = right[k].subtract(mid[k]).length() * 0.88;
-            double r = (0.0025 + 0.0055 * Math.pow(hash(79, i), 3)) * (0.75 + 0.25 * Math.sin(t * 3 + i * 1.9));
-            Vec3 at = mid[k].add(side.scale(drift * half)).add(view.scale(0.004));
-            int color = mix(0xFFFFFF, hash(80, i) < 0.3 ? 0xFFD8A8 : 0xA8C8FF, 0.6 * hash(81, i));
-            to.soft(at.add(0, r * 2.4, 0), at.add(side.scale(r * 0.7)), at.add(0, -r * 2.4, 0), at.add(side.scale(-r * 0.7)), argb(0.95, color));
-            to.soft(at.add(side.scale(r * 2.4)), at.add(0, r * 0.7, 0), at.add(side.scale(-r * 2.4)), at.add(0, -r * 0.7, 0), argb(0.95, color));
+        for (int k = 0; k < wide.length; k++) {
+            int row = k;
+            Vec3 lag = m.flow.scale(0.22 * k * k / (double) (wide.length * wide.length));
+            Joint j = new Joint(foot.on(middle[k], k, 0).add(lag), foot.x(), foot.y(), foot.z());
+            box(to, j, -wide[k] / 2.0, 0, -0.5, wide[k], 1, 1, (f, x, y, w, h) -> {
+                int star = row * 8 + x;
+                if (f != 0 || w == 1 || x == 0 || x == w - 1) {
+                    return argb(0.92, mix(c.light, c.rim, 0.35 + 0.5 * hash(331, star + f * 200) + 0.15 * Math.sin(t * 2 + row)));
+                }
+                double twinkle = 0.65 + 0.35 * Math.sin(t * 2.5 + star * 1.9);
+                int night = mix(c.core, 0x2A2466, 0.7 * hash(333, star));
+                return argb(0.98, hash(332, star) < 0.22 ? mix(night, hash(334, star) < 0.3 ? 0xFFD8A8 : 0xDCE8FF, twinkle) : night);
+            });
         }
-        Glow edge = new Glow(c.light, 0.30, c.rim, 0.95, 1.2);
-        for (Vec3[] line : new Vec3[][] {left, right}) {
-            SoftShapes.outline(to, line, 0.0045, f -> 1, 0.012, c.rim, f -> 0.75 + 0.25 * Math.sin(f * 9 + t * 2));
-        }
-        for (int i = 0; i < 8; i++) { // wisps coming off the lips
-            boolean l = i % 2 == 0;
-            int k = 5 + i * 5 / 2;
-            Vec3 root = (l ? left : right)[Math.min(n - 1, k)];
-            Vec3 out = side.scale(l ? -1 : 1);
-            Vec3 rise = v(0, 1, 0).add(out.scale(0.15)).add(blown.scale(1.3));
-            Vec3[] line = lick(root, out.scale(0.35).add(0, 1, 0), rise, 0.24 + 0.12 * hash(12, i), 0.55, t * 0.8, i * 0.53, 9);
-            flame(to, line, 0.040, 7, edge);
-        }
-        sparks(to, v(0, 0.55, 0), v(0, 1, 0).add(blown).normalize(), 0.45, 0.20, 0.010, 7, t * 0.7, m.seed, edge);
-    }
-
-    /** A rough stone: twenty flat faces, knocked about, each its own shade. */
-    private static void stone(Brush to, Vec3 at, double rx, double ry, double rz, long seed, int rgb) {
-        double g = (1 + Math.sqrt(5)) / 2;
-        double[][] p = {{-1, g, 0}, {1, g, 0}, {-1, -g, 0}, {1, -g, 0}, {0, -1, g}, {0, 1, g}, {0, -1, -g}, {0, 1, -g}, {g, 0, -1}, {g, 0, 1}, {-g, 0, -1}, {-g, 0, 1}};
-        int[][] f = {{0, 11, 5}, {0, 5, 1}, {0, 1, 7}, {0, 7, 10}, {0, 10, 11}, {1, 5, 9}, {5, 11, 4}, {11, 10, 2}, {10, 7, 6}, {7, 1, 8}, {3, 9, 4}, {3, 4, 2},
-                {3, 2, 6}, {3, 6, 8}, {3, 8, 9}, {4, 9, 5}, {2, 4, 11}, {6, 2, 10}, {8, 6, 7}, {9, 8, 1}};
-        Vec3[] q = new Vec3[12];
-        for (int i = 0; i < 12; i++) {
-            double k = (0.82 + 0.36 * hash(seed, i)) / 1.9;
-            q[i] = at.add(p[i][0] * k * rx, p[i][1] * k * ry, p[i][2] * k * rz);
-        }
-        for (int i = 0; i < 20; i++) {
-            Vec3 a = q[f[i][0]];
-            Vec3 b = q[f[i][1]];
-            Vec3 c = q[f[i][2]];
-            Vec3 out = b.subtract(a).cross(c.subtract(a)).normalize();
-            if (out.dot(a.subtract(at)) < 0) {
-                out = out.scale(-1);
-            }
-            double shade = 0.80 + 0.36 * hash(seed, i + 40);
-            to.lit(a, b, c, c, out, argb(1, scale(rgb, shade)));
-        }
+        loose(to, m, foot.move(0, 5, 3), v(0, 1, 0).add(m.flow).normalize(), wisp);
     }
 
     static int scale(int rgb, double by) {

@@ -11,7 +11,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Figures of light built the way Minecraft builds its creatures: boxes with pixels painted on them, jointed and turned
  * but never bent. {@link #PIXELS} of them make the figure, head to tail, so at a height of 0.62 blocks they are a
- * little finer than a block's own, as on the game's other small creatures. Clear in the middle and bright at the edges, like the round figures of {@link SprenWisps}.
+ * little finer than a block's own, as on the game's other small creatures. Clear in the middle and bright at the edges.
+ * The boxes, and two of the figures made of them; the rest are in {@link SprenWisps}.
  */
 final class SprenBlocks {
     /** Pixels in one unit of height. */
@@ -20,7 +21,7 @@ final class SprenBlocks {
     private static final double IMP_PIXELS = 14.5;
 
     /** A joint: where it is and its three axes, each one pixel long. */
-    private record Joint(Vec3 at, Vec3 x, Vec3 y, Vec3 z) {
+    record Joint(Vec3 at, Vec3 x, Vec3 y, Vec3 z) {
         Vec3 on(double px, double py, double pz) {
             return at.add(x.scale(px)).add(y.scale(py)).add(z.scale(pz));
         }
@@ -53,7 +54,7 @@ final class SprenBlocks {
 
     /** The colour (ARGB) of a pixel: its face (0 front, 1 back, 2 and 3 the sides, 4 top, 5 bottom), column, and row from the top. */
     @FunctionalInterface
-    private interface Skin {
+    interface Skin {
         int at(int face, int column, int row, int columns, int rows);
     }
 
@@ -64,7 +65,7 @@ final class SprenBlocks {
     }
 
     /** A box from a corner, in whole pixels; only the sides turned to the eye are drawn, so it stays clear. */
-    private static void box(Brush to, Joint j, double x0, double y0, double z0, int w, int h, int d, Skin skin) {
+    static void box(Brush to, Joint j, double x0, double y0, double z0, int w, int h, int d, Skin skin) {
         Vec3 o = j.on(x0, y0, z0);
         Vec3 x = j.x.scale(w);
         Vec3 y = j.y.scale(h);
@@ -75,6 +76,31 @@ final class SprenBlocks {
         face(to, o.add(y), j.z, j.y.scale(-1), j.x.scale(-1), 3, d, h, skin);
         face(to, o.add(y), j.x, j.z, j.y, 4, w, d, skin);
         face(to, o.add(z), j.x, j.z.scale(-1), j.y.scale(-1), 5, w, d, skin);
+    }
+
+    /** A box of something solid, stone say: it takes the light round it. */
+    static void solid(Brush to, Joint j, double x0, double y0, double z0, int w, int h, int d, Skin skin) {
+        box(new Brush() {
+            @Override
+            public Vec3 eye() {
+                return to.eye();
+            }
+
+            @Override
+            public void soft(Vec3 a, Vec3 b, Vec3 c, Vec3 e, int ca, int cb, int cc, int cd) {
+                to.lit(a, b, c, e, e.subtract(a).cross(b.subtract(a)).normalize(), ca);
+            }
+
+            @Override
+            public void lit(Vec3 a, Vec3 b, Vec3 c, Vec3 e, Vec3 out, int color) {
+                to.lit(a, b, c, e, out, color);
+            }
+
+            @Override
+            public void halo(Vec3 at, double size, int rgb, double bright) {
+                to.halo(at, size, rgb, bright);
+            }
+        }, j, x0, y0, z0, w, h, d, skin);
     }
 
     private static void face(Brush to, Vec3 corner, Vec3 right, Vec3 down, Vec3 out, int face, int columns, int rows, Skin skin) {
@@ -90,7 +116,7 @@ final class SprenBlocks {
     }
 
     /** Clear blue pixels, mottled, with the brighter ones along the edges; {@code edge} is how bright those are. */
-    private static Skin light(Tint c, int seed, double clear, double edge, double fade) {
+    static Skin light(Tint c, int seed, double clear, double edge, double fade) {
         return (face, x, y, w, h) -> {
             double n = hash(seed + face, y * 16 + x);
             boolean rim = w > 2 && (x == 0 || x == w - 1) || h > 2 && (y == 0 || y == h - 1);
@@ -170,14 +196,14 @@ final class SprenBlocks {
         loose(to, m, head, new Vec3(0, 0.55, -0.75).add(m.flow()).normalize(), c);
     }
 
-    private static final int[][] THICK_LOCK = {{2, 2}, {2, 1}, {1, 2}, {1, 1}};
-    private static final int[][] THIN_LOCK = {{1, 2}, {1, 1}, {1, 1}};
+    static final int[][] THICK_LOCK = {{2, 2}, {2, 1}, {1, 2}, {1, 1}};
+    static final int[][] THIN_LOCK = {{1, 2}, {1, 1}, {1, 1}};
 
     /**
      * A flame of stepped blocks, licking from its root: {@code parts} are how thick and how long each is. {@code faint}
      * dims the first, which would shine through what is in front of it.
      */
-    private static void lock(Brush to, Joint at, int[][] parts, double beat, double blown, double solid, boolean faint, int seed, Tint c) {
+    static void lock(Brush to, Joint at, int[][] parts, double beat, double blown, double solid, boolean faint, int seed, Tint c) {
         double fade = 1;
         boolean first = true;
         for (int[] p : parts) {
@@ -191,7 +217,7 @@ final class SprenBlocks {
     }
 
     /** Bits of flame that have come loose, square as everything else. */
-    private static void loose(Brush to, Moment m, Joint head, Vec3 way, Tint c) {
+    static void loose(Brush to, Moment m, Joint head, Vec3 way, Tint c) {
         for (int i = 0; i < 5; i++) {
             double f = m.t() * (0.35 + 0.2 * hash(m.seed(), i)) + hash(m.seed(), i + 50);
             long turn = (long) Math.floor(f);

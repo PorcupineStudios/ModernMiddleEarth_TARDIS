@@ -18,7 +18,8 @@ rig unit test stays in LOTR (`lotr/src/test/.../api/rig/RigTest`, the rig's pack
   back after a turn; `bounce` pitches it against the body's rise and fall (each heavy step, a landing). A heavy gait
   sinks the body a little onto each landing foot. Old rigs (no wobble or bounce) move as before.
 - Used by: LOTR's spiders, mûmak, dragon, stone giant and Great Goblin; chulls over two blocks tall
-  (`data/stormlight_archive/rig/chull.json`, written by `stormlight_archive/tools/chull.py`).
+  (`data/stormlight_archive/rig/chull.json`, written by `stormlight_archive/tools/chull.py`); the cultivationspren, half a block tall
+  (`rig/cultivationspren.json`: a rig without hitboxes, run by the client only).
 - Moving big creatures (pathfinding, crushing, the client steering along the path): `large-navigation.md`.
 
 ## How the legs walk (remade 2026-12-18 on published methods)

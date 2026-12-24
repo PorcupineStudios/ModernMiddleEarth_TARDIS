@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
@@ -26,8 +27,6 @@ final class SprenFigures {
     private SprenFigures() {
     }
 
-    // ---------------------------------------------------------------- strokes
-
     private static int argb(double alpha, int rgb) {
         return SoftShapes.argb(alpha, rgb);
     }
@@ -37,22 +36,6 @@ final class SprenFigures {
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, (float) out.x, (float) out.y, (float) out.z);
     }
 
-    /** A flat stroke from a to b lying across {@code side}, narrowing from one width to the other. */
-    private static void stroke(PoseStack.Pose pose, VertexConsumer to, Vec3 a, Vec3 b, Vec3 side, double wa, double wb,
-            int color, int light) {
-        corner(pose, to, a.add(side.scale(wa)), 0, 0, color, light, SoftShapes.UP);
-        corner(pose, to, b.add(side.scale(wb)), 1, 0, color, light, SoftShapes.UP);
-        corner(pose, to, b.subtract(side.scale(wb)), 1, 1, color, light, SoftShapes.UP);
-        corner(pose, to, a.subtract(side.scale(wa)), 0, 1, color, light, SoftShapes.UP);
-    }
-
-    /** A surface to draw on: a point on it, two directions along it and one out of it. */
-    private record Plane(Vec3 at, Vec3 u, Vec3 v, Vec3 out) {
-        Vec3 on(double x, double y, double off) {
-            return at.add(u.scale(x)).add(v.scale(y)).add(out.scale(off));
-        }
-    }
-
     /** Where a walker stands: on the ground, or on the wall it is climbing. */
     static Vec3 footing(RadiantSpren spren, SprenTrail trail) {
         Direction d = trail.surface();
@@ -60,121 +43,93 @@ final class SprenFigures {
                 : new Vec3(0, spren.getBbHeight() / 2, 0).subtract(Vec3.atLowerCornerOf(d.getNormal()).scale(spren.getBbWidth() / 2 - 0.02));
     }
 
-    private static Plane under(RadiantSpren spren, SprenTrail trail) {
-        Direction d = trail.surface();
-        Vec3 out = Vec3.atLowerCornerOf(d.getNormal());
-        return d == Direction.UP ? new Plane(Vec3.ZERO, new Vec3(1, 0, 0), new Vec3(0, 0, 1), out)
-                : new Plane(footing(spren, trail), new Vec3(0, 1, 0).cross(out), new Vec3(0, 1, 0), out);
-    }
-
-    private static Vec3 side(Plane p, double dx, double dy) {
-        double l = Math.max(1e-6, Math.sqrt(dx * dx + dy * dy));
-        return p.u.scale(-dy / l).add(p.v.scale(dx / l));
-    }
-
     // ---------------------------------------------------------------- the figures
 
-    /** A place on the blocks for a point of the pattern: where, and out of which face. */
-    private record Laid(Vec3 at, Vec3 out) {
+    /** One pixel: a square round a point, {@code u} and {@code v} its half sides. */
+    private static void pixel(PoseStack.Pose pose, VertexConsumer to, Vec3 at, Vec3 u, Vec3 v, int color, int light) {
+        corner(pose, to, at.subtract(u).subtract(v), 0, 0, color, light, SoftShapes.UP);
+        corner(pose, to, at.add(u).subtract(v), 1, 0, color, light, SoftShapes.UP);
+        corner(pose, to, at.add(u).add(v), 1, 1, color, light, SoftShapes.UP);
+        corner(pose, to, at.subtract(u).add(v), 0, 1, color, light, SoftShapes.UP);
     }
 
     /**
-     * A Cryptic: its pattern flat on whatever it is on, each line laid over the faces by itself, so it bends round edges
-     * and into corners. Dark lines that take the light of the place, with a thin pale edge as if pressed up from under.
+     * A Cryptic: its pattern flat on whatever it is on, each pixel laid over the faces by itself, so it bends round edges
+     * and into corners. Dark pixels that take the light of the place, a pale edge to one side as if pressed up from under.
      */
     static void pattern(RadiantSpren spren, SprenTrail trail, SprenLooks.Look look, float age, Vec3 here, PoseStack.Pose pose,
             MultiBufferSource buffers, int light) {
         var level = spren.level();
         Map<Long, Boolean> known = new HashMap<>(); // the few blocks round it, asked for once
         FaceWalk.Solid ask = SprenGlide.solid(level);
-        FaceWalk.Solid solid = (x, y, z) -> known.computeIfAbsent(net.minecraft.core.BlockPos.asLong(x, y, z), k -> ask.at(x, y, z));
+        FaceWalk.Solid solid = (x, y, z) -> known.computeIfAbsent(BlockPos.asLong(x, y, z), k -> ask.at(x, y, z));
         FaceWalk.Spot spot = FaceWalk.nearest(solid, here, 0.75, trail.surface());
         Direction face = spot == null ? Direction.UP : spot.face();
         Vec3 middle = spot == null ? here : spot.at();
         Vec3 u = FaceWalk.along(trail.across(face), face);
         u = u == null ? SoftShapes.square(FaceWalk.normal(face)) : u;
         Vec3 v = FaceWalk.normal(face).cross(u);
-        double r = look.height() / 2;
-        Vec3 fu = u;
         Map<Long, Double> lifts = new HashMap<>();
-        Map<Long, Laid> laid = new HashMap<>(); // lines share their ends
-        java.util.function.BiFunction<Double, Double, Laid> lay = (x, y) -> laid.computeIfAbsent(
-                Math.round(x * 4096) << 32 ^ Math.round(y * 4096) & 0xFFFFFFFFL, key -> {
-                    double far = Math.hypot(x, y);
-                    FaceWalk.Spot at = new FaceWalk.Spot(middle, face, fu);
-                    if (far > 1e-4) {
-                        Vec3 way = fu.scale(x / far).add(v.scale(y / far));
-                        at = new FaceWalk.Spot(middle, face, way);
-                        at = spot == null ? new FaceWalk.Spot(middle.add(way.scale(far * r)), face, way) : FaceWalk.go(solid, at, far * r);
-                    }
-                    FaceWalk.Spot on = at;
-                    var cell = net.minecraft.core.BlockPos.containing(on.at().subtract(on.out().scale(0.5)));
-                    double lift = spot == null ? 0 : lifts.computeIfAbsent(cell.asLong() * 7 + on.face().ordinal(), k -> SprenGlide.lift(level, on.at(), on.face()));
-                    return new Laid(on.at().subtract(here).add(on.out().scale(lift)), on.out());
-                });
+        double[][] on = SprenShapes.pattern(spren.getUUID().getLeastSignificantBits(), age / 20.0);
+        int n = on.length;
+        double px = look.height() / n;
         VertexConsumer to = buffers.getBuffer(INK);
-        for (int pass = 0; pass < 3; pass++) { // the smoke, the pale edges, the dark lines
-            int p = pass;
-            double off = 0.006 + 0.004 * pass;
-            SprenShapes.pattern(spren.getUUID().getLeastSignificantBits(), age / 20.0, (x0, y0, x1, y1, w, s) -> {
-                boolean smoke = w > 5;
-                if (smoke != (p == 0)) {
-                    return;
+        for (int j = 0; j < n; j++) {
+            for (int i = 0; i < n; i++) {
+                double solidity = on[j][i];
+                boolean edge = solidity < 0.5 && j > 0 && i > 0 && on[j - 1][i - 1] >= 0.5;
+                if (solidity == 0 && !edge) {
+                    continue;
                 }
-                Laid a = lay.apply(x0, y0);
-                Laid b = lay.apply(x1, y1);
-                Vec3 along = b.at.subtract(a.at);
-                double flat = Math.hypot(x1 - x0, y1 - y0) * r;
-                if (along.length() > flat * 2.5 + 0.02 || along.lengthSqr() < 1e-10) {
-                    return; // torn across a corner or a step: that line is hidden in the fold
+                double x = (i + 0.5 - n / 2.0) * px;
+                double y = (j + 0.5 - n / 2.0) * px;
+                double far = Math.hypot(x, y);
+                double c = far < 1e-6 ? 1 : x / far;
+                double s = far < 1e-6 ? 0 : y / far;
+                FaceWalk.Spot at = new FaceWalk.Spot(middle, face, u.scale(c).add(v.scale(s)));
+                at = spot == null ? new FaceWalk.Spot(middle.add(at.heading().scale(far)), face, at.heading()) : FaceWalk.go(solid, at, far);
+                // its own two directions, carried round the edges with the way it was laid
+                Vec3 side = at.out().cross(at.heading());
+                Vec3 pu = at.heading().scale(c).subtract(side.scale(s)).scale(px / 2);
+                Vec3 pv = at.heading().scale(s).add(side.scale(c)).scale(px / 2);
+                FaceWalk.Spot laid = at;
+                BlockPos cell = BlockPos.containing(laid.at().subtract(laid.out().scale(0.5)));
+                double lift = spot == null ? 0
+                        : lifts.computeIfAbsent(cell.asLong() * 7 + laid.face().ordinal(), k -> SprenGlide.lift(level, laid.at(), laid.face()));
+                Vec3 p = laid.at().subtract(here).add(laid.out().scale(lift + 0.008));
+                if (solidity > 0) {
+                    pixel(pose, to, p, pu, pv, argb(solidity * look.strength(), look.tint().core()), light);
                 }
-                Vec3 sa = a.out.cross(along);
-                Vec3 sb = b.out.cross(along);
-                sa = sa.lengthSqr() < 1e-10 ? Vec3.ZERO : sa.normalize();
-                sb = sb.lengthSqr() < 1e-10 ? Vec3.ZERO : sb.normalize();
-                double wide = 0.0052 * w * r / 0.36;
-                Vec3 pa = a.at.add(a.out.scale(off));
-                Vec3 pb = b.at.add(b.out.scale(off));
-                int color = p == 0 ? argb(s * look.strength() * 1.3, look.tint().core()) : p == 1 ? argb(0.42 * s * look.strength(), look.tint().rim())
-                        : argb(s * look.strength(), look.tint().core());
-                if (p == 1) { // to one side of the line, as if lit from there
-                    pa = pa.add(sa.scale(wide + 0.004));
-                    pb = pb.add(sb.scale(wide + 0.004));
-                    wide = 0.004;
+                if (edge) {
+                    pixel(pose, to, p.add(laid.out().scale(0.003)), pu, pv, argb(0.30 * look.strength(), look.tint().rim()), light);
                 }
-                corner(pose, to, pa.add(sa.scale(wide)), 0, 0, color, light, SoftShapes.UP);
-                corner(pose, to, pb.add(sb.scale(wide)), 1, 0, color, light, SoftShapes.UP);
-                corner(pose, to, pb.subtract(sb.scale(wide)), 1, 1, color, light, SoftShapes.UP);
-                corner(pose, to, pa.subtract(sa.scale(wide)), 0, 1, color, light, SoftShapes.UP);
-            });
+            }
         }
     }
 
-    /** A Cryptic's head in Shadesmar: a wheel of thorned lines that always turns its face to you, bending as it goes. */
+    /** A Cryptic's head in Shadesmar: a wheel of thorned arms that always turns its face to you, bending as it goes. */
     static void symbol(RadiantSpren spren, float age, Vec3 at, double r, Vec3 eye, PoseStack.Pose pose, MultiBufferSource buffers) {
         VertexConsumer to = buffers.getBuffer(GLOW);
-        double t = age / 20.0;
         long seed = spren.getUUID().getLeastSignificantBits();
         Vec3 out = eye.subtract(at).normalize();
         Vec3 u = SoftShapes.UP.cross(out);
         u = u.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : u.normalize();
         Vec3 v = out.cross(u);
-        Vec3 fu = u;
         boolean dead = spren.isDeadeye();
-        for (int pass = 0; pass < 2; pass++) {
-            boolean dark = pass == 0; // a dark line behind each bright one, so it shows on a bright sky too
-            SprenShapes.Lines lines = (x0, y0, x1, y1, w, s) -> {
-                double l = Math.max(1e-6, Math.hypot(x1 - x0, y1 - y0));
-                Vec3 side = fu.scale(-(y1 - y0) / l).add(v.scale((x1 - x0) / l));
-                Vec3 a = at.add(fu.scale(x0 * r)).add(v.scale(y0 * r)).add(out.scale(0.03 * Math.sin(x0 * 4 + t) + (dark ? -0.004 : 0)));
-                Vec3 b = at.add(fu.scale(x1 * r)).add(v.scale(y1 * r)).add(out.scale(0.03 * Math.sin(x1 * 4 + t) + (dark ? -0.004 : 0)));
-                double wide = 0.0042 * w + (dark ? 0.0045 : 0);
-                stroke(pose, to, a, b, side, wide, wide, dark ? argb(0.8 * s, 0x1A1628) : argb(s, dead ? 0x77737F : 0xCFC8F2), LightTexture.FULL_BRIGHT);
-            };
-            if (dead) {
-                SprenShapes.brokenPattern(seed, lines);
-            } else {
-                SprenShapes.crown(seed, t, lines);
+        double[][] on = SprenShapes.wheel(seed, dead ? 0 : age / 20.0);
+        on = dead ? SprenShapes.broken(seed, on) : on;
+        int n = on.length;
+        double px = 2 * r / n;
+        for (int pass = 0; pass < 2; pass++) { // a dark pixel a little bigger behind each bright one, so it shows on a bright sky too
+            double half = px * (pass == 0 ? 0.72 : 0.5);
+            for (int j = 0; j < n; j++) {
+                for (int i = 0; i < n; i++) {
+                    if (on[j][i] > 0) {
+                        Vec3 p = at.add(u.scale((i + 0.5 - n / 2.0) * px)).add(v.scale((j + 0.5 - n / 2.0) * px)).add(out.scale(pass * 0.006));
+                        pixel(pose, to, p, u.scale(half), v.scale(half), pass == 0 ? argb(0.85, 0x1A1628)
+                                : argb(1, SoftShapes.mix(0x4A4470, dead ? 0x77737F : 0xCFC8F2, on[j][i])), LightTexture.FULL_BRIGHT);
+                    }
+                }
             }
         }
     }

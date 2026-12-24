@@ -20,7 +20,7 @@ public final class SprenClient {
     public static void init(IEventBus modBus) {
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
             for (SprenKind kind : SprenKind.values()) {
-                for (int look = 0; kind != SprenKind.CRYPTIC && look < kind.looks(); look++) { // a Cryptic is drawn (SprenRobe)
+                for (int look = 0; look < kind.looks(); look++) {
                     rig(e, kind.id() + "_" + look);
                 }
             }
