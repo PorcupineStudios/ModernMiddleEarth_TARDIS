@@ -73,15 +73,19 @@ public class ShalebarkFeature extends Feature<BlockStateConfiguration> {
             }
         }
         for (BlockPos d : done) {          // now every piece is down, join each to its neighbours
-            level.setBlock(d, ShalebarkCrustBlock.connected(level, d, level.getBlockState(d)), Block.UPDATE_CLIENTS);
+            BlockState now = level.getBlockState(d);
+            if (now.getBlock() instanceof ShalebarkCrustBlock) {   // a write the region dropped leaves air here
+                level.setBlock(d, ShalebarkCrustBlock.connected(level, d, now), Block.UPDATE_CLIENTS);
+            }
         }
         return !done.isEmpty();
     }
 
     private static void set(WorldGenLevel level, BlockPos pos, BlockState kind, Direction facing, int shelves,
                             List<BlockPos> done) {
-        level.setBlock(pos, kind.setValue(ShalebarkCrustBlock.FACING, facing).setValue(ShalebarkCrustBlock.SHELVES, shelves),
-                Block.UPDATE_CLIENTS);
-        done.add(pos.immutable());
+        if (level.setBlock(pos, kind.setValue(ShalebarkCrustBlock.FACING, facing).setValue(ShalebarkCrustBlock.SHELVES, shelves),
+                Block.UPDATE_CLIENTS)) {
+            done.add(pos.immutable());
+        }
     }
 }
