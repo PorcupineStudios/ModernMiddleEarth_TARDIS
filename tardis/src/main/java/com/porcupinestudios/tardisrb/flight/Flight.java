@@ -191,16 +191,26 @@ public final class Flight {
             Materialise.fadeOut(level, from.pos(), facing, tardis);
         }
         FreeFlight.dock(server, tardis); // a loose box dematerialises and lands as a block
+        return new Outcome(Optional.empty(), Optional.of(setDown(server, tardis, from, toLevel, spot.get(),
+                turn.orElse(facing), charge, history)));
+    }
+
+    /**
+     * Sets a lifted box down at {@code spot}, once a place has been found: burns {@code charge}, tells the landing's
+     * listeners and the history log. Returns where it stands (a listener may move it).
+     */
+    public static GlobalPos setDown(MinecraftServer server, TardisRecord tardis, GlobalPos from, ServerLevel toLevel,
+            BlockPos spot, Direction facing, long charge, ResourceLocation history) {
         JumpEvent.Land land = NeoForge.EVENT_BUS.post(new JumpEvent.Land(tardis, from,
-                GlobalPos.of(toLevel.dimension(), spot.get())));
+                GlobalPos.of(toLevel.dimension(), spot)));
         GlobalPos landed = land.spot();
         ServerLevel landLevel = server.getLevel(landed.dimension());
         if (landLevel == null) {
             landLevel = toLevel;
-            landed = GlobalPos.of(toLevel.dimension(), spot.get());
+            landed = GlobalPos.of(toLevel.dimension(), spot);
         }
         FlightEnergy.burn(tardis, charge, false);
-        Exteriors.place(landLevel, landed.pos(), turn.orElse(facing), tardis.id());
+        Exteriors.place(landLevel, landed.pos(), facing, tardis.id());
         tardis.setLocation(Optional.of(landed));
         TardisSounds.play(server, tardis, landed, TardisSounds.MATERIALISE);
         Materialise.fadeIn(landLevel, landed.pos());
@@ -212,6 +222,6 @@ public final class Flight {
         tag.putLong("charge", charge);
         HistoryLog.get(server).append(new HistoryEntry(server.overworld().getGameTime(), history,
                 landed.dimension(), Optional.of(landed.pos()), tag));
-        return new Outcome(Optional.empty(), Optional.of(landed));
+        return landed;
     }
 }

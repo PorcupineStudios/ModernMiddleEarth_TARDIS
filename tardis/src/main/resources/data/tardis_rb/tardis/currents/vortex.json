@@ -1,0 +1,27 @@
+{
+  "_comment": "Everything that shapes the currents. They are fixed for each world. Each layer is a pattern of currents about scale blocks across, pushing about strength blocks per second; one with charted_only shows on the chart only where the ship has charted. broken: patches about scale blocks across where currents don't close into loops, wherever the patch noise (-1 to 1) is over above, easing in over edge; strength 0 turns them off. wander: a small push that differs each flight, changing over about wander_seconds; 0 turns it off.",
+  "layers": [
+    {
+      "scale": 1600,
+      "strength": 4
+    },
+    {
+      "scale": 700,
+      "strength": 3,
+      "charted_only": true
+    },
+    {
+      "scale": 280,
+      "strength": 1.5,
+      "charted_only": true
+    }
+  ],
+  "broken": {
+    "scale": 1500,
+    "above": 0.3,
+    "edge": 0.2,
+    "strength": 1
+  },
+  "wander": 0.3,
+  "wander_seconds": 25
+}

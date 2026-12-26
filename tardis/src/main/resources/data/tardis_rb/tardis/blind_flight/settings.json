@@ -1,0 +1,15 @@
+{
+  "_comment": "Blind flight (docs/blind-flight.md). Speeds are blocks per second. full_speed: at the top throttle notch of throttle_notches; acceleration per second; turn_rate: degrees per second. launch_charge once, then charge_per_second at full throttle (less in proportion). fixes: how many position fixes a flight has at position_fix level 0; fix_charge: what each costs at level 1; fix_charge_per_second: what the always-on reading costs at level 2. landing_radius: how far round the ship it looks for dry ground. chart_cell: size of a charted square; chart_radius: how far round its path, in blocks, a flight charts.",
+  "full_speed": 30,
+  "throttle_notches": 4,
+  "acceleration": 6,
+  "turn_rate": 15,
+  "launch_charge": 10,
+  "charge_per_second": 1,
+  "fixes": 1,
+  "fix_charge": 15,
+  "fix_charge_per_second": 1,
+  "landing_radius": 12,
+  "chart_cell": 64,
+  "chart_radius": 256
+}
