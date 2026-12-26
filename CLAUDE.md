@@ -121,6 +121,8 @@ mod's `gradle.properties` (`mod_version`).
   releases.
 
 ## Rules for every task
+- Before proposing progression, upgrades, unlocks or controls, use the `progression-design` skill
+  (`.claude/skills/progression-design/SKILL.md`): score the idea and drop it if it fails.
 - Tuning data (repairs, costs, research, quests, trades) loads through reload listeners so `/reload` and KubeJS apply
   it live; datapack registries only for what world generation needs (dimensions, biomes, planets).
 - Every number and list a pack maker might tune goes in data files, never Java constants.

@@ -6,6 +6,7 @@ import com.porcupinestudios.tardisrb.core.TardisManager;
 import com.porcupinestudios.tardisrb.core.TardisRecord;
 import com.porcupinestudios.tardisrb.flight.Destinations;
 import com.porcupinestudios.tardisrb.flight.Flight;
+import com.porcupinestudios.tardisrb.flight.blind.BlindFlight;
 import com.porcupinestudios.tardisrb.progression.TardisContent;
 import com.porcupinestudios.tardisrb.time.PastWorlds;
 import com.porcupinestudios.tardisrb.vortex.Vortex;
@@ -71,7 +72,7 @@ final class CybermanVortex {
             if (m.isEmpty()) {
                 continue;
             }
-            if (Vortex.inVortex(t)) {
+            if (Vortex.inVortex(t) || BlindFlight.flying(t)) {
                 hold(server, m.get());
                 continue;
             }
@@ -115,7 +116,7 @@ final class CybermanVortex {
         }
     }
 
-    /** In our vortex their machine stays in flight with no checklist and no landing of its own. */
+    /** In our vortex (or flying blind) their machine stays in flight with no checklist and no landing of its own. */
     private static void hold(MinecraftServer server, TardisSavedData.Machine m) {
         if (m.procedure.active || m.landingRequested || m.phase != TardisMaterialisation.Phase.IN_FLIGHT) {
             if (m.phase == TardisMaterialisation.Phase.IN_FLIGHT || m.phase == TardisMaterialisation.Phase.LANDED) {

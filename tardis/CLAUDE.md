@@ -30,6 +30,7 @@ Read both with the Claude Docs tools, not a web fetch. Add notes in `docs/<area>
 | The 39 small console controls (flight, 1.7.10-style classic and coordinate sets): models, animations, generator (`tools/flight_controls.py`) | `docs/flight-controls.md` |
 | **Built (slices 2-4) + plan**: free flight: loose box entity, thrusters, phase, piloting (`flight/FreeFlight`, `Piloting`, `entity/TardisBody`, `client/PilotClient`), space | `docs/free-flight-plan.md` |
 | The time vortex: dematerialising flies the box through a tunnel, dodging lightning arcs, to the destination; TARDIS health, inaccuracy and crash landing; wormholes, their exit weights (`tardis/wormhole`), scanner and stabilizers (`progression/Health`, `vortex/Vortex`, `vortex/Wormholes`, `entity/Wormhole`, `entity/VortexArc`, `client/VortexRenderer`, `client/WormholeRenderer`, `client/ArcRenderer`, `tools/vortex_texture.py`) | `docs/vortex.md` |
+| Blind flight: the chart of the vortex's currents, flying by compass and clock, position fixes, charting, floors (`flight/blind/`, `client/BlindFlightScreen`) | `docs/blind-flight.md` |
 | Running the game client headless in the cloud sandbox (Xvfb, screenshots, quick play into a save) | `docs/headless-client.md` |
 | Time travel: who is in which moment, the console's time controls, `/tardis time`, the `time_travel` feature (`time/`) | `docs/time-travel.md` |
 | Chrono-Glasses, the Time Watch, the timeline and markers, the time HUD and its look (`time/gear/`, `client/time/`, `net/TimeNet`) | `docs/time-gear.md` |

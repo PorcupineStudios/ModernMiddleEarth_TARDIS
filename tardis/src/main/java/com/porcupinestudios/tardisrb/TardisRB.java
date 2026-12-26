@@ -46,6 +46,8 @@ public final class TardisRB {
         TardisEntities.register(modBus);
         Piloting.register();
         Vortex.register();
+        com.porcupinestudios.tardisrb.flight.blind.BlindFlight.register();
+        com.porcupinestudios.tardisrb.net.BlindNet.register(modBus);
         com.porcupinestudios.tardisrb.flight.Materialise.register();
         com.porcupinestudios.tardisrb.block.Exteriors.register();
         com.porcupinestudios.tardisrb.flight.TardisSounds.register(modBus);

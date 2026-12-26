@@ -43,6 +43,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
 
 /**
  * What the console's controls do (Aaron, 2026-11-03: a console like the original mod's, with buttons, levers and dials
@@ -422,6 +423,11 @@ public final class ConsoleControls {
         }
         switch (action) {
             case "screen" -> {
+                if (dir < 0 && player.isPresent() && !(player.get() instanceof FakePlayer)) {
+                    // sneaking: the flight chart (a rough stand-in until it has controls of its own)
+                    com.porcupinestudios.tardisrb.net.BlindNet.open(player.get(), tardis);
+                    return Component.empty();
+                }
                 return tardis.location().isEmpty()
                         ? Component.translatableWithFallback("tardis_rb.console.nowhere",
                                 "The TARDIS isn't standing anywhere")
