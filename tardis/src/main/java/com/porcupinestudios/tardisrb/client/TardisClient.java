@@ -99,6 +99,9 @@ public final class TardisClient {
         WorkshopNet.clientHandler = (view, ctx) -> WorkshopScreen.show(view);
         ArchitectNet.clientHandler = (view, ctx) -> ArchitectScreen.show(view);
         com.porcupinestudios.tardisrb.net.RegenNet.clientHandler = (state, ctx) -> RegenScreen.show(state);
+        com.porcupinestudios.tardisrb.net.BlindNet.stateHandler = BlindFlightScreen::state;
+        com.porcupinestudios.tardisrb.net.BlindNet.chartHandler = BlindFlightScreen::chart;
+        BlindFlightPreview.init();
         RegenHighlights.init();
         SkyNet.clientHandler = GlobeRenderer::set;
         SkyNet.clientMapHandler = GlobeRenderer::setMap;

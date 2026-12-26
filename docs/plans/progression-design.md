@@ -1,7 +1,7 @@
 # Progression design: what works, a test for ideas, and submarine-style flight (2026-12-26)
 
-Status: the test is in use (`.claude/skills/progression-design/SKILL.md`). The flight design is a **proposal**: nothing
-is built and the owners haven't approved it.
+Status: the test is in use (`.claude/skills/progression-design/SKILL.md`). A first rough flight
+is built (`tardis/docs/blind-flight.md`), surface only; the rest of the flight design is a **proposal**.
 
 ## Why this exists
 Earlier ideas for flying the early TARDIS were turned down for the same five reasons: only a number changed, a dice roll
@@ -66,7 +66,16 @@ Model (`tardis/tools/flight_model.py`, 60 blocks a second, current a tenth of th
 
 Score: 14 of 16 (1 each on tedium and safe failure until playtested).
 
+## Changed since (Kayla, 2026-12-26)
+- Currents: large, fixed, not weather or time of day. Routes should feel like trade routes, with a current out and one
+  back. Loops are common but not guaranteed, so they can decide where a base goes. Almost no luck: what isn't charted is
+  what surprises you.
+- Charting clears a circle round the path. Position fix: one a jump, then for power, then always on.
+- Depth is floors (surface, first cave, second cave), an upgrade. The surface pulls, solid blocks push.
+- Later: an interference meter; a highstorm whose front and back differ and which nothing else tells you you're in.
+- Listening for known places is not built and not settled.
+
 ## Next
 1. Owners' verdict on the proposal and on the scores in the test.
-2. A greybox of one flight (chart, compass, throttle, listening) to try before any art or data.
+2. Playtest the rough flight and tune its numbers, before any art.
 3. Rework the 28 number-only steps with the test, starting with navigation.

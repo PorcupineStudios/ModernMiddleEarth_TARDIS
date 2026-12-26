@@ -64,8 +64,9 @@ public final class Currents {
                 continue;
             }
             SimplexNoise n = noise(seed + i * 7919L);
-            double u = x / l.scale();
-            double v = z / l.scale();
+            // simplex noise is the same at 0, 0 whatever its seed, which would make every world's middle alike
+            double u = x / l.scale() + n.xo;
+            double v = z / l.scale() + n.yo;
             double du = (n.getValue(u + STEP, v) - n.getValue(u - STEP, v)) / (2 * STEP);
             double dv = (n.getValue(u, v + STEP) - n.getValue(u, v - STEP)) / (2 * STEP);
             vx += dv / SLOPE * l.strength();
@@ -83,8 +84,9 @@ public final class Currents {
         if (b.strength() <= 0) {
             return 0;
         }
-        double n = noise(seed - 104729L).getValue(x / b.scale(), z / b.scale());
-        return b.strength() * Mth.smoothstep(Mth.clamp((n - b.above()) / b.edge(), 0, 1));
+        SimplexNoise n = noise(seed - 104729L);
+        double here = n.getValue(x / b.scale() + n.xo, z / b.scale() + n.yo);
+        return b.strength() * Mth.smoothstep(Mth.clamp((here - b.above()) / b.edge(), 0, 1));
     }
 
     /** The small push that differs each flight, {@code seconds} into the flight numbered {@code flight}. */

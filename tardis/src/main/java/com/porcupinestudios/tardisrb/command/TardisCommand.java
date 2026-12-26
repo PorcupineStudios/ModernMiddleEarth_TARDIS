@@ -76,6 +76,16 @@ public final class TardisCommand {
                         .then(Commands.argument("name", StringArgumentType.greedyString())
                                 .executes(ctx -> create(ctx, StringArgumentType.getString(ctx, "name")))))
                 .then(Commands.literal("info").executes(TardisCommand::info))
+                // the blind flight screen (docs/blind-flight.md), without walking to the console
+                .then(Commands.literal("chart").executes(ctx -> {
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    if (Interiors.at(player.serverLevel(), player.blockPosition()).isEmpty()) {
+                        ctx.getSource().sendFailure(Component.literal("Go aboard the TARDIS first"));
+                        return 0;
+                    }
+                    com.porcupinestudios.tardisrb.net.BlindNet.open(player, mine(ctx));
+                    return 1;
+                }))
                 .then(Commands.literal("enter").executes(ctx -> {
                     if (Interiors.enter(ctx.getSource().getPlayerOrException(), mine(ctx))) {
                         return 1;

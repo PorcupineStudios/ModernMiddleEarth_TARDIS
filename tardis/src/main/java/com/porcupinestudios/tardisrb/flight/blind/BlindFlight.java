@@ -352,6 +352,86 @@ public final class BlindFlight {
         return (long) cx << 32 | cz & 0xFFFFFFFFL;
     }
 
+    /** Arrows across and down in one {@link #chartView}. */
+    public static final int CHART_WIDE = 41;
+    public static final int CHART_HIGH = 31;
+
+    /**
+     * The currents round ({@code x}, {@code z}), an arrow every {@code step} blocks: {@code vx}/{@code vz} in
+     * hundredths of a block per second, row by row, and which arrows are charted. Uncharted ones leave out the
+     * layers that only show once charted.
+     */
+    public static Optional<CompoundTag> chartView(MinecraftServer server, TardisRecord tardis, double x, double z,
+            double step) {
+        return chartLevel(server, tardis).map(level -> {
+            double gap = Mth.clamp(step, 8, 4096);
+            double x0 = Math.floor(Mth.clamp(x, -3e7, 3e7) / gap - CHART_WIDE / 2) * gap;
+            double z0 = Math.floor(Mth.clamp(z, -3e7, 3e7) / gap - CHART_HIGH / 2) * gap;
+            Set<Long> charted = charted(tardis, level);
+            int size = BlindTuning.get().chartCell();
+            int[] vx = new int[CHART_WIDE * CHART_HIGH];
+            int[] vz = new int[vx.length];
+            byte[] known = new byte[vx.length];
+            for (int i = 0; i < vx.length; i++) {
+                double ax = x0 + i % CHART_WIDE * gap;
+                double az = z0 + i / CHART_WIDE * gap;
+                boolean k = charted.contains(cell(Math.floorDiv(Mth.floor(ax), size),
+                        Math.floorDiv(Mth.floor(az), size)));
+                Vec2 v = Currents.at(level, ax, az, k);
+                vx[i] = Math.round(v.x * 100);
+                vz[i] = Math.round(v.y * 100);
+                known[i] = (byte) (k ? 1 : 0);
+            }
+            CompoundTag out = new CompoundTag();
+            out.putDouble("x0", x0);
+            out.putDouble("z0", z0);
+            out.putDouble("step", gap);
+            out.putIntArray("vx", vx);
+            out.putIntArray("vz", vz);
+            out.putByteArray("known", known);
+            return out;
+        });
+    }
+
+    /** What the pilot's instruments show. Never the real position: only the start and the last fix. */
+    public static CompoundTag instruments(MinecraftServer server, TardisRecord tardis) {
+        CompoundTag f = tardis.moduleData(MODULE);
+        BlindTuning t = BlindTuning.get();
+        CompoundTag out = new CompoundTag();
+        boolean flying = flying(tardis);
+        out.putBoolean("flying", flying);
+        out.putLong("charge", tardis.charge());
+        out.putLong("charge_cap", Unlocks.chargeCap(tardis));
+        out.putInt("notches", t.throttleNotches());
+        out.putDouble("full_speed", t.fullSpeed());
+        out.putInt("fix_level", fixLevel(tardis));
+        Optional<ServerLevel> level = chartLevel(server, tardis);
+        level.ifPresent(l -> out.putString("dimension", l.dimension().location().toString()));
+        BlockPos start = flying ? BlockPos.of(f.getLong("from"))
+                : tardis.location().map(GlobalPos::pos).orElse(BlockPos.ZERO);
+        out.putInt("start_x", start.getX());
+        out.putInt("start_z", start.getZ());
+        if (flying) {
+            for (String key : List.of("heading", "ordered", "speed", "fix_x", "fix_z")) {
+                if (f.contains(key)) {
+                    out.putDouble(key, f.getDouble(key));
+                }
+            }
+            for (String key : List.of("throttle", "ticks", "fixes")) {
+                out.putInt(key, f.getInt(key));
+            }
+            if (f.contains("fix_ticks")) {
+                out.putInt("fix_ticks", f.getInt("fix_ticks"));
+            }
+        } else {
+            CompoundTag chart = tardis.moduleData(CHART);
+            if (level.isPresent() && chart.getString("last_dimension").equals(out.getString("dimension"))) {
+                out.putIntArray("last_track", chart.getIntArray("last_track"));
+            }
+        }
+        return out;
+    }
+
     /** The world the chart is of: the one it flies over, else the one it stands in, if it can fly there. */
     public static Optional<ServerLevel> chartLevel(MinecraftServer server, TardisRecord tardis) {
         return flying(tardis) ? Optional.ofNullable(level(server, tardis.moduleData(MODULE)))

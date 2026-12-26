@@ -199,3 +199,4 @@ Kayla: "the Tardis controls overlap eachother" and "texture clipping in almost e
 - `tools/zfight.py` finds same-plane, same-facing overlapping faces in every block and quad model and lifts the
   smaller face by a hair (0.003 blocks; 3x for control kinds, drawn at a third size). Every model generator calls
   `zfight.fix_all()` last; run `python3 tardis/tools/zfight.py` to check (exit 1 if anything clips).
+- Sneak-clicking the monitor opens the blind flight chart (`docs/blind-flight.md`), until it gets controls of its own.
