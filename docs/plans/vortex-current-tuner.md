@@ -36,7 +36,7 @@ Do not make currents depend on how lived-in an area is. That idea was turned dow
 
 The tool must compute exactly what the mod computes, or tuning in it means nothing. The code below is a JavaScript copy of the mod’s maths. It matched Minecraft 1.21.1’s own noise class to six decimals at all 16 points in the check table.
 
-The mod’s version is `Currents.java` in `tardis/src/main/java/com/porcupinestudios/tardisrb/flight/blind/`, in the [ModernMiddleEarth_TARDIS repository](https://github.com/PorcupineStudios/ModernMiddleEarth_TARDIS). It was unfinished on 2026-12-26 ([PR 300](https://github.com/PorcupineStudios/ModernMiddleEarth_TARDIS/pull/300), commit b2ce1206b). If the two differ when you build this, the mod is right: update the code and recompute the check table.
+The mod’s version is `Currents.java` in `tardis/src/main/java/com/porcupinestudios/tardisrb/flight/blind/`, in the [ModernMiddleEarth_TARDIS repository](https://github.com/PorcupineStudios/ModernMiddleEarth_TARDIS). It was unfinished on 2026-12-26 ([PR 300](https://github.com/PorcupineStudios/ModernMiddleEarth_TARDIS/pull/300), commit 6623fbc3e). If the two differ when you build this, the mod is right: update the code and recompute the check table.
 
 ### How it works
 
@@ -59,6 +59,7 @@ class LegacyRandom {                       // java.util.Random's generator
     this.s = (this.s * 0x5DEECE66Dn + 0xBn) & MASK48;
     return Number(BigInt.asIntN(32, this.s >> BigInt(48 - bits)));
   }
+  nextDouble() { return (this.next(26) * 2 ** 27 + this.next(27)) * 2 ** -53; }
   nextInt(bound) {
     if ((bound & (bound - 1)) === 0) return Number((BigInt(bound) * BigInt(this.next(31))) >> 31n);
     let bits, value;
@@ -74,7 +75,9 @@ const F2 = 0.5 * (Math.sqrt(3) - 1), G2 = (3 - Math.sqrt(3)) / 6;
 class SimplexNoise {
   constructor(seed) {
     const random = new LegacyRandom(seed);
-    for (let i = 0; i < 6; i++) random.next(26 + (i & 1));   // three unused offsets: skip them, don't leave them out
+    this.xo = random.nextDouble() * 256;                    // each noise's own shift, added by the field below
+    this.yo = random.nextDouble() * 256;
+    random.nextDouble();                                    // a third shift, unused: draw it all the same
     const p = this.p = new Uint8Array(256);
     for (let i = 0; i < 256; i++) p[i] = i;
     for (let i = 0; i < 256; i++) {
@@ -121,12 +124,12 @@ function makeField(settings, seed) {
   return (x, z) => {
     let vx = 0, vz = 0;
     for (const l of layers) {
-      const u = x / l.scale, v = z / l.scale, k = l.strength / SLOPE / (2 * STEP);
+      const u = x / l.scale + l.noise.xo, v = z / l.scale + l.noise.yo, k = l.strength / SLOPE / (2 * STEP);
       vx += (l.noise.value(u, v + STEP) - l.noise.value(u, v - STEP)) * k;
       vz -= (l.noise.value(u + STEP, v) - l.noise.value(u - STEP, v)) * k;
     }
     const broken = b.strength <= 0 ? 0
-      : b.strength * ease(clamp01((patches.value(x / b.scale, z / b.scale) - b.above) / b.edge));
+      : b.strength * ease(clamp01((patches.value(x / b.scale + patches.xo, z / b.scale + patches.yo) - b.above) / b.edge));
     const turn = broken * Math.PI / 2, c = Math.cos(turn), s = Math.sin(turn);
     return [vx * c - vz * s, vx * s + vz * c, broken];
   };
@@ -139,26 +142,26 @@ Use the starting settings from the next section. Every value must match to withi
 
 | World seed | Dimension | X | Z | East | South | Broken |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `minecraft:overworld` | 0 | 0 | -3.670273 | -2.202164 | 0 |
-| 1 | `minecraft:overworld` | 1234.5 | -987.25 | 0.098824 | -0.928706 | 0.883576 |
-| 1 | `minecraft:overworld` | -250000 | 81000 | 8.057996 | -3.710578 | 0 |
-| 1 | `minecraft:overworld` | 5000 | 5000 | 2.299165 | 0.512972 | 0.746306 |
-| 1 | `lotr_port:middle_earth` | 0 | 0 | -3.670273 | -3.670273 | 0 |
-| 1 | `lotr_port:middle_earth` | 1234.5 | -987.25 | -4.948656 | -1.401286 | 0 |
-| 1 | `lotr_port:middle_earth` | -250000 | 81000 | 0.702775 | -4.850872 | 0.113000 |
-| 1 | `lotr_port:middle_earth` | 5000 | 5000 | 2.354958 | -5.812125 | 0.719666 |
-| -4172144997902289642 | `minecraft:overworld` | 0 | 0 | -3.670273 | -5.872436 | 0 |
-| -4172144997902289642 | `minecraft:overworld` | 1234.5 | -987.25 | 3.643559 | 4.565147 | 0 |
-| -4172144997902289642 | `minecraft:overworld` | -250000 | 81000 | 1.432057 | 4.844736 | 0 |
-| -4172144997902289642 | `minecraft:overworld` | 5000 | 5000 | 1.747723 | 1.641145 | 0.796420 |
-| -4172144997902289642 | `lotr_port:middle_earth` | 0 | 0 | -8.074600 | 2.202164 | 0 |
-| -4172144997902289642 | `lotr_port:middle_earth` | 1234.5 | -987.25 | -1.997752 | -1.625908 | 0 |
-| -4172144997902289642 | `lotr_port:middle_earth` | -250000 | 81000 | 6.127583 | -2.069526 | 0 |
-| -4172144997902289642 | `lotr_port:middle_earth` | 5000 | 5000 | -7.339359 | -1.529642 | 0 |
+| 1 | `minecraft:overworld` | 0 | 0 | 4.733761 | 1.690998 | 0.291454 |
+| 1 | `minecraft:overworld` | 1234.5 | -987.25 | -0.018923 | -0.539341 | 0 |
+| 1 | `minecraft:overworld` | -250000 | 81000 | 5.317845 | -0.083119 | 0.831328 |
+| 1 | `minecraft:overworld` | 5000 | 5000 | 2.274074 | 3.943107 | 0 |
+| 1 | `lotr_port:middle_earth` | 0 | 0 | 1.403860 | 2.626364 | 1 |
+| 1 | `lotr_port:middle_earth` | 1234.5 | -987.25 | -0.727608 | 8.560109 | 0 |
+| 1 | `lotr_port:middle_earth` | -250000 | 81000 | 1.735116 | -2.778571 | 0 |
+| 1 | `lotr_port:middle_earth` | 5000 | 5000 | -6.345413 | 0.983012 | 0 |
+| -4172144997902289642 | `minecraft:overworld` | 0 | 0 | 0.969411 | -1.639397 | 0 |
+| -4172144997902289642 | `minecraft:overworld` | 1234.5 | -987.25 | -6.009146 | -5.054129 | 0.999831 |
+| -4172144997902289642 | `minecraft:overworld` | -250000 | 81000 | -1.336907 | 3.222105 | 0 |
+| -4172144997902289642 | `minecraft:overworld` | 5000 | 5000 | 2.457655 | 0.268190 | 0 |
+| -4172144997902289642 | `lotr_port:middle_earth` | 0 | 0 | 1.978475 | 7.340870 | 1 |
+| -4172144997902289642 | `lotr_port:middle_earth` | 1234.5 | -987.25 | 2.520079 | 2.723556 | 0 |
+| -4172144997902289642 | `lotr_port:middle_earth` | -250000 | 81000 | 6.027426 | 5.612718 | 0 |
+| -4172144997902289642 | `lotr_port:middle_earth` | 5000 | 5000 | -0.533303 | 2.935376 | 0.530110 |
 
-### Two traps
+### Two traps when copying the maths
 
-- **Block 0, 0 is not typical.** This noise is always 0 there with its steepest slope, so the origin is never in a broken patch at the starting settings. Its push averages 7.7 blocks per second, against about 4.6 elsewhere. Never judge the settings from the area around 0, 0 alone.
+- **Keep each noise’s own shift (`xo`, `yo`).** Without it, this noise is always 0 at block 0, 0 with its steepest slope, so the middle of every world has unusually strong currents and never a broken patch.
 - **Layer order matters.** Each layer’s pattern depends on its position in the list. Removing or reordering layers changes the others. To switch a layer off, set its strength to 0.
 
 ## Values that can be tweaked
@@ -209,18 +212,18 @@ Measured with the reference code and the starting test above: 1,000 random spots
 
 | Change | Spots with a loop | Typical loop length |
 | --- | --- | --- |
-| Starting values | 31% | 1,880 blocks |
-| `broken.above` 0 | 13% | 1,760 blocks |
-| `broken.above` 0.5 | 55% | 2,080 blocks |
-| `broken.above` 0.7 | 85% | 2,280 blocks |
-| Patches off | 97% | 2,280 blocks |
-| `broken.scale` 4000 | 57% | 2,240 blocks |
-| Every size doubled | 25% | 2,200 blocks |
-| Small layer off | 30% | 1,880 blocks |
-| `nearBase` 100 | 15% | 2,160 blocks |
-| `nearBase` 400 | 68% | 1,200 blocks |
+| Starting values | 28% | 1,800 blocks |
+| `broken.above` 0 | 14% | 1,640 blocks |
+| `broken.above` 0.5 | 52% | 2,000 blocks |
+| `broken.above` 0.7 | 83% | 2,160 blocks |
+| Patches off | 97% | 2,200 blocks |
+| `broken.scale` 4000 | 56% | 2,080 blocks |
+| Every size doubled | 28% | 2,280 blocks |
+| Small layer off | 28% | 1,760 blocks |
+| `nearBase` 100 | 14% | 2,120 blocks |
+| `nearBase` 400 | 66% | 1,240 blocks |
 
-How rare and how big the broken patches are matters most. The small layer adds texture and barely changes the loops. Across eight single seeds of 500 spots each, the starting values gave between 26% and 31%.
+How rare and how big the broken patches are matters most. The small layer adds texture and barely changes the loops. Across eight single seeds of 500 spots each, the starting values gave between 27% and 32%.
 
 ## Finding and measuring loops
 
@@ -259,7 +262,7 @@ function bestLoop(flow, test, bx, bz) {
 }
 ```
 
-Set `step` to one seventh of the smallest `scale` among layers with strength above 0, but no more than a fifth of `nearBase`. That gives 40 blocks at the starting values. Halving it to 20 didn’t change the result, but doubling it to 80 gave false loops (35% instead of 31%).
+Set `step` to one seventh of the smallest `scale` among layers with strength above 0, but no more than a fifth of `nearBase`. That gives 40 blocks at the starting values. Halving it to 20 barely changed the result (27% instead of 28%), but doubling it to 80 gave false loops (31% instead of 28%).
 
 ### The live measurement
 
@@ -286,7 +289,7 @@ Make it one HTML file that opens by double-clicking, with no install, no build s
 
 ### Map
 
-- **Size:** boxes for width and height in blocks, from 500 to 200,000 each, and a centre X and Z. Start at 8,000 by 8,000 centred on 4000, 4000.
+- **Size:** boxes for width and height in blocks, from 500 to 200,000 each, and a centre X and Z. Start at 8,000 by 8,000 centred on 0, 0.
 - **World:** a seed box that takes a number, plus a “random seed” button. Text seeds work as in Minecraft: `textHash` of the text. A dimension box offers `minecraft:overworld`, `lotr_port:middle_earth` and `stormlight_archive:roshar`, and accepts any other id.
 - **Moving around:** drag to pan, scroll to zoom at the pointer, and a “fit” button. Show a scale bar and the pointer’s X and Z.
 - **Hover:** show the push in blocks per second, its compass direction, and how broken the spot is.
@@ -361,9 +364,9 @@ What bends the currents around places is undecided. The mod already has a hook f
 The tool is finished when all of these pass:
 
 - [ ] All 16 rows of the check table match to within 0.00001.
-- [ ] With seed 1, `minecraft:overworld` and the starting values, bases at X and Z of -4500, -3500, … 4500 (a 10 by 10 grid) give exactly 29 usable loops.
-- [ ] In that same world, the base at -4500, -2500 has a loop 1,480 blocks long that reaches 695.6 blocks away.
-- [ ] The live measurement at the starting values lands between 25% and 36%, and patches off gives more than 90%.
+- [ ] With seed 1, `minecraft:overworld` and the starting values, bases at X and Z of -4500, -3500, … 4500 (a 10 by 10 grid) give exactly 31 usable loops.
+- [ ] In that same world, the base at -4500, -4500 has a loop 1,760 blocks long that reaches 858.1 blocks away.
+- [ ] The live measurement at the starting values lands between 23% and 34%, and patches off gives more than 90%.
 - [ ] Opening `vortex.json` and saving it without edits changes no value and drops no key.
 - [ ] The seed -4172144997902289642 survives typing, saving and reopening without losing digits.
 - [ ] Dragging any slider keeps the map moving, with no freeze longer than 100 milliseconds.
@@ -378,4 +381,3 @@ None of these block the build.
 - What should bend currents around places: old ruins, seams between regions, storms, or nothing?
 - Are the good-loop numbers right? They are proposals and should be checked against real flights.
 - Should currents be stronger? At the starting values the average push is about 15% of the ship’s speed, so riding a lane saves only a little time. That may be too weak to feel like a trade route.
-- Should the area around 0, 0 stop being special? That needs a change in the mod, and then the same change here.
