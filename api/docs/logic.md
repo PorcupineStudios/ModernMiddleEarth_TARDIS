@@ -13,7 +13,8 @@ value is a double; `Signal.NONE` (NaN) means "no signal", which is not 0. Compar
 Register the block capability `SignalPorts.BLOCK` for your block entity. `ports()` lists them (`Port`: id, name, kind,
 output or not, where it is, the way a wire leaves, and `row`, the axis its neighbours stand along). The wiring calls
 `read(id)` on outputs each tick and `write(id, value)` on inputs only when a value changed; a port whose wire is gone
-is written `NONE`. A machine of several blocks answers `home(clicked)` with the block that has the ports.
+is written `NONE`, which it treats as 0 or off, unless it is a "set" port (`keeps`), which holds its last value until a
+new one comes (the owner, 2026-12-26: "some ports are set, constant inputs go to 0 at once"). A machine of several blocks answers `home(clicked)` with the block that has the ports.
 
 ## Boards
 - `Circuit` (immutable, codec): parts, wires, the panel's named terminals. Every change returns a new one that is

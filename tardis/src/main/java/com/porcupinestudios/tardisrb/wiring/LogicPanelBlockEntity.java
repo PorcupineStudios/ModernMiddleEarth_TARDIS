@@ -167,7 +167,7 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
     }
 
     private static Circuit.Terminal retyped(Circuit.Terminal t, Signal kind) {
-        return new Circuit.Terminal(t.name(), kind, t.color());
+        return t.of(kind);
     }
 
     private void sync() {
@@ -208,7 +208,7 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
                 .add(Vec3.atLowerCornerOf(right.getNormal()).scale(along - 0.5))
                 .add(Vec3.atLowerCornerOf(back.getNormal()).scale(0.5 - LogicPanelBlock.DEPTH / 2));
         return new Port((output ? OUT : IN) + i, name(t, output, i), t.kind(), output, at, Direction.DOWN,
-                right.getAxis());
+                right.getAxis(), !output && t.keeps());
     }
 
     public static Component name(Circuit.Terminal t, boolean output, int i) {
@@ -249,7 +249,7 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
         int i = index(port, IN, circuit().inputs().size());
         if (i >= 0 && circuit().wires().stream().noneMatch(w -> w.from() == -1 - i)) {
             Circuit.Terminal t = circuit().inputs().get(i);
-            board.set(circuit().terminal(false, i, new Circuit.Terminal(t.name(), strand, t.color())));
+            board.set(circuit().terminal(false, i, t.of(strand)));
             setChanged();
             sync();
         }

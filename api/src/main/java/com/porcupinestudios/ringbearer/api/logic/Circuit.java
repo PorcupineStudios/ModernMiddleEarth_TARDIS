@@ -141,12 +141,36 @@ public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs,
         }
     }
 
-    /** One of the panel's own sockets: a wire from the world arrives (input) or leaves (output) here. */
-    public record Terminal(String name, Signal kind, int color) {
+    /**
+     * One of the panel's own sockets: a wire from the world arrives (input) or leaves (output) here. An input that
+     * {@code keeps} holds its last value when its wire is cut; any other goes to no signal at once.
+     */
+    public record Terminal(String name, Signal kind, int color, boolean keeps) {
         static final Codec<Terminal> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.string(0, LABEL).optionalFieldOf("name", "").forGetter(Terminal::name),
                 Signal.CODEC.optionalFieldOf("kind", Signal.LEVEL).forGetter(Terminal::kind),
-                Codec.intRange(0, 15).optionalFieldOf("color", 0).forGetter(Terminal::color)).apply(i, Terminal::new));
+                Codec.intRange(0, 15).optionalFieldOf("color", 0).forGetter(Terminal::color),
+                Codec.BOOL.optionalFieldOf("keeps", false).forGetter(Terminal::keeps)).apply(i, Terminal::new));
+
+        public Terminal(String name, Signal kind, int color) {
+            this(name, kind, color, false);
+        }
+
+        public Terminal named(String n) {
+            return new Terminal(n, kind, color, keeps);
+        }
+
+        public Terminal of(Signal k) {
+            return new Terminal(name, k, color, keeps);
+        }
+
+        public Terminal painted(int c) {
+            return new Terminal(name, kind, c, keeps);
+        }
+
+        public Terminal keeping(boolean k) {
+            return new Terminal(name, kind, color, k);
+        }
     }
 
     public Circuit {

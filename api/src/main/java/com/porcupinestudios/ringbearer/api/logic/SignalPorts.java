@@ -11,7 +11,8 @@ import net.neoforged.neoforge.capabilities.BlockCapability;
 /**
  * What a block opens to wires: named ports that give a value out or take one in. Give your block this capability
  * ({@link #BLOCK}) and the wiring tool finds its ports; the wiring calls {@link #read} and {@link #write}, and only
- * writes when a value changed. A port with no wire, or whose wire was cut, is written {@link Signal#NONE}.
+ * writes when a value changed. A port whose wire was cut is written {@link Signal#NONE}, which it should treat as 0 or
+ * off, unless it {@link Port#keeps}.
  */
 public interface SignalPorts {
     BlockCapability<SignalPorts, Void> BLOCK = BlockCapability.createVoid(RingBearerApi.id("signal_ports"),
@@ -20,9 +21,16 @@ public interface SignalPorts {
     /**
      * One port. {@code at} is its middle in the block (0 to 1 a side; ports of a machine several blocks big may lie
      * outside that), {@code side} the way a wire leaves it, {@code row} the way a row of ports beside it runs, so that
-     * their wires can fan out without touching.
+     * their wires can fan out without touching. An input that {@code keeps} is "set": it holds its last value when its
+     * wire is cut, until a new one arrives.
      */
-    record Port(String id, Component name, Signal kind, boolean output, Vec3 at, Direction side, Direction.Axis row) {
+    record Port(String id, Component name, Signal kind, boolean output, Vec3 at, Direction side, Direction.Axis row,
+            boolean keeps) {
+        public Port(String id, Component name, Signal kind, boolean output, Vec3 at, Direction side,
+                Direction.Axis row) {
+            this(id, name, kind, output, at, side, row, false);
+        }
+
         /** A port on its own. */
         public Port(String id, Component name, Signal kind, boolean output, Vec3 at, Direction side) {
             this(id, name, kind, output, at, side, side.getAxis() == Direction.Axis.X ? Direction.Axis.Z

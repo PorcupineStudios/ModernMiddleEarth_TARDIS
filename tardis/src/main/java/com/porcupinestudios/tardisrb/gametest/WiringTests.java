@@ -151,6 +151,26 @@ public final class WiringTests {
         h.succeed();
     }
 
+    /** Of two inputs whose wires are cut, one goes to no signal and the one that keeps holds what it was set to. */
+    @GameTest(template = "platform", batch = "wiring", timeoutTicks = 60)
+    public static void aSetInputKeepsItsValueWhenCut(GameTestHelper h) {
+        LogicPanelBlockEntity be = inverter(h);
+        WireNet net = WireNet.get(h.getLevel());
+        be.edit(be.circuit().terminal(false, 1, be.circuit().inputs().get(1).of(Signal.SWITCH).keeping(true)));
+        lay(h, end(h, LEVER, Ports.REDSTONE), end(h, PANEL, "in1"));
+        lever(h, true);
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(be.board().input(0) == 1 && be.board().input(1) == 1, "the lever should reach both");
+            net.cut(h.getLevel(), end(h, PANEL, "in0"));
+            net.cut(h.getLevel(), end(h, PANEL, "in1"));
+        });
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(Signal.none(be.board().input(0)), "a plain input should drop to no signal");
+            h.assertTrue(be.board().input(1) == 1, "a set input should keep 1, not " + be.board().input(1));
+            h.succeed();
+        });
+    }
+
     /** Building over a wire moves it; walling it in cuts it, and its input hears that there is no signal. */
     @GameTest(template = "platform", batch = "wiring", timeoutTicks = 60)
     public static void aWireGoesRoundWhatIsBuiltOnIt(GameTestHelper h) {

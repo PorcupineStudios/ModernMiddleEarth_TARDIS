@@ -17,11 +17,12 @@ ports, control panel plugs): `docs/plans/tardis-wiring.md`.
 ## Wires (`WireNet`, one per level, saved data `tardis_rb_wires`)
 - A wire is a path of surfaces (block and face), a lane (0-7) and two ends; its exact line is worked out from those
   (`WirePath.line`), the same on server and client, and never saved.
-- Every cable is **1 x 1 pixel** (Kayla, 2026-12-26). Lanes are 2 pixels apart, so 8 fit side by side with gaps. Wires
+- Every cable is **1 x 1 pixel** (decided 2026-12-26). Lanes are 2 pixels apart, so 8 fit side by side with gaps. Wires
   along one axis lie on the surface and those along the other pass over them, so crossings never touch.
 - At a machine strands fan out (`WirePath.fan`): straight out, along the row of ports at their own lane's distance, then
   off. The lane with the least overlap with the machine's other wires wins.
-- Built over: it finds a new way. No way, or an end gone: it is cut and its input is told "no signal".
+- Built over: it finds a new way. No way, or an end gone: it is cut and its input is told "no signal"
+  (0 or off), unless the input is "set": then it keeps its last value. A panel's inputs have a button for that.
 - Values are carried each tick, only when changed, and sent to players every 2 ticks.
 
 ## Client (`client/wiring/`)

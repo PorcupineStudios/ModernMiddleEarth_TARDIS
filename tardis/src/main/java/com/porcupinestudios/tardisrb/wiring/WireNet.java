@@ -168,8 +168,9 @@ public final class WireNet extends SavedData {
         news.remove(id);
         if (level.isLoaded(l.wire.to().pos())) {
             SignalPorts to = Ports.of(level, l.wire.to().pos());
-            if (to != null) {
-                to.write(l.wire.to().port(), Signal.NONE);
+            SignalPorts.Port in = to == null ? null : to.port(l.wire.to().port());
+            if (in != null && !in.keeps()) {
+                to.write(in.id(), Signal.NONE);
             }
         }
         WiringNet.sendWires(level, List.of(), List.of(id));

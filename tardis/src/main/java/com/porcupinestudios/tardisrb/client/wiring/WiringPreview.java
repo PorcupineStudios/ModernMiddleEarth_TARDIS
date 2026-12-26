@@ -242,11 +242,11 @@ public final class WiringPreview {
             }
             case 260 -> {
                 shot("wires");
-                look(4, 1.3, 0.2, -10, 32);
+                look(5.6, 1.7, 0.6, 28, 34);
             }
             case 290 -> {
                 shot("splitter");
-                look(9, 1.7, 5.2, 4, 0);
+                look(7.6, 2.3, 0.2, 0, 8);
             }
             case 320 -> {
                 shot("panel");
@@ -276,7 +276,8 @@ public final class WiringPreview {
             case 440 -> {
                 LogicScreen.open(o.offset(9, 1, 7));
             }
-            case 450 -> GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 900, 1060);
+            // twice: the game ignores the first move after a screen opens
+            case 450, 455 -> GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 900 + tick, 1050);
             case 470 -> shot("screen_governor");
             case 480 -> {
                 LogicScreen s = screen();
@@ -364,7 +365,7 @@ public final class WiringPreview {
             case 650 -> {
                 LogicScreen s = screen();
                 s.show(PartType.Group.MATH);
-                double[] at = sx(s, 63 + 5, BoardRoutes.terminalRow(0, 4, 32));
+                double[] at = sx(s, -4, BoardRoutes.terminalRow(0, 8, 32));
                 s.mouseClicked(at[0], at[1], 0);
                 s.mouseReleased(at[0], at[1], 0);
             }

@@ -302,7 +302,7 @@
   "logic.choice.either": "turns on or off",
   "logic.choice.stop": "Stop",
   "logic.choice.start_again": "Start again",
-  "logic.choice.each_press": "On each press",
+  "logic.choice.each_press": "Each press",
   "logic.choice.while_on": "All the while Write is on",
   "logic.group.logic": "Logic",
   "logic.group.compare": "Compare",

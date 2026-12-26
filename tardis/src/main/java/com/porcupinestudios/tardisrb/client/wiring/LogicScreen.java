@@ -559,7 +559,7 @@ public final class LogicScreen extends Screen {
         name.setValue(t.name());
         name.setResponder(s -> {
             Terminal n = out ? circuit().outputs().get(i) : circuit().inputs().get(i);
-            commit(circuit().terminal(out, i, new Terminal(s, n.kind(), n.color())));
+            commit(circuit().terminal(out, i, n.named(s)));
         });
         r.add(name, 14);
         r.y += 18;
@@ -567,12 +567,18 @@ public final class LogicScreen extends Screen {
                 Component.translatable("logic.kind." + t.kind().getSerializedName())), () -> {
                     Signal next = Signal.values()[(t.kind().ordinal() + 1) % 3];
                     Terminal n = out ? circuit().outputs().get(i) : circuit().inputs().get(i);
-                    commit(circuit().terminal(out, i, new Terminal(n.name(), next, n.color())));
+                    commit(circuit().terminal(out, i, n.of(next)));
                     rebuildWidgets();
                 }, "tardis_rb.logic.carries.tip");
+        if (!out) {
+            r.button(Component.translatable("tardis_rb.logic.keeps." + t.keeps()), () -> {
+                commit(circuit().terminal(false, i, circuit().inputs().get(i).keeping(!t.keeps())));
+                rebuildWidgets();
+            }, "tardis_rb.logic.keeps.tip");
+        }
         colors(r, t.color(), c -> {
             Terminal n = out ? circuit().outputs().get(i) : circuit().inputs().get(i);
-            commit(circuit().terminal(out, i, new Terminal(n.name(), n.kind(), c)));
+            commit(circuit().terminal(out, i, n.painted(c)));
             rebuildWidgets();
         });
     }
