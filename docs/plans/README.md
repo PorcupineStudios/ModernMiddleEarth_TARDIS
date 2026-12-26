@@ -7,6 +7,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 |---|---|
 | Colony core, hired units, multiplayer, colonists (2026-11-10) | `docs/plans/colony-core.md` |
 | Roads that change: caravans wear paths, waymakers build roads, tunnels (2026-11-20) | `docs/plans/roads.md` |
+| Vortex current tuner (2026-12-26, not built): brief for a one-page tool outside the game that maps the vortex's currents, changes every setting live, measures how many bases have a loop and saves the mod's settings file | `docs/plans/vortex-current-tuner.md` |
 | TARDIS free flight (built in slices 2-4) | `tardis/docs/free-flight-plan.md` |
 | LOTR feature audit: every LOTR 1.7.10 class sorted into a feature, with its port status and the biggest gaps (2026-11-26) | `docs/plans/lotr-feature-audit.md` |
 | Read LOTR's files from the player's jar instead of shipping them: what's left and the steps (2026-11-27) | `docs/plans/legacy-jar-references.md` |
