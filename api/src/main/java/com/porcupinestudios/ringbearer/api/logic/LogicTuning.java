@@ -91,7 +91,10 @@ public record LogicTuning(Map<ResourceLocation, Panel> panels, Map<ResourceLocat
                 (t, ctx) -> ctx.enqueueWork(() -> current = t)));
         bus.addListener((AddReloadListenerEvent e) -> e.addListener(
                 new MergedJsonLoader("ringbearer/logic", "logic", LogicTuning::read)));
-        bus.addListener((OnDatapackSyncEvent e) -> e.getRelevantPlayers().forEach(
-                p -> net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, current)));
+        bus.addListener((OnDatapackSyncEvent e) -> e.getRelevantPlayers().forEach(p -> {
+            if (p.connection != null && p.connection.hasChannel(TYPE)) { // test players have no channel
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, current);
+            }
+        }));
     }
 }
