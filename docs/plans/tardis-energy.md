@@ -1,5 +1,8 @@
 # TARDIS energy: every cost paid in energy
 
+> 2026-12-26: a newer design, `tardis-power.md`, has Artron fly the ship and rifts give Artron. It isn't built, and what
+> happens to kinetic and rift energy is open. This file still describes the code.
+
 Kayla, 2026-12-09: "rework all of the costs, both in upgrades, rooms, and everything to cost energy. There's energy
 that can be generated from SU that the Tardis drains while flying, and there's energy called Artron that the Tardis
 actually generates during flight. And then i think there will be energy the Tardis has to absorb from Rifts."
