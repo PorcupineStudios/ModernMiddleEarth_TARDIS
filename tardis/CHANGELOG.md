@@ -7,6 +7,9 @@ All notable changes to this mod. Format: [Keep a Changelog](https://keepachangel
 First release (0.1.0) in development. Nothing has been released yet.
 
 ### Added
+- Wiring: 1-pixel cables that lay themselves along floors and walls (Wire Spool), the Splitter, the Signal Plate to and
+  from redstone, and logic panels in three sizes with a breadboard screen: gates, comparing, maths, timing, memory with
+  1, 8 or 64 values, and ten ready-made boards.
 - The crashed, dead TARDIS and its repair tree; rooms, the Architect and the Regenerator; the console and engine.
 - Short hops, the time vortex, free flight, dimensions and space; time travel with paradox; the see-through door.
 - Room and corridor themes: each interior version builds added rooms, shells, corridors and ducts in its own blocks

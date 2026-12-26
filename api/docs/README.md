@@ -12,6 +12,7 @@ referenced from common code.
 | `age` | Timelines and ages | `ages.md` |
 | `weather` | The simulated weather: worlds, the model, storms, storm walls, commands, network | `weather.md` |
 | `exposure` | Wind exposure, roofs, rooms and underground, for every world | `exposure.md` |
+| `logic` | Signals (on/off, level, number), breadboard parts, boards that run, wire routing, ports blocks open to wires | `logic.md` |
 | `world` | Which world is which, the start world, spawns | `docs/plans/world-structure.md` |
 | `map` | The map key's network side (the ink map is coming: open PR "ink map, first slice") | root `CLAUDE.md` |
 | `rig`, `navigation` | Big creatures: rigs and large navigation | `rigs.md`, `large-navigation.md` |

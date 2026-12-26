@@ -275,8 +275,8 @@ public final class WiringPreview {
             }
             case 440 -> {
                 LogicScreen.open(o.offset(9, 1, 7));
-                GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 900, 1060);
             }
+            case 450 -> GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 900, 1060);
             case 470 -> shot("screen_governor");
             case 480 -> {
                 LogicScreen s = screen();

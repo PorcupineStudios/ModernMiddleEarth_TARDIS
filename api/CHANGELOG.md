@@ -7,6 +7,8 @@ All notable changes to this mod. Format: [Keep a Changelog](https://keepachangel
 First release (0.1.0) in development. Nothing has been released yet.
 
 ### Added
+- Breadboard logic (`logic`): signals, 45 part types, memory in three tiers, boards that run and save, wire routing, and
+  the `SignalPorts` capability for blocks that open ports to wires.
 - Climbing with weight (gait `climb_surge`): while more of a climber's feet than usual are off the rock its body sags
   back down the wall, and once they grip it pulls itself up past where it was and settles.
 - Falling (gait `fall_reach`, `land_give`): once a rig has dropped further than its legs reach, its feet let go and

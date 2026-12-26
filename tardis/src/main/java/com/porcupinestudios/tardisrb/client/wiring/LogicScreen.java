@@ -53,7 +53,7 @@ public final class LogicScreen extends Screen {
     private static final int U = 10;
     private static final int TRAY = 104;
     private static final int SIDE = 126;
-    private static final int HELP = 6;
+    private static final int HELP = 5;
     private static final int TOP = 24;
     /** How far a terminal's plate reaches out from the board, in holes. */
     private static final int PLATE = 9;
@@ -475,7 +475,7 @@ public final class LogicScreen extends Screen {
         Component name = Component.translatable("logic.setting." + s.key());
         double v = p.settings()[i];
         switch (s.style()) {
-            case CHOICE -> r.button(name.copy().append(" ")
+            case CHOICE -> r.button(name.copy().append(": ")
                     .append(Component.translatable("logic.choice." + s.choices().get((int) v))), () -> {
                         int n = s.choices().size();
                         double next = Math.floorMod((int) v + (hasShiftDown() ? -1 : 1), n);
@@ -1586,15 +1586,13 @@ public final class LogicScreen extends Screen {
         g.fill(x + 1, y + 1, x + w - 1, y + 2, tint(t.group()));
         String title = p.label().isEmpty() ? t.title().getString() : p.label();
         fitted(g, title, x + 4, y + 3, 0.75F, w - 8, p.label().isEmpty() ? INK : AMBER, false);
-        if (circuit().part(p.id()).isEmpty() || moving && on) {
-            return; // still in the hand: no live sockets
-        }
+        boolean held = circuit().part(p.id()).isEmpty() || moving && on; // still in the hand: nothing live to show
         List<PartType.Socket> in = p.ins();
         List<PartType.Socket> out = p.outs();
         for (int i = 0; i < in.size(); i++) {
             Hole s = new Hole(p.id(), i, false);
             int ry = y + (1 + i) * U;
-            boolean wired = circuit().into(p.id(), i).isPresent();
+            boolean wired = !held && circuit().into(p.id(), i).isPresent();
             String label = in.get(i).label().getString();
             float room = i < out.size() ? 40 : 66;
             if (!wired && !Signal.none(p.rests()[i])) {
@@ -1602,11 +1600,20 @@ public final class LogicScreen extends Screen {
                 label += " " + (k == Signal.ANY ? Signal.NUMBER : k).show(p.rests()[i]);
             }
             fitted(g, label, x + 10, ry + 2, 0.7F, room, wired ? INK : DIM, false);
-            socket(g, s, s.equals(hover));
+            if (held) {
+                g.fill(x + 3, ry + 3, x + 7, ry + 7, 0xFF000000);
+            } else {
+                socket(g, s, s.equals(hover));
+            }
         }
         for (int i = 0; i < out.size(); i++) {
             Hole s = new Hole(p.id(), i, true);
             int ry = y + (1 + i) * U;
+            if (held) {
+                fitted(g, out.get(i).label().getString(), x + w - 10, ry + 2, 0.7F, in.size() > i ? 26 : 62, DIM, true);
+                g.fill(x + w - 7, ry + 3, x + w - 3, ry + 7, 0xFF000000);
+                continue;
+            }
             boolean plain = out.get(i).key().equals("out") && out.size() == 1;
             String shown = kind(s).show(value(s));
             String label = plain || in.size() > i ? shown : out.get(i).label().getString() + " " + shown;
@@ -1714,6 +1721,11 @@ public final class LogicScreen extends Screen {
 
     double[] toScreen(double x, double y) {
         return new double[] {(x - camX) * zoom + midX(), (y - camY) * zoom + midY()};
+    }
+
+    void show(PartType.Group g) {
+        drawer = g;
+        trayScroll = 0;
     }
 
     void take(PartType t) {
