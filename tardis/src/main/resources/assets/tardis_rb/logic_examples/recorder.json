@@ -1,0 +1,111 @@
+{
+  "dataVersion": 1,
+  "parts": [
+    {
+      "id": 1,
+      "type": "ringbearer_api:clock",
+      "x": 3,
+      "y": 2,
+      "settings": [
+        "2",
+        "98"
+      ],
+      "rests": [
+        "1"
+      ],
+      "label": "Every 5 s"
+    },
+    {
+      "id": 2,
+      "type": "ringbearer_api:counter",
+      "x": 15,
+      "y": 10,
+      "settings": [
+        "1"
+      ],
+      "rests": [
+        "0",
+        "0",
+        "0",
+        "1",
+        "8"
+      ],
+      "label": ""
+    },
+    {
+      "id": 3,
+      "type": "ringbearer_api:memory_bank",
+      "x": 27,
+      "y": 3,
+      "settings": [
+        "0"
+      ],
+      "rests": [
+        "NaN",
+        "0",
+        "1",
+        "1",
+        "0"
+      ],
+      "label": "Heat log"
+    }
+  ],
+  "wires": [
+    {
+      "from": -1,
+      "out": 0,
+      "to": 3,
+      "in": 0,
+      "color": 14
+    },
+    {
+      "from": 1,
+      "out": 0,
+      "to": 3,
+      "in": 1,
+      "color": 1
+    },
+    {
+      "from": 1,
+      "out": 0,
+      "to": 2,
+      "in": 0,
+      "color": 1
+    },
+    {
+      "from": 2,
+      "out": 0,
+      "to": 3,
+      "in": 2,
+      "color": 2
+    },
+    {
+      "from": 2,
+      "out": 0,
+      "to": 3,
+      "in": 3,
+      "color": 2
+    },
+    {
+      "from": 3,
+      "out": 0,
+      "to": -1,
+      "in": 0,
+      "color": 9
+    }
+  ],
+  "inputs": [
+    {
+      "name": "Heat",
+      "kind": "level",
+      "color": 14
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Latest",
+      "kind": "number",
+      "color": 10
+    }
+  ]
+}

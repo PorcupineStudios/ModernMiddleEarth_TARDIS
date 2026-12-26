@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,part=0": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_0"
+    },
+    "facing=east,part=0": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_0",
+      "y": 90
+    },
+    "facing=south,part=0": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_0",
+      "y": 180
+    },
+    "facing=west,part=0": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_0",
+      "y": 270
+    },
+    "facing=north,part=1": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_1"
+    },
+    "facing=east,part=1": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_1",
+      "y": 90
+    },
+    "facing=south,part=1": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_1",
+      "y": 180
+    },
+    "facing=west,part=1": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_1",
+      "y": 270
+    },
+    "facing=north,part=2": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_2"
+    },
+    "facing=east,part=2": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_2",
+      "y": 90
+    },
+    "facing=south,part=2": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_2",
+      "y": 180
+    },
+    "facing=west,part=2": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_2",
+      "y": 270
+    },
+    "facing=north,part=3": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_3"
+    },
+    "facing=east,part=3": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_3",
+      "y": 90
+    },
+    "facing=south,part=3": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_3",
+      "y": 180
+    },
+    "facing=west,part=3": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_3",
+      "y": 270
+    },
+    "facing=north,part=4": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_4"
+    },
+    "facing=east,part=4": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_4",
+      "y": 90
+    },
+    "facing=south,part=4": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_4",
+      "y": 180
+    },
+    "facing=west,part=4": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_4",
+      "y": 270
+    },
+    "facing=north,part=5": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_5"
+    },
+    "facing=east,part=5": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_5",
+      "y": 90
+    },
+    "facing=south,part=5": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_5",
+      "y": 180
+    },
+    "facing=west,part=5": {
+      "model": "tardis_rb:block/wiring/logic_panel_large_5",
+      "y": 270
+    }
+  }
+}

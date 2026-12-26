@@ -31,6 +31,8 @@ public final class TardisClient {
         event.registerBlockEntityRenderer(TardisBlocks.REPAIR_CORE_BE.get(), RepairCoreRenderer::new);
         event.registerBlockEntityRenderer(TardisBlocks.DRIVE_INPUT_BE.get(), DrivePortRenderer::new);
         event.registerBlockEntityRenderer(TardisBlocks.DRIVE_OUTPUT_BE.get(), DrivePortRenderer::new);
+        event.registerBlockEntityRenderer(com.porcupinestudios.tardisrb.wiring.Wiring.PANEL_BE.get(),
+                com.porcupinestudios.tardisrb.client.wiring.PanelRenderer::new);
         event.registerEntityRenderer(TardisEntities.BODY.get(), TardisBodyRenderer::new);
         event.registerEntityRenderer(TardisEntities.WORMHOLE.get(), WormholeRenderer::new);
         event.registerEntityRenderer(TardisEntities.ARC.get(), ArcRenderer::new);
@@ -96,6 +98,7 @@ public final class TardisClient {
             com.porcupinestudios.tardisrb.compat.cyberman.client.CybermanClient.register();
         }
         com.porcupinestudios.tardisrb.client.time.TimeClient.init();
+        com.porcupinestudios.tardisrb.client.wiring.WireClient.init();
         WorkshopNet.clientHandler = (view, ctx) -> WorkshopScreen.show(view);
         ArchitectNet.clientHandler = (view, ctx) -> ArchitectScreen.show(view);
         com.porcupinestudios.tardisrb.net.RegenNet.clientHandler = (state, ctx) -> RegenScreen.show(state);

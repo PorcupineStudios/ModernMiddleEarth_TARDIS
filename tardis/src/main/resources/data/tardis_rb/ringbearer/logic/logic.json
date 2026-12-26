@@ -1,0 +1,25 @@
+{
+  "panels": {
+    "tardis_rb:logic_panel_small": {
+      "inputs": 4,
+      "outputs": 2,
+      "gates": 4,
+      "width": 38,
+      "height": 30
+    },
+    "tardis_rb:logic_panel_medium": {
+      "inputs": 8,
+      "outputs": 4,
+      "gates": 12,
+      "width": 64,
+      "height": 32
+    },
+    "tardis_rb:logic_panel_large": {
+      "inputs": 16,
+      "outputs": 8,
+      "gates": 32,
+      "width": 90,
+      "height": 60
+    }
+  }
+}

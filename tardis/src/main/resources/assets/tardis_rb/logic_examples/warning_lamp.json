@@ -1,0 +1,48 @@
+{
+  "dataVersion": 1,
+  "parts": [
+    {
+      "id": 1,
+      "type": "ringbearer_api:above",
+      "x": 14,
+      "y": 4,
+      "settings": [],
+      "rests": [
+        "0",
+        "12",
+        "9"
+      ],
+      "label": ""
+    }
+  ],
+  "wires": [
+    {
+      "from": -1,
+      "out": 0,
+      "to": 1,
+      "in": 0,
+      "color": 14
+    },
+    {
+      "from": 1,
+      "out": 0,
+      "to": -1,
+      "in": 0,
+      "color": 1
+    }
+  ],
+  "inputs": [
+    {
+      "name": "Heat",
+      "kind": "level",
+      "color": 14
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Lamp",
+      "kind": "switch",
+      "color": 10
+    }
+  ]
+}

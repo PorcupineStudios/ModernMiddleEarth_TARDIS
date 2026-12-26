@@ -1,0 +1,103 @@
+{
+  "dataVersion": 1,
+  "parts": [
+    {
+      "id": 1,
+      "type": "ringbearer_api:memory",
+      "x": 21,
+      "y": 6,
+      "settings": [
+        "0"
+      ],
+      "rests": [
+        "NaN",
+        "0",
+        "0"
+      ],
+      "label": "Trips"
+    },
+    {
+      "id": 2,
+      "type": "ringbearer_api:add",
+      "x": 8,
+      "y": 14,
+      "settings": [
+        "2"
+      ],
+      "rests": [
+        "NaN",
+        "1"
+      ],
+      "label": ""
+    },
+    {
+      "id": 3,
+      "type": "ringbearer_api:recall",
+      "x": 8,
+      "y": 22,
+      "settings": [
+        "1"
+      ],
+      "rests": [
+        "1"
+      ],
+      "label": ""
+    }
+  ],
+  "wires": [
+    {
+      "from": 3,
+      "out": 0,
+      "to": 2,
+      "in": 0,
+      "color": 9
+    },
+    {
+      "from": 2,
+      "out": 0,
+      "to": 1,
+      "in": 0,
+      "color": 2
+    },
+    {
+      "from": -1,
+      "out": 0,
+      "to": 1,
+      "in": 1,
+      "color": 14
+    },
+    {
+      "from": -2,
+      "out": 0,
+      "to": 1,
+      "in": 2,
+      "color": 4
+    },
+    {
+      "from": 1,
+      "out": 0,
+      "to": -1,
+      "in": 0,
+      "color": 1
+    }
+  ],
+  "inputs": [
+    {
+      "name": "Arrived",
+      "kind": "switch",
+      "color": 14
+    },
+    {
+      "name": "Start over",
+      "kind": "switch",
+      "color": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Trips",
+      "kind": "number",
+      "color": 10
+    }
+  ]
+}

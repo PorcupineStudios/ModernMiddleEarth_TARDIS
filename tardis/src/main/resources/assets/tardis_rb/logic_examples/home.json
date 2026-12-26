@@ -1,0 +1,165 @@
+{
+  "dataVersion": 1,
+  "parts": [
+    {
+      "id": 1,
+      "type": "ringbearer_api:memory",
+      "x": 7,
+      "y": 2,
+      "settings": [
+        "0"
+      ],
+      "rests": [
+        "NaN",
+        "0",
+        "0"
+      ],
+      "label": "Home X"
+    },
+    {
+      "id": 2,
+      "type": "ringbearer_api:memory",
+      "x": 7,
+      "y": 13,
+      "settings": [
+        "0"
+      ],
+      "rests": [
+        "NaN",
+        "0",
+        "0"
+      ],
+      "label": "Home Z"
+    },
+    {
+      "id": 3,
+      "type": "ringbearer_api:valve",
+      "x": 23,
+      "y": 4,
+      "settings": [],
+      "rests": [
+        "NaN",
+        "0"
+      ],
+      "label": ""
+    },
+    {
+      "id": 4,
+      "type": "ringbearer_api:valve",
+      "x": 23,
+      "y": 18,
+      "settings": [],
+      "rests": [
+        "NaN",
+        "0"
+      ],
+      "label": ""
+    }
+  ],
+  "wires": [
+    {
+      "from": -1,
+      "out": 0,
+      "to": 1,
+      "in": 0,
+      "color": 14
+    },
+    {
+      "from": -2,
+      "out": 0,
+      "to": 2,
+      "in": 0,
+      "color": 4
+    },
+    {
+      "from": -3,
+      "out": 0,
+      "to": 1,
+      "in": 1,
+      "color": 5
+    },
+    {
+      "from": -3,
+      "out": 0,
+      "to": 2,
+      "in": 1,
+      "color": 5
+    },
+    {
+      "from": 1,
+      "out": 0,
+      "to": 3,
+      "in": 0,
+      "color": 1
+    },
+    {
+      "from": 2,
+      "out": 0,
+      "to": 4,
+      "in": 0,
+      "color": 2
+    },
+    {
+      "from": -4,
+      "out": 0,
+      "to": 3,
+      "in": 1,
+      "color": 3
+    },
+    {
+      "from": -4,
+      "out": 0,
+      "to": 4,
+      "in": 1,
+      "color": 3
+    },
+    {
+      "from": 3,
+      "out": 0,
+      "to": -1,
+      "in": 0,
+      "color": 9
+    },
+    {
+      "from": 4,
+      "out": 0,
+      "to": -2,
+      "in": 0,
+      "color": 10
+    }
+  ],
+  "inputs": [
+    {
+      "name": "X",
+      "kind": "number",
+      "color": 14
+    },
+    {
+      "name": "Z",
+      "kind": "number",
+      "color": 4
+    },
+    {
+      "name": "Save",
+      "kind": "switch",
+      "color": 5
+    },
+    {
+      "name": "Go home",
+      "kind": "switch",
+      "color": 3
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Target X",
+      "kind": "number",
+      "color": 10
+    },
+    {
+      "name": "Target Z",
+      "kind": "number",
+      "color": 9
+    }
+  ]
+}
