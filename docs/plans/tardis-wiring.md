@@ -1,0 +1,336 @@
+# TARDIS wiring: plan and tutorial
+
+Status: design, 2026-12-26. Nothing here is built. The circuits are tested by `python3 docs/plans/tardis-wiring/logic.py`.
+
+Wires carry orders from your controls to the ship's machines, and carry readings back. You click where a wire starts and where it ends, and it lays itself. Nothing here is built yet, and numbers are examples.
+
+**Decided** marks what the owner has said. Everything else is a suggestion to accept or change.
+
+![Concept art: a console panel joined to an engine by two floor buses](tardis-wiring/overview.jpg)
+
+## How it works
+
+A **control** (lever, dial, button) sends a signal. A **strand** carries it through a **bus**, a slim open casing on the floor or wall. A **port** on the engine receives it. Power is separate: Artron runs in its own chunky conduit.
+
+1. Buses sit on the block grid. No loose, swinging cables. **(Decided)**
+2. Pick a start and an end, and the wire finds its own route. No menu on each bus. **(Decided)**
+3. You can always follow a wire by eye. **(Decided)** Its colour never changes on the way, and a bus holds at most 8 strands side by side.
+4. A strand may change lanes between buses. **(Decided)** You see a small kink where it does.
+5. Strands never join by touching. They meet only at a port or a logic gate.
+6. An output can feed many wires. An input takes **one**, so there is never a doubt about what drives it.
+7. A cut wire is not the same as a zero. The port sees "no signal", shows a dark socket and uses its safe setting.
+
+### Five kinds of strand
+
+| Strand | Looks like | Carries | Use it for |
+| --- | --- | --- | --- |
+| On/off **(Decided)** | Dark cord with a stripe that lights when on | True or false, nothing else | Switches, buttons, lamps, logic |
+| Level | Plain coloured cord | 0 to 15, like redstone | Levers, dials, heat, throttle |
+| Number | Thin and glowing | Any exact figure, minus included | Coordinates, speed, distance |
+| Dimension **(Decided)** | Suggested: two cords twisted together. Not drawn yet | Which world | The dimension circuit |
+| Record (later) | Thick and banded | What an item or creature is | Teleporter filters, sensors |
+
+![Close-up of a bus showing level, on/off, number and record strands, and a lane change](tardis-wiring/strands.jpg)
+
+A button needs no strand of its own. It sends an on that lasts a moment, called a pulse.
+
+**Which cord fits which port?** The tool refuses a wrong cord and says why.
+
+| Port | On/off | Level | Number |
+| --- | --- | --- | --- |
+| On/off, such as Brake | Yes | No: use an Above gate to choose the point | No: same |
+| Has a top value, such as Throttle | Yes: off is 0, on is full | Yes: 15 is 100% | Yes: the exact percentage |
+| No top value, such as Target X | No | No: use a Scale gate | Yes |
+
+### The casing matches the room
+
+Only the casing changes between themes. The strands look the same everywhere, so a wire is read the same way in any ship.
+
+![A bronze standard bus with small roundels beside a dark, riveted Create bus](tardis-wiring/themes.jpg)
+
+## Tutorial: wire a ship you can fly
+
+You need a control panel, an engine fed with Artron, the wiring tool, and some on/off, level and number strands. By lesson 5 the ship flies.
+
+### Lesson 1: your first wire
+
+1. Hold a red level strand and click the **throttle lever**. It lights up as the start.
+2. Click the engine's **Throttle** port. A see-through bus shows the route.
+3. Click again to build it. Buses are placed for you, and the strand appears inside.
+4. Push the lever. The needle beside the port moves with it.
+
+![The wiring tool: the throttle and its port are outlined, with a see-through bus between them](tardis-wiring/first-wire.jpg)
+
+Don't like the route? Before step 3, click any block or bus on the way and the wire goes through there.
+
+### Lesson 2: start and stop
+
+Wire three **on/off** strands the same way:
+
+1. **Brake** switch to **Brake**. While it is on, the engine can't take off.
+2. **Go** button to **Take off**. One press sends one pulse, and one pulse is one take-off.
+3. **Land** button to **Land**.
+
+All of them share the first bus. You have used 4 of its 8 lanes.
+
+### Lesson 3: tell it where to go
+
+1. Switch to a **number** strand. Coordinates don't fit in 0 to 15.
+2. Wire the **X** drum to **Target X**, then **Y** and **Z**.
+3. Click a digit on a drum to change it. Sneak-click turns it back.
+
+Try it with a level strand once. The port turns red and says "Target X needs a number strand".
+
+### Lesson 4: read the ship
+
+Readings go the other way, from the engine to the panel. Click the engine's port first.
+
+1. **Speed** to the speed gauge, with a number strand.
+2. **Heat** to the heat gauge, with a level strand.
+3. **In flight** to the lamp, with an on/off strand.
+
+That is 10 wires, so the tool starts a second bus. Keep orders in one and readings in the other, and the ship stays easy to follow.
+
+### Lesson 5: fly
+
+1. Set X, Y and Z. Take the brake off.
+2. Set the throttle to about half and press **Go**. The lamp lights.
+3. Watch the heat. Full throttle is faster, but the engine heats up more quickly than it cools.
+4. Press **Land** when you think you are there.
+
+### Lesson 6: let the ship watch the heat
+
+1. Place a small **logic panel** near the bus.
+2. Wire the engine's **Heat** to it with a level strand, and wire it to a lamp with an on/off strand.
+3. Open the panel. Drag an **Above** gate onto the breadboard and set its dials to "on at 12, off at 9".
+4. Drag from Heat to the gate, and from the gate to the lamp.
+
+The lamp now warns you at 80% heat and goes out near 60%.
+
+### Lesson 7: find a broken wire
+
+A dark socket means no signal. Look at the wire with the tool in your hand:
+
+1. The whole strand lights up from start to end, through every bus and hub.
+2. Its name, value and both ends appear: "Throttle, 9 of 15, lever to engine".
+3. A cut shows as sparks at the damaged block. Click it with a strand of the same kind to splice it.
+
+## Logic panels
+
+Logic is optional. A solo pilot can fly with levers and gauges alone. When you want more, place a **logic panel**, wire it like any other machine, and open it to find a **breadboard**. **(Decided)**
+
+### The breadboard screen
+
+1. Wires you ran to the panel appear on the left. Wires leaving it are on the right.
+2. Drag a gate from the tray onto the board.
+3. Drag from hole to hole to join them. The screen refuses a mismatch, just as the tool does.
+4. Everything is live. On/off wires light up when they are on, and every socket shows its value.
+
+![Breadboard screen of a medium logic panel with six gates joined by wires](tardis-wiring/breadboard.png)
+
+The board on the wall shows the same layout, so a good circuit is worth looking at.
+
+This example guards the whole ship with 6 gates. The engine is hot at 13, so the lamp is on, the cooler is running and the throttle is held at 6 although the lever says 15.
+
+### Three sizes
+
+Each size has its own limit on inputs, outputs and gates. **(Decided)** The numbers are examples and would live in a data file.
+
+| Logic panel | Inputs | Outputs | Gates | Buses | Enough for |
+| --- | --- | --- | --- | --- | --- |
+| Small | 4 | 2 | 4 | 1 | One job: examples 1 to 4 |
+| Medium | 8 | 4 | 12 | 2 | A ship's safety systems, or examples 5 and 6 |
+| Large | 16 | 8 | 32 | 3 | A full crew ship |
+
+![Small, medium and large logic panels on a wall, fed by one, two and three buses](tardis-wiring/logic-panels.jpg)
+
+The counters at the top turn amber when you reach a limit. Two small panels can be wired together, but that costs wires and room, so a bigger panel is worth earning.
+
+### The gates
+
+| Gate | What comes out |
+| --- | --- |
+| And | On when A and B are both on |
+| Or | On when A or B is on, or both |
+| Xor | On when exactly one of A and B is on |
+| Not | On when A is off, and the reverse |
+| Above | On when A reaches the first dial, off when it falls to the second |
+| Switch | A normally, B while its Pick socket is on |
+| Hold | Stays on after a pulse on Set, until a pulse on Clear |
+| Timer | On for the set time after each press |
+| Smaller | The lower of A and B |
+| Add | A plus B |
+| Scale | A times the dial. Turns a level into a number |
+| Match (later) | On when a record fits the filter |
+
+Two things to know:
+
+- **A socket with no wire uses the small dial beside it.** That is how you give a gate a fixed value.
+- **Each gate takes one game tick.** Loops are allowed and can't freeze the ship.
+
+### Example 1: warning lamp
+
+The smallest useful circuit: one gate.
+
+![Heat goes into Above, which lights a lamp](tardis-wiring/lamp.png)
+
+### Example 2: launch check
+
+The ship can't leave with the doors open or no dimension locked.
+
+![Doors shut and dimension locked go through And to the engine's Clear input](tardis-wiring/clear.png)
+
+### Example 3: emergency cooler
+
+The cooler dumps a lot of heat for a lot of power. It is great in bursts and ruinous if left on. **(Decided)** Here it runs by itself when the engine is hot, and a button fires a burst whenever you want one.
+
+![Above and a 3-second Timer both feed Or, which runs the cooler](tardis-wiring/cooler.png)
+
+### Example 4: heat governor
+
+This one protects the engine without coolant. You lose speed instead of power. In the test engine, full throttle overloads after about 25 seconds. With the governor, heat never passes about 80%, and the throttle averages 9 of 15.
+
+![Heat picks a limit of 15 or 6, and Smaller applies it to the throttle](tardis-wiring/governor.png)
+
+### Example 5: one pilot or a crew
+
+The same ship can suit 1 player or 8, switched by logic. **(Decided)** Each job gets one Switch gate, and one mode switch drives them all. Off, the pilot's own controls count and cooling is automatic. On, the engineer's station takes over.
+
+![One mode switch drives two Switch gates, for throttle and cooling](tardis-wiring/crew.png)
+
+### Example 6: coordinates from dials
+
+A number drum does this in one control. Three 8-position dials do it by hand, for players who like more switches.
+
+![Three dials scaled by 64, 8 and 1 are added to make 420](tardis-wiring/coord.png)
+
+### Example 7: teleporter filter
+
+The same wires run the teleporter room. **(Decided)** Record strands come after the flight parts work.
+
+![A scanner's record goes through Match to allow only food](tardis-wiring/tele.png)
+
+The circuits were run in a small simulator before being drawn. Its heat figures are for testing, not a proposed balance.
+
+## Panels with many controls
+
+Every control keeps its own named socket, however many share a panel. You click the control itself, never a list of pins. Behind the panel, a **loom plate** gathers the strands into buses.
+
+![A panel with its loom plate pulled out below: ten sockets gathered into two buses](tardis-wiring/control-panel.jpg)
+
+### Wire a whole panel at once
+
+1. Sneak-click the panel with the tool, then sneak-click the engine.
+2. Sockets with the same name pair up. The ghost shows every pair in its own colour.
+3. Anything without a match blinks and stays unwired, so nothing is guessed.
+4. Click to build all of it.
+
+You can rename any control, so "Throttle" on your panel finds "Throttle" on the engine.
+
+### Worked example: the panel in the pictures
+
+| Lane | Orders bus: panel to engine | Strand | Readings bus: engine to panel | Strand |
+| --- | --- | --- | --- | --- |
+| 1 | Throttle | Level | Spare |  |
+| 2 | Brake | On/off | Spare |  |
+| 3 | Go to Take off | On/off | Speed | Number |
+| 4 | Land | On/off | Heat | Level |
+| 5 | X | Number | In flight | On/off |
+| 6 | Y | Number | Spare |  |
+| 7 | Z | Number | Spare |  |
+| 8 | Spare |  | Spare |  |
+
+The panel's Mode dial isn't wired yet. It is for example 5.
+
+### When it doesn't fit
+
+- **More than 8 strands:** the tool lays a second bus beside the first. Each face of a panel or machine takes one bus.
+- **One control, several machines:** pull another strand from the same socket. Each one is its own strand with its own lane.
+- **Two controls, one port:** the port refuses the second wire. Use a Switch, Or or Smaller gate to say which one wins.
+- **Several panels:** each station has its own loom plate, so 8 players can have 8 panels feeding one engine.
+
+### Hubs
+
+Where buses branch, the tool places a **hub**: a closed box with a lid. **(Decided)** Lift the lid to see the strands cross. They pass over each other and never mix. A larger hub for crowded spots and an open one come later.
+
+![An open hub: six strands come in, three go on and three turn off](tardis-wiring/hub.jpg)
+
+## Engine inputs and outputs
+
+The engine has 10 inputs and 6 outputs. Only **Throttle** and **Take off** are needed to leave the ground.
+
+![The engine's front, with ten input ports on the left and six output ports on the right](tardis-wiring/engine-ports.jpg)
+
+### Inputs
+
+| Input | Strand | What it does | With no wire |
+| --- | --- | --- | --- |
+| Throttle | Level or number | Share of full thrust, 0 to 100% | 0% |
+| Brake | On/off | On: can't take off | Off |
+| Take off | On/off (pulse) | Starts the flight | Never |
+| Land | On/off (pulse) | Comes down where the ship is | The ship's own emergency landing still works |
+| Target X | Number | East and west, in blocks | Where you took off |
+| Target Y | Number | Height, or floor (open question 2) | The surface |
+| Target Z | Number | North and south, in blocks | Where you took off |
+| Heading | Number | Steers by compass, 0 to 359. Overrides X and Z while it has a signal | Steers for X and Z |
+| Clear | On/off | Must be on to take off, for launch checks | Ignored |
+| Cooling | Level or number | How hard the heat sinks pump. Costs power | Slow, free cooling |
+
+### Outputs
+
+| Output | Strand | What it tells you |
+| --- | --- | --- |
+| Speed | Level or number | Blocks per second **through the vortex** |
+| Heat | Level or number | 0 to 100%. At 100% the engine overloads |
+| Power use | Number | Artron per second |
+| In flight | On/off | On while flying |
+| Arrived | On/off (pulse) | One pulse on landing |
+| Fault | Level | How many engine parts are damaged |
+
+**Speed doesn't give your position away.** Currents push the ship, and the reading leaves that push out. Flying blind still matters, and a position fix corrects your sums.
+
+Overload is the danger you can't ignore, and heat sinks are what you can skimp on for short trips. **(Decided)** The wires don't change that. They let you see it coming.
+
+### Dimension is a separate machine
+
+The engine moves the ship, and a **dimension circuit** decides which world it arrives in. **(Decided: separate)** The engine has no dimension input. A ship without the circuit still flies in its own world.
+
+| Dimension circuit | Strand | What it does |
+| --- | --- | --- |
+| In: Select | Dimension wire, or number with the Dimension coordinates (must be found using a special device in the dimension you're finding the coordinates for) | Selects a dimension, incorrect guesses would cause problems and possibly danger |
+| In: Lock in | On/off (pulse) | Commits to it and starts drawing power |
+| Out: Locked | On/off | On when it is ready. Wire it to the engine's Clear |
+| Out: World | Number | The number of the locked world, for a display |
+
+### Other machines use the same ports
+
+| Machine | Inputs | Outputs |
+| --- | --- | --- |
+| Emergency cooler | On | Running, Power use |
+| Position fix | Take a fix (pulse) | X, Z, Ready |
+| Scanner | On, Range | Bearing, Contact |
+| Teleporter (later) | Send, Allow | Scan (record), Busy |
+
+## Build plan
+
+1. **One wire.** Buses, on/off and level strands, the tool with its ghost preview, a lever, a button, and the engine's Throttle and Take off ports on the rough blind flight. Done when a player can wire and fly it without help.
+2. **A full control panel.** Number strands, drums, gauges, lamps, the second bus and whole-panel wiring.
+3. **Logic and hubs.** The 11 gates, the breadboard screen, the small logic panel and the closed hub. Then the medium and large panels.
+4. **Damage and themes.** Cut strands, sparks and splicing, then the Create casing.
+5. **Records.** Item and creature strands, Match, and the teleporter room.
+
+### How it is built
+
+- **Shared by every mod.** Strand kinds, ports, gates and logic panel sizes are registered in the shared `api`, so new machines plug in without changing the wiring.
+- **Nothing runs when nothing changes.** The network is worked out again only when a wire or block changes. Values move only when they differ.
+- **Small saves.** A wire stores its kind, colour, name, two ends and the turns you forced. Values are recalculated on load, except Hold and Timer.
+- **Cheap to draw.** Buses and strands are part of the world's normal block mesh, with no moving parts. Only gauges, lamps and the stripe on an on/off strand change.
+
+## Open questions
+
+1. **How does this fit the console you already have?** The current one has a fixed layout with named controls. Suggested: keep it as a ready-wired console for beginners, built from the same controls, which you can rewire or replace.
+2. **Is Target Y a height or a floor?** The flight design uses floors: surface, first cave, second cave. Suggested: a floor number, since the ship isn't meant to hover between them.
+3. **Do X, Y and Z work from the first ship?** Early flight is by compass and clock. Suggested: start with Heading and Throttle, and make X, Y and Z an upgrade that steers for you.
+4. **What should a cut throttle wire do in flight?** Suggested: the engine falls to 0% and you can still land. Holding the last speed is more dramatic and more dangerous.
+5. **Does logic use power?** Suggested: no. The ship already asks you to choose what to power, and a safety circuit shouldn't be the first thing you switch off.
+6. **How do you reach a new world the first time?** Its coordinates can only be found with a device in that world. Suggested: the first trip is a dangerous guess, or you go on foot through a portal and bring the coordinates back.
