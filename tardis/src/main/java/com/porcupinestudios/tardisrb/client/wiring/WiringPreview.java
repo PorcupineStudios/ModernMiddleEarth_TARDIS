@@ -219,6 +219,9 @@ public final class WiringPreview {
     }
 
     private static void script(Minecraft mc) {
+        if (tick > 445 && tick < 560) {
+            GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 880 + tick % 2, 990); // off the board: no tooltips
+        }
         switch (tick) {
             case 40 -> {
                 mc.options.hideGui = true;
@@ -276,8 +279,6 @@ public final class WiringPreview {
             case 440 -> {
                 LogicScreen.open(o.offset(9, 1, 7));
             }
-            // twice: the game ignores the first move after a screen opens
-            case 450, 455 -> GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 900 + tick, 1050);
             case 470 -> shot("screen_governor");
             case 480 -> {
                 LogicScreen s = screen();
@@ -317,6 +318,7 @@ public final class WiringPreview {
                 drag(s, sx(s, in[0] + 1, in[1]), sx(s, 30, 28));
                 check("lifted off", s.shownCircuit().into(4, 1).isEmpty());
                 s.undo();
+                s.load(s.shownCircuit().change(4, q -> q.named("Top speed")));
                 double[] at = sx(s, 43, 3);
                 s.mouseClicked(at[0], at[1], 0);
                 s.mouseReleased(at[0], at[1], 0);

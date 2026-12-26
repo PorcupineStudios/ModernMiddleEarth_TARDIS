@@ -1,8 +1,10 @@
 # TARDIS wiring: plan and tutorial
 
-Status: design, 2026-12-26. Nothing here is built. The circuits are tested by `python3 docs/plans/tardis-wiring/logic.py`.
+Status, 2026-12-26: the wires, splitter, logic panels, breadboard and memory are built (`tardis/docs/wiring.md`, `api/docs/logic.md`); the rest is design. The circuits are tested by `python3 docs/plans/tardis-wiring/logic.py`.
 
-Wires carry orders from your controls to the ship's machines, and carry readings back. You click where a wire starts and where it ends, and it lays itself. Nothing here is built yet, and numbers are examples.
+Wires carry orders from your controls to the ship's machines, and carry readings back. You click where a wire starts and where it ends, and it lays itself.
+
+**Built and tested in the mod (draft):** the wires, the splitter, three logic panels, the breadboard and memory. **Still a plan:** bus casings, hubs, control panels, the engine's ports, and dimension and record strands.
 
 **Decided** marks what the owner has said. Everything else is a suggestion to accept or change.
 
@@ -16,21 +18,26 @@ A **control** (lever, dial, button) sends a signal. A **strand** carries it thro
 2. Pick a start and an end, and the wire finds its own route. No menu on each bus. **(Decided)**
 3. You can always follow a wire by eye. **(Decided)** Its colour never changes on the way, and a bus holds at most 8 strands side by side.
 4. A strand may change lanes between buses. **(Decided)** You see a small kink where it does.
-5. Strands never join by touching. They meet only at a port or a logic gate.
-6. An output can feed many wires. An input takes **one**, so there is never a doubt about what drives it.
-7. A cut wire is not the same as a zero. The port sees "no signal", shows a dark socket and uses its safe setting.
+5. Every cable is a real 3D cord, exactly 1 pixel wide and 1 pixel tall. **(Decided)**
+6. Strands never join by touching. They meet only at a port or a logic gate.
+7. An output can feed many wires. An input takes **one**, so there is never a doubt about what drives it.
+8. A cut wire is not the same as a zero. The port sees "no signal", shows a dark socket and uses its safe setting.
 
 ### Five kinds of strand
 
 | Strand | Looks like | Carries | Use it for |
 | --- | --- | --- | --- |
-| On/off **(Decided)** | Dark cord with a stripe that lights when on | True or false, nothing else | Switches, buttons, lamps, logic |
-| Level | Plain coloured cord | 0 to 15, like redstone | Levers, dials, heat, throttle |
-| Number | Thin and glowing | Any exact figure, minus included | Coordinates, speed, distance |
-| Dimension **(Decided)** | Suggested: two cords twisted together. Not drawn yet | Which world | The dimension circuit |
-| Record (later) | Thick and banded | What an item or creature is | Teleporter filters, sensors |
+| On/off **(Decided)** | Dark cable with coloured pixels that light when on | True or false, nothing else | Switches, buttons, lamps, logic |
+| Level | One plain colour | 0 to 15, like redstone | Levers, dials, heat, throttle |
+| Number | Bright all along, with paler pixels | Any exact figure, minus included | Coordinates, speed, distance |
+| Dimension **(Decided)** | Suggested: gold and violet pixels | Which world | The dimension circuit |
+| Record (later) | Coloured with brass bands | What an item or creature is | Teleporter filters, sensors |
 
-![Close-up of a bus showing level, on/off, number and record strands, and a lane change](tardis-wiring/strands.jpg)
+![Close-up of a bus showing all five strands as square one-pixel cables, and a lane change](tardis-wiring/strands.jpg)
+
+In the game today, without the casing:
+
+![Game screenshot: one-pixel cables held to the floor by bronze clips, running up a wall into logic panels](tardis-wiring/wires-in-game.jpg)
 
 A button needs no strand of its own. It sends an on that lasts a moment, called a pulse.
 
@@ -51,6 +58,18 @@ Only the casing changes between themes. The strands look the same everywhere, so
 ## Tutorial: wire a ship you can fly
 
 You need a control panel, an engine fed with Artron, the wiring tool, and some on/off, level and number strands. By lesson 5 the ship flies.
+
+### Try it in the game today
+
+These steps use only what is built. The lessons after them show where it is going.
+
+1. Craft or take a **Wire Spool**, a **Small Logic Panel** and a **Signal Plate**. Put the panel on a wall, a lever on the floor, and the plate beside a redstone lamp.
+2. With the spool in hand, click the lever, then the first port under the panel. The wire takes the right kind by itself, and the next one gets a new colour.
+3. Click the panel's output port on the right, then the Signal Plate.
+4. Open the panel. Pick **Not** on the left and click the board. Drag from In 1 to its A hole, then from its output to Out 1.
+5. Pull the lever. The lamp goes out when the lever is on.
+
+To guide a wire, click bare blocks on the way. Sneak-click a port to take its wires off.
 
 ### Lesson 1: your first wire
 
@@ -126,11 +145,11 @@ Logic is optional. A solo pilot can fly with levers and gauges alone. When you w
 3. Drag from hole to hole to join them. The screen refuses a mismatch, just as the tool does.
 4. Everything is live. On/off wires light up when they are on, and every socket shows its value.
 
-![Breadboard screen of a medium logic panel with six gates joined by wires](tardis-wiring/breadboard.png)
+![Game screenshot: the breadboard of a medium logic panel, with a memory named Top speed picked](tardis-wiring/breadboard.png)
 
 The board on the wall shows the same layout, so a good circuit is worth looking at.
 
-This example guards the whole ship with 6 gates. The engine is hot at 13, so the lamp is on, the cooler is running and the throttle is held at 6 although the lever says 15.
+In this picture the engine is hot at 15, so the throttle is held at 6. The memory called Top speed saved that 6 when the timer fired. The Examples button loads 10 ready-made boards, including most of the ones below.
 
 ### Three sizes
 
@@ -142,9 +161,9 @@ Each size has its own limit on inputs, outputs and gates. **(Decided)** The numb
 | Medium | 8 | 4 | 12 | 2 | A ship's safety systems, or examples 5 and 6 |
 | Large | 16 | 8 | 32 | 3 | A full crew ship |
 
-![Small, medium and large logic panels on a wall, fed by one, two and three buses](tardis-wiring/logic-panels.jpg)
+![Game screenshot: small, medium and large logic panels on a wall, joined by one-pixel wires](tardis-wiring/logic-panels.jpg)
 
-The counters at the top turn amber when you reach a limit. Two small panels can be wired together, but that costs wires and room, so a bigger panel is worth earning.
+The Room counter at the top turns amber when the panel is full. Two small panels can be wired together, but that costs wires and room, so a bigger panel is worth earning.
 
 ### The gates
 
@@ -162,6 +181,41 @@ The counters at the top turn amber when you reach a limit. Two small panels can 
 | Add | A plus B |
 | Scale | A times the dial. Turns a level into a number |
 | Match (later) | On when a record fits the filter |
+
+### All 45 parts
+
+These are built, and each has its own test. Hover over one in the game to read what it does.
+
+| Drawer | Parts |
+| --- | --- |
+| Logic | And, Or, Not, Xor, Nand, Nor, Xnor, At Least |
+| Compare | Above, Compare, Between |
+| Route | Splitter, Split Bits, Join Bits, Split Digits, Join Digits, Switch, Selector, Router, Valve |
+| Maths | Constant, Add, Subtract, Scale, Divide, Remainder, Smaller, Larger, Limit, Remap, Round, Absolute, Distance, Heading, Change, Dice |
+| Time | Hold, Toggle, Pulse, Timer, Wait, Delay, Clock, Counter, Stopwatch |
+| Memory | Memory, Memory Bank, Memory Vault, Recall |
+
+### Memory and variables
+
+A memory keeps a value until you write a new one. **(Decided)** Value goes in, a press on **Write** saves it, and **Read** gives it back. Give it a name and it is a variable: a **Recall** part anywhere on the same board reads it with no wire.
+
+| Tier | Values | Room it takes |
+| --- | --- | --- |
+| Memory | 1 | 1 |
+| Memory Bank | 8 | 2 |
+| Memory Vault | 64 | 4 |
+
+The bigger two have numbered slots, with one input for the slot to write and one for the slot to read. Values survive leaving the game, and breaking and moving the panel.
+
+### Splitters
+
+One strand can become several in both places. **(Decided)** The **Splitter block** turns one wire into four copies. Click it and it splits a level into its four bits instead. On the board, the **Splitter part** makes 2 to 8 copies and takes no room.
+
+![Game screenshot: one yellow wire enters a splitter, and four coloured ones can leave it](tardis-wiring/splitter.jpg)
+
+### When a wire is cut
+
+A plain input drops to 0 or off at once. An input marked as set keeps its last value until a new one comes. **(Decided)** On a logic panel, click an input's name to choose. Each port on the engine will be one or the other.
 
 Two things to know:
 
@@ -315,7 +369,7 @@ The engine moves the ship, and a **dimension circuit** decides which world it ar
 
 1. **One wire.** Buses, on/off and level strands, the tool with its ghost preview, a lever, a button, and the engine's Throttle and Take off ports on the rough blind flight. Done when a player can wire and fly it without help.
 2. **A full control panel.** Number strands, drums, gauges, lamps, the second bus and whole-panel wiring.
-3. **Logic and hubs.** The 11 gates, the breadboard screen, the small logic panel and the closed hub. Then the medium and large panels.
+3. **Logic and hubs.** Built: all 45 parts, the breadboard, the three panel sizes, the splitter and the wires. Left: the closed hub.
 4. **Damage and themes.** Cut strands, sparks and splicing, then the Create casing.
 5. **Records.** Item and creature strands, Match, and the teleporter room.
 
@@ -328,9 +382,9 @@ The engine moves the ship, and a **dimension circuit** decides which world it ar
 
 ## Open questions
 
-1. **How does this fit the console you already have?** The current one has a fixed layout with named controls. Suggested: keep it as a ready-wired console for beginners, built from the same controls, which you can rewire or replace.
-2. **Is Target Y a height or a floor?** The flight design uses floors: surface, first cave, second cave. Suggested: a floor number, since the ship isn't meant to hover between them.
-3. **Do X, Y and Z work from the first ship?** Early flight is by compass and clock. Suggested: start with Heading and Throttle, and make X, Y and Z an upgrade that steers for you.
-4. **What should a cut throttle wire do in flight?** Suggested: the engine falls to 0% and you can still land. Holding the last speed is more dramatic and more dangerous.
-5. **Does logic use power?** Suggested: no. The ship already asks you to choose what to power, and a safety circuit shouldn't be the first thing you switch off.
+1. **How does this fit the console you already have?** The current one has a fixed layout with named controls. Suggested: keep it as a ready-wired console for beginners, built from the same controls, which you can rewire or replace. (The owner will build a prefab example eventually.)
+2. **Is Target Y a height or a floor?** The flight design uses floors: surface, first cave, second cave. Suggested: a floor number, since the ship isn't meant to hover between them. (Undecided: allow either setting.)
+3. **Do X, Y and Z work from the first ship?** Early flight is by compass and clock. Suggested: start with Heading and Throttle, and make X, Y and Z an upgrade that steers for you. (Number wires are hard to get early; the compass is easy to use with 16 levels.)
+4. **What should a cut throttle wire do in flight?** Suggested: the engine falls to 0% and you can still land. Holding the last speed is more dramatic and more dangerous. **(Decided:** some ports are "set" and keep their value until a new one is set; "constant input" ports go to 0 or false at once if the connection fails.**)**
+5. **Does logic use power?** Suggested: no. The ship already asks you to choose what to power, and a safety circuit shouldn't be the first thing you switch off. **(Decided: logic uses no power.)**
 6. **How do you reach a new world the first time?** Its coordinates can only be found with a device in that world. Suggested: the first trip is a dangerous guess, or you go on foot through a portal and bring the coordinates back.
