@@ -97,6 +97,7 @@ public final class WireClient {
         };
         WiringNet.openHandler = p -> LogicScreen.open(p.pos());
         WiringNet.controlHandler = ControlScreen::open;
+        WiringNet.choicesHandler = ConsoleScreen::choices;
         WiringNet.panelHandler = p -> {
             Minecraft mc = Minecraft.getInstance();
             LogicPanelBlockEntity be = mc.level == null ? null : LogicPanelBlock.board(mc.level, p.pos());
@@ -556,7 +557,8 @@ public final class WireClient {
             SignalPorts one = Ports.of(mc.level, p);
             if (one != null) {
                 machines++;
-                n += (int) one.ports().stream().filter(x -> !one.blank(x.id())).count();
+                n += (int) one.ports().stream().filter(x -> !one.blank(x.id()) || x.output() && one.line(x.id()))
+                        .count();
             }
         }
         List<Component> say = new ArrayList<>();

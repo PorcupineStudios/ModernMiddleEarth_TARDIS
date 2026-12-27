@@ -90,7 +90,7 @@ public final class DeskBlock extends BaseEntityBlock {
             return new double[] {(nearDepth - farDepth) / length(), (nearHeight - farHeight) / length()};
         }
 
-        boolean stands() {
+        public boolean stands() {
             return this != WALL;
         }
     }
@@ -295,9 +295,11 @@ public final class DeskBlock extends BaseEntityBlock {
         double[] at = square(s, hit.getLocation().subtract(Vec3.atLowerCornerOf(pos)));
         DeskBlockEntity.Fitted f = be.at(at[0], at[1]);
         if (f == null) {
-            return InteractionResult.PASS;
-        }
-        if (!level.isClientSide) {
+            // a bare place on it: open the whole console
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp && player.mayBuild()) {
+                com.porcupinestudios.tardisrb.net.WiringNet.openControl(sp, pos, -1);
+            }
+        } else if (!level.isClientSide) {
             be.use(player, f, at);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

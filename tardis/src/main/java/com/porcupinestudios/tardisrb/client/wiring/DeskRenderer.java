@@ -17,13 +17,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** The controls fitted on a console, each on its own plate with its name under it. The console itself is a block model. */
+/** The controls fitted on a console, each on its own plate, and the labels a player wrote. The console itself is a block model. */
 public final class DeskRenderer implements BlockEntityRenderer<DeskBlockEntity> {
     private static final double TEXT = 7;
     private static final int INK = 0xFFEFE6D6;
     private static final int DARK = 0xFF34303A;
     /** The strip at the foot of a control where its name is, in pixels. */
     private static final double NAME = 1.3;
+    /** How far the trim along the near edge reaches up the surface, in pixels. */
+    private static final double TRIM = 1.7;
 
     /** Where levers and needles are now, on their way to where they should be. */
     private static final Map<DeskBlockEntity, double[]> MOVING = new WeakHashMap<>();
@@ -39,28 +41,47 @@ public final class DeskRenderer implements BlockEntityRenderer<DeskBlockEntity> 
     @Override
     public void render(DeskBlockEntity be, float partial, PoseStack stack, MultiBufferSource buffers, int light,
             int overlay) {
-        if (be.controls().isEmpty()) {
+        if (be.controls().isEmpty() && be.labels().isEmpty()) {
             return;
-        }
-        long now = net.minecraft.Util.getMillis();
-        if (now != last) {
-            step = 1 - Math.exp(-(now - last) / 45.0);
-            last = now;
         }
         BlockState s = be.getBlockState();
         Vec3 o = DeskBlock.point(s, 0, DeskBlock.TOP, 0);
         Easel e = new Easel(stack, buffers, font, light, o, DeskBlock.point(s, 16, DeskBlock.TOP, 0).subtract(o),
                 DeskBlock.point(s, 0, DeskBlock.TOP + 16, 0).subtract(o));
+        surface(e, be, null, null);
+        e.done(be.getBlockPos().closerToCenterThan(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(),
+                TEXT));
+    }
+
+    /** Everything on a console but what is in the player's hand in its editor. */
+    static void surface(Easel e, DeskBlockEntity be, Fitted held, DeskBlockEntity.Label lifted) {
+        long now = net.minecraft.Util.getMillis();
+        if (now != last) {
+            step = 1 - Math.exp(-(now - last) / 45.0);
+            last = now;
+        }
         double[] moving = MOVING.computeIfAbsent(be, k -> still());
         for (Fitted f : be.controls()) {
             double goal = Signal.none(f.value()) ? 0 : f.value();
             double at = moving[f.line()];
             at = Double.isNaN(at) || Math.abs(goal - at) < 1e-3 ? goal : Mth.lerp(step, at, goal);
             moving[f.line()] = at;
-            draw(e, f, at);
+            if (f != held) {
+                draw(e, f, at);
+            }
         }
-        e.done(be.getBlockPos().closerToCenterThan(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(),
-                TEXT));
+        for (DeskBlockEntity.Label l : be.labels()) {
+            if (l != lifted) {
+                double end = be.block().shape().length() - DeskBlock.TOP;
+                label(e, l, be.at(l.x(), l.y()) != null || l.y() - l.size() / 2 < -0.2 || l.y() + l.size() / 2 > end
+                        - TRIM);
+            }
+        }
+    }
+
+    /** Writing on the console itself, or on the plate of a control or the trim it lies over. */
+    static void label(Easel e, DeskBlockEntity.Label l, boolean over) {
+        e.text(l.text(), l.x(), l.y(), over ? 0.72 : 0.06, 32, l.size(), WireLook.pale(WireLook.rgb(l.color())), false);
     }
 
     private static double[] still() {
@@ -69,7 +90,7 @@ public final class DeskRenderer implements BlockEntityRenderer<DeskBlockEntity> 
         return d;
     }
 
-    private static void draw(Easel e, Fitted f, double at) {
+    static void draw(Easel e, Fitted f, double at) {
         Control c = f.control();
         double g = DeskBlock.GAP;
         double x0 = f.x() * DeskBlock.WIDE + g;
@@ -84,7 +105,9 @@ public final class DeskRenderer implements BlockEntityRenderer<DeskBlockEntity> 
         boolean dead = Signal.none(f.value());
         e.box(Boxes.Skin.BACK, x0, y0, x1, y1, 0, 0.5, 0xFFFFFFFF);
         e.box(Boxes.Skin.PLAIN, x0, foot, x1, y1, 0.5, 0.65, WireLook.shade(rgb, 0.45));
-        e.text(f.name(), mx, foot + NAME / 2, 0.68, x1 - x0 - 0.3, NAME - 0.35, INK, false);
+        if (!c.gives) { // only what takes a value in has a label; a control's line is named, not the control
+            e.text(f.name(), mx, foot + NAME / 2, 0.68, x1 - x0 - 0.3, NAME - 0.35, INK, false);
+        }
         switch (c) {
             case SWITCH -> {
                 e.box(Boxes.Skin.BRACKET, mx - 0.9, my - 0.75, mx + 0.9, my + 1.35, 0.5, 0.9, -1);

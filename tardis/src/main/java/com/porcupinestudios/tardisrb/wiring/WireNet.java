@@ -265,7 +265,7 @@ public final class WireNet extends SavedData {
     }
 
     /** One port of a machine, or of anything that machine is joined to. */
-    private record Spot(End end, SignalPorts.Port port, boolean blank, int group) {
+    private record Spot(End end, SignalPorts.Port port, boolean blank, boolean line, boolean chosen, int group) {
         String name() {
             return port.name().getString().strip().toLowerCase(java.util.Locale.ROOT);
         }
@@ -329,7 +329,8 @@ public final class WireNet extends SavedData {
                     SignalPorts one = level.isLoaded(p) ? Ports.of(level, p) : null;
                     if (one != null) {
                         int group = g;
-                        one.ports().forEach(x -> spots.add(new Spot(new End(p, x.id()), x, one.blank(x.id()), group)));
+                        one.ports().forEach(x -> spots.add(new Spot(new End(p, x.id()), x, one.blank(x.id()),
+                                x.output() && one.line(x.id()), one.chosen(x.id()), group)));
                     }
                 }
             }
@@ -370,11 +371,12 @@ public final class WireNet extends SavedData {
         }
 
         /**
-         * What the trunk should carry beside the strands it {@code has}. An output goes to every free input of its name
-         * (one each, in order, when several outputs share the name); what is left goes to blank ports, which take its
-         * name.
+         * What the trunk should carry beside the strands it {@code has}. First the {@code pairs} asked for; then an
+         * output goes to every free input of its name (one each, in order, when several outputs share the name); what
+         * is left goes to blank ports, which take its name. Ports a player joined by hand are only looked at again for
+         * a bus that is {@code fresh}.
          */
-        List<Plan> plan(List<Wire> has) {
+        List<Plan> plan(List<Wire> has, List<Wire> pairs, Bus fresh) {
             wanted = 0;
             Set<End> taken = new HashSet<>();
             wires.values().stream().map(l -> l.wire).filter(w -> replaced == null || w.lane(replaced.id()) < 0)
@@ -385,6 +387,14 @@ public final class WireNet extends SavedData {
             List<Plan> out = new ArrayList<>();
             Set<End> done = new HashSet<>();
             has.forEach(w -> done.add(w.from()));
+            for (Wire w : pairs) {
+                Spot o = spot(w.from());
+                Spot i = spot(w.to());
+                if (o != null && i != null && o.port().output() && !i.port().output() && o.group() != i.group()
+                        && !taken.contains(i.end()) && i.port().kind().takes(strand(o.port()))) {
+                    add(o, i, null, sum, out, taken, done);
+                }
+            }
             Map<String, Integer> namesakes = new HashMap<>();
             spots.stream().filter(s -> s.port().output() && !s.blank()).forEach(s -> namesakes.merge(s.name(), 1,
                     Integer::sum));
@@ -394,7 +404,7 @@ public final class WireNet extends SavedData {
                 }
                 for (Spot i : spots) {
                     if (!i.port().output() && !i.blank() && i.group() != o.group() && i.name().equals(o.name())
-                            && !taken.contains(i.end()) && i.port().kind().takes(strand(o.port()))) {
+                            && !taken.contains(i.end()) && open(o, i, fresh) && i.port().kind().takes(strand(o.port()))) {
                         add(o, i, null, sum, out, taken, done);
                         if (namesakes.get(o.name()) > 1) {
                             break;
@@ -408,7 +418,7 @@ public final class WireNet extends SavedData {
                 if (!i.port().output() && !i.blank() && !taken.contains(i.end()) && !name.equals(i.name())
                         && !namesakes.containsKey(i.name()) && namesakes.getOrDefault(name, 0) == 1) {
                     spots.stream().filter(o -> o.port().output() && !o.blank() && o.name().equals(name)
-                            && o.group() != i.group() && i.port().kind().takes(strand(o.port()))).findFirst()
+                            && o.group() != i.group() && open(o, i, fresh) && i.port().kind().takes(strand(o.port()))).findFirst()
                             .ifPresent(o -> add(o, i, null, sum, out, taken, done));
                 }
             }
@@ -417,14 +427,32 @@ public final class WireNet extends SavedData {
                     continue;
                 }
                 for (Spot i : spots) {
-                    // two blank ports have nothing to say to each other
-                    if (!i.port().output() && i.group() != o.group() && i.blank() != o.blank() && !taken.contains(i.end())) {
-                        add(o, i, o.blank() ? o.end() : i.end(), sum, out, taken, done);
+                    if (i.port().output() || i.group() == o.group() || taken.contains(i.end()) || !open(o, i, fresh)) {
+                        continue;
+                    }
+                    // two blank ports have nothing to say to each other, but a control's line may go to any blank one;
+                    // where it goes among named ones is never guessed
+                    boolean unsaid = o.blank() && o.line();
+                    if (unsaid ? i.blank() && i.port().kind().takes(strand(o.port())) : i.blank() != o.blank()) {
+                        add(o, i, unsaid ? null : o.blank() ? o.end() : i.end(), sum, out, taken, done);
                         break;
                     }
                 }
             }
             return out;
+        }
+
+        Spot spot(End end) {
+            return spots.stream().filter(s -> s.end().equals(end)).findFirst().orElse(null);
+        }
+
+        /** Whether these two may be joined without being asked to. */
+        private boolean open(Spot o, Spot i, Bus fresh) {
+            if (!o.chosen() && !i.chosen()) {
+                return true;
+            }
+            List<Bus> way = fresh == null ? null : way(o.group(), i.group());
+            return way != null && way.contains(fresh);
         }
 
         private void add(Spot o, Spot i, End adopt, List<Wire> sum, List<Plan> out, Set<End> taken, Set<End> done) {
@@ -506,16 +534,17 @@ public final class WireNet extends SavedData {
         Bus old = buses.values().stream().filter(x -> from.bank(a).stream().anyMatch(p -> to.bank(b).stream()
                 .anyMatch(q -> x.joins(p, q)))).findFirst().orElse(null);
         // try it out first: nothing changes unless all of it fits
-        Trunk t = new Trunk(level, new Bus(0, a, b, size, List.of(), net.minecraft.core.Direction.UP,
-                net.minecraft.core.Direction.UP, List.of()), old);
-        List<Plan> plan = t.plan(carried(t).stream().filter(w -> old == null || w.lane(old.id()) < 0).toList());
+        Bus trial = new Bus(0, a, b, size, List.of(), net.minecraft.core.Direction.UP,
+                net.minecraft.core.Direction.UP, List.of());
+        Trunk t = new Trunk(level, trial, old);
+        // a bus in the place of another carries on with what that one joined
+        List<Wire> before = old == null ? List.of() : strands(old.id());
+        t.plan(carried(t).stream().filter(w -> old == null || w.lane(old.id()) < 0).toList(), before,
+                old == null ? trial : null);
         if (t.wanted > 0) {
             BusItem fits = BusItem.holding(t.wanted);
             return Optional.of(fits == null ? Component.translatable("tardis_rb.bus.too_many", t.wanted, t.room)
                     : Component.translatable("tardis_rb.bus.too_small", t.wanted, t.room, fits.getDescription()));
-        }
-        if (plan.isEmpty() && !from.hub() && !to.hub()) {
-            return Optional.of(Component.translatable("tardis_rb.bus.no_match"));
         }
         Optional<Bus> way = WirePath.findBus(level, a, b, size, via, WirePath.Ground.forBus(loose(0),
                 buses.values().stream().filter(x -> x != old).toList()), LogicTuning.get().wireReach());
@@ -529,7 +558,7 @@ public final class WireNet extends SavedData {
         Bus bus = new Bus(nextId++, a, b, size, w.path(), w.head(), w.tail(), w.via());
         put(bus);
         WiringNet.sendWires(level, List.of(bus), List.of(), List.of());
-        match(level, bus);
+        lay(level, new Trunk(level, bus, null), before, old == null ? bus : null);
         setDirty();
         return Optional.empty();
     }
@@ -543,9 +572,12 @@ public final class WireNet extends SavedData {
 
     /** Lays whatever the machines on a bus, and on all it is joined to by hubs, have that now fits together. */
     private void match(ServerLevel level, Bus bus) {
-        Trunk t = new Trunk(level, bus, null);
+        lay(level, new Trunk(level, bus, null), List.of(), null);
+    }
+
+    private void lay(ServerLevel level, Trunk t, List<Wire> pairs, Bus fresh) {
         List<Wire> laid = new ArrayList<>();
-        for (Plan p : t.plan(carried(t))) {
+        for (Plan p : t.plan(carried(t), pairs, fresh)) {
             Wire n = p.wire();
             if (p.adopt() != null) {
                 End other = p.adopt().equals(n.from()) ? n.to() : n.from();
@@ -568,10 +600,99 @@ public final class WireNet extends SavedData {
         int most = 0;
         for (Bus b : on(machine == null ? List.of() : machine.bank(home))) {
             Trunk t = new Trunk(level, b, null);
-            t.plan(carried(t));
+            t.plan(carried(t), List.of(), null);
             most = Math.max(most, t.wanted - t.room);
         }
         return most;
+    }
+
+    /** A port that a line could be joined to over the buses there are: where it is, and whether it is joined already. */
+    public record Choice(End end, Component machine, Component name, boolean on, boolean taken) {}
+
+    /** Everything a port on a console could be joined to over the buses on it; what it takes or gives has to fit. */
+    public List<Choice> choices(ServerLevel level, End end) {
+        Map<End, Choice> all = new LinkedHashMap<>();
+        SignalPorts machine = Ports.of(level, end.pos());
+        for (Bus b : on(machine == null ? List.of() : machine.bank(end.pos()))) {
+            Trunk t = new Trunk(level, b, null);
+            Spot me = t.spot(end);
+            if (me == null) {
+                continue;
+            }
+            for (Spot s : t.spots) {
+                Spot o = me.port().output() ? me : s;
+                Spot i = me.port().output() ? s : me;
+                if (s.port().output() != me.port().output() && s.group() != me.group()
+                        && i.port().kind().takes(strand(o.port()))) {
+                    boolean on = joined(o.end(), i.end()) != null;
+                    all.put(s.end(), new Choice(s.end(), level.getBlockState(s.end().pos()).getBlock().getName(),
+                            s.port().name(), on, !on && into(i.end()).isPresent()));
+                }
+            }
+        }
+        return List.copyOf(all.values());
+    }
+
+    private Wire joined(End from, End to) {
+        return into(to).filter(w -> w.from().equals(from)).orElse(null);
+    }
+
+    /**
+     * A player picks by hand what a port on a console is joined to: joins it to {@code other} over the buses, or takes
+     * that off again. An input that had another line gets this one instead. What stops it, in words; empty when done.
+     */
+    public Optional<Component> choose(ServerLevel level, End end, End other) {
+        SignalPorts here = Ports.of(level, end.pos());
+        SignalPorts there = Ports.of(level, other.pos());
+        SignalPorts.Port mine = here == null ? null : here.port(end.port());
+        SignalPorts.Port its = there == null ? null : there.port(other.port());
+        if (mine == null || its == null || choices(level, end).stream().noneMatch(c -> c.end().equals(other))) {
+            return Optional.of(Component.translatable("tardis_rb.wire.no_port"));
+        }
+        End from = mine.output() ? end : other;
+        End to = mine.output() ? other : end;
+        Wire had = into(to).orElse(null);
+        if (had != null && had.runs().isEmpty()) {
+            return Optional.of(Component.translatable("tardis_rb.wire.taken", (mine.output() ? its : mine).name()));
+        }
+        if (had != null && had.from().equals(from)) {
+            cut(level, had.id());
+            here.choose(end.port(), null);
+            there.choose(other.port(), null);
+            return Optional.empty();
+        }
+        Wire pair = new Wire(0, from, to, strand(mine.output() ? mine : its), 0, 0, List.of(), List.of());
+        for (Bus b : on(here.bank(end.pos()))) {
+            Trunk t = new Trunk(level, b, null);
+            if (t.spot(from) == null || t.spot(to) == null) {
+                continue;
+            }
+            t.plan(carried(t).stream().filter(w -> w != had).toList(), List.of(pair), null);
+            if (t.wanted > 0) {
+                return Optional.of(Component.translatable("tardis_rb.desk.bus_full", t.wanted - t.room));
+            }
+            if (had != null) {
+                cut(level, had.id());
+            }
+            boolean named = !there.blank(other.port());
+            here.choose(end.port(), named ? its.name() : Component.empty());
+            there.choose(other.port(), here.blank(end.port()) ? Component.empty() : mine.name());
+            lay(level, new Trunk(level, b, null), List.of(pair), null);
+            return Optional.empty();
+        }
+        return Optional.of(Component.translatable("tardis_rb.wire.no_port"));
+    }
+
+    /** The ports on a bus, and on all it is joined to by hubs, that nothing is wired to: outputs or inputs. */
+    public List<Component> loose(ServerLevel level, Bus bus, boolean outputs) {
+        Set<End> used = new HashSet<>();
+        wires.values().forEach(l -> {
+            used.add(l.wire.from());
+            used.add(l.wire.to());
+        });
+        // blank sockets of panels and screens are only spare, not left out
+        return new Trunk(level, bus, null).spots.stream().filter(s -> s.port().output() == outputs
+                && !used.contains(s.end()) && (!s.blank() || s.line())).map(s -> s.port().name()).toList();
     }
 
     private List<Bus> on(List<BlockPos> bank) {
@@ -645,11 +766,25 @@ public final class WireNet extends SavedData {
         refresh(level, end.pos());
     }
 
+    /** The places where wires leave a machine changed: its own wires, and its buses if {@code bus}, find a new way. */
+    public void moved(ServerLevel level, BlockPos home, boolean bus) {
+        loose(0).stream().filter(w -> w.from().pos().equals(home) || w.to().pos().equals(home)).map(Wire::id).toList()
+                .forEach(id -> route(level, id));
+        SignalPorts machine = Ports.of(level, home);
+        if (bus && machine != null) {
+            on(machine.bank(home)).forEach(b -> routeBus(level, b.id()));
+        }
+    }
+
     private void rerouteBus(ServerLevel level, int id) {
         Bus b = buses.get(id);
-        if (b == null || WirePath.stands(level, b.path())) {
-            return;
+        if (b != null && !WirePath.stands(level, b.path())) {
+            routeBus(level, id);
         }
+    }
+
+    private void routeBus(ServerLevel level, int id) {
+        Bus b = buses.get(id);
         WirePath.Ground ground = WirePath.Ground.forBus(loose(0), buses.values().stream().filter(x -> x != b).toList());
         int reach = LogicTuning.get().wireReach();
         Optional<Bus> way = WirePath.findBus(level, b.a(), b.b(), b.size(), b.via(), ground, reach);
@@ -851,9 +986,13 @@ public final class WireNet extends SavedData {
 
     private void reroute(ServerLevel level, int id) {
         Live l = wires.get(id);
-        if (l == null || WirePath.stands(level, l.wire.path())) {
-            return;
+        if (l != null && !WirePath.stands(level, l.wire.path())) {
+            route(level, id);
         }
+    }
+
+    private void route(ServerLevel level, int id) {
+        Live l = wires.get(id);
         Wire w = l.wire;
         SignalPorts a = Ports.of(level, w.from().pos());
         SignalPorts b = Ports.of(level, w.to().pos());

@@ -118,8 +118,11 @@ public final class ConsoleTests {
             }
             h.assertTrue(be.controls().stream().map(DeskBlockEntity.Fitted::line).distinct().count()
                     == be.controls().size() && be.controls().size() <= be.block().lines(), "lines " + be.controls());
-            h.assertTrue(be.controls().stream().map(f -> f.name().toLowerCase()).distinct().count()
-                    == be.controls().size(), "two controls of one name");
+            h.assertTrue(be.controls().stream().allMatch(f -> f.control().gives == f.name().isEmpty()),
+                    "only what takes a value in has a label from the start: " + be.controls());
+            List<String> labels = be.controls().stream().map(DeskBlockEntity.Fitted::name).filter(n -> !n.isEmpty())
+                    .toList();
+            h.assertTrue(labels.stream().distinct().count() == labels.size(), "two inputs of one label");
         }
         h.succeed();
     }
@@ -175,6 +178,141 @@ public final class ConsoleTests {
             h.assertTrue(Signal.none(shown(ring, r1)), "a cut bus still gives " + shown(ring, r1));
             h.succeed();
         });
+    }
+
+    private static WireNet.Choice choice(GameTestHelper h, DeskBlockEntity be, int line, String name) {
+        return WireNet.get(h.getLevel()).choices(h.getLevel(), be.end(line)).stream().filter(c -> c.name().getString()
+                .equals(name)).findFirst().orElseThrow(() -> new net.minecraft.gametest.framework.GameTestAssertException(
+                        "no choice " + name));
+    }
+
+    private static void choose(GameTestHelper h, DeskBlockEntity be, int line, String name) {
+        WireNet.get(h.getLevel()).choose(h.getLevel(), be.end(line), choice(h, be, line, name).end())
+                .ifPresent(e -> h.fail(name + ": " + e.getString()));
+    }
+
+    /**
+     * Controls have no names; their lines do. A bus lays with nothing in common, says what is left, and the player picks
+     * where each line goes. That stays so whatever happens after: a bigger bus, more controls, or taking one off again.
+     */
+    @GameTest(template = "platform", batch = "consoles", timeoutTicks = 60)
+    public static void aPlayerPicksWhereALineGoes(GameTestHelper h) {
+        floor(h);
+        BlockPos p = new BlockPos(3, 2, 1);
+        BlockPos q = new BlockPos(4, 2, 6);
+        DeskBlockEntity a = desk(h, p, false, false);
+        DeskBlockEntity b = desk(h, q, false, false);
+        for (Control c : List.of(Control.LEVER, Control.LEVER, Control.SWITCH)) {
+            h.assertTrue(a.fit(c, (a.controls().size() + 0.5) * DeskBlock.WIDE, 0) == null, "no room");
+        }
+        int throttle = fit(h, b, Control.GAUGE, 0, 0, "Throttle");
+        int heat = fit(h, b, Control.GAUGE, 2, 0, "Heat");
+        int land = fit(h, b, Control.LAMP, 0, 1, "Land");
+        WireNet net = WireNet.get(h.getLevel());
+        laid(h, bus(h, p, q, 4));
+        Bus bus = net.buses().get(net.buses().size() - 1);
+        h.assertTrue(net.used(bus.id()) == 0 && net.loose(h.getLevel(), bus, true).size() == 3
+                && net.loose(h.getLevel(), bus, false).size() == 3, "it guessed: " + net.strands(bus.id()));
+        // a lever can't work a lamp
+        h.assertTrue(net.choices(h.getLevel(), a.end(0)).size() == 2 && net.choices(h.getLevel(), a.end(2)).size() == 3,
+                "choices " + net.choices(h.getLevel(), a.end(0)) + net.choices(h.getLevel(), a.end(2)));
+        choose(h, a, 0, "Throttle");
+        choose(h, a, 1, "Heat");
+        choose(h, a, 2, "Land");
+        h.assertTrue(a.line(0).name().equals("Throttle") && a.line(2).name().equals("Land"), "lines " + a.controls());
+        // a name of the player's own keeps the line where it is
+        a.edit(player(h), 0, "Main power", 3, false);
+        // an input that had a line gets the new one, and one taken off stays off
+        choose(h, a, 0, "Heat");
+        choose(h, a, 2, "Land");
+        DeskBlock.row(h.getLevel(), h.absolutePos(p));
+        net.refresh(h.getLevel(), h.absolutePos(p));
+        laid(h, bus(h, p, q, 8));
+        h.assertTrue(net.into(b.end(land)).isEmpty(), "a line taken off came back");
+        h.assertTrue(net.into(b.end(throttle)).orElseThrow().from().equals(a.end(0))
+                && net.into(b.end(heat)).orElseThrow().from().equals(a.end(0)), "the bigger bus lost what was picked");
+        a.set(0, 9);
+        a.set(1, 4);
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(shown(b, throttle) == 9 && shown(b, heat) == 9, "it carries " + shown(b, throttle) + " and "
+                    + shown(b, heat));
+            // picked from the other end
+            choose(h, b, land, a.line(2).title().getString());
+            h.assertTrue(net.into(b.end(land)).isPresent(), "an input could not pick its line");
+            h.succeed();
+        });
+    }
+
+    /** Wires come out where the player put them, each at a place of its own, and what is laid follows. */
+    @GameTest(template = "platform", batch = "consoles", timeoutTicks = 60)
+    public static void wiresComeOutWhereTheyWerePut(GameTestHelper h) {
+        floor(h);
+        BlockPos p = new BlockPos(3, 2, 3);
+        BlockPos q = new BlockPos(6, 2, 6);
+        DeskBlockEntity a = desk(h, p, false, false);
+        DeskBlockEntity b = desk(h, q, false, false);
+        for (int i = 0; i < 4; i++) {
+            fit(h, a, Control.SWITCH, i, 0, "S" + i);
+            fit(h, b, Control.LAMP, i, 0, "S" + i);
+        }
+        lay(h, p, "line0", q, "line0");
+        int left = DeskBlockEntity.Side.LEFT.ordinal() * DeskBlockEntity.PLACES;
+        a.outlet(0, left + 5);
+        a.outlet(1, left + 6);
+        a.outlet(2, left + 5); // taken: line 0 goes back to where it was
+        Direction west = DeskBlockEntity.Side.LEFT.of(a.getBlockState());
+        h.assertTrue(a.port("line1").side() == west && a.port("line2").side() == west && a.port("line0").side()
+                != west, "sides " + a.outlets());
+        h.assertTrue(a.outlets().get(2) == left + 5 && a.outlets().values().stream().distinct().count() == 4,
+                "places " + a.outlets());
+        WireNet net = WireNet.get(h.getLevel());
+        h.assertTrue(net.into(b.end(0)).isPresent(), "its wire was cut");
+        // nothing comes out of the wall
+        a.outlets(DeskBlockEntity.Side.LEFT.ordinal());
+        h.setBlock(p.relative(west), Blocks.STONE);
+        h.assertTrue(a.ports().stream().noneMatch(x -> x.side() == west), "a wire comes out into a block");
+        h.setBlock(p.relative(west), Blocks.AIR);
+        net.cut(h.getLevel(), b.end(0));
+        a.exit(DeskBlockEntity.Side.LEFT.ordinal());
+        laid(h, bus(h, p, q, 8));
+        Bus bus = net.buses().get(net.buses().size() - 1);
+        h.assertTrue(bus.path().get(0).cell().equals(h.absolutePos(p).relative(west)), "the bus leaves at " + bus.path());
+        a.exit(DeskBlockEntity.Side.FRONT.ordinal());
+        h.assertTrue(net.buses().stream().filter(x -> x.id() == bus.id()).findFirst().orElseThrow().path().get(0).cell()
+                .equals(h.absolutePos(p).relative(Direction.NORTH)), "the bus did not follow");
+        h.succeed();
+    }
+
+    /** Labels go anywhere on the surface and never off it, however odd the numbers sent, and are saved. */
+    @GameTest(template = "platform", batch = "consoles")
+    public static void labelsStayOnTheConsole(GameTestHelper h) {
+        floor(h);
+        DeskBlockEntity a = desk(h, new BlockPos(3, 2, 3), false, false);
+        fit(h, a, Control.LEVER, 0, 0, "Throttle");
+        a.label(-1, new DeskBlockEntity.Label(3.3, 7.7, 2, 14, "Engines"));
+        a.label(-1, new DeskBlockEntity.Label(900, -900, 900, 99, "x".repeat(400)));
+        a.label(-1, new DeskBlockEntity.Label(Double.NaN, Double.POSITIVE_INFINITY, Double.NaN, -4, "odd"));
+        double end = a.block().shape().length() - DeskBlock.TOP;
+        h.assertTrue(a.labels().size() == 3 && a.labels().get(0).x() == 3.3 && a.labels().stream().allMatch(l -> l.x() >= 0
+                && l.x() <= 16 && l.y() - l.size() / 2 >= -DeskBlock.TOP - 1e-6 && l.y() + l.size() / 2 <= end + 1e-6
+                && l.text().length() <= Circuit.LABEL), "labels " + a.labels());
+        for (int i = 0; i < 100; i++) {
+            a.label(-1, new DeskBlockEntity.Label(4, 4, 1, 0, "n" + i));
+        }
+        h.assertTrue(a.labels().size() == DeskBlockEntity.LABELS, "there are " + a.labels().size());
+        a.outlet(0, DeskBlockEntity.Side.FRONT.ordinal() * DeskBlockEntity.PLACES + 2);
+        a.outlet(0, 9999);
+        a.exit(-7);
+        List<DeskBlockEntity.Label> was = a.labels();
+        CompoundTag tag = a.saveWithoutMetadata(h.getLevel().registryAccess());
+        while (!a.labels().isEmpty()) {
+            a.label(0, null);
+        }
+        a.loadWithComponents(tag, h.getLevel().registryAccess());
+        h.assertTrue(a.labels().equals(was) && a.line(0).outlet() == DeskBlockEntity.Side.FRONT.ordinal()
+                * DeskBlockEntity.PLACES + 2, "loaded as " + a.labels());
+        h.assertTrue(a.move(0, 3, 0) && !a.move(0, 3, 1) && !a.move(0, -1, 0), "a control was moved off the console");
+        h.succeed();
     }
 
     /** Too small a bus says which one would do and changes nothing; a bigger one takes the old one's place. */

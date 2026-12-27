@@ -177,6 +177,13 @@ final class ConsolePreview {
         check("one bus from three desks, " + WireNet.get(level).used(WireNet.get(level).buses().get(0).id()) + " lines",
                 WireNet.get(level).buses().size() == 3);
         ship.set(0, 13);
+        DeskBlockEntity first = (DeskBlockEntity) level.getBlockEntity(a);
+        first.label(-1, new DeskBlockEntity.Label(4, 13.2, 1.3, 0, "ENGINES"));
+        first.label(-1, new DeskBlockEntity.Label(12, 13.2, 1.3, 0, "HULL"));
+        ((DeskBlockEntity) level.getBlockEntity(b)).label(-1, new DeskBlockEntity.Label(8, 13.2, 1.3, 4,
+                "Where to?"));
+        // nothing is named on the far desk: its lines are to be picked
+        first.outlet(2, DeskBlockEntity.Side.LEFT.ordinal() * DeskBlockEntity.PLACES + 3);
     }
 
     /** Stands in for a machine that takes and gives named signals: a console of the same names. */
@@ -187,6 +194,12 @@ final class ConsolePreview {
         fit(p, at, Control.GAUGE, 2, 0, "Throttle", Signal.NONE);
         fit(p, at, Control.LAMP, 1, 1, "Take off", Signal.NONE);
         return (DeskBlockEntity) p.level().getBlockEntity(at);
+    }
+
+    private static void drag(ConsoleScreen s, double[] from, double[] to) {
+        s.mouseClicked(from[0], from[1], 0);
+        s.mouseDragged(to[0], to[1], 0, to[0] - from[0], to[1] - from[1]);
+        s.mouseReleased(to[0], to[1], 0);
     }
 
     private static void script(Minecraft mc) {
@@ -310,7 +323,28 @@ final class ConsolePreview {
             }
             case 585 -> {
                 shot("label");
-                check("the label opened", mc.screen instanceof ControlScreen);
+                check("the console opened", mc.screen instanceof ConsoleScreen);
+                mc.setScreen(new ConsoleScreen((DeskBlockEntity) mc.level.getBlockEntity(at(11, 0, 3)), -1));
+            }
+            case 588 -> {
+                // with the mouse, as a player does it: a switch from the list, a label, and a wire moved to the front
+                ConsoleScreen s = (ConsoleScreen) mc.screen;
+                DeskBlockEntity d = (DeskBlockEntity) mc.level.getBlockEntity(at(10, 0, 3));
+                drag(s, new double[] {40, 50}, s.shown(d, 14, 9));
+                double[] add = {30, s.height - 14};
+                s.mouseClicked(add[0], add[1], 0);
+                s.mouseReleased(add[0], add[1], 0);
+                double[] to = s.shown(d, 8, 13.2);
+                s.mouseClicked(to[0], to[1], 0);
+                s.mouseReleased(to[0], to[1], 0);
+                drag(s, s.shown(d, DeskBlockEntity.Side.BACK, 0), s.shown(d, DeskBlockEntity.Side.FRONT, 6));
+                drag(s, s.shown(d, 2, 9), s.shown(d, 2, 9));
+            }
+            case 592 -> {
+                DeskBlockEntity d = (DeskBlockEntity) mc.level.getBlockEntity(at(10, 0, 3));
+                check("fitted, labelled and moved with the mouse", d.controls().size() == 6 && d.labels().size() == 1
+                        && d.outlets().get(0) == DeskBlockEntity.Side.FRONT.ordinal() * DeskBlockEntity.PLACES + 6);
+                shot("console_editor");
                 mc.setScreen(null);
                 server(p -> com.porcupinestudios.tardisrb.net.WiringNet.openControl(p, at(8, 2, 8), 0));
             }

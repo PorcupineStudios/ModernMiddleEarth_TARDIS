@@ -288,13 +288,20 @@ public final class WirePath {
      */
     public static Optional<Bus> findBus(Level level, BlockPos a, BlockPos b, int size, List<BlockPos> via,
             Ground ground, int reach) {
+        // a side a player chose is a wish: with no way from there, the bus takes any other
+        Optional<Bus> way = findBus(level, a, b, size, via, ground, reach, true);
+        return way.isPresent() ? way : findBus(level, a, b, size, via, ground, reach, false);
+    }
+
+    private static Optional<Bus> findBus(Level level, BlockPos a, BlockPos b, int size, List<BlockPos> via,
+            Ground ground, int reach, boolean wished) {
         SignalPorts from = Ports.of(level, a);
         SignalPorts to = Ports.of(level, b);
         if (from == null || to == null) {
             return Optional.empty();
         }
-        Map<Wire.Step, Direction> starts = around(level, from.bank(a), false);
-        Map<Wire.Step, Direction> ends = around(level, to.bank(b), false);
+        Map<Wire.Step, Direction> starts = exits(level, from.bank(a), wished);
+        Map<Wire.Step, Direction> ends = exits(level, to.bank(b), wished);
         // a start knows the way it came: out of the machine
         Map<Wire.Step, Direction> out = new HashMap<>();
         starts.forEach((s, d) -> out.put(s, d == s.face() ? null : d.getOpposite()));
@@ -314,6 +321,19 @@ public final class WirePath {
             return Optional.empty(); // a via made it run back into its own machine
         }
         return Optional.of(new Bus(0, a, b, size, List.copyOf(path), head, tail, List.copyOf(via)));
+    }
+
+    /** Where a bus may start beside a machine: at the sides players chose for it, if they chose any that has room. */
+    private static Map<Wire.Step, Direction> exits(Level level, List<BlockPos> bank, boolean wished) {
+        Map<Wire.Step, Direction> chosen = new HashMap<>();
+        for (BlockPos p : wished ? bank : List.<BlockPos>of()) {
+            SignalPorts one = Ports.of(level, p);
+            Direction d = one == null ? null : one.exit();
+            if (d != null) {
+                around(level, p.relative(d), d.getOpposite(), chosen);
+            }
+        }
+        return chosen.isEmpty() ? around(level, bank, false) : chosen;
     }
 
     /** Takes out any loop that going past a {@code via} and back made. */

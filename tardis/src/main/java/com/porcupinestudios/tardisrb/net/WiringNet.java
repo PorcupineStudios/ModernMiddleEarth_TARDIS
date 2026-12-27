@@ -7,13 +7,16 @@ import com.porcupinestudios.tardisrb.wiring.DeskBlockEntity;
 import com.porcupinestudios.tardisrb.wiring.DisplayBlockEntity;
 import com.porcupinestudios.tardisrb.wiring.LogicPanelBlock;
 import com.porcupinestudios.tardisrb.wiring.LogicPanelBlockEntity;
+import com.porcupinestudios.tardisrb.wiring.End;
 import com.porcupinestudios.tardisrb.wiring.Wire;
+import com.porcupinestudios.tardisrb.wiring.WireNet;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -55,12 +58,16 @@ public final class WiringNet {
         }
     };
 
+    private static final StreamCodec<ByteBuf, End> END = StreamCodec.composite(BlockPos.STREAM_CODEC, End::pos,
+            ByteBufCodecs.stringUtf8(64), End::port, End::new);
+
     /** Set by the client. */
     public static Consumer<Open> openHandler = p -> { };
     public static Consumer<Wires> wiresHandler = p -> { };
     public static Consumer<Values> valuesHandler = p -> { };
     public static Consumer<Panel> panelHandler = p -> { };
     public static Consumer<OpenControl> controlHandler = p -> { };
+    public static Consumer<Choices> choicesHandler = p -> { };
 
     private WiringNet() {}
 
@@ -95,6 +102,92 @@ public final class WiringNet {
 
         @Override
         public Type<Label> type() {
+            return TYPE;
+        }
+    }
+
+    /** What a player does to a console in its editor. {@code line} is a line or a label's number, as {@code op} needs. */
+    public record Desk(BlockPos pos, Op op, int line, double x, double y, double size, int color, String text)
+            implements CustomPacketPayload {
+        public enum Op {
+            /** Fits control number {@code line} from the player's inventory on slot x, y. */
+            FIT,
+            MOVE, LABEL, UNLABEL,
+            /** {@code color} is the outlet ({@code DeskBlockEntity.outlet}) or the side. */
+            OUTLET, OUTLETS, EXIT
+        }
+
+        public static final Type<Desk> TYPE = new Type<>(TardisRB.id("console_edit"));
+        static final StreamCodec<ByteBuf, Desk> CODEC = StreamCodec.of((buf, d) -> {
+            BlockPos.STREAM_CODEC.encode(buf, d.pos);
+            buf.writeByte(d.op.ordinal());
+            ByteBufCodecs.VAR_INT.encode(buf, d.line);
+            buf.writeDouble(d.x).writeDouble(d.y).writeDouble(d.size);
+            ByteBufCodecs.VAR_INT.encode(buf, d.color);
+            ByteBufCodecs.stringUtf8(Circuit.LABEL).encode(buf, d.text);
+        }, buf -> new Desk(BlockPos.STREAM_CODEC.decode(buf), Op.values()[Math.floorMod(buf.readByte(), Op.values().length)],
+                ByteBufCodecs.VAR_INT.decode(buf), buf.readDouble(), buf.readDouble(), buf.readDouble(),
+                ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.stringUtf8(Circuit.LABEL).decode(buf)));
+
+        public Desk(BlockPos pos, Op op, int line, double x, double y) {
+            this(pos, op, line, x, y, 0, 0, "");
+        }
+
+        @Override
+        public Type<Desk> type() {
+            return TYPE;
+        }
+
+        private void run(ServerPlayer player, DeskBlockEntity d) {
+            switch (op) {
+                case FIT -> d.fit(player, line, (int) x, (int) y);
+                case MOVE -> d.move(line, (int) x, (int) y);
+                case LABEL -> d.label(line, new DeskBlockEntity.Label(x, y, size, color, text));
+                case UNLABEL -> d.label(line, null);
+                case OUTLET -> d.outlet(line, color);
+                case OUTLETS -> d.outlets(color);
+                case EXIT -> d.exit(color);
+            }
+        }
+    }
+
+    /** Asks what a line could be joined to; with {@code other}, joins it to that first, or takes that off. */
+    public record Join(BlockPos pos, int line, java.util.Optional<End> other) implements CustomPacketPayload {
+        public static final Type<Join> TYPE = new Type<>(TardisRB.id("line_join"));
+        static final StreamCodec<ByteBuf, Join> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Join::pos,
+                ByteBufCodecs.VAR_INT, Join::line, ByteBufCodecs.optional(END), Join::other, Join::new);
+
+        @Override
+        public Type<Join> type() {
+            return TYPE;
+        }
+
+        private void run(ServerPlayer player, DeskBlockEntity d) {
+            End mine = d.end(line);
+            if (mine != null) {
+                WireNet net = WireNet.get(player.serverLevel());
+                java.util.Optional<net.minecraft.network.chat.Component> problem = other.flatMap(o -> net.choose(
+                        player.serverLevel(), mine, o));
+                PacketDistributor.sendToPlayer(player, new Choices(pos, line, net.choices(player.serverLevel(), mine),
+                        problem));
+            }
+        }
+    }
+
+    /** What a line on a console could be joined to, and what stopped the last try. */
+    public record Choices(BlockPos pos, int line, List<WireNet.Choice> all,
+            java.util.Optional<net.minecraft.network.chat.Component> problem) implements CustomPacketPayload {
+        public static final Type<Choices> TYPE = new Type<>(TardisRB.id("line_choices"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, WireNet.Choice> ONE = StreamCodec.composite(
+                END, WireNet.Choice::end, ComponentSerialization.STREAM_CODEC, WireNet.Choice::machine,
+                ComponentSerialization.STREAM_CODEC, WireNet.Choice::name, ByteBufCodecs.BOOL, WireNet.Choice::on,
+                ByteBufCodecs.BOOL, WireNet.Choice::taken, WireNet.Choice::new);
+        static final StreamCodec<RegistryFriendlyByteBuf, Choices> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC,
+                Choices::pos, ByteBufCodecs.VAR_INT, Choices::line, ONE.apply(ByteBufCodecs.list()), Choices::all,
+                ByteBufCodecs.optional(ComponentSerialization.STREAM_CODEC), Choices::problem, Choices::new);
+
+        @Override
+        public Type<Choices> type() {
             return TYPE;
         }
     }
@@ -191,6 +284,19 @@ public final class WiringNet {
                 } else if (sp.level().getBlockEntity(p.pos()) instanceof DisplayBlockEntity d) {
                     d.edit(p.line(), p.name(), p.color(), p.off());
                 }
+            }
+        }));
+        r.playToClient(Choices.TYPE, Choices.CODEC, (p, c) -> c.enqueueWork(() -> choicesHandler.accept(p)));
+        r.playToServer(Desk.TYPE, Desk.CODEC, (p, c) -> c.enqueueWork(() -> {
+            if (c.player() instanceof ServerPlayer sp && reaches(sp, p.pos())
+                    && sp.level().getBlockEntity(p.pos()) instanceof DeskBlockEntity d) {
+                p.run(sp, d);
+            }
+        }));
+        r.playToServer(Join.TYPE, Join.CODEC, (p, c) -> c.enqueueWork(() -> {
+            if (c.player() instanceof ServerPlayer sp && reaches(sp, p.pos())
+                    && sp.level().getBlockEntity(p.pos()) instanceof DeskBlockEntity d) {
+                p.run(sp, d);
             }
         }));
         r.playToServer(Look.TYPE, Look.CODEC, (p, c) -> c.enqueueWork(() -> {

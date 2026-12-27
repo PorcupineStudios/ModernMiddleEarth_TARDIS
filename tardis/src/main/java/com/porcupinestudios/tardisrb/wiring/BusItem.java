@@ -28,6 +28,8 @@ import net.minecraft.world.level.Level;
  */
 public final class BusItem extends Item {
     private static final int VIA = 16;
+    /** How many ports are named in one message. */
+    private static final int NAMED = 8;
 
     public BusItem(Properties p) {
         super(p);
@@ -94,8 +96,25 @@ public final class BusItem extends Item {
             Bus laid = net.buses().get(net.buses().size() - 1);
             WireSpoolItem.say(player, Component.translatable("tardis_rb.bus.done", net.used(laid.id()),
                     laid.size()));
+            leftOut(player, "tardis_rb.bus.left_lines", net.loose(level, laid, true));
+            leftOut(player, "tardis_rb.bus.left_inputs", net.loose(level, laid, false));
             WireSpoolItem.sound(level, player, 1.6F);
         }
+    }
+
+    /** Says in the chat what the bus did not join, so that nobody has to look for it. */
+    private static void leftOut(Player player, String key, List<Component> names) {
+        if (names.isEmpty()) {
+            return;
+        }
+        net.minecraft.network.chat.MutableComponent all = Component.empty();
+        for (int i = 0; i < Math.min(NAMED, names.size()); i++) {
+            all.append(i == 0 ? "" : ", ").append(names.get(i));
+        }
+        if (names.size() > NAMED) {
+            all.append(" ").append(Component.translatable("tardis_rb.wire.more", names.size() - NAMED));
+        }
+        player.displayClientMessage(Component.translatable(key, all).withStyle(ChatFormatting.GRAY), false);
     }
 
     @Override

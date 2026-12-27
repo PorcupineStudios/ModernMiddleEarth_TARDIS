@@ -78,6 +78,27 @@ public interface SignalPorts {
     /** A bus gives a {@link #blank} port the name and kind of what is at its other end (or a new name later on). */
     default void adopt(String port, Component name, Signal kind) {}
 
+    /**
+     * Whether this output is a control's: it has no name of its own, only the line that starts at it has. While the
+     * line has none ({@link #blank}) a bus may take it to any blank input, and names neither of the two.
+     */
+    default boolean line(String output) {
+        return false;
+    }
+
+    /** Whether a player picked by hand what this port is joined to, so that a bus leaves it as it is. */
+    default boolean chosen(String port) {
+        return false;
+    }
+
+    /** A player joined this port to the one called {@code other} by hand, or took it off again (null). */
+    default void choose(String port, Component other) {}
+
+    /** The side a player chose for buses to leave this machine from, or null for whichever is best. */
+    default Direction exit() {
+        return null;
+    }
+
     // ------------------------------------------------------------------ pointing and inspecting
 
     /** The port a player means by clicking here (0 to 1 a side), or null for the nearest one. */

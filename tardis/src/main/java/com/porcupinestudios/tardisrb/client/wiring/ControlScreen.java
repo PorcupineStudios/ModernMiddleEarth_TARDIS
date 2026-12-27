@@ -17,7 +17,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Names and colours a control on a console or a value on a screen, and says how a screen shows it. */
+/** Names and colours a value on a screen, and says how the screen shows it. Consoles have {@link ConsoleScreen}. */
 public final class ControlScreen extends Screen {
     private static final int WIDTH = 196;
 
@@ -50,9 +50,8 @@ public final class ControlScreen extends Screen {
     static void open(WiringNet.OpenControl p) {
         Minecraft mc = Minecraft.getInstance();
         BlockEntity be = mc.level == null ? null : mc.level.getBlockEntity(p.pos());
-        if (be instanceof DeskBlockEntity d && d.line(p.line()) != null) {
-            DeskBlockEntity.Fitted f = d.line(p.line());
-            mc.setScreen(new ControlScreen(p.pos(), p.line(), f.name(), f.color(), null, f.control().title()));
+        if (be instanceof DeskBlockEntity d) {
+            mc.setScreen(new ConsoleScreen(d, p.line()));
         } else if (be instanceof DisplayBlockEntity d && d.line(p.line()) != null) {
             DisplayBlockEntity.Shown s = d.line(p.line());
             mc.setScreen(new ControlScreen(p.pos(), p.line(), s.name(), s.color(), s,
