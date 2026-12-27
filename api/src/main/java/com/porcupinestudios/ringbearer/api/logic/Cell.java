@@ -10,6 +10,8 @@ public final class Cell {
     final Circuit.Part part;
     final PartType type;
     final int index;
+    /** Where it is: its id, after those of the custom nodes it is in ("4/2"). */
+    final String path;
     final Signal[] outKinds;
     final double[] in;
     final double[] out;
@@ -19,10 +21,11 @@ public final class Cell {
     long before;
     private long now;
 
-    Cell(Board board, Circuit.Part part, int index, int ins, Signal[] outKinds) {
+    Cell(Board board, Circuit.Part part, String path, int index, int ins, Signal[] outKinds) {
         this.board = board;
         this.part = part;
         this.type = part.type();
+        this.path = path;
         this.index = index;
         this.outKinds = outKinds;
         in = new double[ins];
@@ -95,9 +98,9 @@ public final class Cell {
         return mem.length;
     }
 
-    /** A slot of another memory on this board (slots count from 1), or no signal. */
+    /** A slot of another memory on this board, or in this custom node (slots count from 1), or no signal. */
     public double recall(int partId, double slot) {
-        return board.recall(partId, slot);
+        return board.recall(path, partId, slot);
     }
 
     public double random() {

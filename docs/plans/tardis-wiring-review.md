@@ -9,7 +9,7 @@ The wiring does what was asked, and lag can't put it out of step. Its two bigges
 | Asked for | State | How it was checked |
 | --- | --- | --- |
 | See how far a wire goes, with the wire tool | Built. The whole run lights up through walls and covers, with values at both ends | Screenshots |
-| Save groups, move them as a whole | Built. My groups works in every world, and a group can be sent as text | Test and screenshots |
+| Save groups, move them as a whole | Built, and since then changed: a saved group is one node with its nodes inside | Test and screenshots |
 | Mix and match controls, slots apart, never overlapping | Built. 8 slots a block, 8 kinds of control | Test: 40 consoles filled at random |
 | Never more outputs than a bus carries | Built. 8 lines a block, and a row of 4 blocks is 32, the biggest bus | Same test |
 | Consoles side by side | Built. A row shares one bus | Test |
@@ -30,8 +30,8 @@ The wiring does what was asked, and lag can't put it out of step. Its two bigges
 | --- | --- |
 | The engine isn't connected | True. It has its own plan now |
 | Nobody has played it | True |
-| 32 nodes on a panel forces you to chain panels | True. See problem 1 |
-| Groups can't be packaged or reused | Was true, fixed. See problem 2 for what is left |
+| 32 nodes on a panel forces you to chain panels | Was true. The large panel now holds 64 |
+| Groups can't be packaged or reused | Was true, fixed: they are nodes of your own now |
 | You can't debug without live values | Was partly true, fixed: values show on the board, on wires and on screens. See problem 3 |
 | One node takes one tick, so long paths lag | True, on purpose: it is what keeps the order from mattering. Ten nodes are half a second. The board now shows each output's delay and warns when parts of it arrive at different times |
 | Upgrading a bus means tearing it out | Not true: lay the bigger one on the same two machines |
@@ -40,10 +40,10 @@ The wiring does what was asked, and lag can't put it out of step. Its two bigges
 
 | # | What will annoy players | Suggested fix | Size |
 | --- | --- | --- | --- |
-| 1 | A big behaviour doesn't fit in 32 nodes, and a second panel means more wires and names to keep track of | Raise the large panel to 64, one number in a data file. Decide after playing | Tiny |
-| 2 | A saved group is a copy. Fix a mistake in one and the others keep it, and the board stays crowded | Let a group fold into **one node** with its own sockets, that opens with a double-click | Large |
+| 1 | ~~A big behaviour doesn't fit in 32 nodes~~ | **Done 2026-12-27:** the large panel holds 64 | |
+| 2 | ~~A saved group is a copy, and the board stays crowded~~ | **Done 2026-12-27:** it is one node with its own sockets. Double-click opens it, and a change goes to every copy on the panel | |
 | 3 | A fault that lasts one tick can't be seen | **Pause** and **Step** buttons on the board | Medium |
-| 4 | Names must match exactly. "Thrust" never finds "Throttle", and the line just stays unwired | Offer the free names of the machines on the bus as a list when you name a control | Small |
+| 4 | ~~Names must match exactly~~ | **Done 2026-12-27:** you pick where a line goes from a list. Controls have no names any more, only lines do | |
 | 5 | Two players in one panel at the same moment: the later change wins and the other's is lost | Send each change by itself, not the whole board | Medium |
 | 6 | Anyone who can build there can rewire your ship | A lock, see below | Small |
 | 7 | Number wires were meant to be hard to get early. Now they cost copper, redstone and paper | A dearer recipe for the number drums, tied to the first repairs | Small |
@@ -83,6 +83,6 @@ Today X, Y, Z and the world are four lines. **Suggestion: one new kind of wire, 
 
 1. Play it for an hour on a test world: a console, a bus, a panel, a screen.
 2. Connect the first engine part, so there is something to fly.
-3. Priority node, name list and the lock: small, and they remove the most confusion.
-4. Pause and Step, then groups that fold into one node.
+3. Priority node and the lock: small, and they remove the most confusion.
+4. Pause and Step.
 5. Place wires, with the dimension circuit.

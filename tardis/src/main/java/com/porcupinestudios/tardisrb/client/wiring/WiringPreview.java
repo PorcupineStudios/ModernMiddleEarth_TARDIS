@@ -377,7 +377,7 @@ public final class WiringPreview {
                 Circuit c = s.shownCircuit();
                 check("placed and wired: " + c.parts(), !s.finding() && c.into(3, 0).filter(w -> w.from() == 1).isPresent()
                         && c.part(3).orElseThrow().x() == 30);
-                drag(s, sx(s, -1, BoardRoutes.terminalRow(3, 16, 60)), sx(s, 34, 11));
+                drag(s, sx(s, -1, BoardRoutes.terminalRow(3, 16, s.limits().height())), sx(s, 34, 11));
                 check("let go over a node, it takes the free socket", s.shownCircuit().into(3, 1).isPresent()
                         && s.shownCircuit().part(3).orElseThrow().ins().size() == 3);
                 place(s, "limit", 19, 11);
@@ -460,45 +460,115 @@ public final class WiringPreview {
             }
             case 815 -> {
                 LogicScreen s = screen();
-                Circuit.Frame f = s.shownCircuit().frames().get(0);
-                double[] at = sx(s, f.x() + 3, f.y());
-                s.mouseClicked(at[0], at[1], 0);
-                s.mouseReleased(at[0], at[1], 0);
-                s.saveGroup(0);
+                Circuit was = s.shownCircuit();
+                Circuit.Frame f = was.frames().get(0);
+                click(s, f.x() + 3, f.y());
+                s.pack();
+                Circuit c = s.shownCircuit();
+                check("the group is one node: " + c.parts(), c.frames().isEmpty() && custom(c).size() == 1
+                        && c.cost() == was.cost() && custom(c).get(0).type().title().getString().equals("Total thrust"));
+                check("with its wires: " + c.wires(), c.wires().stream().allMatch(w -> w.to() == custom(c).get(0).id())
+                        && c.wires().size() == 4);
+                double[] at = sx(s, 21, 18);
+                s.mouseScrolled(at[0], at[1], 0, 6);
             }
             case 830 -> {
-                shot("group");
+                shot("custom");
+                key(screen(), GLFW.GLFW_KEY_HOME);
+                double[] at = sx(screen(), 21, 18);
+                screen().mouseScrolled(at[0], at[1], 0, -6);
                 mc.setScreen(new LogicGroups(screen()));
             }
             case 845 -> {
-                shot("groups");
+                shot("my_nodes");
                 mc.screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button b
-                        && b.getMessage().getString().equals("Place")).findFirst().ifPresentOrElse(
-                                b -> ((net.minecraft.client.gui.components.Button) b).onPress(),
-                                () -> check("the saved group is listed", false));
+                        && b.getMessage().getString().equals("Place")).forEach(b -> places.add(
+                                (net.minecraft.client.gui.components.Button) b));
+                check("the new node and the old group file are listed: " + places.size(), places.size() == 2);
+                places.get(places.size() - 1).onPress(); // by file name: "total_thrust_" and then the old one or this
                 double[] at = sx(screen(), 42, 34);
                 GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), at[0] * 2, at[1] * 2);
             }
             case 860 -> {
-                shot("group_holding");
+                shot("custom_holding");
                 LogicScreen s = screen();
-                Circuit was = s.shownCircuit();
-                double[] at = sx(s, 42, 34);
-                s.mouseClicked(at[0], at[1], 0);
-                s.mouseReleased(at[0], at[1], 0);
+                key(s, GLFW.GLFW_KEY_ESCAPE);
+                // the same node again, from the tray
+                s.take(custom(s.shownCircuit()).get(0).type());
+                click(s, 42, 34);
                 Circuit c = s.shownCircuit();
-                check("the group is there twice: " + c.frames(), c.frames().size() == 2
-                        && c.frames().get(1).title().equals("Total thrust")
-                        && c.parts().size() == was.parts().size() + was.group(0).parts().size()
-                        && c.parts().stream().filter(c.frames().get(1)::holds).count() == was.group(0).parts().size());
+                check("a second copy, one definition", custom(c).size() == 2 && c.customs().all().size() == 1);
+                Circuit.Part p = custom(c).get(0);
+                click(s, p.x() + 3, p.y());
+                click(s, p.x() + 3, p.y());
+                check("a double click opens it", s.shownCircuit().parts().size() == 4);
             }
-            case 875 -> {
-                shot("group_twice");
+            case 880 -> {
+                shot("custom_open");
+                LogicScreen s = screen();
+                s.addSocket(true);
+                check("another output", s.shownCircuit().outputs().size() == 3);
+                place(s, "limit", 40, 30);
+                Circuit in = s.shownCircuit();
+                int put = in.parts().get(in.parts().size() - 1).id();
+                int[] a = BoardRoutes.inHole(in, -3, 0, 64, 40);
+                drag(s, sx(s, 47, 31), sx(s, a[0] + 1, a[1]));
+                check("wired to it: " + s.shownCircuit().wires(), s.shownCircuit().into(-3, 0).filter(w -> w.from() == put)
+                        .isPresent());
+                Circuit all = s.wholeCircuit();
+                check("both copies have it: " + all.cost(), custom(all).size() == 2 && custom(all).stream().allMatch(p ->
+                        p.outs().size() == 3 && p.type().custom().inside().parts().size() == 5));
+            }
+            case 890 -> {
+                shot("custom_changed");
+                LogicScreen s = screen();
+                key(s, GLFW.GLFW_KEY_ESCAPE);
+                check("Escape goes back out", mc.screen == s && custom(s.shownCircuit()).size() == 2);
+                check("and the saved one followed", LogicGroups.library().stream().anyMatch(x -> x.type().custom().inside()
+                        .outputs().size() == 3 && x.same(s.wholeCircuit().customs())));
+                Circuit mine = s.wholeCircuit();
+                server(p -> check("the server has it too", onServer(4).circuit().equals(mine)));
+            }
+            case 910 -> {
+                shot("custom_twice");
+                LogicScreen s = screen();
+                Circuit.Part p = custom(s.shownCircuit()).get(1);
+                s.unpack(p.id());
+                check("taken apart: " + s.shownCircuit().parts().size(), custom(s.shownCircuit()).size() == 1
+                        && s.shownCircuit().cost() == s.wholeCircuit().parts().size() - 1 + 5);
+                s.undo();
+                check("and back again", custom(s.shownCircuit()).size() == 2);
+                s.show(PartType.Group.CUSTOM);
+                key(s, GLFW.GLFW_KEY_ESCAPE);
+            }
+            case 925 -> {
+                LogicScreen.open(o.offset(4, 1, 7));
+                screen().show(PartType.Group.CUSTOM);
+            }
+            case 940 -> {
+                shot("custom_tray");
+                mc.setScreen(null);
+                look(6, 2.6, 5, 0, 0);
+            }
+            case 965 -> {
+                shot("custom_wall");
                 TardisRB.LOG.info("[wiring preview] done");
                 mc.stop();
             }
             default -> { }
         }
+    }
+
+    private static final List<net.minecraft.client.gui.components.Button> places = new java.util.ArrayList<>();
+
+    private static List<Circuit.Part> custom(Circuit c) {
+        return c.parts().stream().filter(p -> p.type().custom() != null).toList();
+    }
+
+    private static void click(LogicScreen s, double x, double y) {
+        double[] at = sx(s, x, y);
+        s.mouseClicked(at[0], at[1], 0);
+        s.mouseReleased(at[0], at[1], 0);
     }
 
     private static void key(LogicScreen s, int key) {

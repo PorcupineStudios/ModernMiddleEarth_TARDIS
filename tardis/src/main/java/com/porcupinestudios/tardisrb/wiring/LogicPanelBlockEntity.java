@@ -40,8 +40,8 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
     private Board board = new Board(Circuit.empty(1, 1));
     private boolean fitted;
     private boolean drops = true;
-    /** Who has the breadboard open, and which memory part they are looking into (0: none). */
-    private final Map<UUID, Integer> watching = new HashMap<>();
+    /** Who has the breadboard open, and which memory they are looking into, by its path on the board ("": none). */
+    private final Map<UUID, String> watching = new HashMap<>();
     private boolean news;
 
     public LogicPanelBlockEntity(BlockPos pos, BlockState state) {
@@ -104,7 +104,7 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
                 || p.distanceToSqr(Vec3.atCenterOf(worldPosition)) > SEE * SEE);
         double[] values = board.values();
         for (ServerPlayer p : server.players()) {
-            Integer part = watching.get(p.getUUID());
+            String part = watching.get(p.getUUID());
             if (part != null || all && p.distanceToSqr(Vec3.atCenterOf(worldPosition)) < SEE * SEE * 4) {
                 WiringNet.sendPanel(p, worldPosition, values, part == null ? new double[0] : board.remembered(part));
             }
@@ -112,7 +112,7 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
         news &= !all;
     }
 
-    public void watch(ServerPlayer player, boolean open, int part) {
+    public void watch(ServerPlayer player, boolean open, String part) {
         if (open) {
             watching.put(player.getUUID(), part);
             WiringNet.sendPanel(player, worldPosition, board().values(), board.remembered(part));
@@ -128,8 +128,8 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
     public boolean edit(Circuit sent) {
         LogicTuning.Panel p = limits();
         Circuit was = circuit();
-        Circuit c = sent.sound().fit(p.inputs(), p.outputs());
-        boolean fresh = c.parts().stream().anyMatch(q -> !LogicTuning.get().offered(q.kind())
+        Circuit c = sent.sound().fit(p.inputs(), p.outputs()).pruned();
+        boolean fresh = c.parts().stream().anyMatch(q -> !q.type().offered()
                 && was.parts().stream().noneMatch(o -> o.id() == q.id() && o.kind().equals(q.kind())));
         if (fresh || c.cost() > p.gates() && c.cost() > was.cost()) {
             sync();

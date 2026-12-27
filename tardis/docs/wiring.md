@@ -20,12 +20,16 @@ Read when the task touches wires, the Wire Spool, Splitter, Signal Plate, logic 
   on the same two takes the old one's place. A strand in a bus is a `Wire` with `runs` (bus, lane, direction).
 - **Matching** (`WireNet.Trunk.plan`): same names first; then "Throttle" also goes to "Throttle 1", "Throttle 2"; then
   ports with no name yet (panel, screen) take the name of what is left. It runs again when a port is renamed or added.
+  A bus with no matches is laid too and says which lines aren't connected. The player picks where a line goes
+  (`WireNet.choices`, `choose`); such a line (`Spot.chosen`) no longer follows names.
 - **Hub** (`HubBlock`): buses that meet in it are one trunk, so one console bus goes on as small ones to several
   machines. A line that goes several ways is one line in the shared bus.
 - **Consoles** (`DeskBlock`: desk, table, wall; oak, iron, bronze): 4 x 2 slots, each its own line, so one block is never
   more than 8. Blocks side by side are one bank: a bus on any of them takes all, up to `joined` blocks, which is never
-  more than the biggest bus. Controls (`Control`) are items that take 1 to 4 slots. Sneak-click one for its name, colour and
-  Take it off. Its strand takes its colour.
+  more than the biggest bus. Controls (`Control`) are items that take 1 to 4 slots.
+- **Console editor** (`ConsoleScreen`, from a bare slot or a sneak-clicked control): the whole row, controls dragged from the
+  tray, free labels (`DeskBlockEntity.Label`), where each line comes out (`Fitted.outlet`, a `Side` and a place on it), and
+  "Goes to". Controls have no names, only their lines do (the owner, 2026-12-27); gauges, lamps and readouts have a label.
 - **Screens** (`DisplayBlock`): blocks in one plane join to a rectangle. Every wire or line into any of them is a value,
   shown as number, bar, dial or lamp (sneak-click it). Players are sent only values that changed.
 - **Covers** (`CoverBlock`, up to six plates in a block, 5 or 8 pixels deep): look like the block behind them or one that was
@@ -71,9 +75,15 @@ Read when the task touches wires, the Wire Spool, Splitter, Signal Plate, logic 
   wire is let go and Alt+click to unplug and C to frame (Unreal Blueprints), dropping on a wire and removing with the
   wire kept (Blender). Blender's users complain that dropping on a wire joins by accident, so only a part with no wires
   does it, the wire lights up first, and Alt stops it.
-- Groups (`LogicGroups`): a frame with what is in it moves, copies and saves as one. Saved ones are files in the
-  game folder, `ringbearer/logic_groups/*.json` (a `Circuit` with one frame and no terminals), so they work in every world.
-  Copy puts one on the clipboard as text; Paste takes it on another computer.
+- **Custom nodes** (the owner, 2026-12-27: saved groups must be nodes with nodes inside): `LogicScreen.pack` makes the picked
+  nodes one node; `enter`/`leave` open and close it. The screen keeps the panel's whole circuit (`root`) and the ids of the
+  open nodes; `circuit()` is what is shown, and `commit` puts a change back into the definition (`Circuit.redefined`), so
+  every copy has it. Undo keeps whole circuits. A copy that grew over a neighbour moves (`settled`).
+- Saved nodes (`LogicGroups`, "My nodes"): files in the game folder, `ringbearer/logic_groups/*.json`, each a `Circuit` with one
+  custom node on it (`Circuit.holding`). A saved node that is changed on a board is written again when the player leaves it.
+  Other panels keep their version until the player clicks "Use the saved one". Files from before (a frame with loose
+  nodes) are read as one node.
+- `WiringNet.Edit` sends the circuit as compressed NBT: a client may send only 32 KB at once.
 - `Delays` (API) gives each output its delay in ticks; amber when ways of different length meet there.
 - `LogicExamples`: ready-made boards from `assets/<ns>/logic_examples/*.json`; any resource pack can add one.
 

@@ -7,6 +7,7 @@ import com.porcupinestudios.ringbearer.api.logic.BoardRoutes;
 import com.porcupinestudios.ringbearer.api.logic.Circuit;
 import com.porcupinestudios.ringbearer.api.logic.Circuit.Part;
 import com.porcupinestudios.ringbearer.api.logic.Circuit.Terminal;
+import com.porcupinestudios.ringbearer.api.logic.Customs;
 import com.porcupinestudios.ringbearer.api.logic.Delays;
 import com.porcupinestudios.ringbearer.api.logic.LogicTuning;
 import com.porcupinestudios.ringbearer.api.logic.PartType;
@@ -48,7 +49,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * A logic panel's breadboard (docs/wiring.md). Parts come from the tray on the left; drag from hole to hole to wire
  * them, or pull a wire onto bare board to choose what it goes to ({@link Finder}). What is picked shows its settings on
- * the right. Everything is live: the server runs the board and sends its
+ * the right. A custom node opens onto a board of its own, whose changes go to every copy. Everything is live: the server runs the board and sends its
  * values, and each change is sent back as a whole circuit, so undo is only putting an older one back.
  */
 public final class LogicScreen extends Screen {
@@ -81,6 +82,18 @@ public final class LogicScreen extends Screen {
     private final BlockPos pos;
     private final LogicTuning.Panel limits;
     private final Board board;
+    /** The custom nodes opened on the way in, by their ids; none on the panel's own board. */
+    private final List<Integer> open = new ArrayList<>();
+    /** Where each board on the way was looked at, to come back to. */
+    private final Deque<double[]> views = new ArrayDeque<>();
+    /** What is on the board that is open, that node's own definition (null outside), its path and its size in holes. */
+    private Circuit level;
+    private Customs.Custom here;
+    private String path = "";
+    private int boardW;
+    private int boardH;
+    /** Saved nodes that were changed here, to be written when the player is done with them. */
+    private final Set<ResourceLocation> follow = new LinkedHashSet<>();
     private Map<Circuit.Wire, List<int[]>> routes = Map.of();
     private final Deque<Circuit> undo = new ArrayDeque<>();
     private final Deque<Circuit> redo = new ArrayDeque<>();
@@ -112,6 +125,7 @@ public final class LogicScreen extends Screen {
     private double mouseX;
     private double mouseY;
     private long clickedAt;
+    private int clickedPart;
 
     private PartType placing;
     private List<Part> pasting = List.of();
@@ -131,9 +145,8 @@ public final class LogicScreen extends Screen {
     private Component note = Component.empty();
     private int noteTicks;
 
-    private static List<Part> clipParts = List.of();
-    private static List<Circuit.Wire> clipWires = List.of();
-    private static List<Circuit.Frame> clipFrames = List.of();
+    /** What was copied, with the custom nodes it needs. */
+    private static Circuit clip = Circuit.empty(0, 0);
 
     public LogicScreen(LogicPanelBlockEntity be) {
         super(be.getBlockState().getBlock().getName());
@@ -142,7 +155,7 @@ public final class LogicScreen extends Screen {
         seen = be.circuit();
         board = new Board(seen);
         board.show(be.board().values());
-        lay();
+        look();
     }
 
     public static void open(BlockPos pos) {
@@ -155,41 +168,171 @@ public final class LogicScreen extends Screen {
 
     // ------------------------------------------------------------------ the circuit
 
+    /** The circuit on the board that is open: the panel's, or what is inside a custom node. */
     private Circuit circuit() {
+        return level;
+    }
+
+    /** The panel's whole circuit. */
+    private Circuit root() {
         return board.circuit();
     }
 
+    /** Finds what the open board shows after a change; back out as far as the nodes on the way are gone. */
+    private void look() {
+        Circuit c = root();
+        path = "";
+        here = null;
+        for (int i = 0; i < open.size(); i++) {
+            Part p = c.part(open.get(i)).orElse(null);
+            if (p == null || p.type().custom() == null) {
+                while (open.size() > i) {
+                    open.remove(open.size() - 1);
+                    view(views.pop());
+                }
+                forget();
+                break;
+            }
+            here = p.type().custom();
+            c = here.inside();
+            path += p.id() + "/";
+        }
+        level = c;
+        LogicTuning.Inside in = LogicTuning.get().inside();
+        boardW = here == null ? limits.width() : Math.max(in.width(), c.parts().stream()
+                .mapToInt(p -> p.x() + BoardRoutes.PART_WIDTH + 2).max().orElse(0));
+        boardH = here == null ? limits.height() : Math.max(in.height(), c.parts().stream()
+                .mapToInt(p -> p.y() + p.height() + 1).max().orElse(0));
+        lay();
+    }
+
+    private void view(double[] v) {
+        camX = v[0];
+        camY = v[1];
+        zoom = v[2];
+    }
+
+    /** Nothing is picked any more. */
+    private void forget() {
+        picked.clear();
+        pickedWire = null;
+        pickedTerminal = null;
+        pickedFrame = -1;
+        finder = null;
+    }
+
+    /** Opens a custom node on the board: its nodes are shown in place of those round it. */
+    void enter(int id) {
+        if (circuit().part(id).filter(p -> p.type().custom() != null).isPresent()) {
+            cancel();
+            forget();
+            views.push(new double[] {camX, camY, zoom});
+            open.add(id);
+            look();
+            fit(false);
+            sound(1.4F);
+            selectionChanged();
+        }
+    }
+
+    /** Back to the board that the open node is on. */
+    void leave() {
+        if (!open.isEmpty()) {
+            cancel();
+            keep();
+            int id = open.remove(open.size() - 1);
+            view(views.pop());
+            look();
+            sound(1.1F);
+            pick(id, null, null);
+        }
+    }
+
+    /** Writes the player's saved nodes that were changed on this board. */
+    private void keep() {
+        follow.stream().filter(k -> root().customs().get(k) != null).forEach(k -> LogicGroups.save(root().customs(), k));
+        follow.clear();
+    }
+
     private void lay() {
-        routes = BoardRoutes.lay(circuit(), limits.width(), limits.height());
+        routes = BoardRoutes.lay(circuit(), boardW, boardH);
     }
 
     /** Puts a changed circuit on the board and sends it, unless it needs more room than the panel has. */
     private boolean commit(Circuit changed) {
-        Circuit next = changed.grown(limits.width(), limits.height());
+        return commit(changed, -1, -1);
+    }
+
+    /** The same for the inside of a custom node that lost a socket: input {@code in} or output {@code out} (else -1). */
+    private boolean commit(Circuit changed, int in, int out) {
+        Circuit next = changed.grown(boardW, boardH);
         if (next.equals(circuit())) {
             return true;
         }
-        if (next.cost() > limits.gates() && next.cost() > circuit().cost()) {
+        if (here == null) {
+            return whole(next.settled(boardW, boardH).pruned());
+        }
+        Circuit all = root().redefined(here.with(next), in, out);
+        Circuit back = all;
+        for (int id : open) {
+            back = back.part(id).filter(p -> p.type().custom() != null).map(p -> p.type().custom().inside()).orElse(null);
+            if (back == null) {
+                break;
+            }
+        }
+        if (back == null || back.parts().size() < next.parts().size()) {
+            // it would hold itself, or lie deeper than a board can run
+            say(Component.translatable("tardis_rb.logic.too_deep"));
+            sound(0.5F);
+            return false;
+        }
+        return whole(all.grown(limits.width(), limits.height()).settled(limits.width(), limits.height()));
+    }
+
+    /** Changes a custom node itself, for every copy. */
+    private boolean define(java.util.function.UnaryOperator<Customs.Custom> f, ResourceLocation kind) {
+        Customs.Custom c = root().customs().get(kind);
+        return c != null && whole(root().redefined(f.apply(c), -1, -1));
+    }
+
+    /** Puts the panel's changed circuit on the board and sends it. */
+    private boolean whole(Circuit next) {
+        if (next.equals(root())) {
+            return true;
+        }
+        if (next.cost() > limits.gates() && next.cost() > root().cost()) {
             say(Component.translatable("tardis_rb.logic.full", next.cost(), limits.gates()));
             sound(0.5F);
             return false;
         }
-        undo.push(circuit());
+        if (!WiringNet.sendable(next)) {
+            say(Component.translatable("tardis_rb.logic.too_much"));
+            sound(0.5F);
+            return false;
+        }
+        undo.push(root());
         while (undo.size() > UNDO) {
             undo.removeLast();
         }
         redo.clear();
         boolean cramped = circuit().cramped();
         put(next);
-        if (!cramped && next.cramped()) {
+        if (!cramped && circuit().cramped()) {
             say(Component.translatable("tardis_rb.logic.cramped"));
         }
         return true;
     }
 
-    private void put(Circuit next) {
-        for (Part p : next.parts()) {
-            Part was = circuit().part(p.id()).orElse(null);
+    private void put(Circuit whole) {
+        Circuit had = circuit();
+        String at = path;
+        LogicGroups.library().stream().filter(s -> s.same(root().customs()) && !s.same(whole.customs()))
+                .forEach(s -> follow.add(s.type().id()));
+        board.set(whole);
+        look();
+        Circuit next = circuit();
+        for (Part p : at.equals(path) ? next.parts() : List.<Part>of()) {
+            Part was = had.part(p.id()).orElse(null);
             if (was != null && was.kind().equals(p.kind()) && was.height() != p.height()) {
                 refreshLater |= picked.contains(p.id());
                 if (was.height() < p.height()) {
@@ -197,23 +340,25 @@ public final class LogicScreen extends Screen {
                 }
             }
         }
-        if (next.frames().size() != circuit().frames().size()) {
+        if (next.frames().size() != had.frames().size()) {
             pickedFrame = -1;
         }
-        board.set(next);
+        if (pickedTerminal != null && -1 - pickedTerminal.node() >= (pickedTerminal.output() ? next.inputs()
+                : next.outputs()).size()) {
+            pickedTerminal = null;
+        }
         picked.removeIf(id -> next.part(id).isEmpty());
         if (pickedWire != null && !next.wires().contains(pickedWire)) {
             pickedWire = null;
         }
-        lay();
         waiting = 40;
-        PacketDistributor.sendToServer(new WiringNet.Edit(pos, next));
+        PacketDistributor.sendToServer(new WiringNet.Edit(pos, whole));
     }
 
     private void step(Deque<Circuit> from, Deque<Circuit> to) {
         if (!from.isEmpty()) {
-            to.push(circuit());
-            put(from.pop());
+            to.push(root());
+            put(from.pop().over(root()));
             rebuildWidgets();
         }
     }
@@ -243,7 +388,7 @@ public final class LogicScreen extends Screen {
             return;
         }
         Circuit now = be.circuit();
-        if (now.equals(circuit())) {
+        if (now.equals(root())) {
             waiting = 0;
             seen = now;
         } else if (waiting > 0) {
@@ -252,18 +397,32 @@ public final class LogicScreen extends Screen {
             // somebody else changed the board, or the server refused ours
             seen = now;
             board.set(now);
-            picked.removeIf(id -> now.part(id).isEmpty());
+            look();
+            picked.removeIf(id -> circuit().part(id).isEmpty());
             pickedWire = null;
+            pickedTerminal = null;
             pickedFrame = -1;
             finder = null;
-            lay();
             rebuildWidgets();
         }
     }
 
     @Override
+    public void added() {
+        super.added();
+        watch();
+    }
+
+    /** Asks the server for this board's values, and for what the picked memory holds. */
+    private void watch() {
+        PacketDistributor.sendToServer(new WiringNet.Watch(pos, true, picked.size() == 1 ? path + picked.iterator().next()
+                : ""));
+    }
+
+    @Override
     public void removed() {
-        PacketDistributor.sendToServer(new WiringNet.Watch(pos, false, 0));
+        keep();
+        PacketDistributor.sendToServer(new WiringNet.Watch(pos, false, ""));
     }
 
     @Override
@@ -279,7 +438,8 @@ public final class LogicScreen extends Screen {
     }
 
     private boolean sideOpen() {
-        return wide() || !picked.isEmpty() || pickedWire != null || pickedTerminal != null || pickedFrame >= 0;
+        return wide() || !picked.isEmpty() || pickedWire != null || pickedTerminal != null || pickedFrame >= 0
+                || here != null;
     }
 
     private int left() {
@@ -313,6 +473,11 @@ public final class LogicScreen extends Screen {
             trayScroll = 0;
         });
         addRenderableWidget(find);
+        if (here != null) {
+            Component back = Component.translatable("tardis_rb.logic.up");
+            addRenderableWidget(Button.builder(back, b -> leave()).bounds(left() + 4, TOP + 4, font.width(back) + 12, 16)
+                    .tooltip(Tooltip.create(Component.translatable("tardis_rb.logic.up.tip"))).build());
+        }
         if (sideOpen()) {
             side();
         }
@@ -426,6 +591,8 @@ public final class LogicScreen extends Screen {
             wireSide(r);
         } else if (pickedFrame >= 0) {
             frameSide(r);
+        } else if (picked.isEmpty() && pickedTerminal == null && here != null) {
+            insideSide(r);
         } else if (picked.isEmpty() && pickedTerminal == null) {
             r.text(Component.translatable("tardis_rb.logic.help"), BRASS);
             for (int i = 1; i <= HELP; i++) {
@@ -437,6 +604,7 @@ public final class LogicScreen extends Screen {
         } else if (picked.size() > 1) {
             r.text(Component.translatable("tardis_rb.logic.many", picked.size()), INK);
             r.gap(4);
+            r.button(Component.translatable("tardis_rb.logic.pack"), this::pack, "tardis_rb.logic.pack.tip");
             r.button(Component.translatable("tardis_rb.logic.frame"), this::frame, "tardis_rb.logic.frame.tip");
             removeRows(r);
         } else {
@@ -471,7 +639,7 @@ public final class LogicScreen extends Screen {
             rebuildWidgets();
         });
         r.gap(4);
-        r.button(Component.translatable("tardis_rb.logic.save_group"), () -> saveGroup(i), "tardis_rb.logic.save_group.tip");
+        r.button(Component.translatable("tardis_rb.logic.pack"), this::pack, "tardis_rb.logic.pack.tip");
         r.button(Component.translatable("tardis_rb.logic.duplicate"), this::duplicate, null);
         r.button(Component.translatable("tardis_rb.logic.remove_frame"), this::removePicked, "tardis_rb.logic.remove_frame.tip");
         r.button(Component.translatable("tardis_rb.logic.remove_group"), () -> {
@@ -487,26 +655,154 @@ public final class LogicScreen extends Screen {
         return circuit().parts().stream().filter(circuit().frames().get(frame)::holds).toList();
     }
 
-    void saveGroup(int i) {
-        Circuit group = circuit().group(i);
-        if (group.parts().isEmpty()) {
-            say(Component.translatable("tardis_rb.logic.save_group.empty"));
-        } else if (group.frames().get(0).title().isBlank()) {
-            say(Component.translatable("tardis_rb.logic.save_group.name"));
-        } else {
-            say(LogicGroups.save(group) ? Component.translatable("tardis_rb.logic.save_group.done",
-                    group.frames().get(0).title()) : Component.translatable("tardis_rb.logic.save_group.failed"));
+    /** Makes what is picked, or what is in the picked frame, into one custom node in its place, and saves it. */
+    void pack() {
+        Circuit.Frame f = pickedFrame >= 0 ? circuit().frames().get(pickedFrame) : null;
+        Set<Integer> ids = new LinkedHashSet<>(picked);
+        if (f != null) {
+            ids.clear();
+            inside(pickedFrame).forEach(p -> ids.add(p.id()));
+        }
+        if (ids.isEmpty()) {
+            say(Component.translatable("tardis_rb.logic.pack.none"));
+            return;
+        }
+        ResourceLocation kind = Customs.fresh();
+        Circuit.Packed p = circuit().packed(ids, kind, f != null && !f.title().isBlank() ? f.title() : freeName(),
+                f != null ? f.color() : WireLook.ORDER[root().customs().all().size() % WireLook.ORDER.length]).orElse(null);
+        if (p == null) {
+            say(Component.translatable("tardis_rb.logic.pack.cant"));
+            sound(0.5F);
+        } else if (commit(p.circuit())) {
+            say(Component.translatable(LogicGroups.save(root().customs(), kind) ? "tardis_rb.logic.pack.done"
+                    : "tardis_rb.logic.save_node.failed"));
             sound(1.3F);
+            pick(p.id(), null, null);
+            // straight to its name
+            children().stream().filter(c -> c instanceof EditBox e && e.getX() > width - SIDE).findFirst().ifPresent(c -> {
+                setFocused(c);
+                ((EditBox) c).setHighlightPos(0);
+            });
         }
     }
 
-    /** Takes a saved group in hand, to be put down with a click. */
+    private String freeName() {
+        Set<String> used = new java.util.HashSet<>();
+        customs(t -> true).forEach(t -> used.add(t.custom().name()));
+        for (int i = 1;; i++) {
+            String n = Component.translatable("tardis_rb.logic.new_node", i).getString();
+            if (!used.contains(n)) {
+                return n;
+            }
+        }
+    }
+
+    /** The custom nodes there are, those of this board first, then the player's saved ones that it doesn't have. */
+    private List<PartType> customs(java.util.function.Predicate<PartType> which) {
+        Map<ResourceLocation, PartType> l = new java.util.LinkedHashMap<>();
+        root().customs().types().forEach(t -> l.put(t.id(), t));
+        LogicGroups.library().forEach(s -> l.putIfAbsent(s.type().id(), s.type()));
+        return l.values().stream().filter(which).toList();
+    }
+
+    /** Every node that can go on the open board. Not one that would then lie in itself. */
+    private List<PartType> nodes() {
+        List<PartType> l = new ArrayList<>(PartTypes.all());
+        l.addAll(customs(t -> here == null || !t.custom().inside().customs().holds(t.id(), here.kind())));
+        l.removeIf(t -> !t.offered());
+        return l;
+    }
+
+    /** Takes a saved node, or somebody's group, in hand, to be put down with a click. */
     void hold(Circuit group) {
         cancel();
-        clipParts = group.parts();
-        clipWires = group.wires();
-        clipFrames = group.frames();
-        pasting = clipParts;
+        clip = group;
+        pasting = clip.parts();
+    }
+
+    /** What the side shows of a custom node, both when it is picked and when it is open. */
+    private void customSide(Rows r, Customs.Custom c) {
+        r.text(Component.translatable("tardis_rb.logic.node_name"), DIM);
+        EditBox name = new EditBox(font, r.x, r.y, r.w, 14, Component.translatable("tardis_rb.logic.node_name"));
+        name.setMaxLength(Circuit.LABEL);
+        name.setValue(c.name());
+        name.setResponder(t -> define(d -> d.called(t, d.color()), c.kind()));
+        r.add(name, 14);
+        r.y += 18;
+        colors(r, c.color(), k -> {
+            define(d -> d.called(d.name(), k), c.kind());
+            rebuildWidgets();
+        });
+        r.gap(2);
+    }
+
+    /** The open custom node itself: its name, colour and sockets. */
+    private void insideSide(Rows r) {
+        r.text(Component.translatable("tardis_rb.logic.inside").withStyle(ChatFormatting.BOLD), BRASS);
+        r.text(Component.translatable("tardis_rb.logic.inside.tip"), INK);
+        r.gap(3);
+        customSide(r, here);
+        LogicTuning.Inside most = LogicTuning.get().inside();
+        if (circuit().inputs().size() < most.inputs()) {
+            r.button(Component.translatable("tardis_rb.logic.add_input"), () -> addSocket(false), "tardis_rb.logic.socket.tip");
+        }
+        if (circuit().outputs().size() < most.outputs()) {
+            r.button(Component.translatable("tardis_rb.logic.add_output"), () -> addSocket(true), "tardis_rb.logic.socket.tip");
+        }
+        r.button(Component.translatable("gui.done"), this::leave, "tardis_rb.logic.up.tip");
+    }
+
+    void addSocket(boolean output) {
+        int n = output ? circuit().outputs().size() : circuit().inputs().size();
+        if (commit(circuit().withTerminal(output, new Terminal("", Signal.LEVEL, (n * 2 + (output ? 1 : 0)) % 16)))) {
+            sound(1.3F);
+            pick(null, null, new Hole(-1 - n, 0, !output));
+        }
+    }
+
+    /** Buttons for one copy of a custom node on the board. */
+    private void copySide(Rows r, Part p) {
+        Customs.Custom c = p.type().custom();
+        r.button(Component.translatable("tardis_rb.logic.open"), () -> enter(p.id()), "tardis_rb.logic.open.tip");
+        r.button(Component.translatable("tardis_rb.logic.unpack"), () -> unpack(p.id()), "tardis_rb.logic.unpack.tip");
+        LogicGroups.Saved s = LogicGroups.of(c.kind());
+        if (s == null) {
+            r.button(Component.translatable("tardis_rb.logic.save_node"), () -> saveNode(c.kind()),
+                    "tardis_rb.logic.save_node.tip");
+        } else if (!s.same(root().customs()) && !follow.contains(c.kind())) {
+            r.gap(2);
+            r.text(Component.translatable("tardis_rb.logic.saved_differs"), AMBER);
+            r.button(Component.translatable("tardis_rb.logic.use_saved"), () -> {
+                whole(root().knowing(s.circuit().over(root()).customs()).settled(limits.width(), limits.height()));
+                sound(1.3F);
+                rebuildWidgets();
+            }, "tardis_rb.logic.use_saved.tip");
+            r.button(Component.translatable("tardis_rb.logic.save_node"), () -> saveNode(c.kind()),
+                    "tardis_rb.logic.save_node.tip");
+        }
+        r.gap(4);
+    }
+
+    private void saveNode(ResourceLocation kind) {
+        say(Component.translatable(LogicGroups.save(root().customs(), kind) ? "tardis_rb.logic.save_node.done"
+                : "tardis_rb.logic.save_node.failed"));
+        sound(1.3F);
+        rebuildWidgets();
+    }
+
+    /** Takes a custom node apart into the nodes that were in it. */
+    void unpack(int id) {
+        List<Integer> ids = new ArrayList<>();
+        Circuit c = circuit().unpacked(id, boardW, boardH, ids).orElse(null);
+        if (c == null) {
+            say(Component.translatable("tardis_rb.logic.no_room"));
+            sound(0.5F);
+        } else if (commit(c)) {
+            sound(0.8F);
+            picked.clear();
+            picked.addAll(ids);
+            selectionChanged();
+        }
     }
 
     /** The circuit with frame {@code i} changed, or taken away (null). */
@@ -529,8 +825,8 @@ public final class LogicScreen extends Screen {
         }
         int x0 = Math.max(0, in.stream().mapToInt(Part::x).min().getAsInt() - 1);
         int y0 = Math.max(0, in.stream().mapToInt(Part::y).min().getAsInt() - 2);
-        int x1 = Math.min(limits.width(), in.stream().mapToInt(Part::x).max().getAsInt() + BoardRoutes.PART_WIDTH + 1);
-        int y1 = Math.min(limits.height(), in.stream().mapToInt(p -> p.y() + p.height()).max().getAsInt() + 1);
+        int x1 = Math.min(boardW, in.stream().mapToInt(Part::x).max().getAsInt() + BoardRoutes.PART_WIDTH + 1);
+        int y1 = Math.min(boardH, in.stream().mapToInt(p -> p.y() + p.height()).max().getAsInt() + 1);
         List<Circuit.Frame> l = new ArrayList<>(circuit().frames());
         l.add(new Circuit.Frame(x0, y0, x1 - x0, y1 - y0, "", WireLook.ORDER[l.size() % WireLook.ORDER.length]));
         commit(circuit().framed(l));
@@ -573,11 +869,11 @@ public final class LogicScreen extends Screen {
     private Circuit.Frame heldFrame() {
         Circuit.Frame f = circuit().frames().get(pickedFrame);
         if (sizing) {
-            return f.sized(Mth.clamp(f.w() + moveX, 4, limits.width() - f.x()),
-                    Mth.clamp(f.h() + moveY, 2, limits.height() - f.y()));
+            return f.sized(Mth.clamp(f.w() + moveX, 4, boardW - f.x()),
+                    Mth.clamp(f.h() + moveY, 2, boardH - f.y()));
         }
-        return moving ? f.at(Mth.clamp(f.x() + moveX, 0, limits.width() - f.w()),
-                Mth.clamp(f.y() + moveY, 0, limits.height() - f.h())) : f;
+        return moving ? f.at(Mth.clamp(f.x() + moveX, 0, boardW - f.w()),
+                Mth.clamp(f.y() + moveY, 0, boardH - f.h())) : f;
     }
 
     private void bypassPicked() {
@@ -592,12 +888,16 @@ public final class LogicScreen extends Screen {
         PartType t = p.type();
         r.text(t.title().copy().withStyle(ChatFormatting.BOLD), BRASS);
         r.text(t.description(), INK);
-        int cost = LogicTuning.get().cost(p.kind());
-        if (cost != 1) {
+        int cost = t.cost();
+        if (cost != (t.custom() == null ? 1 : t.custom().inside().parts().size())) {
             r.text(Component.translatable("tardis_rb.logic.cost", cost), DIM);
         }
         r.gap(3);
-        r.text(Component.translatable(t.remembers() ? "tardis_rb.logic.variable" : "tardis_rb.logic.name"), DIM);
+        if (t.custom() != null) {
+            customSide(r, t.custom());
+            copySide(r, p);
+        }
+        r.text(Component.translatable(t.custom() != null ? "tardis_rb.logic.copy_name" : t.remembers() ? "tardis_rb.logic.variable" : "tardis_rb.logic.name"), DIM);
         EditBox name = new EditBox(font, r.x, r.y, r.w, 14, Component.translatable("tardis_rb.logic.name"));
         name.setMaxLength(Circuit.LABEL);
         name.setValue(p.label());
@@ -722,9 +1022,9 @@ public final class LogicScreen extends Screen {
         int i = -1 - h.node();
         Terminal t = h.output() ? circuit().inputs().get(i) : circuit().outputs().get(i);
         boolean out = !h.output();
-        r.text(Component.translatable(out ? "tardis_rb.logic.panel_out" : "tardis_rb.logic.panel_in", i + 1)
-                .withStyle(ChatFormatting.BOLD), BRASS);
-        r.text(Component.translatable(out ? "tardis_rb.logic.panel_out.tip" : "tardis_rb.logic.panel_in.tip"), INK);
+        String key = "tardis_rb.logic." + (here != null ? "node" : "panel") + (out ? "_out" : "_in");
+        r.text(Component.translatable(key, i + 1).withStyle(ChatFormatting.BOLD), BRASS);
+        r.text(Component.translatable(key + ".tip"), INK);
         r.gap(3);
         r.text(Component.translatable("tardis_rb.logic.name"), DIM);
         EditBox name = new EditBox(font, r.x, r.y, r.w, 14, Component.translatable("tardis_rb.logic.name"));
@@ -743,7 +1043,7 @@ public final class LogicScreen extends Screen {
                     commit(circuit().terminal(out, i, n.of(next)));
                     rebuildWidgets();
                 }, "tardis_rb.logic.carries.tip");
-        if (!out) {
+        if (!out && here == null) {
             r.button(Component.translatable("tardis_rb.logic.keeps." + t.keeps()), () -> {
                 commit(circuit().terminal(false, i, circuit().inputs().get(i).keeping(!t.keeps())));
                 rebuildWidgets();
@@ -754,6 +1054,14 @@ public final class LogicScreen extends Screen {
             commit(circuit().terminal(out, i, n.painted(c)));
             rebuildWidgets();
         });
+        if (here != null) {
+            r.button(Component.translatable("tardis_rb.logic.remove_socket"), () -> {
+                pickedTerminal = null;
+                commit(circuit().withoutTerminal(out, i), out ? -1 : i, out ? i : -1);
+                sound(0.7F);
+                rebuildWidgets();
+            }, "tardis_rb.logic.remove_socket.tip");
+        }
     }
 
     /** One colour to choose. */
@@ -800,20 +1108,19 @@ public final class LogicScreen extends Screen {
     }
 
     private void selectionChanged() {
-        int one = picked.size() == 1 ? picked.iterator().next() : 0;
         remembered = new double[0];
-        PacketDistributor.sendToServer(new WiringNet.Watch(pos, true, one));
+        watch();
         rebuildWidgets();
     }
 
     // ------------------------------------------------------------------ the view
 
     private void fit(boolean whole) {
-        double w = (limits.width() + 2 * PLATE) * U;
-        double h = (limits.height() + 2) * U;
+        double w = (boardW + 2 * PLATE) * U;
+        double h = (boardH + 2) * U;
         zoom = Mth.clamp(Math.min((viewWidth() - 8) / w, (height - TOP - 18) / h), 0.2, 2);
-        camX = limits.width() * U / 2.0;
-        camY = limits.height() * U / 2.0;
+        camX = boardW * U / 2.0;
+        camY = boardH * U / 2.0;
         // a big board starts zoomed in enough to read, on its inputs
         if (!whole && zoom < 0.45) {
             zoom = 0.75;
@@ -823,7 +1130,7 @@ public final class LogicScreen extends Screen {
             double top = (height - TOP) / 2.0 / zoom - U;
             camY = c.parts().isEmpty() ? top : Math.max(top, c.parts().stream().mapToInt(Part::y).min().orElse(0) * U
                     + top - U);
-            camY = Math.min(camY, Math.max(top, limits.height() * U - top + U));
+            camY = Math.min(camY, Math.max(top, boardH * U - top + U));
         }
     }
 
@@ -854,8 +1161,8 @@ public final class LogicScreen extends Screen {
     // ------------------------------------------------------------------ what is under the mouse
 
     private double[] at(Hole h) {
-        int[] p = h.output() ? BoardRoutes.outHole(circuit(), h.node(), h.index(), limits.width(), limits.height())
-                : BoardRoutes.inHole(circuit(), h.node(), h.index(), limits.width(), limits.height());
+        int[] p = h.output() ? BoardRoutes.outHole(circuit(), h.node(), h.index(), boardW, boardH)
+                : BoardRoutes.inHole(circuit(), h.node(), h.index(), boardW, boardH);
         double x = p[0] + (h.output() ? -1 : 1);
         return new double[] {(x + 0.5) * U, (p[1] + 0.5) * U};
     }
@@ -914,7 +1221,25 @@ public final class LogicScreen extends Screen {
         }
         Hole out = a.output() ? a : b;
         Hole in = a.output() ? b : a;
-        return circuit().canJoin(out.node(), out.index(), in.node(), in.index());
+        return taking(out, in).canJoin(out.node(), out.index(), in.node(), in.index());
+    }
+
+    /** The open node's circuit with a socket that nothing in it uses yet made the kind of what is about to be wired to it. */
+    private Circuit taking(Hole out, Hole in) {
+        Circuit c = circuit();
+        if (here == null || out.node() < 0 && in.node() < 0) {
+            return c;
+        }
+        if (in.node() < 0 && c.into(in.node(), 0).isEmpty()) {
+            int i = -1 - in.node();
+            return c.terminal(true, i, c.outputs().get(i).of(c.kindOut(out.node(), out.index())));
+        }
+        Signal want = out.node() < 0 ? c.kindIn(in.node(), in.index()) : null;
+        if (want != null && want != Signal.ANY && c.wires().stream().noneMatch(w -> w.from() == out.node())) {
+            int i = -1 - out.node();
+            return c.terminal(false, i, c.inputs().get(i).of(want));
+        }
+        return c;
     }
 
     private Part partAt(double x, double y) {
@@ -932,12 +1257,12 @@ public final class LogicScreen extends Screen {
     private Hole terminalAt(double x, double y) {
         for (int side = 0; side < 2; side++) {
             boolean input = side == 0;
-            if (input ? x < -PLATE * U || x >= 0 : x < limits.width() * U || x >= (limits.width() + PLATE) * U) {
+            if (input ? x < -PLATE * U || x >= 0 : x < boardW * U || x >= (boardW + PLATE) * U) {
                 continue;
             }
             int n = input ? circuit().inputs().size() : circuit().outputs().size();
             for (int i = 0; i < n; i++) {
-                int row = BoardRoutes.terminalRow(i, n, limits.height());
+                int row = BoardRoutes.terminalRow(i, n, boardH);
                 if (y >= row * U - 1 && y < (row + 1) * U + 1) {
                     return new Hole(-1 - i, 0, input);
                 }
@@ -983,10 +1308,10 @@ public final class LogicScreen extends Screen {
 
     private double value(Hole h) {
         if (h.output()) {
-            return board.value(h.node(), h.index());
+            return board.value(path, h.node(), h.index());
         }
         return circuit().into(h.node(), h.index()).map(w -> circuit().kindOut(w.from(), w.out())
-                .convert(board.value(w.from(), w.out()), kind(h)))
+                .convert(board.value(path, w.from(), w.out()), kind(h)))
                 .orElseGet(() -> h.node() < 0 ? Signal.NONE : circuit().part(h.node()).orElseThrow().rests()[h.index()]);
     }
 
@@ -1046,6 +1371,13 @@ public final class LogicScreen extends Screen {
         }
         Part p = partAt(x, y);
         if (p != null) {
+            long then = p.id() == clickedPart ? clickedAt : 0;
+            clickedPart = p.id();
+            clickedAt = Util.getMillis();
+            if (p.type().custom() != null && clickedAt - then < 250 && !hasShiftDown() && !hasControlDown()) {
+                enter(p.id());
+                return true;
+            }
             if (hasShiftDown() || hasControlDown()) {
                 if (!picked.remove(p.id())) {
                     picked.add(p.id());
@@ -1090,7 +1422,8 @@ public final class LogicScreen extends Screen {
             return true;
         }
         long now = Util.getMillis();
-        boolean twice = now - clickedAt < 250;
+        boolean twice = clickedPart == 0 && now - clickedAt < 250;
+        clickedPart = 0;
         clickedAt = now;
         if (twice && !hasShiftDown()) {
             find(null, 0);
@@ -1196,7 +1529,7 @@ public final class LogicScreen extends Screen {
         if (!h.equals(from) && fits(from, h)) {
             Hole out = from.output() ? from : h;
             Hole in = from.output() ? h : from;
-            commit(circuit().joined(out.node(), out.index(), in.node(), in.index(), wiringColor));
+            commit(taking(out, in).joined(out.node(), out.index(), in.node(), in.index(), wiringColor));
             sound(1.6F);
             rebuildWidgets();
         }
@@ -1210,8 +1543,8 @@ public final class LogicScreen extends Screen {
             return true;
         }
         if (panning) {
-            camX = Mth.clamp(camX - dx / zoom, -PLATE * U, (limits.width() + PLATE) * U);
-            camY = Mth.clamp(camY - dy / zoom, 0, limits.height() * U);
+            camX = Mth.clamp(camX - dx / zoom, -PLATE * U, (boardW + PLATE) * U);
+            camY = Mth.clamp(camY - dy / zoom, 0, boardH * U);
         } else if (moving || sizing) {
             moveX = (int) Math.round((bx(mx) - grabX) / U);
             moveY = (int) Math.round((by(my) - grabY) / U);
@@ -1325,6 +1658,10 @@ public final class LogicScreen extends Screen {
         if (key == GLFW.GLFW_KEY_ESCAPE && cancel()) {
             return true;
         }
+        if (key == GLFW.GLFW_KEY_ESCAPE && here != null) {
+            leave();
+            return true;
+        }
         if (getFocused() instanceof EditBox e && e.isFocused()) {
             if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
                 setFocused(null);
@@ -1335,8 +1672,11 @@ public final class LogicScreen extends Screen {
         if (hasControlDown()) {
             switch (key) {
                 case GLFW.GLFW_KEY_S -> {
-                    if (pickedFrame >= 0) {
-                        saveGroup(pickedFrame);
+                    Part one = picked.size() == 1 ? circuit().part(picked.iterator().next()).orElse(null) : null;
+                    if (one != null && one.type().custom() != null) {
+                        saveNode(one.kind());
+                    } else {
+                        pack();
                     }
                     return true;
                 }
@@ -1363,7 +1703,7 @@ public final class LogicScreen extends Screen {
                 }
                 case GLFW.GLFW_KEY_V -> {
                     placing = null;
-                    pasting = clipParts;
+                    pasting = clip.parts();
                     return true;
                 }
                 case GLFW.GLFW_KEY_D -> {
@@ -1459,24 +1799,20 @@ public final class LogicScreen extends Screen {
 
     private void copy() {
         if (pickedFrame >= 0) {
-            Circuit group = circuit().group(pickedFrame);
-            clipParts = group.parts();
-            clipWires = group.wires();
-            clipFrames = group.frames();
-            say(Component.translatable("tardis_rb.logic.copied", clipParts.size()));
+            clip = circuit().group(pickedFrame);
+            say(Component.translatable("tardis_rb.logic.copied", clip.parts().size()));
         } else if (!picked.isEmpty()) {
-            clipFrames = List.of();
-            clipParts = circuit().parts().stream().filter(p -> picked.contains(p.id())).toList();
-            clipWires = circuit().wires().stream().filter(w -> picked.contains(w.from()) && picked.contains(w.to()))
-                    .toList();
-            say(Component.translatable("tardis_rb.logic.copied", clipParts.size()));
+            clip = new Circuit(circuit().parts().stream().filter(p -> picked.contains(p.id())).toList(), circuit().wires()
+                    .stream().filter(w -> picked.contains(w.from()) && picked.contains(w.to())).toList(), List.of(),
+                    List.of(), List.of(), circuit().customs()).pruned();
+            say(Component.translatable("tardis_rb.logic.copied", clip.parts().size()));
         }
     }
 
     private void duplicate() {
         if (!picked.isEmpty() || pickedFrame >= 0) {
             copy();
-            pasting = clipParts;
+            pasting = clip.parts();
         }
     }
 
@@ -1508,14 +1844,14 @@ public final class LogicScreen extends Screen {
             return null;
         }
         Circuit.Wire w = wireAt(x, y);
-        return w != null && circuit().with(p).inserted(p.id(), w).isPresent() ? w : null;
+        return w != null && circuit().knowing(p.type()).with(p).inserted(p.id(), w).isPresent() ? w : null;
     }
 
     /** Whether these parts lie on the board, clear of its edges and of every other part. */
     private boolean roomFor(List<Part> put, Set<Integer> ignore) {
         for (Part p : put) {
-            if (p.x() < 1 || p.y() < 0 || p.x() + BoardRoutes.PART_WIDTH > limits.width() - 1
-                    || p.y() + p.height() > limits.height()) {
+            if (p.x() < 1 || p.y() < 0 || p.x() + BoardRoutes.PART_WIDTH > boardW - 1
+                    || p.y() + p.height() > boardH) {
                 return false;
             }
             for (Part q : circuit().parts()) {
@@ -1539,8 +1875,9 @@ public final class LogicScreen extends Screen {
         if (pasting.isEmpty()) {
             return List.of();
         }
-        int x0 = clipFrames.isEmpty() ? pasting.stream().mapToInt(Part::x).min().orElse(0) : clipFrames.get(0).x();
-        int y0 = clipFrames.isEmpty() ? pasting.stream().mapToInt(Part::y).min().orElse(0) : clipFrames.get(0).y();
+        Circuit.Frame f = clip.frames().isEmpty() ? null : clip.frames().get(0);
+        int x0 = f == null ? pasting.stream().mapToInt(Part::x).min().orElse(0) : f.x();
+        int y0 = f == null ? pasting.stream().mapToInt(Part::y).min().orElse(0) : f.y();
         int dx = (int) Math.floor(x / U) - x0 - BoardRoutes.PART_WIDTH / 2;
         int dy = (int) Math.floor(y / U) - y0;
         return pasting.stream().map(p -> p.at(p.x() + dx, p.y() + dy)).toList();
@@ -1548,10 +1885,10 @@ public final class LogicScreen extends Screen {
 
     /** The frame of the group in hand, where its parts would go. */
     private Circuit.Frame ghostFrame(List<Part> put) {
-        if (placing != null || clipFrames.isEmpty() || put.isEmpty()) {
+        if (placing != null || clip.frames().isEmpty() || put.isEmpty()) {
             return null;
         }
-        Circuit.Frame f = clipFrames.get(0);
+        Circuit.Frame f = clip.frames().get(0);
         return f.at(f.x() + put.get(0).x() - pasting.get(0).x(), f.y() + put.get(0).y() - pasting.get(0).y());
     }
 
@@ -1563,8 +1900,8 @@ public final class LogicScreen extends Screen {
             return;
         }
         List<Integer> ids = new ArrayList<>();
-        Circuit next = placing != null ? circuit().with(put.get(0))
-                : circuit().pasted(put, clipWires, 0, 0, ids);
+        Circuit next = placing != null ? circuit().knowing(placing).with(put.get(0))
+                : circuit().pasted(new Circuit(put, clip.wires(), List.of(), List.of(), List.of(), clip.customs()), 0, 0, ids);
         if (placing != null) {
             ids.add(put.get(0).id());
             Circuit.Wire through = under(put, x, y);
@@ -1639,8 +1976,8 @@ public final class LogicScreen extends Screen {
             box.setFocused(true);
             box.setResponder(t -> filter());
             Part old = circuit().part(swap).orElse(null);
-            all = PartTypes.all().stream().filter(t -> LogicTuning.get().offered(t.id())).filter(t -> old != null
-                    ? t != old.type() && circuit().swapped(swap, t).wires().size() == circuit().wires().size()
+            all = nodes().stream().filter(t -> old != null
+                    ? !t.id().equals(old.kind()) && circuit().knowing(t).swapped(swap, t).wires().size() == circuit().wires().size()
                     : from == null || socket(t) >= 0)
                     .sorted(Comparator.comparing(t -> old != null && t.group() == old.type().group() ? -1
                             : t.group().ordinal())).toList();
@@ -1654,7 +1991,7 @@ public final class LogicScreen extends Screen {
         /** The socket the wire in hand would go to on a fresh part of this type, or -1. */
         private int socket(PartType t) {
             int id = circuit().nextId();
-            return circuit().with(Part.fresh(id, t, 1, 0)).free(id, from.node(), from.index(), from.output());
+            return circuit().knowing(t).with(Part.fresh(id, t, 1, 0)).free(id, from.node(), from.index(), from.output());
         }
 
         private void filter() {
@@ -1708,7 +2045,7 @@ public final class LogicScreen extends Screen {
             PartType t = list.get(at);
             finder = null;
             if (swap > 0) {
-                commit(circuit().swapped(swap, t));
+                commit(circuit().knowing(t).swapped(swap, t));
                 sound(1.3F);
                 rebuildWidgets();
                 return;
@@ -1719,13 +2056,13 @@ public final class LogicScreen extends Screen {
             int socket = from == null ? -1 : socket(t);
             Part p = Part.fresh(id, t, from == null ? hx - BoardRoutes.PART_WIDTH / 2
                     : from.output() ? hx : hx - BoardRoutes.PART_WIDTH + 1, hy - socket - 1);
-            Part put = circuit().nearest(p, limits.width(), limits.height()).orElse(null);
+            Part put = circuit().nearest(p, boardW, boardH).orElse(null);
             if (put == null) {
                 say(Component.translatable("tardis_rb.logic.no_room"));
                 sound(0.5F);
                 return;
             }
-            Circuit c = circuit().with(put);
+            Circuit c = circuit().knowing(t).with(put);
             if (from != null) {
                 int color = color(from);
                 c = from.output() ? c.joined(from.node(), from.index(), id, socket, color)
@@ -1749,14 +2086,14 @@ public final class LogicScreen extends Screen {
                         left + 15, top + 7, 0xFF6E675E, false);
             }
             int over = row(mx, my);
-            int free = limits.gates() - circuit().cost();
+            int free = limits.gates() - root().cost();
             for (int i = 0; i < Math.min(ROWS, list.size() - scroll); i++) {
                 PartType t = list.get(scroll + i);
                 int ry = top + 21 + i * ROW;
                 boolean on = scroll + i == at;
                 g.fill(left + 4, ry, left + W - 6, ry + ROW - 1, on ? EDGE : scroll + i == over ? HEAD : BODY);
-                g.fill(left + 4, ry, left + 6, ry + ROW - 1, tint(t.group()));
-                g.drawString(font, t.title(), left + 10, ry + 2, LogicTuning.get().cost(t.id()) <= free || swap > 0
+                g.fill(left + 4, ry, left + 6, ry + ROW - 1, WireLook.tint(t));
+                g.drawString(font, t.title(), left + 10, ry + 2, t.cost() <= free || swap > 0
                         ? INK : 0xFF6E675E, false);
             }
             if (list.size() > ROWS) {
@@ -1783,14 +2120,13 @@ public final class LogicScreen extends Screen {
 
     private List<PartType> tray() {
         String s = search.trim().toLowerCase(Locale.ROOT);
-        return PartTypes.all().stream().filter(t -> LogicTuning.get().offered(t.id()))
-                .filter(t -> s.isEmpty() ? t.group() == drawer
+        return nodes().stream().filter(t -> s.isEmpty() ? t.group() == drawer
                         : matches(t, s))
                 .sorted(Comparator.comparing(t -> t.group())).toList();
     }
 
     private int listTop() {
-        return TOP + 26 + (search.isBlank() ? PartType.Group.values().length / 2 * 15 + 3 : 0);
+        return TOP + 26 + (search.isBlank() ? (PartType.Group.values().length + 1) / 2 * 15 + 3 : 0);
     }
 
     private int trayLength() {
@@ -1800,8 +2136,9 @@ public final class LogicScreen extends Screen {
     private boolean trayClick(double mx, double my) {
         cancel();
         if (search.isBlank() && my >= TOP + 24 && my < listTop() - 3) {
-            int i = ((int) my - TOP - 24) / 15 * 2 + (mx < TRAY / 2.0 ? 0 : 1);
-            if (i < PartType.Group.values().length) {
+            int n = PartType.Group.values().length;
+            int i = Math.min(n - 1, ((int) my - TOP - 24) / 15 * 2 + (mx < TRAY / 2.0 ? 0 : 1));
+            if (i >= 0) {
                 drawer = PartType.Group.values()[i];
                 trayScroll = 0;
                 sound(1.2F);
@@ -1832,23 +2169,37 @@ public final class LogicScreen extends Screen {
                 int x = 4 + i % 2 * 48;
                 int y = TOP + 24 + i / 2 * 15;
                 boolean on = all[i] == drawer;
-                boolean over = mx >= x && mx < x + 47 && my >= y && my < y + 14;
-                g.fill(x, y, x + 47, y + 14, on ? EDGE : over ? HEAD : BODY);
+                int w = i % 2 == 0 && i == all.length - 1 ? 95 : 47;
+                boolean over = mx >= x && mx < x + w && my >= y && my < y + 14;
+                g.fill(x, y, x + w, y + 14, on ? EDGE : over ? HEAD : BODY);
                 Component t = Component.translatable("logic.group." + all[i].name().toLowerCase(Locale.ROOT));
-                small(g, t, x + 23.5F - font.width(t) * 0.42F, y + 4, 0.84F, on ? 0xFFFFFFFF : INK);
+                small(g, t, x + w / 2F - font.width(t) * 0.42F, y + 4, 0.84F, on ? 0xFFFFFFFF : INK);
             }
         }
         int top = listTop();
         g.enableScissor(0, top, TRAY - 1, height);
         PartType over = trayAt(mx, my);
         int y = top - trayScroll;
-        int left = limits.gates() - circuit().cost();
-        for (PartType t : tray()) {
-            boolean can = LogicTuning.get().cost(t.id()) <= left;
+        int left = limits.gates() - root().cost();
+        List<PartType> list = tray();
+        if (list.isEmpty() && search.isBlank()) {
+            for (FormattedCharSequence line : font.split(Component.translatable("tardis_rb.logic.nodes.none"), (int) ((TRAY
+                    - 12) / 0.84F))) {
+                g.pose().pushPose();
+                g.pose().translate(6, y + 2, 0);
+                g.pose().scale(0.84F, 0.84F, 1);
+                g.drawString(font, line, 0, 0, DIM, false);
+                g.pose().popPose();
+                y += 9;
+            }
+        }
+        for (PartType t : list) {
+            boolean can = t.cost() <= left;
             g.fill(4, y, TRAY - 5, y + 15, t == placing ? EDGE : t == over ? HEAD : BODY);
-            g.fill(4, y, 6, y + 15, tint(t.group()));
-            g.drawString(font, t.title(), 10, y + 4, can ? INK : 0xFF6E675E, false);
-            int cost = LogicTuning.get().cost(t.id());
+            g.fill(4, y, 6, y + 15, WireLook.tint(t));
+            int cost = t.cost();
+            g.drawString(font, font.plainSubstrByWidth(t.title().getString(), TRAY - 20 - (cost != 1 ? font.width(
+                    String.valueOf(cost)) + 3 : 0)), 10, y + 4, can ? INK : 0xFF6E675E, false);
             if (cost != 1) {
                 String c = String.valueOf(cost);
                 g.drawString(font, c, TRAY - 9 - font.width(c), y + 4, DIM, false);
@@ -1856,17 +2207,6 @@ public final class LogicScreen extends Screen {
             y += 16;
         }
         g.disableScissor();
-    }
-
-    private static int tint(PartType.Group g) {
-        return switch (g) {
-            case LOGIC -> 0xFFD6A03C;
-            case COMPARE -> 0xFFD2633F;
-            case ROUTE -> 0xFF4FA3A5;
-            case MATH -> 0xFF6E8FD8;
-            case TIME -> 0xFF8DB255;
-            case MEMORY -> 0xFFA875CE;
-        };
     }
 
     // ------------------------------------------------------------------ drawing
@@ -1915,9 +2255,24 @@ public final class LogicScreen extends Screen {
         g.fill(0, TOP - 1, width, TOP, EDGE);
         g.drawString(font, title, 6, 8, BRASS, false);
         int x = 12 + font.width(title);
-        int cost = circuit().cost();
+        int cost = root().cost();
         Component gates = Component.translatable("tardis_rb.logic.gates", cost, limits.gates());
         g.drawString(font, gates, x, 8, cost >= limits.gates() ? AMBER : INK, false);
+        if (here != null) {
+            // where this board is: the panel, then each node on the way in
+            StringBuilder way = new StringBuilder(title.getString());
+            Circuit c = root();
+            for (int id : open) {
+                PartType t = c.part(id).orElseThrow().type();
+                way.append(" > ").append(t.title().getString());
+                c = t.custom().inside();
+            }
+            int bx = left() + 4 + font.width(Component.translatable("tardis_rb.logic.up")) + 16;
+            String shown = font.plainSubstrByWidth(way.toString(), Math.max(20, right() - bx - 10));
+            g.fill(bx, TOP + 4, bx + font.width(shown) + 8, TOP + 20, 0xE0201C24);
+            g.fill(bx, TOP + 4, bx + 2, TOP + 20, WireLook.rgb(here.color()));
+            g.drawString(font, shown, bx + 5, TOP + 8, INK, false);
+        }
         if (noteTicks > 0) {
             int w = font.width(note);
             int nx = (left() + right() - w) / 2;
@@ -1977,8 +2332,8 @@ public final class LogicScreen extends Screen {
     }
 
     private void renderBoard(GuiGraphics g, double x, double y, boolean over) {
-        int w = limits.width() * U;
-        int h = limits.height() * U;
+        int w = boardW * U;
+        int h = boardH * U;
         // the frame, its lip and the board with its holes
         g.fill(-6, -6, w + 6, h + 6, 0xFF3B2715);
         g.fill(-5, -5, w + 5, h + 5, EDGE);
@@ -2013,7 +2368,7 @@ public final class LogicScreen extends Screen {
             int glow = c.equals(through) ? GOOD : c.equals(pickedWire) ? 0xFFFFFFFF : c.equals(under) ? 0x90FFFFFF
                     : of ? 0x60FFFFFF : 0;
             renderWire(g, routes.getOrDefault(c, List.of()), c.color(), circuit().kindOut(c.from(), c.out()),
-                    board.value(c.from(), c.out()), glow, faint);
+                    board.value(path, c.from(), c.out()), glow, faint);
         }
         for (int i = 0; i < circuit().frames().size(); i++) {
             renderTitle(g, i == pickedFrame ? heldFrame() : circuit().frames().get(i));
@@ -2147,7 +2502,7 @@ public final class LogicScreen extends Screen {
 
     /** How long a change takes to get here, in words, and a warning when parts of it come at different times. */
     private List<Component> timing(Hole h) {
-        Delays.Span s = h.output() ? h.node() < 0 ? null : delays().at(h.node()) : h.node() < 0
+        Delays.Span s = h.output() ? h.node() < 0 ? null : delays().at(h.node(), h.index()) : h.node() < 0
                 ? delays().output(-1 - h.node()) : null;
         if (s == null) {
             return List.of();
@@ -2165,13 +2520,13 @@ public final class LogicScreen extends Screen {
 
     private void renderTerminal(GuiGraphics g, Terminal t, Hole h, int i) {
         int n = h.output() ? circuit().inputs().size() : circuit().outputs().size();
-        int y = BoardRoutes.terminalRow(i, n, limits.height()) * U;
-        int x = h.output() ? -PLATE * U : limits.width() * U;
+        int y = BoardRoutes.terminalRow(i, n, boardH) * U;
+        int x = h.output() ? -PLATE * U : boardW * U;
         boolean on = h.equals(pickedTerminal);
         plate(g, x, y - 1, PLATE * U, U + 2, on ? 0xFFFFFFFF : 0xFF000000, HEAD, BODY);
         g.fill(h.output() ? x + 1 : x + PLATE * U - 3, y, h.output() ? x + 3 : x + PLATE * U - 1, y + U,
                 WireLook.rgb(t.color()));
-        String v = kind(h).show(h.output() ? board.value(h.node(), 0) : board.output(i));
+        String v = kind(h).show(h.output() ? board.value(path, h.node(), 0) : board.output(path, i));
         String name = LogicPanelBlockEntity.name(t, !h.output(), i).getString();
         if (h.output()) {
             fitted(g, name, x + 5, y + 2, 0.75F, 48, INK, false);
@@ -2224,9 +2579,13 @@ public final class LogicScreen extends Screen {
         int w = BoardRoutes.PART_WIDTH * U;
         int h = p.height() * U;
         PartType t = p.type();
+        if (t.custom() != null) {
+            // a second plate under it: there is more in here
+            plate(g, x + 3, y + 3, w, h, 0xFF000000, HEAD, WireLook.shade(WireLook.tint(t), 0.45));
+        }
         plate(g, x, y, w, h, bad ? BAD : on ? 0xFFFFFFFF : 0xFF000000, HEAD, BODY);
-        g.fill(x + 1, y + 1, x + w - 1, y + U, HEAD);
-        g.fill(x + 1, y + 1, x + w - 1, y + 2, tint(t.group()));
+        g.fill(x + 1, y + 1, x + w - 1, y + U, t.custom() != null ? WireLook.shade(WireLook.tint(t), 0.4) : HEAD);
+        g.fill(x + 1, y + 1, x + w - 1, y + 2, WireLook.tint(t));
         String title = p.label().isEmpty() ? t.title().getString() : p.label();
         fitted(g, title, x + 4, y + 3, 0.75F, w - 8, p.label().isEmpty() ? INK : AMBER, false);
         boolean held = circuit().part(p.id()).isEmpty() || moving && on; // still in the hand: nothing live to show
@@ -2295,7 +2654,7 @@ public final class LogicScreen extends Screen {
             List<FormattedCharSequence> l = new ArrayList<>(List.of(t.title().copy().withStyle(ChatFormatting.GOLD)
                     .getVisualOrderText()));
             l.addAll(font.split(t.description(), 170));
-            l.add(Component.translatable("tardis_rb.logic.cost", LogicTuning.get().cost(t.id()))
+            l.add(Component.translatable("tardis_rb.logic.cost", t.cost())
                     .withStyle(ChatFormatting.GRAY).getVisualOrderText());
             g.renderTooltip(font, l, mx, my);
             return;
@@ -2320,7 +2679,7 @@ public final class LogicScreen extends Screen {
                 g.renderComponentTooltip(font, List.of(Component.translatable("tardis_rb.logic.goes",
                         holeName(new Hole(w.from(), w.out(), true)), holeName(new Hole(w.to(), w.in(), false))),
                         Component.translatable("logic.kind." + k.getSerializedName()).append(": "
-                        + k.show(board.value(w.from(), w.out()))).withStyle(ChatFormatting.GRAY)), mx, my);
+                        + k.show(board.value(path, w.from(), w.out()))).withStyle(ChatFormatting.GRAY)), mx, my);
             }
         }
     }
@@ -2328,7 +2687,7 @@ public final class LogicScreen extends Screen {
     // ------------------------------------------------------------------ sharing boards
 
     private void exportBoard() {
-        Circuit.CODEC.encodeStart(JsonOps.INSTANCE, circuit()).ifSuccess(j -> {
+        Circuit.CODEC.encodeStart(JsonOps.INSTANCE, root()).ifSuccess(j -> {
             minecraft.keyboardHandler.setClipboard(j.toString());
             say(Component.translatable("tardis_rb.logic.exported"));
         });
@@ -2339,8 +2698,8 @@ public final class LogicScreen extends Screen {
             Circuit.CODEC.parse(JsonOps.INSTANCE, com.google.gson.JsonParser.parseString(
                     minecraft.keyboardHandler.getClipboard()))
                     .ifSuccess(c -> {
-                        if (c.inputs().isEmpty() && c.outputs().isEmpty() && c.frames().size() == 1) {
-                            hold(c.sound()); // somebody's group
+                        if (c.inputs().isEmpty() && c.outputs().isEmpty() && !c.sound().parts().isEmpty()) {
+                            hold(c.sound()); // somebody's node or group
                         } else {
                             load(c);
                         }
@@ -2362,10 +2721,10 @@ public final class LogicScreen extends Screen {
             return false;
         }
         cancel();
-        picked.clear();
-        pickedWire = null;
-        pickedTerminal = null;
-        pickedFrame = -1;
+        forget();
+        open.clear();
+        views.clear();
+        look();
         commit(fitted.fit(limits.inputs(), limits.outputs()));
         rebuildWidgets();
         return true;
@@ -2375,6 +2734,10 @@ public final class LogicScreen extends Screen {
 
     Circuit shownCircuit() {
         return circuit();
+    }
+
+    Circuit wholeCircuit() {
+        return root();
     }
 
     double[] toScreen(double x, double y) {

@@ -105,19 +105,8 @@ public final class PanelRenderer implements BlockEntityRenderer<LogicPanelBlockE
         double y0 = -(p.y() + p.height()) * u;
         Boxes.box(out, pose, tex, x0, y0, 0, x1, y1, u * 0.8, 0xFF3A3541, light, false, p.id() * 5);
         Boxes.box(out, pose, tex, x0, y1 - u, 0, x1, y1, u * 0.9, 0xFF554C5E, light, false, p.id() * 3);
-        Boxes.box(out, pose, tex, x0, y1 - u * 0.2, 0, x1, y1 + 0.0005, u * 0.95, tint(p.type().group()), light,
+        Boxes.box(out, pose, tex, x0, y1 - u * 0.2, 0, x1, y1 + 0.0005, u * 0.95, WireLook.tint(p.type()), light,
                 false, 7);
-    }
-
-    private static int tint(PartType.Group g) {
-        return switch (g) {
-            case LOGIC -> 0xFFD6A03C;
-            case COMPARE -> 0xFFD2633F;
-            case ROUTE -> 0xFF4FA3A5;
-            case MATH -> 0xFF6E8FD8;
-            case TIME -> 0xFF8DB255;
-            case MEMORY -> 0xFFA875CE;
-        };
     }
 
     /** A square cable: stretches across lie on the board and those going down pass over them. */

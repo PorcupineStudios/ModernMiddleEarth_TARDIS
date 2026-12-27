@@ -1,20 +1,32 @@
 package com.porcupinestudios.tardisrb.net;
 
 import com.porcupinestudios.ringbearer.api.logic.Circuit;
+import com.porcupinestudios.ringbearer.api.logic.Customs;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.wiring.Bus;
 import com.porcupinestudios.tardisrb.wiring.DeskBlockEntity;
 import com.porcupinestudios.tardisrb.wiring.DisplayBlockEntity;
+import com.porcupinestudios.tardisrb.wiring.End;
 import com.porcupinestudios.tardisrb.wiring.LogicPanelBlock;
 import com.porcupinestudios.tardisrb.wiring.LogicPanelBlockEntity;
-import com.porcupinestudios.tardisrb.wiring.End;
 import com.porcupinestudios.tardisrb.wiring.Wire;
 import com.porcupinestudios.tardisrb.wiring.WireNet;
 import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import io.netty.handler.codec.DecoderException;
+import io.netty.handler.codec.EncoderException;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -242,11 +254,52 @@ public final class WiringNet {
         }
     }
 
+    /** The longest path to a node inside others: an id and a "/" for each. */
+    private static final int PATH = 12 * (Customs.DEPTH + 1);
+    /** What a sent circuit may unpack to, so that a small packet can't fill the server's memory. */
+    private static final int UNPACKED = 4 << 20;
+
+    /**
+     * A whole circuit, packed small: a player's client may send at most 32 KB at once, and a big board with custom nodes in
+     * it is more than that as it is.
+     */
+    private static final StreamCodec<ByteBuf, Circuit> CIRCUIT = ByteBufCodecs.byteArray(30000).map(b -> {
+        try {
+            Tag t = NbtIo.readCompressed(new ByteArrayInputStream(b), NbtAccounter.create(UNPACKED)).get("c");
+            return Circuit.CODEC.parse(NbtOps.INSTANCE, t).getOrThrow(DecoderException::new);
+        } catch (IOException | RuntimeException e) {
+            throw new DecoderException("not a circuit", e);
+        }
+    }, c -> {
+        try {
+            CompoundTag t = new CompoundTag();
+            t.put("c", Circuit.CODEC.encodeStart(NbtOps.INSTANCE, c).getOrThrow());
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            NbtIo.writeCompressed(t, out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new EncoderException(e);
+        }
+    });
+
+    /** Whether a circuit is small enough to be sent to the server. */
+    public static boolean sendable(Circuit c) {
+        ByteBuf b = Unpooled.buffer();
+        try {
+            CIRCUIT.encode(b, c);
+            return true;
+        } catch (RuntimeException e) {
+            return false;
+        } finally {
+            b.release();
+        }
+    }
+
     /** The player's circuit for a panel. */
     public record Edit(BlockPos pos, Circuit circuit) implements CustomPacketPayload {
         public static final Type<Edit> TYPE = new Type<>(TardisRB.id("logic_edit"));
         static final StreamCodec<RegistryFriendlyByteBuf, Edit> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC,
-                Edit::pos, ByteBufCodecs.fromCodecWithRegistries(Circuit.CODEC), Edit::circuit, Edit::new);
+                Edit::pos, CIRCUIT, Edit::circuit, Edit::new);
 
         @Override
         public Type<Edit> type() {
@@ -255,10 +308,10 @@ public final class WiringNet {
     }
 
     /** The player has a panel's breadboard open (or closed it), looking into this memory part (0: none). */
-    public record Watch(BlockPos pos, boolean open, int part) implements CustomPacketPayload {
+    public record Watch(BlockPos pos, boolean open, String part) implements CustomPacketPayload {
         public static final Type<Watch> TYPE = new Type<>(TardisRB.id("logic_watch"));
         static final StreamCodec<ByteBuf, Watch> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Watch::pos,
-                ByteBufCodecs.BOOL, Watch::open, ByteBufCodecs.VAR_INT, Watch::part, Watch::new);
+                ByteBufCodecs.BOOL, Watch::open, ByteBufCodecs.stringUtf8(PATH), Watch::part, Watch::new);
 
         @Override
         public Type<Watch> type() {
@@ -334,7 +387,7 @@ public final class WiringNet {
     // ------------------------------------------------------------------ sending
 
     public static void open(ServerPlayer player, LogicPanelBlockEntity be) {
-        be.watch(player, true, 0);
+        be.watch(player, true, "");
         PacketDistributor.sendToPlayer(player, new Open(be.getBlockPos()));
     }
 

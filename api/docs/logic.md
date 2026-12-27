@@ -34,6 +34,12 @@ have. Buses join ports by name, and an output "Throttle" also feeds "Throttle 1"
   depend on it. Also there for editors: `free`, `inserted`, `bypassed`, `swapped`, `nearest`.
 - `Frame`: a coloured, named box behind the parts, a "group" to the player. It has no effect. `Circuit.group(i)` takes one
   out with its parts and wires, to be saved or pasted.
+- **Custom nodes** (`Customs`): nodes a player made of other nodes. A circuit carries the definitions its parts need, each a
+  circuit inside whose terminals are the sockets; a part of kind `custom:<number>` is a copy. `packed` makes one,
+  `unpacked` takes one apart, `redefined` changes it for every copy, `pasted`/`knowing` bring some in (the higher `rev`
+  wins; two that were changed apart become two kinds). They may lie 8 deep in each other, never in themselves.
+  `Board` runs the nodes inside as cells of its own, by path ("4/2"), so a custom node takes no tick of its own and does just
+  what its nodes did loose; `value(path, ...)` reads inside. `cost()` counts all that is inside.
 - `Delays`: the shortest and longest way from the inputs to any node or output, in ticks, and whether a loop is on it.
 - A socket with no wire reads its own resting value (`Part.rests`), which the player sets.
 
@@ -56,7 +62,8 @@ Taking the panel down keeps the board and what it remembers.
 
 ## Numbers
 `data/<ns>/ringbearer/logic/logic.json` (`LogicTuning`, merged over all mods, live with `/reload`): `part_sizes` (nodes a
-part counts as, 1 when not listed), `memory` (slots per memory part), `panels` (inputs, outputs, gates = nodes it holds, board
+part counts as, 1 when not listed), `memory` (slots per memory part), `custom_nodes` (sockets a player
+can add to one, size of the board inside), `panels` (inputs, outputs, gates = nodes it holds, board
 size in holes), `wire_reach`, `lines` (bus
 sizes), `joined` (consoles in a row that share a bus), `sockets` (the most a part grows to, 16).
 

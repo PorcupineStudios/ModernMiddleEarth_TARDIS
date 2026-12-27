@@ -12,18 +12,26 @@ import net.minecraft.resources.ResourceLocation;
  */
 public final class PartType {
     /** The tray's drawers, in order. */
-    public enum Group { LOGIC, COMPARE, ROUTE, MATH, TIME, MEMORY }
+    public enum Group { LOGIC, COMPARE, ROUTE, MATH, TIME, MEMORY, CUSTOM }
 
     /**
      * A hole on a part. {@code rest} is what an input reads while nothing is wired to it (the player can change it);
-     * outputs ignore it. {@code number} is added to the name of numbered sockets (0: none).
+     * outputs ignore it. {@code number} is added to the name of numbered sockets (0: none). {@code name} is what a player
+     * called it, on a custom node, or null.
      */
-    public record Socket(String key, int number, Signal kind, double rest) {
+    public record Socket(String key, int number, Signal kind, double rest, String name) {
+        public Socket(String key, int number, Signal kind, double rest) {
+            this(key, number, kind, rest, null);
+        }
+
         public static Socket of(String key, Signal kind, double rest) {
             return new Socket(key, 0, kind, rest);
         }
 
         public Component label() {
+            if (this.name != null && !this.name.isBlank()) {
+                return Component.literal(this.name);
+            }
             Component name = Component.translatable("logic.socket." + key);
             return number == 0 ? name : name.copy().append(number(key) + number);
         }
@@ -91,7 +99,13 @@ public final class PartType {
     private final String slots;
     private final Step step;
 
+    private final Customs.Custom custom;
+    private LogicTuning weighed;
+    private int cost;
+    private boolean offered;
+
     private PartType(Builder b) {
+        custom = b.custom;
         id = b.id;
         group = b.group;
         settings = List.copyOf(b.settings);
@@ -104,6 +118,54 @@ public final class PartType {
 
     public ResourceLocation id() {
         return id;
+    }
+
+    /** The type of a node a player made. It runs nothing itself: the {@link Board} runs what is inside. */
+    static PartType custom(Customs.Custom c) {
+        Builder b = new Builder(c.kind(), Group.CUSTOM);
+        b.custom = c;
+        return b.in(sockets(c.inside().inputs(), "input")).out(sockets(c.inside().outputs(), "output")).build();
+    }
+
+    private static Socket[] sockets(List<Circuit.Terminal> l, String key) {
+        Socket[] s = new Socket[l.size()];
+        for (int i = 0; i < s.length; i++) {
+            s[i] = new Socket(key, i + 1, l.get(i).kind(), Signal.NONE, l.get(i).name());
+        }
+        return s;
+    }
+
+    /** What it was made of, if a player made it, or null. */
+    public Customs.Custom custom() {
+        return custom;
+    }
+
+    /** How many of a panel's nodes it counts as: a custom node as many as are inside, and at least one. */
+    public int cost() {
+        if (custom == null) {
+            return LogicTuning.get().cost(id);
+        }
+        weigh();
+        return cost;
+    }
+
+    /** Looks through what is inside once for each tuning: nodes in nodes would make it long. */
+    private void weigh() {
+        LogicTuning now = LogicTuning.get();
+        if (weighed != now) {
+            cost = Math.max(1, custom.inside().cost());
+            offered = custom.inside().parts().stream().allMatch(p -> p.type().offered());
+            weighed = now;
+        }
+    }
+
+    /** Whether the tuning file lets players use it, and everything in it. */
+    public boolean offered() {
+        if (custom == null) {
+            return LogicTuning.get().offered(id);
+        }
+        weigh();
+        return offered;
     }
 
     public Group group() {
@@ -155,11 +217,12 @@ public final class PartType {
     }
 
     public Component title() {
-        return Component.translatable(key());
+        return custom != null ? Customs.title(custom) : Component.translatable(key());
     }
 
     public Component description() {
-        return Component.translatable(key() + ".desc");
+        return custom != null ? Component.translatable("logic.custom.desc", custom.inside().parts().size())
+                : Component.translatable(key() + ".desc");
     }
 
     public static Builder builder(ResourceLocation id, Group group) {
@@ -176,6 +239,7 @@ public final class PartType {
         private int memory;
         private String slots;
         private Step step = c -> false;
+        private Customs.Custom custom;
 
         private Builder(ResourceLocation id, Group group) {
             this.id = id;

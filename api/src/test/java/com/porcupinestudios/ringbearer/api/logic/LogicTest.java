@@ -593,6 +593,239 @@ class LogicTest {
         assertTrue(new Delays(loop).output(0).loop());
     }
 
+    private static Circuit written(Circuit c) {
+        return Circuit.CODEC.parse(JsonOps.INSTANCE, Circuit.CODEC.encodeStart(JsonOps.INSTANCE, c).getOrThrow())
+                .getOrThrow().sound();
+    }
+
+    private static PartType kind(Circuit c, String name) {
+        return c.customs().types().stream().filter(t -> t.custom().name().equals(name)).findFirst().orElseThrow();
+    }
+
+    /**
+     * Packing any nodes of any board into one, and nodes with that one in them into another, changes nothing about what
+     * the board does in any tick, nor what it costs; taking them apart gives the same again.
+     */
+    @Test
+    void aCustomNodeDoesWhatItsNodesDid() {
+        List<PartType> types = PartTypes.all().stream().filter(t -> !t.id().getPath().contains("random")
+                && !t.id().getPath().equals("recall")).toList();
+        int nested = 0;
+        for (int seed = 0; seed < 80; seed++) {
+            java.util.Random r = new java.util.Random(seed);
+            Circuit c = Circuit.empty(6, 4);
+            for (int i = 0; i < 4; i++) {
+                c = c.terminal(true, i, new Terminal("", Signal.NUMBER, 0));
+            }
+            for (int i = 0; i < 6; i++) {
+                c = c.terminal(false, i, new Terminal("", Signal.values()[i % 3], 0));
+            }
+            int n = 6 + r.nextInt(14);
+            for (int i = 1; i <= n; i++) {
+                c = c.with(Part.fresh(i, types.get(r.nextInt(types.size())), 2 + (i - 1) % 6 * 10, (i - 1) / 6 * 12));
+            }
+            for (int i = 0; i < n * 6; i++) {
+                int from = r.nextInt(n + 6) - 5;
+                from = from <= 0 ? from - 1 : from;
+                int to = r.nextInt(8) == 0 ? -1 - r.nextInt(4) : 1 + r.nextInt(n);
+                int outs = from < 0 ? 1 : c.part(from).orElseThrow().outs().size();
+                int ins = to < 0 ? 1 : c.part(to).orElseThrow().ins().size();
+                if (outs > 0 && ins > 0) {
+                    int out = r.nextInt(outs);
+                    int in = r.nextInt(ins);
+                    if (c.canJoin(from, out, to, in)) {
+                        c = c.joined(from, out, to, in, 0);
+                    }
+                }
+            }
+            Set<Integer> some = new java.util.HashSet<>();
+            for (int i = 1; i <= n; i++) {
+                if (r.nextInt(3) == 0) {
+                    some.add(i);
+                }
+            }
+            some.add(1);
+            Circuit.Packed one = c.packed(some, Customs.fresh(), "First", 2).orElseThrow();
+            Set<Integer> more = new java.util.HashSet<>(Set.of(one.id()));
+            one.circuit().parts().stream().filter(p -> r.nextInt(3) == 0).forEach(p -> more.add(p.id()));
+            Circuit.Packed two = one.circuit().packed(more, Customs.fresh(), "Second", 3).orElseThrow();
+            nested += two.circuit().customs().all().size();
+            Circuit read = written(two.circuit());
+            assertEquals(two.circuit(), read, "seed " + seed);
+            assertEquals(c.cost(), one.circuit().cost() - (one.circuit().part(one.id()).orElseThrow().type().custom().inside()
+                    .cost() == 0 ? 1 : 0), "packing changed the size");
+            // taken apart again, both of them
+            List<Integer> ids = new ArrayList<>();
+            Circuit apart = read.unpacked(two.id(), 256, 256, ids).orElseThrow();
+            int first = apart.parts().stream().filter(p -> Customs.custom(p.kind())).findFirst().orElseThrow().id();
+            apart = apart.unpacked(first, 256, 256, new ArrayList<>()).orElseThrow();
+            assertEquals(c.parts().size(), apart.parts().size());
+            assertTrue(apart.customs().all().isEmpty(), "definitions left that nothing uses");
+            List<Board> all = new ArrayList<>(List.of(new Board(c), new Board(one.circuit()), new Board(two.circuit()),
+                    new Board(read), new Board(apart)));
+            for (int t = 0; t < 60; t++) {
+                for (int i = 0; i < 6; i++) {
+                    if (r.nextInt(4) == 0) {
+                        double v = r.nextInt(5) == 0 ? NONE : r.nextInt(16);
+                        for (Board b : all) {
+                            b.input(i, v);
+                        }
+                    }
+                }
+                if (t == 30) { // saved and loaded in the middle
+                    Board b = new Board(read);
+                    b.load(all.get(3).save());
+                    all.set(3, b);
+                }
+                for (Board b : all) {
+                    b.tick();
+                }
+                for (int k = 1; k < all.size(); k++) {
+                    for (int i = 0; i < 4; i++) {
+                        assertTrue(Signal.same(all.get(0).output(i), all.get(k).output(i)), "seed " + seed + ", tick " + t
+                                + ", board " + k + ", output " + i + ": " + all.get(0).output(i) + " and " + all.get(k)
+                                .output(i));
+                    }
+                }
+            }
+        }
+        assertTrue(nested > 120, "hardly any were in each other: " + nested);
+    }
+
+    /** Copies share what they are, not what they hold; changing one changes all, wherever they are. */
+    @Test
+    void changingACustomNodeChangesEveryCopy() {
+        // a counter: a memory that takes itself plus one at each press
+        Circuit c = Circuit.empty(2, 2).terminal(true, 0, new Terminal("", Signal.NUMBER, 0))
+                .terminal(true, 1, new Terminal("", Signal.NUMBER, 0)).terminal(false, 0, new Terminal("", Signal.SWITCH, 0))
+                .terminal(false, 1, new Terminal("", Signal.SWITCH, 0))
+                .with(Part.fresh(1, type("memory"), 5, 1)).with(Part.fresh(2, type("add"), 15, 1).rest(1, 1))
+                .joined(1, 0, 2, 0, 0).joined(2, 0, 1, 0, 0).joined(-1, 0, 1, 1, 0).joined(1, 0, -1, 0, 0);
+        Circuit.Packed p = c.packed(Set.of(1, 2), Customs.fresh(), "Counter", 4).orElseThrow();
+        Circuit two = p.circuit().with(Part.fresh(9, kind(p.circuit(), "Counter"), 30, 1));
+        assertEquals(1, two.customs().all().size());
+        Circuit with = two.joined(-2, 0, 9, 0, 0).joined(9, 0, -2, 0, 0);
+        Board b = new Board(with);
+        for (int i = 0; i < 40; i++) {
+            b.input(0, i / 2 % 2);
+            b.input(1, i / 4 % 2);
+            b.tick();
+        }
+        double first = b.output(0);
+        double second = b.output(1);
+        assertTrue(first > second && second > 0, "the copies are not apart: " + first + ", " + second);
+        assertEquals(first, b.value(p.id() + "/", 1, 0));
+        assertEquals(first, b.remembered(p.id() + "/1")[0]);
+        // in and out of another node it keeps its count
+        Circuit.Packed deep = with.packed(Set.of(p.id()), Customs.fresh(), "Outer", 1).orElseThrow();
+        b.set(deep.circuit());
+        assertEquals(first, b.remembered(deep.id() + "/" + p.id() + "/1")[0]);
+        b.set(deep.circuit().unpacked(deep.id(), 128, 128, new ArrayList<>()).orElseThrow());
+        assertEquals(first, b.remembered(p.id() + "/1")[0]);
+        Circuit loose = with.unpacked(p.id(), 128, 128, new ArrayList<>()).orElseThrow();
+        b.set(loose);
+        assertEquals(first, b.remembered(1)[0]);
+        b.set(with);
+        assertEquals(first, b.output(0));
+        assertEquals(second, b.output(1));
+        // now by ten, in both, without losing the count
+        Customs.Custom def = kind(with, "Counter").custom();
+        Circuit ten = with.redefined(def.with(def.inside().change(2, q -> q.rest(1, 10))), -1, -1);
+        assertEquals(with.wires(), ten.wires());
+        assertTrue(ten.customs().all().iterator().next().rev() > def.rev());
+        // the old one put back is newer still, so that it wins where the two meet
+        Circuit back = with.over(ten);
+        assertTrue(kind(back, "Counter").custom().same(def));
+        assertEquals(1, ten.knowing(back.customs()).part(9).orElseThrow().type().custom().inside().part(2).orElseThrow()
+                .rests()[1]);
+        // bigger, it moves off what it would cover
+        Circuit tight = with.with(Part.fresh(20, type("not"), 30, 4));
+        Circuit wider = tight.redefined(def.with(def.inside().withTerminal(true, new Terminal("", Signal.LEVEL, 0))
+                .withTerminal(true, new Terminal("", Signal.LEVEL, 0)).withTerminal(true, new Terminal("", Signal.LEVEL,
+                0))), -1, -1);
+        assertTrue(wider.part(9).orElseThrow().overlaps(wider.part(20).orElseThrow()));
+        Circuit settled = wider.settled(64, 32);
+        assertTrue(settled.parts().stream().noneMatch(q -> settled.parts().stream().anyMatch(o -> o != q && o.overlaps(q))));
+        assertEquals(wider.wires(), settled.wires());
+        b.set(ten);
+        assertEquals(first, b.output(0));
+        for (int i = 0; i < 4; i++) {
+            b.input(0, i / 2);
+            b.input(1, i / 2);
+            b.tick();
+        }
+        assertTrue(b.output(0) >= first + 10 && b.output(1) >= second + 10, b.output(0) + " after " + first);
+        // a socket goes: the others keep their wires
+        Circuit three = with.redefined(def.with(def.inside().withTerminal(false, new Terminal("Add", Signal.NUMBER, 0))
+                .joined(-2, 0, 2, 1, 0)), -1, -1).joined(-2, 0, 9, 1, 0);
+        Customs.Custom wide = kind(three, "Counter").custom();
+        Circuit less = three.redefined(wide.with(wide.inside().withoutTerminal(false, 0)), 0, -1);
+        assertEquals(1, less.part(9).orElseThrow().ins().size());
+        assertEquals(new Circuit.Wire(-2, 0, 9, 0, 0), less.into(9, 0).orElseThrow());
+        // and its delay is that of what is in it
+        assertEquals(1, new Delays(with).output(0).first());
+        assertEquals(new Delays(c).output(0), new Delays(with).output(0));
+    }
+
+    @Test
+    void aCustomNodeNeverHoldsItself() {
+        Circuit c = Circuit.empty(1, 1).with(Part.fresh(1, type("not"), 5, 1));
+        Circuit.Packed p = c.packed(Set.of(1), Customs.fresh(), "Loop", 0).orElseThrow();
+        Customs.Custom def = kind(p.circuit(), "Loop").custom();
+        Circuit self = p.circuit().redefined(def.with(def.inside().with(Part.fresh(5, kind(p.circuit(), "Loop"), 20, 1))), -1,
+                -1);
+        assertEquals(1, self.cost(), "it holds itself: " + self);
+        new Board(self).tick();
+        // two in each other, as only a changed file could have them
+        Customs.Custom a = new Customs.Custom(Customs.fresh(), "A", 0, 1, c);
+        Customs.Custom b = new Customs.Custom(Customs.fresh(), "B", 0, 1, new Circuit(List.of(new Part(1, a.kind(), 1, 1,
+                new double[0], new double[0], "")), List.of(), List.of(), List.of()));
+        a = a.with(new Circuit(List.of(new Part(1, b.kind(), 1, 1, new double[0], new double[0], "")), List.of(), List.of(),
+                List.of()));
+        Circuit bad = new Circuit(List.of(new Part(1, a.kind(), 1, 1, new double[0], new double[0], "")), List.of(),
+                List.of(), List.of(), List.of(), Customs.of(List.of(a, b))).sound();
+        new Board(bad).tick();
+        // and one doubled over and over: refused by size, and harmless even so
+        Circuit big = Circuit.empty(1, 1).with(Part.fresh(1, type("not"), 5, 1)).with(Part.fresh(2, type("not"), 15, 1));
+        for (int i = 0; i < 12; i++) {
+            var packed = big.packed(Set.copyOf(big.parts().stream().map(Part::id).toList()), Customs.fresh(), "x" + i, 0);
+            assertEquals(i < Customs.DEPTH, packed.isPresent(), "depth " + i);
+            if (packed.isEmpty()) {
+                break;
+            }
+            big = packed.get().circuit();
+            for (int k = 0; k < 20; k++) {
+                big = big.with(Part.fresh(big.nextId(), big.parts().get(0).type(), 5, 5));
+            }
+        }
+        assertEquals(Customs.DEPTH, big.customs().all().size());
+        assertTrue(big.cost() > 512, "it counts as " + big.cost());
+        new Board(big.sound()).tick();
+    }
+
+    /** One brought in from elsewhere: the newer counts for all, and two that grew apart stay two. */
+    @Test
+    void customNodesFromElsewhereMeet() {
+        Circuit c = Circuit.empty(1, 1).with(Part.fresh(1, type("not"), 5, 1));
+        Circuit here = c.packed(Set.of(1), Customs.fresh(), "Flip", 0).orElseThrow().circuit();
+        Customs.Custom def = kind(here, "Flip").custom();
+        Circuit file = Circuit.holding(here.customs(), def.kind());
+        assertEquals(file, written(file));
+        Circuit newer = file.redefined(def.with(def.inside().with(Part.fresh(2, type("not"), 20, 1))), -1, -1);
+        List<Integer> ids = new ArrayList<>();
+        Circuit both = here.pasted(newer, 20, 5, ids);
+        assertEquals(1, both.customs().all().size());
+        assertEquals(4, both.cost(), "the older copy stayed as it was");
+        // the other way round, the newer one here stays
+        assertEquals(4, newer.pasted(file, 20, 5, new ArrayList<>()).cost());
+        Circuit other = file.redefined(def.with(def.inside().with(Part.fresh(2, type("and"), 20, 1)).with(Part.fresh(3,
+                type("and"), 20, 9))), -1, -1);
+        Circuit apart = newer.pasted(other, 20, 5, new ArrayList<>());
+        assertEquals(2, apart.customs().all().size());
+        assertEquals(5, apart.cost());
+        assertEquals(apart, written(apart));
+    }
+
     /** Whatever is on a board, the order its parts and wires are kept in changes nothing, nor does saving it mid-way. */
     @Test
     void randomBoardsRunTheSameInAnyOrderAndThroughSaving() {

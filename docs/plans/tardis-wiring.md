@@ -175,11 +175,26 @@ The board on the wall shows the same layout, so a good circuit is worth looking 
 
 In this picture the engine is hot at 15, so the throttle is held at 6. The memory called Top speed saved that 6 when the timer fired. The Examples button loads 10 ready-made boards, including most of the ones below.
 
-### Groups
+### Your own nodes
 
-Pick some nodes and press **C** to group them under a name and a colour. A group moves, copies and duplicates as one. **Save group** keeps it in **My groups**, and from there you can put it on any board in any world. The Copy button there gives it as text, to send to a friend.
+Pick some nodes and press **Make one node** (Ctrl+S). They become **one node with its own sockets**, and the nodes you picked are inside it. **(Decided)**
 
-![Game screenshot: a group called Total thrust and a second one placed from My groups](tardis-wiring/groups.jpg)
+![Game screenshot: four nodes made into one called Total thrust, with four inputs and two outputs](tardis-wiring/custom-node.png)
+
+1. **Double-click it** to open it. You see the nodes inside and can change them like any board. Esc goes back.
+2. **Every copy changes with it.** Fix a mistake once and it is fixed in all of them on that panel.
+3. In there you can name the node and its sockets, and add or remove sockets.
+4. It is kept in **My nodes**, for any board in any world. The Copy button there gives it as text, to send to a friend.
+5. **Take apart** puts the nodes back on the board.
+
+![Game screenshot: the Total thrust node opened, showing Add, Round, Multiply and Not inside](tardis-wiring/custom-node-open.png)
+
+- **It counts as all the nodes inside it.** Four nodes in one still take 4 of the panel's 64, so packing keeps a board tidy but makes no extra space.
+- It runs exactly as the loose nodes did, tick for tick. A memory inside keeps its value, and each copy has its own.
+- A node can hold other nodes you made, up to 8 deep, but never itself.
+- Other panels are not changed behind your back. When a panel has an older version of a node, it says so, and one button brings it up to date.
+
+Only want a box round some nodes? Press **C** for a named, coloured group. It moves and copies as one, and has the same Make one node button.
 
 ### How long it takes
 
@@ -193,7 +208,7 @@ Each size has its own limit on inputs, outputs and nodes. **(Decided)** The numb
 | --- | --- | --- | --- | --- | --- |
 | Small | 4 | 2 | 4 | 1 | One job: examples 1 to 4 |
 | Medium | 8 | 4 | 12 | 2 | A ship's safety systems, or examples 5 and 6 |
-| Large | 16 | 8 | 32 | 3 | A full crew ship |
+| Large | 16 | 8 | 64 | 3 | A full crew ship |
 
 ![Game screenshot: small, medium and large logic panels on a wall, joined by one-pixel wires](tardis-wiring/logic-panels.jpg)
 
@@ -319,16 +334,30 @@ A console block has **8 slots**, four across and two down, with a clear gap roun
 | Readout | 4 | Shows a number |
 
 - Consoles come as a desk, a table and a wall panel, in oak, iron and bronze.
-- Click a slot with a control to fit it. Sneak-click a fitted one to name it, colour it or take it off.
+- Click a slot with a control in your hand to fit it, or do it all in the console's own screen, below.
 - **One block never needs more than 8 lines**, one for each slot, so it always fits a bus.
 - **Side by side they act as one**, up to 4 blocks. A bus on any of them takes them all, so a row has one bus behind it.
+
+### Set it up like a logic panel
+
+Click an empty slot, or sneak-click a control, and the whole row of consoles opens. **(Decided)**
+
+![Game screenshot: the console editor, with controls on the left, the console in the middle, wire places round its edge and the picked lever's line on the right](tardis-wiring/console-editor.png)
+
+- **Controls:** drag them from the left onto the console, and drag them about on it.
+- **Labels:** put your own text anywhere on the console, in any colour. Scroll over it to size it.
+- **Where wires come out:** the squares round the edge are the places. Drag a line's square to the back, front, left, right or below, or above on a wall console. **Wires out** and **Bus out** move them all at once.
+- **Controls have no names, only their lines do.** Lamps, gauges and readouts can have a label, because it tells you what they show.
+
+![Game screenshot: a bronze desk with the labels Engines, Hull and Where to?](tardis-wiring/console-labels.jpg)
 
 ### Wire a whole console at once
 
 1. With a bus in hand, click the console, then the machine.
-2. Controls and ports with the same name join up. Anything without a match stays unwired, so nothing is guessed.
-3. If the bus is too small, it says how many lines you need, and nothing changes.
-4. A bigger bus on the same two takes the old one's place.
+2. Lines and ports with the same name join up by themselves. For the rest it tells you which are not connected yet.
+3. Pick a control in the console's screen. **Goes to** lists every input the bus reaches. Click one and it is connected, and the line takes that name.
+4. If the bus is too small, it says how many lines you need, and nothing changes.
+5. A bigger bus on the same two takes the old one's place.
 
 | Bus | Lines |
 | --- | --- |
@@ -343,7 +372,7 @@ A console block has **8 slots**, four across and two down, with a clear gap roun
 
 - **One control, several machines:** end the bus in a hub and go on from there with smaller ones.
 - **Two controls, one port:** the port refuses the second wire. Use a Switch, Or or Smaller node to say which one wins.
-- **Rename a control** and its line finds the port of the new name.
+- **Rename a line** and it finds the port of the new name, unless you picked where it goes yourself.
 
 ### Hubs
 

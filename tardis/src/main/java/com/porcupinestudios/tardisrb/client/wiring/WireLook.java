@@ -1,5 +1,6 @@
 package com.porcupinestudios.tardisrb.client.wiring;
 
+import com.porcupinestudios.ringbearer.api.logic.PartType;
 import com.porcupinestudios.ringbearer.api.logic.Signal;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.FastColor;
@@ -97,5 +98,18 @@ public final class WireLook {
                 g.fill(x1 - 1, s, x1, e, FastColor.ARGB32.color(alpha, shade(c, 0.55)));
             }
         }
+    }
+
+    /** The colour of a node's kind; a custom node has its own. */
+    static int tint(PartType t) {
+        return switch (t.group()) {
+            case LOGIC -> 0xFFD6A03C;
+            case COMPARE -> 0xFFD2633F;
+            case ROUTE -> 0xFF4FA3A5;
+            case MATH -> 0xFF6E8FD8;
+            case TIME -> 0xFF8DB255;
+            case MEMORY -> 0xFFA875CE;
+            case CUSTOM -> rgb(t.custom().color());
+        };
     }
 }

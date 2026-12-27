@@ -27,7 +27,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
  */
 public record LogicTuning(Map<ResourceLocation, Panel> panels, Map<ResourceLocation, Integer> costs,
         Map<ResourceLocation, Integer> memory, List<ResourceLocation> disabled, int wireReach, int sockets,
-        Map<ResourceLocation, Integer> lines, int joined) implements CustomPacketPayload {
+        Map<ResourceLocation, Integer> lines, int joined, Inside inside) implements CustomPacketPayload {
     /** The most lines anything can hold. */
     public static final int LINES = 64;
 
@@ -42,8 +42,18 @@ public record LogicTuning(Map<ResourceLocation, Panel> panels, Map<ResourceLocat
                 Codec.intRange(8, 256).fieldOf("height").forGetter(Panel::height)).apply(i, Panel::new));
     }
 
+    /** The board inside a custom node: how many sockets a player can give it on each side, and its size in holes. */
+    public record Inside(int inputs, int outputs, int width, int height) {
+        public static final Inside DEFAULT = new Inside(16, 16, 64, 40);
+        static final Codec<Inside> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(0, Circuit.SOCKETS_MOST).fieldOf("inputs").forGetter(Inside::inputs),
+                Codec.intRange(0, Circuit.SOCKETS_MOST).fieldOf("outputs").forGetter(Inside::outputs),
+                Codec.intRange(16, 256).fieldOf("width").forGetter(Inside::width),
+                Codec.intRange(8, 256).fieldOf("height").forGetter(Inside::height)).apply(i, Inside::new));
+    }
+
     private static final LogicTuning NONE = new LogicTuning(Map.of(), Map.of(), Map.of(), List.of(), 96, 16,
-            Map.of(), 4);
+            Map.of(), 4, Inside.DEFAULT);
     private static final Codec<LogicTuning> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.unboundedMap(ResourceLocation.CODEC, Panel.CODEC).optionalFieldOf("panels", Map.of())
                     .forGetter(LogicTuning::panels),
@@ -56,7 +66,8 @@ public record LogicTuning(Map<ResourceLocation, Panel> panels, Map<ResourceLocat
             Codec.intRange(2, PartType.MOST).optionalFieldOf("sockets", 16).forGetter(LogicTuning::sockets),
             Codec.unboundedMap(ResourceLocation.CODEC, Codec.intRange(1, LINES)).optionalFieldOf("lines", Map.of())
                     .forGetter(LogicTuning::lines),
-            Codec.intRange(1, 16).optionalFieldOf("joined", 4).forGetter(LogicTuning::joined))
+            Codec.intRange(1, 16).optionalFieldOf("joined", 4).forGetter(LogicTuning::joined),
+            Inside.CODEC.optionalFieldOf("custom_nodes", Inside.DEFAULT).forGetter(LogicTuning::inside))
             .apply(i, LogicTuning::new));
 
     public static final Type<LogicTuning> TYPE = new Type<>(RingBearerApi.id("logic_tuning"));
