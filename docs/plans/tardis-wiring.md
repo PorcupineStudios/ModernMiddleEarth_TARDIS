@@ -283,11 +283,13 @@ The ship can't leave with the doors open or no dimension locked.
 
 ![Doors shut and dimension locked go through And to the engine's Clear input](tardis-wiring/clear.png)
 
-### Example 3: emergency cooler
+### Example 3: emergency coolant, built by a player
 
-The cooler dumps a lot of heat for a lot of power. It is great in bursts and ruinous if left on. **(Decided)** Here it runs by itself when the engine is hot, and a button fires a burst whenever you want one.
+There is no emergency coolant machine to craft. A simple engine is easy to build, and advanced features like this one come from general parts and your own wiring. **(Decided)** Here a gauge opens two valves when the engine is hot: one lets cold coolant in, the other lets the hot coolant out. A button does the same for 3 seconds whenever you want.
 
-![Above and a 3-second Timer both feed Or, which runs the cooler](tardis-wiring/cooler.png)
+![A gauge through Above, and a button through a 3-second Timer, both feed Or, which opens a coolant valve and a vent valve](tardis-wiring/coolant.png)
+
+The gauge and valves are suggested parts and are not built yet. The logic in the middle works today: load **Emergency coolant** from the panel's examples.
 
 ### Example 4: heat governor
 
@@ -445,7 +447,6 @@ The engine moves the ship, and a **dimension circuit** decides which world it ar
 
 | Machine | Inputs | Outputs |
 | --- | --- | --- |
-| Emergency cooler | On | Running, Power use |
 | Position fix | Take a fix (pulse) | X, Z, Ready |
 | Scanner | On, Range | Bearing, Contact |
 | Teleporter (later) | Send, Allow | Scan (record), Busy |

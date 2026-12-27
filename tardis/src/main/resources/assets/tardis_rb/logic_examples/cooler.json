@@ -94,7 +94,7 @@
   ],
   "outputs": [
     {
-      "name": "Cooler",
+      "name": "Coolant valves",
       "kind": "switch",
       "color": 10
     }
