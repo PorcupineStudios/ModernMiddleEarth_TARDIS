@@ -1,144 +1,104 @@
-"""Do invented hulls and shields beat the obvious ones? See ../tardis-dangers.md.
+"""The hull as a pumped system: does it stay a job at every level, and do choices matter? See ../tardis-dangers.md.
 
-A beat throws a few kinds of damage at the ship (dangers.VALUES). The shield takes its share first and costs power while it is on.
-What is left meets the hull: up to three layers, each a plain material that stops some kinds and lets others through. Stopping
-wears a layer out. What is left after that is inside. Every build there is flies the same trips; the good ones are those no other
-build beats on damage, weight and power together. All numbers are test numbers. Needs numpy. Run: python3 hull_test.py
+Every room is held open against the vortex by plasm in its walls. A hit always gets partly in, knocks plasm out and, in a soft wall,
+opens cracks. Through cracks plasm leaks out and raw time seeps in, spreads through open doors and wears out the parts in the room. One
+pump feeds plasm from the store, one takes seepage out, and one person patches. All numbers are test numbers. Needs numpy.
+Run: python3 hull_test.py
 """
-import collections
-import itertools
-import multiprocessing
-import sys
+import random
 
-import numpy as np
+from dangers import VALUES
+from shield_test import beats
+from variety_test import trips
 
-from dangers import DANGERS, VALUES
-from variety_test import CELL, SPEED, trips
-
-# material: how much it takes before it is gone, weight, carries charge, how much of each kind it stops a beat
-MATERIALS = {
-    "iron": (12, 3.0, True, dict(force=3, wear=2, life=1)),
-    "copper": (6, 2.0, True, dict(force=1, wear=1, echo=3)),
-    "glass": (5, 1.0, False, dict(charge=4, life=3, wear=1)),
-    "cork": (5, 0.5, False, dict(heat=3, force=2)),
-    "coolant pipe": (4, 1.5, True, dict(heat=3)),
-    "cable": (2, 0.5, True, dict(life=3)),
-}
-FILTERS = [()] + [(m,) for m in MATERIALS] + list(itertools.combinations(MATERIALS, 2))
-PULSE, SURGE = 2.0, 8              # seconds of field a beat needs; power to start the field each time
-PUMP, BAIT = 2, 2                  # power for pumping heat away, for feeding a leech on a cable
-CELL_GAIN, CRUST = 2, 3            # power a cell gets from one unit of charge; how much a crust of cold thickens the hull
-HOLE = 3                           # this much getting in through one beat makes a hole
+FULL = 10.0                        # as much plasm as a wall takes; more makes it bulge
+STEP = 1.0
+JOINED = {0: (1, 2, 3), 1: (0, 4), 2: (0, 5), 3: (0, 6), 4: (1, 7), 5: (2,), 6: (3,), 7: (4,)}      # room 0 is the console room
 
 
-def beats(paths):
-    """Per trip: the seconds it takes and the dangers that hit, in order."""
+class Hull:
+    def __init__(self, plasm=60, crew=True, doors=True, feed=1.0, drain=1.0, hold=None, rooms=8, shield=0.0, seed=0):
+        self.pick, self.crew, self.doors, self.feed, self.drain, self.shield = random.Random(seed), crew, doors, feed, drain, shield
+        self.n, self.hold = rooms, hold or (lambda i: 1.0)
+        want = [self.hold(i) for i in range(rooms)]
+        wall = [min(plasm * .7 * w / sum(want), FULL) for w in want]
+        self.wall, self.store = wall, plasm - sum(wall)
+        self.cracks, self.wet, self.lost = [0] * rooms, [0.0] * rooms, set()
+        self.inside, self.busy, self.jobs = 0.0, 0.0, 0
+
+    def rooms(self):
+        return [i for i in range(self.n) if i not in self.lost]
+
+    def hit(self, size):
+        i = self.pick.choice(self.rooms())
+        size = max(size - self.shield, 0)
+        self.inside += size * (1 - .8 * self.wall[i] / FULL)          # even a full wall lets a fifth through
+        if self.wall[i] <= 0 and self.cracks[i] >= 3 and i:
+            self.lost.add(i)
+            return
+        self.cracks[i] += 3 if self.wall[i] < 2 else 1 if self.wall[i] < 6 else 0
+        self.wall[i] = max(self.wall[i] - size, 0)
+
+    def tick(self):
+        rooms = self.rooms()
+        for i in rooms:
+            leak = .1 * self.cracks[i] * STEP
+            self.wall[i] = max(self.wall[i] - leak * .5, 0)
+            self.wet[i] = min(self.wet[i] + leak, 10)
+            self.inside += self.wet[i] * STEP / 150                    # seepage ages whatever is in the room
+        for i in rooms:
+            for j in JOINED[i]:
+                if j in rooms and self.wet[i] > self.wet[j] and not (self.doors and self.cracks[i]):
+                    move = (self.wet[i] - self.wet[j]) * .05 * STEP
+                    self.wet[i] -= move
+                    self.wet[j] += move
+        low = min(rooms, key=lambda i: self.wall[i] / max(self.hold(i), .01))
+        give = min(self.feed * STEP, self.store, FULL - self.wall[low])
+        self.wall[low] += give
+        self.store -= give
+        wet = max(rooms, key=lambda i: self.wet[i])
+        self.wet[wet] = max(self.wet[wet] - self.drain * STEP, 0)
+        if self.crew and any(self.cracks[i] for i in rooms):
+            self.busy += STEP
+            if self.busy >= 8:
+                worst = max(rooms, key=lambda i: self.cracks[i])
+                self.cracks[worst] -= 1
+                self.busy, self.jobs = 0.0, self.jobs + 1
+
+
+def fly(paths, **kinds):
+    """Three trips' worth of dangers without landing: damage inside, patches made, rooms lost. Plasm is heavy, so a full hull flies slower."""
+    speed = 20 / (1 + kinds.get("plasm", 60) / 300)
+    flights = beats(paths, speed)
     out = []
-    for masks, path, _ in paths:
-        clock, hits, time = collections.Counter(), [], 0.0
-        for a, b in zip(path, path[1:]):
-            step = CELL * ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** .5 / SPEED
-            time += step
-            for name, d in DANGERS.items():
-                clock[name] = clock[name] + step if masks[name][b] else max(clock[name] - step, 0)
-                if clock[name] >= d["beat"]:
-                    clock[name] -= d["beat"]
-                    hits.append(name)
-        out.append((time, hits))
-    return out
+    for k in range(0, len(flights), 3):
+        hull = Hull(seed=k, **kinds)
+        for time, hits in flights[k:k + 3]:
+            gap = time / (len(hits) + 1)
+            for d in hits + [None]:
+                for _ in range(int(gap)):
+                    hull.tick()
+                if d:
+                    hull.hit(sum(abs(v) for v in VALUES[d].values()))
+        out.append((hull.inside, hull.jobs, len(hull.lost)))
+    return [sum(c) / len(out) for c in zip(*out)]
 
-
-def field(filters):
-    """A bare emitter stops a little of everything. A material in front of it makes the field like that material; two share it."""
-    if not filters:
-        return collections.defaultdict(lambda: 1)
-    out = collections.Counter()
-    for m in filters:
-        for kind, n in MATERIALS[m][3].items():
-            out[kind] += n / len(filters)
-    return out
-
-
-def fly(build, flights, only=None):
-    """Damage inside, weight, power won or lost, holes: all a trip."""
-    layers, cell, filters, when = build
-    stops = field(filters) if when else {}
-    inside = power = holes = 0.0
-    for time, hits in flights:
-        left = [MATERIALS[m][0] for m in layers]
-        power -= time if when == "always" else (PULSE + SURGE) * len(hits) if when == "pulsed" else 0
-        if only:
-            hits = [only] * 6
-        for danger in hits:
-            got = 0.0
-            for kind, n in VALUES[danger].items():
-                cold, n = n < 0, max(abs(n) - (stops[kind] if when else 0), 0)
-                for i, m in enumerate(layers):
-                    if n <= 0:
-                        break
-                    if left[i] <= 0:
-                        continue
-                    stop = min(n, MATERIALS[m][3].get(kind, 0), left[i])
-                    if not stop:
-                        continue
-                    n -= stop
-                    if m == "coolant pipe":
-                        if cold:
-                            left[0] += CRUST
-                        else:
-                            power -= PUMP
-                    elif m == "cable":
-                        power -= BAIT
-                    else:
-                        left[i] -= stop
-                if kind == "charge" and n > 0 and cell and any(k > 0 for k in left):
-                    power += CELL_GAIN * n
-                    n = 0
-                got += n
-            inside += got
-            holes += got >= HOLE
-    n = len(flights)
-    return inside / n, sum(MATERIALS[m][1] for m in layers), power / n, holes / n
-
-
-def name(build):
-    layers, cell, filters, when = build
-    shield = "" if not when else f"; {when} shield" + (f" through {' + '.join(filters)}" if filters else "")
-    return (" / ".join(layers) or "bare") + (" + power cell" if cell else "") + shield
-
-
-def work(chunk):
-    return [fly(b, FLIGHTS) for b in chunk]
-
-
-FLIGHTS = beats(trips(30)[0])
 
 if __name__ == "__main__":
-    print(f"{sum(len(h) for _, h in FLIGHTS) / len(FLIGHTS):.1f} beats a trip of {sum(t for t, _ in FLIGHTS) / len(FLIGHTS):.0f} s")
-    hulls = [(l, c) for k in range(4) for l in itertools.product(MATERIALS, repeat=k) for c in ((False, True) if l and MATERIALS[l[-1]][2] else (False,))]
-    builds = [(l, c, f, w) for l, c in hulls for f, w in [((), None)] + [(f, w) for f in FILTERS for w in ("always", "pulsed")]]
-    chunks = [builds[i:i + 400] for i in range(0, len(builds), 400)]
-    with multiprocessing.Pool() as pool:
-        score = np.array([r for part in pool.map(work, chunks) for r in part])
-    at = {b: i for i, b in enumerate(builds)}
-    cost = score[:, :3] * (1, 1, -1)                              # lower is better in all three
-    worse = lambda i: np.all(cost <= cost[i] + 1e-9, axis=1) & np.any(cost < cost[i] - 1e-9, axis=1)
-    show = lambda i: print(f"  {name(builds[i]):78}{score[i][0]:5.1f} inside, {score[i][3]:3.1f} holes, weight {score[i][1]:4.1f}, power {score[i][2]:+5.0f}")
-    print("the obvious builds, and how many builds beat each in every way")
-    for b in (((), False, (), None), (("iron",), False, (), None), (("iron",) * 3, False, (), None), ((), False, (), "always"),
-              (("iron",) * 3, False, (), "always"), (("iron",), False, (), "always")):
-        show(at[b])
-        print(f"      beaten by {worse(at[b]).sum()}")
-    best = [i for i in range(len(builds)) if not worse(i).any()]
-    print(f"{len(builds)} builds, {len(best)} that nothing beats outright")
-    tight = [i for i in best if score[i][0] <= score[at[("iron",) * 3, False, (), None]][0]]
-    print(f"of those, {len(tight)} let in no more than three iron plates; examples, lightest first")
-    for i in sorted(tight, key=lambda i: tuple(cost[i][[1, 0]]))[:: max(len(tight) // 12, 1)]:
-        show(i)
-    print("how many of the best use each: " + ", ".join(f"{m} {sum(m in builds[i][0] or m in builds[i][2] for i in best)}" for m in MATERIALS)
-          + f"; no shield {sum(not builds[i][3] for i in best)}, pulsed {sum(builds[i][3] == 'pulsed' for i in best)}, always {sum(builds[i][3] == 'always' for i in best)}")
-    print("six beats of one danger and nothing else: the lightest hull without a shield that lets the least in")
-    for danger in DANGERS:
-        i = min(range(len(hulls)), key=lambda i: ((r := fly((*hulls[i], (), None), FLIGHTS[:1], danger))[0], r[1], -r[2]))
-        r = fly((*hulls[i], (), None), FLIGHTS[:1], danger)
-        print(f"  {danger:12}{name((*hulls[i], (), None)):44}{r[0]:4.1f} inside, weight {r[1]:.1f}, power {r[2]:+.0f}")
+    paths = trips(60)[0]
+    show = lambda name, **k: print("  {:46}{:5.1f} damage inside, {:4.1f} patches, {:4.2f} rooms lost".format(name, *fly(paths, **k)))
+    print("more and more plasm, one person patching")
+    for p in (20, 40, 60, 100, 160, 300):
+        show(f"{p} plasm", plasm=p)
+    print("60 plasm, different ways to run it")
+    show("nobody patches", crew=False)
+    show("nobody patches, doors open", crew=False, doors=False)
+    show("no pumps", feed=0, drain=0)
+    show("only the drain pump", feed=0)
+    show("only the plasm pump", drain=0)
+    print("30 plasm: spread it, or choose")
+    show("spread evenly", plasm=30)
+    show("engine and console rooms first (3 of 8)", plasm=30, hold=lambda i: 1.0 if i < 3 else .2)
+    print("60 plasm, other ships")
+    show("four rooms", rooms=4)
+    show("a shield that takes 2 off each hit", shield=2)
