@@ -48,8 +48,8 @@ find others is what a real test has to show.
 or shut the fuel valve by hand.
 
 ## Why engineer more than a self-sufficient engine
-Because the flight keeps changing what it asks of the engine, and the engine can't change as fast. An engine that looks
-after itself is a good early goal and handles short trips; longer trips show the player what it lacks.
+Because the flight keeps changing what it asks of the engine, and the engine can't change as fast. Short trips
+need no attention; longer trips show the player what the engine lacks.
 
 | Game | What runs itself | What still goes wrong |
 |---|---|---|
@@ -78,6 +78,34 @@ Without the staying-lit rule four chambers won every trip. With it, eight still 
 engine with both. A simple model only: it doesn't show that this is fun.
 Progression test of these rules, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
 
+## By hand first, automatic last
+**The owner decided** (2026-12-27): full self-sufficiency is meant for late game. Early on, a button or switch the player works
+must be far more effective than automation, and players who engineer their own sub-systems are rewarded.
+
+| Stage | How the engine is run | What the player gets |
+|---|---|---|
+| 1 | By hand: levers, buttons, needles read by eye | The best results, for someone who pays attention |
+| 2 | Their own sub-systems, each on a switch | A new thing the ship can do: boost, dump heat, hide, push with steam |
+| 3 | Rough gauges on wires | Alarms and simple safety cut-offs, too slow to fly well |
+| 4 | Precise gauges and logic | An engine that runs itself |
+
+Two rules make this true. A person sees trouble coming, while a gauge only knows what has already happened, and chambers are slow, so acting early
+wins. Early gauges send a reading down the wire only every 10 s (the needle on the part is always live). Barotrauma did the
+same: a patch made [reactor signals slower](https://steamcommunity.com/app/602960/discussions/0/3764479392881339300/), and players found working it by hand more worthwhile.
+
+`tardis-engine/hands_test.py`, one small engine with a boost valve, ten gusts in ten minutes:
+
+| Who works the boost | Short of power |
+|---|---|
+| Nobody | 43% |
+| Rough gauge, a reading every 10 s, best of 55 settings | 25% |
+| Instant gauge that also sets the throttle, best of 55 settings | 4% |
+| A person, up to 2 s off | 0.4% |
+
+A person up to 3 s off overheated once in 20 flights. Without the slow gauges, hands were only a little better, so that rule is needed.
+Sub-systems pay by adding an action, never a percentage bonus. Late automation needs precise gauges plus stores of power and coolant.
+Progression test, scored by the plan's own author: 2 2 2 2 2 1 1 1 = 13 (flipping a switch every gust could become a chore).
+
 ## What didn't work at first
 - The two chambers overheated when the first one was left to cool to 45 degrees. Switching at 85 and 80 fixed it. That is
   the tuning a player would do, and the gauge shows why.
@@ -94,5 +122,5 @@ Progression test of these rules, scored by the plan's own author: 2 2 2 2 2 2 1 
 Scored by the plan's own author with `.claude/skills/progression-design` (pull request 300), in its order: 2 2 2 2 2 2 1 2 = 15; 11 passes.
 
 ## Next step
-The owner decides whether flights should ask changing things of the engine. If so, build the parts in the mod as a rough test,
+Once the owner says so, build the parts in the mod as a rough test,
 plain shapes, on the wiring of pull request 303, and see whether people invent things that are not in the tables above.
