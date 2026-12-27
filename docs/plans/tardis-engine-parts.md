@@ -115,18 +115,55 @@ Progression test, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
 Open: symptoms for the drive, shields and helm; few or no events on short hops; losing strands or damages the ship, never destroys it; how to switch the old mini-game off.
 
 ## The numbers a player juggles
-Asked for by the owner (speed, stability, efficiency and so on); this list is a suggestion. All come from the parts and how the engine is run.
+The aim (owner): no single best build. Every number has an upside and a downside, with enough depth that players choose what matters to them.
 
-| Number | In flight | Raised by | Costs |
+**Decided by the owner** (2026-12-27):
+- **Speed**: more blocks a second. Events that come with time are fewer when fast; others hit harder the faster you go. Some tiles of the vortex chart are
+  dangerous; they are hidden, and radar can detect them eventually.
+- **Fuel capacity**: how much fuel is on board. More to lose when a line bursts, and more damage if too much floods the engine.
+- **Thermal tolerance**: where green, yellow, red and danger begin. The steps are not always in the same proportions and the game never shows them.
+  Players test their engine, then mark the zones on their own gauges.
+- **Several engines**: different kinds on one ship, with power sent to the one you want, or several at once. Less efficient than one bigger
+  engine, but more reliable: lose one and limp home on the other.
+
+Suggested, not decided: range (thin mix, waste heat), stability (how slowly trouble grows, how close you land), burst (cells, boost tank), quietness (fins shut).
+Weight is the price behind most of them.
+
+`tardis-engine/engines_test.py 24`, one engine or two of half the power (which weigh 20% more in parts), one person who reacts in 8 s:
+
+| Ship | Long trip | Very long trip | Time for the long trip |
 |---|---|---|---|
-| Speed | How soon you arrive, so how few events you meet | More fuel, less weight | Heat room, range, stability |
-| Range | How far one tank of Artron goes | Thin fuel mix, turbine on waste heat | Heat room |
-| Heat room | How long you have when cooling fails | Coolant, fins, lower throttle | Weight or speed |
-| Stability | How slowly problems grow, how close to the target you land | Lower throttle, balanced lines | Speed |
-| Burst | Extra power for takeoff and gusts | Full power cells, boost tank | Weight, heat when used |
-| Quietness | How hard you are to find | Fins shut, heat stored in coolant | Heat room, only for a while |
+| Racer, one engine | 54% | 17% | 375 s |
+| Racer, two small engines | 92% | 58% | 464 s |
+| Balanced, one engine | 71% | 29% | 725 s |
+| Balanced, two small engines | 100% | 92% | 787 s |
 
-Weight is the price behind most of them. Not simulated yet: the mix, balanced lines, landing accuracy, being hunted.
+Two engines may be too good: the price in speed is small here. They should also burn more fuel, which is not modelled.
+
+## Flight events come from the vortex map
+**Owner's idea** (2026-12-27): flight events have a lot to do with the vortex map, which already drives the vortex wind. How is a suggestion:
+the current itself tells what lives where, so no second map is stored and nothing is rolled. This keeps to earlier decisions: currents are
+mostly fixed, are not weather, and there is almost no luck.
+
+![Trouble read from the currents, with a straight and a careful route](tardis-engine/vortex-places.jpg)
+
+| Place, read from the current | Trouble | Share of the map |
+|---|---|---|
+| Fast stream | Cracked pipes | 16% |
+| Seam between two currents | Surging fuel | 13% |
+| Still water in the middle of a loop | Power leeches, clogs | 5% |
+| Where currents press together | Hot spots | 9% |
+| Where currents pull apart | Crusted fins | 9% |
+| Calm | None | 47% |
+
+Three things decide an event: the **place** which one, the **time** spent there whether it starts, the **speed** how hard it hits.
+A fast ship meets fewer but worse. Players see the currents, never the colours: they learn to read them. Radar later shows the trouble ahead, and the hidden
+dangerous tiles, which are single spots worse than their surroundings.
+
+`tardis-engine/vortex_places.py` uses blind flight's current maths (pull request 300) with its own noise shuffle. Over 36 trips, straight lines were
+4,002 blocks with 2,075 in trouble; careful routes were 5,090 with 136. That is 27% longer for 93% less trouble, for someone who sees every place.
+Specks of a few blocks should be smoothed away. Not tried together with the engine simulation.
+Progression test, scored by the plan's own author: 2 2 2 2 2 2 2 1 = 15.
 
 ## Safe or fast, and backups
 **Owner's idea** (2026-12-27): some designs safer but slower, some faster but fragile, with redundancy such as two coolant lines that valves can shut off.
