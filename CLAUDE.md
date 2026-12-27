@@ -71,7 +71,7 @@ session couldn't open them; the index says how to bring them in):
 - **client/quality**: graphics quality presets for every mod in the pack (vanilla, NeoForge configs, Distant Horizons,
   Sodium, Iris, Immersive Portals), asked on the first launch with a Recommended button from the hardware; presets and
   detection rules are client resources (`assets/<ns>/quality/`). How: `api/docs/quality-presets.md`.
-- **logic**: breadboard logic for every mod: signals (on/off, level 0-15, number), 45 part types (gates to memory), a
+- **logic**: breadboard logic for every mod: signals (on/off, level 0-15, number), 46 part types (gates to memory, with sockets that grow as they are wired), a
   board that runs a circuit, and `SignalPorts`, the capability with which any block opens inputs and outputs to wires.
   The TARDIS mod has the panels, screen and wires. How: `api/docs/logic.md`.
 `ringrealms` (Ring Realms, the colony and kingdoms mod) depends on `api` only; LOTR content reaches it as data

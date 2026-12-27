@@ -25,6 +25,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -45,7 +46,8 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * A logic panel's breadboard (docs/wiring.md). Parts come from the tray on the left; drag from hole to hole to wire
- * them; what is picked shows its settings on the right. Everything is live: the server runs the board and sends its
+ * them, or pull a wire onto bare board to choose what it goes to ({@link Finder}). What is picked shows its settings on
+ * the right. Everything is live: the server runs the board and sends its
  * values, and each change is sent back as a whole circuit, so undo is only putting an older one back.
  */
 public final class LogicScreen extends Screen {
@@ -100,6 +102,15 @@ public final class LogicScreen extends Screen {
     private final Set<Integer> picked = new LinkedHashSet<>();
     private Circuit.Wire pickedWire;
     private Hole pickedTerminal;
+    private int pickedFrame = -1;
+    /** The picked frame's corner is being pulled. */
+    private boolean sizing;
+    private Finder finder;
+    /** When each part last grew, to show where. */
+    private final Map<Integer, Long> grew = new java.util.HashMap<>();
+    private double mouseX;
+    private double mouseY;
+    private long clickedAt;
 
     private PartType placing;
     private List<Part> pasting = List.of();
@@ -150,7 +161,8 @@ public final class LogicScreen extends Screen {
     }
 
     /** Puts a changed circuit on the board and sends it, unless it needs more room than the panel has. */
-    private boolean commit(Circuit next) {
+    private boolean commit(Circuit changed) {
+        Circuit next = changed.grown(limits.width(), limits.height());
         if (next.equals(circuit())) {
             return true;
         }
@@ -164,11 +176,27 @@ public final class LogicScreen extends Screen {
             undo.removeLast();
         }
         redo.clear();
+        boolean cramped = circuit().cramped();
         put(next);
+        if (!cramped && next.cramped()) {
+            say(Component.translatable("tardis_rb.logic.cramped"));
+        }
         return true;
     }
 
     private void put(Circuit next) {
+        for (Part p : next.parts()) {
+            Part was = circuit().part(p.id()).orElse(null);
+            if (was != null && was.kind().equals(p.kind()) && was.height() != p.height()) {
+                refreshLater |= picked.contains(p.id());
+                if (was.height() < p.height()) {
+                    grew.put(p.id(), Util.getMillis());
+                }
+            }
+        }
+        if (next.frames().size() != circuit().frames().size()) {
+            pickedFrame = -1;
+        }
         board.set(next);
         picked.removeIf(id -> next.part(id).isEmpty());
         if (pickedWire != null && !next.wires().contains(pickedWire)) {
@@ -223,6 +251,8 @@ public final class LogicScreen extends Screen {
             board.set(now);
             picked.removeIf(id -> now.part(id).isEmpty());
             pickedWire = null;
+            pickedFrame = -1;
+            finder = null;
             lay();
             rebuildWidgets();
         }
@@ -246,7 +276,7 @@ public final class LogicScreen extends Screen {
     }
 
     private boolean sideOpen() {
-        return wide() || !picked.isEmpty() || pickedWire != null || pickedTerminal != null;
+        return wide() || !picked.isEmpty() || pickedWire != null || pickedTerminal != null || pickedFrame >= 0;
     }
 
     private int left() {
@@ -390,6 +420,8 @@ public final class LogicScreen extends Screen {
         rows = r;
         if (pickedWire != null) {
             wireSide(r);
+        } else if (pickedFrame >= 0) {
+            frameSide(r);
         } else if (picked.isEmpty() && pickedTerminal == null) {
             r.text(Component.translatable("tardis_rb.logic.help"), BRASS);
             for (int i = 1; i <= HELP; i++) {
@@ -401,6 +433,7 @@ public final class LogicScreen extends Screen {
         } else if (picked.size() > 1) {
             r.text(Component.translatable("tardis_rb.logic.many", picked.size()), INK);
             r.gap(4);
+            r.button(Component.translatable("tardis_rb.logic.frame"), this::frame, "tardis_rb.logic.frame.tip");
             removeRows(r);
         } else {
             circuit().part(picked.iterator().next()).ifPresent(p -> partSide(r, p));
@@ -410,7 +443,110 @@ public final class LogicScreen extends Screen {
 
     private void removeRows(Rows r) {
         r.button(Component.translatable("tardis_rb.logic.duplicate"), this::duplicate, null);
+        if (circuit().wires().stream().anyMatch(w -> picked.contains(w.from()))) {
+            r.button(Component.translatable("tardis_rb.logic.bypass"), this::bypassPicked, "tardis_rb.logic.bypass.tip");
+        }
         r.button(Component.translatable("tardis_rb.logic.remove"), this::removePicked, null);
+    }
+
+    private void frameSide(Rows r) {
+        int i = pickedFrame;
+        Circuit.Frame f = circuit().frames().get(i);
+        r.text(Component.translatable("tardis_rb.logic.a_frame").withStyle(ChatFormatting.BOLD), BRASS);
+        r.text(Component.translatable("tardis_rb.logic.a_frame.tip"), INK);
+        r.gap(3);
+        r.text(Component.translatable("tardis_rb.logic.name"), DIM);
+        EditBox name = new EditBox(font, r.x, r.y, r.w, 14, Component.translatable("tardis_rb.logic.name"));
+        name.setMaxLength(Circuit.LABEL);
+        name.setValue(f.title());
+        name.setResponder(t -> commit(framed(i, circuit().frames().get(i).named(t))));
+        r.add(name, 14);
+        r.y += 18;
+        colors(r, f.color(), c -> {
+            commit(framed(i, circuit().frames().get(i).painted(c)));
+            rebuildWidgets();
+        });
+        r.gap(4);
+        r.button(Component.translatable("tardis_rb.logic.remove_frame"), this::removePicked, null);
+    }
+
+    /** The circuit with frame {@code i} changed, or taken away (null). */
+    private Circuit framed(int i, Circuit.Frame f) {
+        List<Circuit.Frame> l = new ArrayList<>(circuit().frames());
+        if (f == null) {
+            l.remove(i);
+        } else {
+            l.set(i, f);
+        }
+        return circuit().framed(l);
+    }
+
+    /** Draws a frame round everything picked. */
+    private void frame() {
+        List<Part> in = circuit().parts().stream().filter(p -> picked.contains(p.id())).toList();
+        if (in.isEmpty() || circuit().frames().size() >= Circuit.FRAMES) {
+            say(Component.translatable("tardis_rb.logic.frame.none"));
+            return;
+        }
+        int x0 = Math.max(0, in.stream().mapToInt(Part::x).min().getAsInt() - 1);
+        int y0 = Math.max(0, in.stream().mapToInt(Part::y).min().getAsInt() - 2);
+        int x1 = Math.min(limits.width(), in.stream().mapToInt(Part::x).max().getAsInt() + BoardRoutes.PART_WIDTH + 1);
+        int y1 = Math.min(limits.height(), in.stream().mapToInt(p -> p.y() + p.height()).max().getAsInt() + 1);
+        List<Circuit.Frame> l = new ArrayList<>(circuit().frames());
+        l.add(new Circuit.Frame(x0, y0, x1 - x0, y1 - y0, "", WireLook.ORDER[l.size() % WireLook.ORDER.length]));
+        commit(circuit().framed(l));
+        pickFrame(l.size() - 1);
+        // straight to its name
+        children().stream().filter(c -> c instanceof EditBox e && e.getX() > width - SIDE).findFirst()
+                .ifPresent(this::setFocused);
+    }
+
+    private void pickFrame(int i) {
+        pick(null, null, null);
+        pickedFrame = i;
+        rebuildWidgets();
+    }
+
+    /** The frame whose title bar is here, or -1; the last drawn is on top. */
+    private int frameAt(double x, double y) {
+        for (int i = circuit().frames().size() - 1; i >= 0; i--) {
+            Circuit.Frame f = circuit().frames().get(i);
+            if (x >= f.x() * U && x < (f.x() + f.w()) * U && y >= f.y() * U && y < (f.y() + 1) * U) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private int cornerAt(double x, double y) {
+        for (int i = circuit().frames().size() - 1; i >= 0; i--) {
+            Circuit.Frame f = circuit().frames().get(i);
+            double dx = (f.x() + f.w()) * U - x;
+            double dy = (f.y() + f.h()) * U - y;
+            if (dx >= -2 && dy >= -2 && dx < U && dy < U) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** What the picked frame becomes if the mouse is let go now, kept on the board. */
+    private Circuit.Frame heldFrame() {
+        Circuit.Frame f = circuit().frames().get(pickedFrame);
+        if (sizing) {
+            return f.sized(Mth.clamp(f.w() + moveX, 4, limits.width() - f.x()),
+                    Mth.clamp(f.h() + moveY, 2, limits.height() - f.y()));
+        }
+        return moving ? f.at(Mth.clamp(f.x() + moveX, 0, limits.width() - f.w()),
+                Mth.clamp(f.y() + moveY, 0, limits.height() - f.h())) : f;
+    }
+
+    private void bypassPicked() {
+        if (!picked.isEmpty()) {
+            commit(circuit().bypassed(new LinkedHashSet<>(picked)));
+            sound(0.7F);
+            rebuildWidgets();
+        }
     }
 
     private void partSide(Rows r, Part p) {
@@ -462,6 +598,7 @@ public final class LogicScreen extends Screen {
             r.y += 10 * Math.min(LogicTuning.get().slots(p.kind()), 64);
         }
         r.gap(4);
+        r.button(Component.translatable("tardis_rb.logic.swap"), () -> find(null, p.id()), "tardis_rb.logic.swap.tip");
         removeRows(r);
     }
 
@@ -498,19 +635,16 @@ public final class LogicScreen extends Screen {
             }
             case SECONDS -> r.number(name.copy().append(" ").append(Component.translatable("tardis_rb.logic.seconds")),
                     v / 20, 0.5, false, x -> commit(circuit().change(p.id(), q -> q.set(i, x * 20))));
-            default -> {
-                boolean ways = s.key().equals("inputs") || s.key().equals("outputs");
-                r.number(name, v, 1, false, x -> {
-                    if (commit(circuit().change(p.id(), q -> q.set(i, x))) && ways) {
-                        refresh = true;
-                    }
-                });
+            case GROWS -> {
+                r.text(Component.translatable("tardis_rb.logic.grows." + s.key(), LogicTuning.get().sockets()), DIM);
+                r.gap(3);
             }
+            default -> r.number(name, v, 1, false, x -> commit(circuit().change(p.id(), q -> q.set(i, x))));
         }
     }
 
-    /** Rebuild the side panel at the end of this frame's input, not from inside a widget's own callback. */
-    private boolean refresh;
+    /** The side panel no longer matches a part that grew; it is made again once nothing is being typed in it. */
+    private boolean refreshLater;
 
     private static Component called(Part p) {
         return p.label().isEmpty() ? Component.empty().append(p.type().title()).append(" " + p.id())
@@ -708,6 +842,17 @@ public final class LogicScreen extends Screen {
 
     /** The hole at a point; while a wire is held, the nearest one it fits within a wider reach. */
     private Hole holeAt(double x, double y) {
+        Hole near = nearHole(x, y);
+        Part p = near == null && wiring != null ? partAt(x, y) : null;
+        if (p == null) {
+            return near;
+        }
+        // held over a part, a wire goes to its first free socket that fits
+        int i = circuit().free(p.id(), wiring.node(), wiring.index(), wiring.output());
+        return i < 0 ? null : new Hole(p.id(), i, !wiring.output());
+    }
+
+    private Hole nearHole(double x, double y) {
         Hole best = null;
         double near = wiring != null ? 14 : 6.5;
         for (Hole h : holes()) {
@@ -810,6 +955,11 @@ public final class LogicScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        mouseX = mx;
+        mouseY = my;
+        if (finder != null) {
+            return finder.click(mx, my);
+        }
         if (super.mouseClicked(mx, my, button)) {
             return true;
         }
@@ -836,7 +986,19 @@ public final class LogicScreen extends Screen {
         }
         Hole h = holeAt(x, y);
         if (wiring != null) {
-            finish(h);
+            finish(h, x, y);
+            return true;
+        }
+        if (h != null && hasAltDown()) {
+            Circuit c = circuit();
+            for (Circuit.Wire w : c.wires()) {
+                if (h.output() ? w.from() == h.node() && w.out() == h.index() : w.to() == h.node() && w.in() == h.index()) {
+                    c = c.cut(w);
+                }
+            }
+            commit(c);
+            sound(0.7F);
+            rebuildWidgets();
             return true;
         }
         if (h != null) {
@@ -851,6 +1013,7 @@ public final class LogicScreen extends Screen {
                 }
                 pickedWire = null;
                 pickedTerminal = null;
+                pickedFrame = -1;
                 selectionChanged();
             } else if (!picked.contains(p.id())) {
                 pick(p.id(), null, null);
@@ -870,6 +1033,28 @@ public final class LogicScreen extends Screen {
         Circuit.Wire w = wireAt(x, y);
         if (w != null) {
             pick(null, w, null);
+            return true;
+        }
+        int corner = cornerAt(x, y);
+        int f = corner >= 0 ? corner : frameAt(x, y);
+        if (f >= 0) {
+            pickFrame(f);
+            sizing = corner >= 0;
+            moving = !sizing;
+            if (moving) {
+                circuit().parts().stream().filter(circuit().frames().get(f)::holds).forEach(q -> picked.add(q.id()));
+            }
+            grabX = x;
+            grabY = y;
+            moveX = 0;
+            moveY = 0;
+            return true;
+        }
+        long now = Util.getMillis();
+        boolean twice = now - clickedAt < 250;
+        clickedAt = now;
+        if (twice && !hasShiftDown()) {
+            find(null, 0);
             return true;
         }
         if (hasShiftDown()) {
@@ -897,6 +1082,7 @@ public final class LogicScreen extends Screen {
         } else if (wireAt(x, y) != null) {
             commit(circuit().cut(wireAt(x, y)));
         } else {
+            find(null, 0);
             return;
         }
         sound(0.7F);
@@ -904,7 +1090,10 @@ public final class LogicScreen extends Screen {
     }
 
     private boolean cancel() {
-        boolean any = placing != null || !pasting.isEmpty() || wiring != null || moving || box != null;
+        boolean any = placing != null || !pasting.isEmpty() || wiring != null || moving || box != null || sizing
+                || finder != null;
+        finder = null;
+        sizing = false;
         placing = null;
         pasting = List.of();
         wiring = null;
@@ -955,12 +1144,14 @@ public final class LogicScreen extends Screen {
         return best;
     }
 
-    private void finish(Hole h) {
+    private void finish(Hole h, double x, double y) {
         Hole from = wiring;
         if (h == null || h.equals(from) && !lifted) {
-            if (wiringMoved || h != null) {
-                wiring = null;
+            wiring = null;
+            if (h == null && !lifted && partAt(x, y) == null && terminalAt(x, y) == null) {
+                find(from, 0);
             }
+            lifted = false;
             return;
         }
         if (!h.equals(from) && fits(from, h)) {
@@ -982,7 +1173,7 @@ public final class LogicScreen extends Screen {
         if (panning) {
             camX = Mth.clamp(camX - dx / zoom, -PLATE * U, (limits.width() + PLATE) * U);
             camY = Mth.clamp(camY - dy / zoom, 0, limits.height() * U);
-        } else if (moving) {
+        } else if (moving || sizing) {
             moveX = (int) Math.round((bx(mx) - grabX) / U);
             moveY = (int) Math.round((by(my) - grabY) / U);
         } else if (box != null) {
@@ -996,23 +1187,32 @@ public final class LogicScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
+        mouseX = mx;
+        mouseY = my;
         boolean used = super.mouseReleased(mx, my, button);
         panning = false;
-        if (moving) {
+        if (moving || sizing) {
+            Circuit.Frame frame = pickedFrame >= 0 ? heldFrame() : null;
+            Circuit.Wire through = moving ? under(moved(), bx(mx), by(my)) : null;
             moving = false;
+            sizing = false;
             if (moveX != 0 || moveY != 0) {
-                if (roomFor(moved(), picked)) {
-                    Circuit c = circuit();
-                    for (int id : picked) {
-                        c = c.change(id, p -> p.at(p.x() + moveX, p.y() + moveY));
+                List<Part> put = frame == null ? moved() : heldParts(frame);
+                if (roomFor(put, picked)) {
+                    Circuit c = frame == null ? circuit() : framed(pickedFrame, frame);
+                    for (Part p : put) {
+                        c = c.change(p.id(), q -> q.at(p.x(), p.y()));
                     }
-                    commit(c);
+                    commit(through == null ? c : c.inserted(put.get(0).id(), through).orElse(c));
                     sound(1);
                 } else {
                     say(Component.translatable("tardis_rb.logic.no_room"));
                 }
                 moveX = 0;
                 moveY = 0;
+            }
+            if (pickedFrame >= 0) {
+                picked.clear();
             }
         }
         if (box != null) {
@@ -1027,13 +1227,15 @@ public final class LogicScreen extends Screen {
             }
             pickedWire = null;
             pickedTerminal = null;
+            pickedFrame = -1;
             selectionChanged();
         }
         if (wiring != null && wiringMoved && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            finish(onBoard(mx, my) ? holeAt(bx(mx), by(my)) : null);
-            if (wiring != null) {
+            if (onBoard(mx, my)) {
+                finish(holeAt(bx(mx), by(my)), bx(mx), by(my));
+            } else {
                 wiring = null;
-                rebuildWidgets();
+                lifted = false;
             }
         }
         // a part dragged out of the tray is put down where it is let go
@@ -1048,6 +1250,10 @@ public final class LogicScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        if (finder != null) {
+            finder.move(-(int) Math.signum(sy));
+            return true;
+        }
         if (mx < TRAY) {
             trayScroll = Mth.clamp(trayScroll - (int) (sy * 18), 0, Math.max(0, trayLength() - (height - listTop())));
         } else if (mx >= right()) {
@@ -1064,7 +1270,19 @@ public final class LogicScreen extends Screen {
     }
 
     @Override
+    public boolean charTyped(char c, int mods) {
+        if (typed) {
+            typed = false; // the letter that opened the box is not for the box
+            return true;
+        }
+        return finder != null ? finder.box.charTyped(c, mods) : super.charTyped(c, mods);
+    }
+
+    @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        if (finder != null && key != GLFW.GLFW_KEY_ESCAPE) {
+            return finder.key(key, scan, mods);
+        }
         if (key == GLFW.GLFW_KEY_ESCAPE && cancel()) {
             return true;
         }
@@ -1108,18 +1326,39 @@ public final class LogicScreen extends Screen {
                     return true;
                 }
                 case GLFW.GLFW_KEY_A -> {
-                    picked.clear();
-                    circuit().parts().forEach(p -> picked.add(p.id()));
-                    pickedWire = null;
-                    pickedTerminal = null;
-                    selectionChanged();
+                    pickAll();
                     return true;
                 }
                 default -> { }
             }
         }
         if (key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_BACKSPACE) {
-            removePicked();
+            if (hasShiftDown() && !picked.isEmpty()) {
+                bypassPicked();
+            } else {
+                removePicked();
+            }
+            return true;
+        }
+        int ax = key == GLFW.GLFW_KEY_LEFT ? -1 : key == GLFW.GLFW_KEY_RIGHT ? 1 : 0;
+        int ay = key == GLFW.GLFW_KEY_UP ? -1 : key == GLFW.GLFW_KEY_DOWN ? 1 : 0;
+        if ((ax != 0 || ay != 0) && !picked.isEmpty() && !moving) {
+            nudge(ax, ay);
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_SPACE && !moving && wiring == null) {
+            find(null, 0);
+            typed = true;
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_C && !hasControlDown() && !picked.isEmpty()) {
+            frame();
+            typed = true;
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_S && !hasControlDown() && picked.size() == 1) {
+            find(null, picked.iterator().next());
+            typed = true;
             return true;
         }
         if (key == GLFW.GLFW_KEY_HOME) {
@@ -1133,8 +1372,36 @@ public final class LogicScreen extends Screen {
         return super.keyPressed(key, scan, mods);
     }
 
+    void pickAll() {
+        picked.clear();
+        circuit().parts().forEach(p -> picked.add(p.id()));
+        pickedWire = null;
+        pickedTerminal = null;
+        pickedFrame = -1;
+        selectionChanged();
+    }
+
+    private boolean typed;
+
+    private void nudge(int dx, int dy) {
+        moveX = dx;
+        moveY = dy;
+        List<Part> put = moved();
+        moveX = 0;
+        moveY = 0;
+        if (roomFor(put, picked)) {
+            Circuit c = circuit();
+            for (Part p : put) {
+                c = c.change(p.id(), q -> q.at(p.x(), p.y()));
+            }
+            commit(c);
+        }
+    }
+
     private void removePicked() {
-        if (pickedWire != null) {
+        if (pickedFrame >= 0) {
+            commit(framed(pickedFrame, null));
+        } else if (pickedWire != null) {
             commit(circuit().cut(pickedWire));
         } else if (!picked.isEmpty()) {
             commit(circuit().without(Set.copyOf(picked)));
@@ -1168,6 +1435,30 @@ public final class LogicScreen extends Screen {
                 .map(p -> p.at(p.x() + moveX, p.y() + moveY)).toList();
     }
 
+    /** The parts in a frame that was moved, moved as far as the frame itself could go. */
+    private List<Part> heldParts(Circuit.Frame to) {
+        Circuit.Frame was = circuit().frames().get(pickedFrame);
+        return circuit().parts().stream().filter(p -> picked.contains(p.id()))
+                .map(p -> p.at(p.x() + to.x() - was.x(), p.y() + to.y() - was.y())).toList();
+    }
+
+    private List<Part> held() {
+        return pickedFrame >= 0 ? heldParts(heldFrame()) : moved();
+    }
+
+    /** The wire that a single loose part held here would go into the middle of. Alt keeps it out. */
+    private Circuit.Wire under(List<Part> held, double x, double y) {
+        if (held.size() != 1 || hasAltDown()) {
+            return null;
+        }
+        Part p = held.get(0);
+        if (circuit().wires().stream().anyMatch(w -> w.from() == p.id() || w.to() == p.id())) {
+            return null;
+        }
+        Circuit.Wire w = wireAt(x, y);
+        return w != null && circuit().with(p).inserted(p.id(), w).isPresent() ? w : null;
+    }
+
     /** Whether these parts lie on the board, clear of its edges and of every other part. */
     private boolean roomFor(List<Part> put, Set<Integer> ignore) {
         for (Part p : put) {
@@ -1176,9 +1467,7 @@ public final class LogicScreen extends Screen {
                 return false;
             }
             for (Part q : circuit().parts()) {
-                if (!ignore.contains(q.id()) && p.x() < q.x() + BoardRoutes.PART_WIDTH
-                        && q.x() < p.x() + BoardRoutes.PART_WIDTH && p.y() < q.y() + q.height()
-                        && q.y() < p.y() + p.height()) {
+                if (!ignore.contains(q.id()) && p.overlaps(q)) {
                     return false;
                 }
             }
@@ -1190,7 +1479,10 @@ public final class LogicScreen extends Screen {
     private List<Part> ghosts(double x, double y) {
         if (placing != null) {
             Part p = Part.fresh(circuit().nextId(), placing, 0, 0);
-            return List.of(p.at((int) Math.floor(x / U - BoardRoutes.PART_WIDTH / 2.0 + 0.5), (int) Math.floor(y / U)));
+            p = p.at((int) Math.floor(x / U - BoardRoutes.PART_WIDTH / 2.0 + 0.5), (int) Math.floor(y / U));
+            // over a wire, its first socket lines up with it
+            Part up = p.at(p.x(), p.y() - 1);
+            return List.of(under(List.of(p), x, y) != null && roomFor(List.of(up), Set.of()) ? up : p);
         }
         if (pasting.isEmpty()) {
             return List.of();
@@ -1214,6 +1506,10 @@ public final class LogicScreen extends Screen {
                 : circuit().pasted(put, clipWires, 0, 0, ids);
         if (placing != null) {
             ids.add(put.get(0).id());
+            Circuit.Wire through = under(put, x, y);
+            if (through != null) {
+                next = next.inserted(put.get(0).id(), through).orElse(next);
+            }
         }
         if (!commit(next)) {
             cancel();
@@ -1227,8 +1523,193 @@ public final class LogicScreen extends Screen {
         picked.addAll(ids);
         pickedWire = null;
         pickedTerminal = null;
+        pickedFrame = -1;
         sideScroll = 0;
         selectionChanged();
+    }
+
+    // ------------------------------------------------------------------ choosing a node at the mouse
+
+    /** Opens the list at the mouse: every node, those a wire from {@code from} fits, or what a part can be swapped for. */
+    private void find(Hole from, int swap) {
+        finder = new Finder(from, swap);
+        setFocused(null);
+    }
+
+    private static boolean matches(PartType t, String search) {
+        return t.title().getString().toLowerCase(Locale.ROOT).contains(search)
+                || t.description().getString().toLowerCase(Locale.ROOT).contains(search);
+    }
+
+    /** The list of nodes that opens at the mouse. Type to search, Enter or a click takes one. */
+    private final class Finder {
+        private static final int W = 132;
+        private static final int ROW = 13;
+        private static final int ROWS = 9;
+        private static final int TEXT = 34;
+
+        final Hole from;
+        final int swap;
+        /** Where on the board it was opened. */
+        final double x;
+        final double y;
+        final int left;
+        final int top;
+        final EditBox box;
+        final List<PartType> all;
+        List<PartType> list;
+        int at;
+        int scroll;
+
+        Finder(Hole from, int swap) {
+            this.from = from;
+            this.swap = swap;
+            x = bx(mouseX);
+            y = by(mouseY);
+            left = (int) Mth.clamp(mouseX + 2, TRAY + 2, Math.max(TRAY + 2, LogicScreen.this.width - W - 4));
+            top = (int) Mth.clamp(mouseY - 8, TOP + 2, Math.max(TOP + 2, LogicScreen.this.height - tall() - 4));
+            box = new EditBox(font, left + 4, top + 4, W - 8, 14, Component.translatable("tardis_rb.logic.search"));
+            box.setFocused(true);
+            box.setResponder(t -> filter());
+            Part old = circuit().part(swap).orElse(null);
+            all = PartTypes.all().stream().filter(t -> LogicTuning.get().offered(t.id())).filter(t -> old != null
+                    ? t != old.type() && circuit().swapped(swap, t).wires().size() == circuit().wires().size()
+                    : from == null || socket(t) >= 0)
+                    .sorted(Comparator.comparing(t -> old != null && t.group() == old.type().group() ? -1
+                            : t.group().ordinal())).toList();
+            filter();
+        }
+
+        private static int tall() {
+            return 22 + ROWS * ROW + TEXT;
+        }
+
+        /** The socket the wire in hand would go to on a fresh part of this type, or -1. */
+        private int socket(PartType t) {
+            int id = circuit().nextId();
+            return circuit().with(Part.fresh(id, t, 1, 0)).free(id, from.node(), from.index(), from.output());
+        }
+
+        private void filter() {
+            String s = box.getValue().trim().toLowerCase(Locale.ROOT);
+            // names first, then descriptions
+            list = all.stream().filter(t -> matches(t, s)).sorted(Comparator.comparingInt(t -> {
+                String n = t.title().getString().toLowerCase(Locale.ROOT);
+                return n.startsWith(s) ? 0 : n.contains(s) ? 1 : 2;
+            })).toList();
+            at = 0;
+            scroll = 0;
+        }
+
+        void move(int by) {
+            at = Mth.clamp(at + by, 0, Math.max(0, list.size() - 1));
+            scroll = Mth.clamp(scroll, at - ROWS + 1, at);
+        }
+
+        boolean key(int key, int scan, int mods) {
+            switch (key) {
+                case GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_TAB -> move(1);
+                case GLFW.GLFW_KEY_UP -> move(-1);
+                case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> take();
+                default -> box.keyPressed(key, scan, mods);
+            }
+            return true;
+        }
+
+        private int row(double mx, double my) {
+            int i = (int) Math.floor((my - top - 21) / ROW);
+            return mx >= left && mx < left + W && i >= 0 && i < ROWS && scroll + i < list.size() ? scroll + i : -1;
+        }
+
+        boolean click(double mx, double my) {
+            if (mx < left || mx >= left + W || my < top || my >= top + tall()) {
+                cancel();
+                return true;
+            }
+            int i = row(mx, my);
+            if (i >= 0) {
+                at = i;
+                take();
+            }
+            return true;
+        }
+
+        void take() {
+            if (list.isEmpty()) {
+                return;
+            }
+            PartType t = list.get(at);
+            finder = null;
+            if (swap > 0) {
+                commit(circuit().swapped(swap, t));
+                sound(1.3F);
+                rebuildWidgets();
+                return;
+            }
+            int id = circuit().nextId();
+            int hx = (int) Math.floor(x / U);
+            int hy = (int) Math.floor(y / U);
+            int socket = from == null ? -1 : socket(t);
+            Part p = Part.fresh(id, t, from == null ? hx - BoardRoutes.PART_WIDTH / 2
+                    : from.output() ? hx : hx - BoardRoutes.PART_WIDTH + 1, hy - socket - 1);
+            Part put = circuit().nearest(p, limits.width(), limits.height()).orElse(null);
+            if (put == null) {
+                say(Component.translatable("tardis_rb.logic.no_room"));
+                sound(0.5F);
+                return;
+            }
+            Circuit c = circuit().with(put);
+            if (from != null) {
+                int color = color(from);
+                c = from.output() ? c.joined(from.node(), from.index(), id, socket, color)
+                        : c.joined(id, socket, from.node(), from.index(), color);
+            }
+            if (commit(c)) {
+                sound(1);
+                pick(id, null, null);
+            }
+        }
+
+        void render(GuiGraphics g, int mx, int my, float partial) {
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 300);
+            g.fill(left + 3, top + 3, left + W + 3, top + tall() + 3, 0x70000000);
+            g.fill(left - 1, top - 1, left + W + 1, top + tall() + 1, BRASS);
+            g.fill(left, top, left + W, top + tall(), PANEL);
+            box.render(g, mx, my, partial);
+            if (box.getValue().isEmpty()) {
+                g.drawString(font, Component.translatable(swap > 0 ? "tardis_rb.logic.swap_for" : "tardis_rb.logic.search"),
+                        left + 15, top + 7, 0xFF6E675E, false);
+            }
+            int over = row(mx, my);
+            int free = limits.gates() - circuit().cost();
+            for (int i = 0; i < Math.min(ROWS, list.size() - scroll); i++) {
+                PartType t = list.get(scroll + i);
+                int ry = top + 21 + i * ROW;
+                boolean on = scroll + i == at;
+                g.fill(left + 4, ry, left + W - 6, ry + ROW - 1, on ? EDGE : scroll + i == over ? HEAD : BODY);
+                g.fill(left + 4, ry, left + 6, ry + ROW - 1, tint(t.group()));
+                g.drawString(font, t.title(), left + 10, ry + 2, LogicTuning.get().cost(t.id()) <= free || swap > 0
+                        ? INK : 0xFF6E675E, false);
+            }
+            if (list.size() > ROWS) {
+                int h = ROWS * ROW;
+                int bar = Math.max(8, h * ROWS / list.size());
+                int by = top + 21 + (h - bar) * scroll / (list.size() - ROWS);
+                g.fill(left + W - 4, by, left + W - 2, by + bar, BRASS);
+            }
+            Component text = list.isEmpty() ? Component.translatable("tardis_rb.logic.none_found")
+                    : list.get(over >= 0 ? over : at).description();
+            List<FormattedCharSequence> lines = font.split(text, (int) ((W - 10) / 0.8F));
+            for (int i = 0; i < Math.min(4, lines.size()); i++) {
+                g.pose().pushPose();
+                g.pose().translate(left + 5, top + 23 + ROWS * ROW + i * 8, 0);
+                g.pose().scale(0.8F, 0.8F, 1);
+                g.drawString(font, lines.get(i), 0, 0, DIM, false);
+                g.pose().popPose();
+            }
+            g.pose().popPose();
+        }
     }
 
     // ------------------------------------------------------------------ the tray
@@ -1237,8 +1718,7 @@ public final class LogicScreen extends Screen {
         String s = search.trim().toLowerCase(Locale.ROOT);
         return PartTypes.all().stream().filter(t -> LogicTuning.get().offered(t.id()))
                 .filter(t -> s.isEmpty() ? t.group() == drawer
-                        : t.title().getString().toLowerCase(Locale.ROOT).contains(s)
-                        || t.description().getString().toLowerCase(Locale.ROOT).contains(s))
+                        : matches(t, s))
                 .sorted(Comparator.comparing(t -> t.group())).toList();
     }
 
@@ -1331,8 +1811,10 @@ public final class LogicScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
-        if (refresh) {
-            refresh = false;
+        mouseX = mx;
+        mouseY = my;
+        if (refreshLater && !(getFocused() instanceof EditBox)) {
+            refreshLater = false;
             rebuildWidgets();
         }
         if (placing != null && mx >= TRAY && GLFW.glfwGetMouseButton(minecraft.getWindow().getWindow(),
@@ -1354,7 +1836,11 @@ public final class LogicScreen extends Screen {
         for (var w : renderables) {
             w.render(g, mx, my, partial);
         }
-        renderTips(g, mx, my);
+        if (finder != null) {
+            finder.render(g, mx, my, partial);
+        } else {
+            renderTips(g, mx, my);
+        }
     }
 
     private void renderTop(GuiGraphics g) {
@@ -1435,7 +1921,14 @@ public final class LogicScreen extends Screen {
         g.fill(0, 0, w, 2, 0x40000000);
         g.fill(0, 0, 2, h, 0x40000000);
 
+        for (int i = 0; i < circuit().frames().size(); i++) {
+            renderFrame(g, i == pickedFrame ? heldFrame() : circuit().frames().get(i), i == pickedFrame);
+        }
+        over &= finder == null;
         Hole hover = over ? holeAt(x, y) : null;
+        Part on = over && wiring == null && hover == null && !moving ? partAt(x, y) : null;
+        Circuit.Wire through = !over ? null : moving && pickedFrame < 0 ? under(moved(), x, y)
+                : placing != null ? under(ghosts(x, y), x, y) : null;
         Circuit.Wire under = over && hover == null && wiring == null && partAt(x, y) == null ? wireAt(x, y) : null;
         for (int i = 0; i < circuit().inputs().size(); i++) {
             renderTerminal(g, circuit().inputs().get(i), new Hole(-1 - i, 0, true), i);
@@ -1447,8 +1940,16 @@ public final class LogicScreen extends Screen {
         order.sort(Comparator.comparingInt(c -> c.equals(pickedWire) ? 2 : c.equals(under) ? 1 : 0));
         for (Circuit.Wire c : order) {
             boolean faint = moving && (moveX != 0 || moveY != 0) && (picked.contains(c.from()) || picked.contains(c.to()));
+            boolean of = on != null && (c.from() == on.id() || c.to() == on.id()) || hover != null && wiring == null
+                    && (hover.output() ? c.from() == hover.node() && c.out() == hover.index()
+                            : c.to() == hover.node() && c.in() == hover.index());
+            int glow = c.equals(through) ? GOOD : c.equals(pickedWire) ? 0xFFFFFFFF : c.equals(under) ? 0x90FFFFFF
+                    : of ? 0x60FFFFFF : 0;
             renderWire(g, routes.getOrDefault(c, List.of()), c.color(), circuit().kindOut(c.from(), c.out()),
-                    board.value(c.from(), c.out()), c.equals(pickedWire), c.equals(under), faint);
+                    board.value(c.from(), c.out()), glow, faint);
+        }
+        for (int i = 0; i < circuit().frames().size(); i++) {
+            renderTitle(g, i == pickedFrame ? heldFrame() : circuit().frames().get(i));
         }
         g.pose().translate(0, 0, 5);
         for (Part p : circuit().parts()) {
@@ -1458,8 +1959,8 @@ public final class LogicScreen extends Screen {
         }
         g.pose().translate(0, 0, 5);
         if (moving) {
-            boolean ok = roomFor(moved(), picked);
-            for (Part p : moved()) {
+            boolean ok = roomFor(held(), picked);
+            for (Part p : held()) {
                 renderPart(g, p, !ok, true, null);
             }
         }
@@ -1472,6 +1973,8 @@ public final class LogicScreen extends Screen {
         }
         if (wiring != null) {
             renderHeld(g, x, y, hover);
+        } else if (finder != null && finder.from != null) {
+            heldLine(g, finder.from, new double[] {finder.x, finder.y}, color(finder.from));
         }
         if (box != null) {
             int x0 = (int) Math.min(box[0], box[2]);
@@ -1493,17 +1996,48 @@ public final class LogicScreen extends Screen {
                 g.renderOutline(px - 4, py - 4, 8, 8, h.equals(hover) ? 0xFFFFFFFF : GOOD);
             }
         }
-        double[] a = at(wiring);
-        double[] b = hover != null && !hover.equals(wiring) ? at(hover) : new double[] {x, y};
+        heldLine(g, wiring, hover != null && !hover.equals(wiring) ? at(hover) : new double[] {x, y}, wiringColor);
+    }
+
+    private void heldLine(GuiGraphics g, Hole from, double[] b, int color) {
+        double[] a = at(from);
         int mid = (int) ((a[0] + b[0]) / 2);
         List<double[]> line = List.of(a, new double[] {mid, a[1]}, new double[] {mid, b[1]}, b);
         for (int i = 0; i < 3; i++) {
-            WireLook.flat(g, line.get(i), line.get(i + 1), wiringColor, kind(wiring), Signal.NONE, i, true);
+            WireLook.flat(g, line.get(i), line.get(i + 1), color, kind(from), Signal.NONE, i, true);
         }
     }
 
-    private void renderWire(GuiGraphics g, List<int[]> path, int color, Signal kind, double value, boolean on,
-            boolean hover, boolean faint) {
+    private void renderFrame(GuiGraphics g, Circuit.Frame f, boolean on) {
+        int c = WireLook.rgb(f.color()) & 0xFFFFFF;
+        int x0 = f.x() * U;
+        int y0 = f.y() * U;
+        int x1 = x0 + f.w() * U;
+        int y1 = y0 + f.h() * U;
+        g.fill(x0, y0, x1, y1, 0x2C000000 | c);
+        g.fill(x0, y0, x1, y0 + U, 0x90000000 | c);
+        g.renderOutline(x0, y0, x1 - x0, y1 - y0, on ? 0xFFFFFFFF : 0xFF000000 | c);
+        for (int i = 2; i <= 6; i += 2) {
+            g.fill(x1 - i - 1, y1 - 3, x1 - i, y1 - 2, 0xFF000000 | c);
+            g.fill(x1 - 3, y1 - i - 1, x1 - 2, y1 - i, 0xFF000000 | c);
+        }
+    }
+
+    /** A frame's title on a plate of its own, over the wires that cross it. */
+    private void renderTitle(GuiGraphics g, Circuit.Frame f) {
+        int c = WireLook.rgb(f.color());
+        String title = f.title().isEmpty() ? Component.translatable("tardis_rb.logic.a_frame").getString() : f.title();
+        int x = f.x() * U;
+        int y = f.y() * U;
+        int room = f.w() * U - 8;
+        int w = (int) Math.min(room, font.width(title) * 0.75F);
+        g.fill(x + 1, y + 1, x + w + 7, y + U, c);
+        boolean pale = (c >> 16 & 255) * 3 + (c >> 8 & 255) * 6 + (c & 255) > 1300;
+        fitted(g, title, x + 4, y + 2, 0.75F, room, pale ? 0xFF1C161E : 0xFFFFFFFF, false);
+    }
+
+    private void renderWire(GuiGraphics g, List<int[]> path, int color, Signal kind, double value, int glow,
+            boolean faint) {
         if (path.size() < 1) {
             return;
         }
@@ -1515,9 +2049,9 @@ public final class LogicScreen extends Screen {
             pts.add(new double[] {(p[0] + 0.5) * U, (p[1] + 0.5) * U});
         }
         pts.add(new double[] {(e[0] + 1.5) * U, (e[1] + 0.5) * U});
-        if (on || hover) {
+        if (glow != 0) {
             for (int i = 0; i + 1 < pts.size(); i++) {
-                WireLook.glow(g, pts.get(i), pts.get(i + 1), on ? 0xFFFFFFFF : 0x90FFFFFF);
+                WireLook.glow(g, pts.get(i), pts.get(i + 1), glow);
             }
         }
         for (int i = 0; i + 1 < pts.size(); i++) {
@@ -1626,6 +2160,12 @@ public final class LogicScreen extends Screen {
             fitted(g, label, x + w - 10, ry + 2, 0.7F, in.size() > i ? 26 : 62, AMBER, true);
             socket(g, s, s.equals(hover));
         }
+        long since = Util.getMillis() - grew.getOrDefault(p.id(), 0L);
+        if (!held && since < 600 && t.grows() >= 0) {
+            // light the new socket's row up for a moment
+            int row = y + (t.settings().get(t.grows()).ofOutputs() ? out.size() : in.size()) * U;
+            g.fill(x + 1, row, x + w - 1, row + U, (int) (0x70 * (1 - since / 600.0)) << 24 | BRASS & 0xFFFFFF);
+        }
         String extra = summary(p);
         if (!extra.isEmpty() && in.size() < p.height() - 1 || in.isEmpty() && out.size() == 1 && !extra.isEmpty()) {
             fitted(g, extra, x + 4, y + h - 8, 0.7F, 40, DIM, false);
@@ -1714,6 +2254,7 @@ public final class LogicScreen extends Screen {
         picked.clear();
         pickedWire = null;
         pickedTerminal = null;
+        pickedFrame = -1;
         commit(fitted.fit(limits.inputs(), limits.outputs()));
         rebuildWidgets();
         return true;
@@ -1740,6 +2281,10 @@ public final class LogicScreen extends Screen {
 
     void undo() {
         step(undo, redo);
+    }
+
+    boolean finding() {
+        return finder != null;
     }
 
     LogicTuning.Panel limits() {

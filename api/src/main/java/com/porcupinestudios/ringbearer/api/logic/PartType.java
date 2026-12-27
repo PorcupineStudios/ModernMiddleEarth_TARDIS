@@ -33,12 +33,16 @@ public final class PartType {
         }
     }
 
+    /** As many sockets as a growing part can ever have; the tuning file's {@code sockets} is usually lower. */
+    public static final int MOST = 26;
+
     /** What a setting looks like on the screen. */
-    public enum Style { NUMBER, SECONDS, CHOICE, MEMORY }
+    public enum Style { NUMBER, SECONDS, CHOICE, MEMORY, GROWS }
 
     /**
      * A setting of a part, one double. CHOICE counts through {@code choices} (keys {@code logic.choice.<key>});
-     * SECONDS is stored in ticks; MEMORY holds the id of a memory part on the same board (0: none).
+     * SECONDS is stored in ticks; MEMORY holds the id of a memory part on the same board (0: none). GROWS is how many of
+     * its last sockets there are: nobody sets it, {@link Circuit#grown} keeps one free after the last one in use.
      */
     public record Setting(String key, Style style, double min, double max, double step, double start,
             List<String> choices) {
@@ -54,8 +58,13 @@ public final class PartType {
             return new Setting(key, Style.CHOICE, 0, choices.length - 1, 1, start, List.of(choices));
         }
 
-        public static Setting ways(String key, int start) {
-            return number(key, 2, 8, 1, start);
+        /** The part grows: {@code key} is "inputs" or "outputs", and it is never smaller than {@code least}. */
+        public static Setting grows(String key, int least) {
+            return new Setting(key, Style.GROWS, least, MOST, 1, least, List.of());
+        }
+
+        public boolean ofOutputs() {
+            return key.equals("outputs");
         }
 
         public double clean(double v) {
@@ -103,6 +112,16 @@ public final class PartType {
 
     public List<Setting> settings() {
         return settings;
+    }
+
+    /** Which setting counts the sockets it grows, or -1 for a part of a fixed size. */
+    public int grows() {
+        for (int i = 0; i < settings.size(); i++) {
+            if (settings.get(i).style() == Style.GROWS) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public List<Socket> inputs(double[] settings) {

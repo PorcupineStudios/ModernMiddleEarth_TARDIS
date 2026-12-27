@@ -146,6 +146,10 @@ class LogicTest {
         gives("add", new double[] {4}, 3, 3, NONE, NONE, NONE);
         gives("subtract", NO, -1, 3, 4);
         gives("scale", NO, 420, 6, 70);
+        gives("scale", new double[] {4}, 24, 2, 3, 4, NONE);
+        gives("average", new double[] {4}, 4, 2, 6, NONE, NONE);
+        gives("distance", new double[] {3}, 7, 2, -3, 6);
+        gives("distance", NO, 3, -3, NONE);
         gives("divide", NO, 2.5, 5, 2);
         gives("divide", NO, NONE, 5, 0);
         gives("remainder", NO, 7, -1, 8);
@@ -197,13 +201,13 @@ class LogicTest {
         }
         gives("switch", NO, 3, 3, 9, 0);
         gives("switch", NO, 9, 3, 9, 1);
-        gives("selector", NO, 30, 3, 10, 20, 30, 40);
-        gives("selector", NO, NONE, 5, 10, 20, 30, 40);
+        gives("selector", new double[] {4}, 30, 3, 10, 20, 30, 40);
+        gives("selector", new double[] {4}, NONE, 5, 10, 20, 30, 40);
         gives("valve", NO, NONE, 8, 0);
         gives("valve", NO, 8, 8, 1);
         for (int v = 0; v < 16; v++) {
-            Bench b = new Bench("split_bits").in(v).ticks(1);
-            gives("join_bits", NO, v, b.out(0), b.out(1), b.out(2), b.out(3));
+            Bench b = new Bench("split_bits", 4).in(v).ticks(1);
+            gives("join_bits", new double[] {4}, v, b.out(0), b.out(1), b.out(2), b.out(3));
         }
         Bench d = new Bench("split_digits", 4).in(-1180).ticks(1);
         assertEquals(List.of(0.0, 8.0, 1.0, 1.0), List.of(d.out(0), d.out(1), d.out(2), d.out(3)));
@@ -354,6 +358,85 @@ class LogicTest {
     }
 
     @Test
+    void partsGrowOneFreeSocketAtATime() {
+        Circuit c = Circuit.empty(4, 2).with(Part.fresh(1, type("add"), 9, 1)).with(Part.fresh(2, type("not"), 9, 5));
+        assertEquals(2, ins(c.joined(-1, 0, 1, 0, 0).grown(48, 26)), "one is still free");
+        c = c.joined(-1, 0, 1, 0, 0).joined(-2, 0, 1, 1, 0).grown(48, 26);
+        assertEquals(3, ins(c));
+        assertEquals(5, c.part(2).orElseThrow().y(), "it had room");
+        c = c.joined(-3, 0, 1, 2, 0).grown(48, 26);
+        assertEquals(4, ins(c));
+        assertEquals(6, c.part(2).orElseThrow().y(), "what is under it moves down");
+        assertEquals(c, c.grown(48, 26), "nothing left to do");
+        Circuit gap = c.cut(c.into(1, 1).orElseThrow()).grown(48, 26);
+        assertEquals(4, ins(gap), "a gap in the middle stays");
+        assertEquals(-3, gap.into(1, 2).orElseThrow().from(), "and no wire changes sockets");
+        assertEquals(2, ins(c.cut(c.into(1, 2).orElseThrow()).cut(c.into(1, 1).orElseThrow()).grown(48, 26)),
+                "spare ones go again");
+        assertEquals(3, ins(Circuit.empty(1, 1).with(Part.fresh(1, type("add"), 9, 1).rest(1, 5)).grown(48, 26)),
+                "a value of its own counts as used");
+        assertEquals(4, ins(c.grown(48, 8)));
+        Circuit tight = Circuit.empty(4, 2).with(Part.fresh(1, type("add"), 9, 1)).with(Part.fresh(2, type("not"), 9, 4))
+                .joined(-1, 0, 1, 0, 0).joined(-2, 0, 1, 1, 0);
+        assertEquals(tight, tight.grown(48, 6), "no room: it waits");
+        Circuit s = Circuit.empty(1, 2).with(Part.fresh(1, type("splitter"), 9, 1)).joined(-1, 0, 1, 0, 0)
+                .joined(1, 0, -1, 0, 0).joined(1, 1, -2, 0, 0).grown(48, 26);
+        assertEquals(3, s.part(1).orElseThrow().outs().size(), "outputs grow too");
+        // up to the limit in the tuning file, and no further
+        Circuit all = Circuit.empty(16, 1).with(Part.fresh(1, type("larger"), 9, 1));
+        for (int i = 0; i < 16; i++) {
+            all = all.joined(-1 - i, 0, 1, i, 0).grown(48, 26);
+        }
+        assertEquals(16, all.wires().size());
+        assertEquals(16, ins(all));
+        for (PartType t : PartTypes.all()) {
+            if (t.grows() >= 0) {
+                Part p = Part.fresh(1, t, 9, 1).set(t.grows(), PartType.MOST);
+                assertEquals(PartType.MOST, (int) p.settings()[t.grows()], t.id().toString());
+            }
+        }
+    }
+
+    private static int ins(Circuit c) {
+        return c.part(1).orElseThrow().ins().size();
+    }
+
+    @Test
+    void insertingBypassingAndSwapping() {
+        Circuit c = Circuit.empty(3, 1).terminal(true, 0, new Terminal("", Signal.NUMBER, 0))
+                .with(Part.fresh(1, type("add"), 9, 1)).with(Part.fresh(2, type("round"), 25, 1))
+                .joined(-1, 0, 1, 0, 3).joined(-2, 0, 1, 1, 4).joined(1, 0, -1, 0, 5);
+        Circuit in = c.inserted(2, c.into(-1, 0).orElseThrow()).orElseThrow();
+        assertEquals(new Wire(1, 0, 2, 0, 5), in.into(2, 0).orElseThrow());
+        assertEquals(new Wire(2, 0, -1, 0, 5), in.into(-1, 0).orElseThrow());
+        assertEquals(c.without(Set.of(2)), in.bypassed(Set.of(2)), "taken out again, the wire is back");
+        assertTrue(c.with(Part.fresh(3, type("not"), 25, 9)).inserted(3, c.into(-1, 0).orElseThrow()).isEmpty(),
+                "a number doesn't go through a Not");
+        Circuit most = c.swapped(1, type("larger"));
+        assertEquals(3, most.wires().size(), "the same shape keeps every wire");
+        assertEquals(2, c.swapped(1, type("absolute")).wires().size(), "B has nowhere to go");
+        assertEquals(-1, c.free(1, -3, 0, true), "both are taken");
+        assertEquals(0, c.free(2, -3, 0, true));
+        assertEquals(0, c.free(2, -1, 0, false));
+        Part near = c.nearest(Part.fresh(9, type("not"), 9, 1), 48, 26).orElseThrow();
+        assertTrue(c.parts().stream().noneMatch(near::overlaps));
+    }
+
+    @Test
+    void framesStayThroughEveryEdit() {
+        Circuit.Frame f = new Circuit.Frame(2, 1, 20, 9, "Safety", 3);
+        Circuit c = Circuit.empty(2, 1).framed(List.of(f)).with(Part.fresh(1, type("not"), 5, 3))
+                .joined(-1, 0, 1, 0, 0).terminal(false, 0, new Terminal("Hot", Signal.SWITCH, 1)).fit(4, 2).sound()
+                .grown(48, 26);
+        assertEquals(List.of(f), c.frames());
+        assertEquals(List.of(f), c.without(Set.of(1)).frames());
+        assertTrue(f.holds(c.part(1).orElseThrow()));
+        assertFalse(f.at(9, 1).holds(c.part(1).orElseThrow()));
+        var json = Circuit.CODEC.encodeStart(JsonOps.INSTANCE, c).getOrThrow();
+        assertEquals(c, Circuit.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
+    }
+
+    @Test
     void anInputTakesOneWireAndBadDataIsDropped() {
         Circuit c = Circuit.empty(4, 2).with(Part.fresh(1, type("add"), 9, 1)).joined(-1, 0, 1, 0, 0)
                 .joined(-2, 0, 1, 0, 3);
@@ -468,7 +551,11 @@ class LogicTest {
         for (PartType t : PartTypes.all()) {
             List<String> keys = new ArrayList<>(List.of(t.key(), t.key() + ".desc",
                     "logic.group." + t.group().name().toLowerCase()));
-            t.inputs(t.freshSettings()).forEach(s -> keys.add("logic.socket." + s.key()));
+            double[] most = t.freshSettings();
+            if (t.grows() >= 0) {
+                most[t.grows()] = PartType.MOST;
+            }
+            t.inputs(most).forEach(s -> keys.add("logic.socket." + s.key()));
             t.outputs(t.freshSettings()).forEach(s -> keys.add("logic.socket." + s.key()));
             t.settings().forEach(s -> {
                 keys.add("logic.setting." + s.key());

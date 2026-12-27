@@ -30,6 +30,13 @@ ports, control panel plugs): `docs/plans/tardis-wiring.md`.
   lit pixels of on/off strands that are on are drawn each frame. Also the spool's preview and port labels.
 - `PanelRenderer`: the real board in small on the wall. `LogicScreen`: the breadboard. `WireLook`: how strands look,
   shared by all three.
+- `LogicScreen` says "node" to the player for what the code calls a part (the owner, 2026-12-27: "nodes: x/y", not
+  room). Every edit goes through `commit`, which also grows parts (`Circuit.grown`). `Finder` is the list at the mouse:
+  Space, double or right click on bare board, a wire let go over it, or S to swap a part.
+- Taken from other node editors (2026-12-27): sockets that grow (ComfyUI autogrow, Grasshopper Merge), the list when a
+  wire is let go and Alt+click to unplug and C to frame (Unreal Blueprints), dropping on a wire and removing with the
+  wire kept (Blender). Blender's users complain that dropping on a wire joins by accident, so only a part with no wires
+  does it, the wire lights up first, and Alt stops it.
 - `LogicExamples`: ready-made boards from `assets/<ns>/logic_examples/*.json`; any resource pack can add one.
 
 ## Tools and tests

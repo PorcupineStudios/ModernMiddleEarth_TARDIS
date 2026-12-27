@@ -99,7 +99,7 @@ public final class PartTypes {
 
     /** A gate over all its on/off inputs; {@code rest} is what an unwired socket counts as. */
     private static void gate(String id, boolean rest, java.util.function.BiPredicate<Integer, Integer> on) {
-        add(id, Group.LOGIC, b -> b.settings(Setting.ways("inputs", 2)).in(letters(SWITCH, rest ? 1 : 0))
+        add(id, Group.LOGIC, b -> b.settings(Setting.grows("inputs", 2)).in(letters(SWITCH, rest ? 1 : 0))
                 .out(out(SWITCH)).step(c -> {
                     int n = 0;
                     for (int i = 0; i < c.inputs(); i++) {
@@ -121,7 +121,7 @@ public final class PartTypes {
         gate("nand", true, (n, of) -> !n.equals(of));
         gate("nor", false, (n, of) -> n == 0);
         gate("xnor", false, (n, of) -> n != 1);
-        add("at_least", Group.LOGIC, b -> b.settings(Setting.ways("inputs", 3), Setting.number("needed", 1, 8, 1, 2))
+        add("at_least", Group.LOGIC, b -> b.settings(Setting.grows("inputs", 2), Setting.number("needed", 1, PartType.MOST, 1, 2))
                 .in(letters(SWITCH, 0)).out(out(SWITCH)).step(c -> {
                     int n = 0;
                     for (int i = 0; i < c.inputs(); i++) {
@@ -167,14 +167,14 @@ public final class PartTypes {
     }
 
     private static void route() {
-        add("splitter", Group.ROUTE, b -> b.settings(Setting.ways("outputs", 4)).in(s("a", ANY, NONE))
+        add("splitter", Group.ROUTE, b -> b.settings(Setting.grows("outputs", 2)).in(s("a", ANY, NONE))
                 .out(numbered("out", 1, ANY, 0)).step(c -> {
                     for (int i = 0; i < c.outputs(); i++) {
                         c.out(i, c.in(0));
                     }
                     return false;
                 }));
-        add("split_bits", Group.ROUTE, b -> b.settings(Setting.ways("outputs", 4)).in(s("a", NUMBER, 0))
+        add("split_bits", Group.ROUTE, b -> b.settings(Setting.grows("outputs", 2)).in(s("a", NUMBER, 0))
                 .out(set -> {
                     List<Socket> l = new ArrayList<>();
                     for (int i = 0; i < (int) set[0]; i++) {
@@ -188,7 +188,7 @@ public final class PartTypes {
                     }
                     return false;
                 }));
-        add("join_bits", Group.ROUTE, b -> b.settings(Setting.ways("inputs", 4)).in(set -> {
+        add("join_bits", Group.ROUTE, b -> b.settings(Setting.grows("inputs", 2)).in(set -> {
             List<Socket> l = new ArrayList<>();
             for (int i = 0; i < (int) set[0]; i++) {
                 l.add(new Socket("bit", 1 << i, SWITCH, 0));
@@ -202,7 +202,7 @@ public final class PartTypes {
             c.out(0, v);
             return false;
         }));
-        add("split_digits", Group.ROUTE, b -> b.settings(Setting.ways("outputs", 3)).in(s("a", NUMBER, 0))
+        add("split_digits", Group.ROUTE, b -> b.settings(Setting.grows("outputs", 2)).in(s("a", NUMBER, 0))
                 .out(numbered("digit", 1, NUMBER, 0)).step(c -> {
                     double v = Math.floor(Math.abs(c.in(0)));
                     for (int i = 0; i < c.outputs(); i++) {
@@ -211,7 +211,7 @@ public final class PartTypes {
                     }
                     return false;
                 }));
-        add("join_digits", Group.ROUTE, b -> b.settings(Setting.ways("inputs", 3))
+        add("join_digits", Group.ROUTE, b -> b.settings(Setting.grows("inputs", 2))
                 .in(numbered("digit", 1, NUMBER, 0, s("minus", SWITCH, 0))).out(out(NUMBER)).step(c -> {
                     double v = 0;
                     double place = 1;
@@ -227,13 +227,13 @@ public final class PartTypes {
                     c.out(0, c.on(2) ? c.in(1) : c.in(0));
                     return false;
                 }));
-        add("selector", Group.ROUTE, b -> b.settings(Setting.ways("inputs", 4))
+        add("selector", Group.ROUTE, b -> b.settings(Setting.grows("inputs", 2))
                 .in(numbered("in", 1, ANY, 0, s("which", NUMBER, 1))).out(out(ANY)).step(c -> {
                     int i = (int) Math.rint(c.in(0));
                     c.out(0, i >= 1 && i < c.inputs() ? c.in(i) : NONE);
                     return false;
                 }));
-        add("router", Group.ROUTE, b -> b.settings(Setting.ways("outputs", 4), Setting.choice("others", 0, "zero", "none"))
+        add("router", Group.ROUTE, b -> b.settings(Setting.grows("outputs", 2), Setting.choice("others", 0, "zero", "none"))
                 .in(s("a", ANY, NONE), s("which", NUMBER, 1)).out(numbered("out", 1, ANY, 0)).step(c -> {
                     int which = (int) Math.rint(c.in(1));
                     for (int i = 0; i < c.outputs(); i++) {
@@ -256,14 +256,21 @@ public final class PartTypes {
 
     /** Folds all its inputs together; unwired sockets are left out, unless the player gave them a value. */
     private static void fold(String id, DoubleBinaryOperator f) {
-        add(id, Group.MATH, b -> b.settings(Setting.ways("inputs", 2)).in(letters(NUMBER, NONE)).out(out(NUMBER))
+        fold(id, f, (v, n) -> v);
+    }
+
+    /** {@code end} makes the result from the folded value and how many inputs had one. */
+    private static void fold(String id, DoubleBinaryOperator f, DoubleBinaryOperator end) {
+        add(id, Group.MATH, b -> b.settings(Setting.grows("inputs", 2)).in(letters(NUMBER, NONE)).out(out(NUMBER))
                 .step(c -> {
                     double v = NONE;
+                    int n = 0;
                     for (int i = 0; i < c.inputs(); i++) {
                         double x = c.in(i);
+                        n += Signal.none(x) ? 0 : 1;
                         v = Signal.none(v) ? x : Signal.none(x) ? v : f.applyAsDouble(v, x);
                     }
-                    c.out(0, v);
+                    c.out(0, Signal.none(v) ? v : end.applyAsDouble(v, n));
                     return false;
                 }));
     }
@@ -276,11 +283,12 @@ public final class PartTypes {
                 }));
         fold("add", Double::sum);
         binary("subtract", 0, (x, y) -> x - y);
-        binary("scale", 1, (x, y) -> x * y);
+        fold("scale", (x, y) -> x * y);
         binary("divide", 1, (x, y) -> y == 0 ? NONE : x / y);
         binary("remainder", 8, (x, y) -> y == 0 ? NONE : x - y * Math.floor(x / y));
         fold("smaller", Math::min);
         fold("larger", Math::max);
+        fold("average", Double::sum, (v, n) -> v / n);
         add("limit", Group.MATH, b -> b.in(s("a", NUMBER, 0), s("low", NUMBER, 0), s("high", NUMBER, 15))
                 .out(out(NUMBER)).step(c -> {
                     c.out(0, Math.max(c.in(1), Math.min(c.in(2), c.in(0))));
@@ -303,7 +311,7 @@ public final class PartTypes {
             c.out(1, c.in(0) < 0);
             return false;
         }));
-        binary("distance", 0, Math::hypot);
+        fold("distance", Math::hypot, (v, n) -> Math.abs(v));
         // compass degrees from X (east) and Z (south): 0 north, 90 east
         add("heading", Group.MATH, b -> b.in(s("x", NUMBER, 0), s("z", NUMBER, 0)).out(out(NUMBER)).step(c -> {
             double x = c.in(0);

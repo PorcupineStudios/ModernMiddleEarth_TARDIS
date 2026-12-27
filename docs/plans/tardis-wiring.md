@@ -47,7 +47,7 @@ A button needs no strand of its own. It sends an on that lasts a moment, called 
 | --- | --- | --- | --- |
 | On/off, such as Brake | Yes | No: use an Above gate to choose the point | No: same |
 | Has a top value, such as Throttle | Yes: off is 0, on is full | Yes: 15 is 100% | Yes: the exact percentage |
-| No top value, such as Target X | No | No: use a Scale gate | Yes |
+| No top value, such as Target X | No | No: use a Multiply node | Yes |
 
 ### The casing matches the room
 
@@ -141,9 +141,29 @@ Logic is optional. A solo pilot can fly with levers and gauges alone. When you w
 ### The breadboard screen
 
 1. Wires you ran to the panel appear on the left. Wires leaving it are on the right.
-2. Drag a gate from the tray onto the board.
+2. Drag a node from the tray onto the board. Or press Space on the board and type its name.
 3. Drag from hole to hole to join them. The screen refuses a mismatch, just as the tool does.
 4. Everything is live. On/off wires light up when they are on, and every socket shows its value.
+
+### Nodes that grow
+
+And, Or, Add, Multiply, Splitter and every other node with a list of sockets always keeps one empty. **(Decided)** Fill the last one and another appears, up to 16. Unplug it and the spare goes away. Nodes underneath move down to make space.
+
+![Game screenshot: Add has three wires and a free fourth socket, inside an orange frame named Total thrust](tardis-wiring/growing.png)
+
+### Working faster
+
+| Do this | What happens |
+| --- | --- |
+| Pull a wire out and let go over bare board | A list opens with only the nodes that wire fits. Pick one and it is placed and wired |
+| Let go of a wire over a node | It plugs into the first free socket that fits |
+| Drop a node on a wire | It goes in between. Hold Alt to stop that |
+| Press S on a node | Swap it for another kind. Its wires stay |
+| Shift+Delete | Removes a node and joins its wire up again |
+| Pick several and press C | A coloured frame with a name. It moves with everything in it |
+| Alt+click a socket | Takes its wires off |
+
+![Game screenshot: a wire pulled out of Add opens a list of nodes that fit it](tardis-wiring/finder.png)
 
 ![Game screenshot: the breadboard of a medium logic panel, with a memory named Top speed picked](tardis-wiring/breadboard.png)
 
@@ -153,9 +173,9 @@ In this picture the engine is hot at 15, so the throttle is held at 6. The memor
 
 ### Three sizes
 
-Each size has its own limit on inputs, outputs and gates. **(Decided)** The numbers are examples and would live in a data file.
+Each size has its own limit on inputs, outputs and nodes. **(Decided)** The numbers are examples and would live in a data file.
 
-| Logic panel | Inputs | Outputs | Gates | Buses | Enough for |
+| Logic panel | Inputs | Outputs | Nodes | Buses | Enough for |
 | --- | --- | --- | --- | --- | --- |
 | Small | 4 | 2 | 4 | 1 | One job: examples 1 to 4 |
 | Medium | 8 | 4 | 12 | 2 | A ship's safety systems, or examples 5 and 6 |
@@ -163,7 +183,7 @@ Each size has its own limit on inputs, outputs and gates. **(Decided)** The numb
 
 ![Game screenshot: small, medium and large logic panels on a wall, joined by one-pixel wires](tardis-wiring/logic-panels.jpg)
 
-The Room counter at the top turns amber when the panel is full. Two small panels can be wired together, but that costs wires and room, so a bigger panel is worth earning.
+The counter at the top, such as **Nodes: 3/12**, turns amber when the panel is full. Two small panels can be wired together, but that costs wires and space, so a bigger panel is worth earning.
 
 ### The gates
 
@@ -177,21 +197,21 @@ The Room counter at the top turns amber when the panel is full. Two small panels
 | Switch | A normally, B while its Pick socket is on |
 | Hold | Stays on after a pulse on Set, until a pulse on Clear |
 | Timer | On for the set time after each press |
-| Smaller | The lower of A and B |
-| Add | A plus B |
-| Scale | A times the dial. Turns a level into a number |
+| Smaller | The lowest of its inputs |
+| Add | All inputs added up |
+| Multiply | All inputs multiplied. Turns a level into a number |
 | Match (later) | On when a record fits the filter |
 
-### All 45 parts
+### All 46 nodes
 
 These are built, and each has its own test. Hover over one in the game to read what it does.
 
-| Drawer | Parts |
+| Drawer | Nodes |
 | --- | --- |
 | Logic | And, Or, Not, Xor, Nand, Nor, Xnor, At Least |
 | Compare | Above, Compare, Between |
 | Route | Splitter, Split Bits, Join Bits, Split Digits, Join Digits, Switch, Selector, Router, Valve |
-| Maths | Constant, Add, Subtract, Scale, Divide, Remainder, Smaller, Larger, Limit, Remap, Round, Absolute, Distance, Heading, Change, Dice |
+| Maths | Constant, Add, Subtract, Multiply, Divide, Remainder, Smaller, Larger, Average, Limit, Remap, Round, Absolute, Distance, Heading, Change, Dice |
 | Time | Hold, Toggle, Pulse, Timer, Wait, Delay, Clock, Counter, Stopwatch |
 | Memory | Memory, Memory Bank, Memory Vault, Recall |
 
@@ -199,7 +219,7 @@ These are built, and each has its own test. Hover over one in the game to read w
 
 A memory keeps a value until you write a new one. **(Decided)** Value goes in, a press on **Write** saves it, and **Read** gives it back. Give it a name and it is a variable: a **Recall** part anywhere on the same board reads it with no wire.
 
-| Tier | Values | Room it takes |
+| Tier | Values | Counts as nodes |
 | --- | --- | --- |
 | Memory | 1 | 1 |
 | Memory Bank | 8 | 2 |
@@ -209,7 +229,7 @@ The bigger two have numbered slots, with one input for the slot to write and one
 
 ### Splitters
 
-One strand can become several in both places. **(Decided)** The **Splitter block** turns one wire into four copies. Click it and it splits a level into its four bits instead. On the board, the **Splitter part** makes 2 to 8 copies and takes no room.
+One strand can become several in both places. **(Decided)** The **Splitter block** turns one wire into four copies. Click it and it splits a level into its four bits instead. On the board, the **Splitter node** makes as many copies as you wire, up to 16, and doesn't count toward the limit.
 
 ![Game screenshot: one yellow wire enters a splitter, and four coloured ones can leave it](tardis-wiring/splitter.jpg)
 
@@ -369,7 +389,7 @@ The engine moves the ship, and a **dimension circuit** decides which world it ar
 
 1. **One wire.** Buses, on/off and level strands, the tool with its ghost preview, a lever, a button, and the engine's Throttle and Take off ports on the rough blind flight. Done when a player can wire and fly it without help.
 2. **A full control panel.** Number strands, drums, gauges, lamps, the second bus and whole-panel wiring.
-3. **Logic and hubs.** Built: all 45 parts, the breadboard, the three panel sizes, the splitter and the wires. Left: the closed hub.
+3. **Logic and hubs.** Built: all 46 nodes, the breadboard, the three panel sizes, the splitter and the wires. Left: the closed hub.
 4. **Damage and themes.** Cut strands, sparks and splicing, then the Create casing.
 5. **Records.** Item and creature strands, Match, and the teleporter room.
 

@@ -22,17 +22,24 @@ new one comes (the owner, 2026-12-26: "some ports are set, constant inputs go to
 - `Board` runs one: `input(i, v)`, `tick()`, `output(i)`, `save()`/`load()`. Every part takes 1 tick and reads last
   tick's values, so loops are safe and the order of parts never matters. A board where nothing changes sleeps.
 - `BoardRoutes.lay` puts the wires on the holes; the screen and the wall draw the same routes.
+- `Circuit.grown(width, height)` keeps one free socket at the end of every growing part and takes spare ones away. In use
+  means wired, or given its own resting value. Gaps stay, so wires never change sockets; parts below are pushed down; with
+  no space it stays full (`cramped`). Only the editor calls it: the size is saved in the part, so running and saving never
+  depend on it. Also there for editors: `free`, `inserted`, `bypassed`, `swapped`, `nearest`.
+- `Frame`: a coloured, named box behind the parts. It has no effect.
 - A socket with no wire reads its own resting value (`Part.rests`), which the player sets.
 
 ## Parts
-`PartTypes` holds the 45 built in, by drawer: logic (And, Or, Not, Xor, Nand, Nor, Xnor, At Least), compare (Above,
+`PartTypes` holds the 46 built in, by drawer: logic (And, Or, Not, Xor, Nand, Nor, Xnor, At Least), compare (Above,
 Compare, Between), route (Splitter, Split/Join Bits, Split/Join Digits, Switch, Selector, Router, Valve), maths
-(Constant, Add, Subtract, Scale, Divide, Remainder, Smaller, Larger, Limit, Remap, Round, Absolute, Distance, Heading,
+(Constant, Add, Subtract, Multiply (id `scale`), Divide, Remainder, Smaller, Larger, Average, Limit, Remap, Round, Absolute, Distance, Heading,
 Change, Dice), time (Hold, Toggle, Pulse, Timer, Wait, Delay, Clock, Counter, Stopwatch), memory (Memory, Memory Bank,
 Memory Vault, Recall).
 
 Add one from any mod with `PartTypes.register` during mod construction. It then needs texts (`logic.<ns>.<path>`,
 `.desc`, new sockets and settings; see `PartType`) and nothing else: tray, screen, saving and wall drawing follow.
+A part with a list of sockets grows by itself: put `Setting.grows("inputs", 2)` (or "outputs") first in its settings, make
+that many sockets from it, last on their side, and let an unwired one change nothing.
 A part's `run` returns true to be run again next tick although nothing changed (timers).
 
 **Memory** remembers as many values as its tier has slots. Write saves on each press, or all the while it is on (a
@@ -40,9 +47,9 @@ setting). `Recall` reads a memory on the same board by picking it, with no wire:
 Taking the panel down keeps the board and what it remembers.
 
 ## Numbers
-`data/<ns>/ringbearer/logic/logic.json` (`LogicTuning`, merged over all mods, live with `/reload`): `part_sizes` (room a
-part takes, 1 when not listed), `memory` (slots per memory part), `panels` (inputs, outputs, gates = room, board size
-in holes), `wire_reach`.
+`data/<ns>/ringbearer/logic/logic.json` (`LogicTuning`, merged over all mods, live with `/reload`): `part_sizes` (nodes a
+part counts as, 1 when not listed), `memory` (slots per memory part), `panels` (inputs, outputs, gates = nodes it holds, board
+size in holes), `wire_reach`, `sockets` (the most a part grows to, 16).
 
 ## Tests
 `api/src/test/.../logic/LogicTest` (every part, memory, loops, saving, routes, texts):

@@ -18,9 +18,11 @@ import net.minecraft.resources.ResourceLocation;
  *
  * <p>Wire ends name a part by its id (from 1) or a terminal as {@code -1 - index}.
  */
-public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs, List<Terminal> outputs) {
+public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs, List<Terminal> outputs,
+        List<Frame> frames) {
     public static final int VERSION = 1;
     public static final int LABEL = 32;
+    public static final int FRAMES = 64;
     /** How far from the middle a part may be put; a panel's own size is smaller. */
     private static final int FAR = 512;
 
@@ -29,8 +31,9 @@ public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs,
             Part.CODEC.listOf(0, 1024).optionalFieldOf("parts", List.of()).forGetter(Circuit::parts),
             Wire.CODEC.listOf(0, 8192).optionalFieldOf("wires", List.of()).forGetter(Circuit::wires),
             Terminal.CODEC.listOf(0, 64).optionalFieldOf("inputs", List.of()).forGetter(Circuit::inputs),
-            Terminal.CODEC.listOf(0, 64).optionalFieldOf("outputs", List.of()).forGetter(Circuit::outputs))
-            .apply(i, (v, p, w, in, out) -> new Circuit(p, w, in, out)));
+            Terminal.CODEC.listOf(0, 64).optionalFieldOf("outputs", List.of()).forGetter(Circuit::outputs),
+            Frame.CODEC.listOf(0, FRAMES).optionalFieldOf("frames", List.of()).forGetter(Circuit::frames))
+            .apply(i, (v, p, w, in, out, f) -> new Circuit(p, w, in, out, f)));
 
     /**
      * A part on the board: where it sits (in holes), its settings, what its unwired sockets read, and the name the
@@ -79,6 +82,12 @@ public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs,
 
         public Part at(int nx, int ny) {
             return new Part(id, kind, nx, ny, settings, rests, label);
+        }
+
+        /** Whether two parts cover any hole both. */
+        public boolean overlaps(Part o) {
+            return x < o.x + BoardRoutes.PART_WIDTH && o.x < x + BoardRoutes.PART_WIDTH && y < o.y + o.height()
+                    && o.y < y + height();
         }
 
         public Part named(String name) {
@@ -173,11 +182,52 @@ public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs,
         }
     }
 
+    /** A coloured box with a title, drawn behind the parts to say what they are for. It does nothing else. */
+    public record Frame(int x, int y, int w, int h, String title, int color) {
+        static final Codec<Frame> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(-FAR, FAR).fieldOf("x").forGetter(Frame::x),
+                Codec.intRange(-FAR, FAR).fieldOf("y").forGetter(Frame::y),
+                Codec.intRange(1, FAR).fieldOf("w").forGetter(Frame::w),
+                Codec.intRange(1, FAR).fieldOf("h").forGetter(Frame::h),
+                Codec.string(0, LABEL).optionalFieldOf("title", "").forGetter(Frame::title),
+                Codec.intRange(0, 15).optionalFieldOf("color", 0).forGetter(Frame::color)).apply(i, Frame::new));
+
+        /** Whether a part lies wholly inside, so that it moves along with the frame. */
+        public boolean holds(Part p) {
+            return p.x >= x && p.y >= y && p.x + BoardRoutes.PART_WIDTH <= x + w && p.y + p.height() <= y + h;
+        }
+
+        public Frame at(int nx, int ny) {
+            return new Frame(nx, ny, w, h, title, color);
+        }
+
+        public Frame sized(int nw, int nh) {
+            return new Frame(x, y, nw, nh, title, color);
+        }
+
+        public Frame named(String t) {
+            return new Frame(x, y, w, h, t, color);
+        }
+
+        public Frame painted(int c) {
+            return new Frame(x, y, w, h, title, c);
+        }
+    }
+
+    public Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs, List<Terminal> outputs) {
+        this(parts, wires, inputs, outputs, List.of());
+    }
+
     public Circuit {
         parts = List.copyOf(parts);
         wires = List.copyOf(wires);
         inputs = List.copyOf(inputs);
         outputs = List.copyOf(outputs);
+        frames = List.copyOf(frames);
+    }
+
+    private Circuit built(List<Part> p, List<Wire> w) {
+        return new Circuit(p, w, inputs, outputs, frames);
     }
 
     public static Circuit empty(int ins, int outs) {
@@ -296,21 +346,20 @@ public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs,
         List<Part> l = new ArrayList<>(parts);
         l.removeIf(q -> q.id == p.id);
         l.add(p.tidy());
-        return new Circuit(l, wires, inputs, outputs).fits();
+        return built(l, wires).fits();
     }
 
     public Circuit change(int id, UnaryOperator<Part> f) {
         return part(id).map(p -> {
             List<Part> l = new ArrayList<>(parts);
             l.replaceAll(q -> q.id == id ? f.apply(q) : q);
-            return new Circuit(l, wires, inputs, outputs).fits();
+            return built(l, wires).fits();
         }).orElse(this);
     }
 
     public Circuit without(Set<Integer> ids) {
-        return new Circuit(parts.stream().filter(p -> !ids.contains(p.id)).toList(),
-                wires.stream().filter(w -> !ids.contains(w.from) && !ids.contains(w.to)).toList(), inputs, outputs)
-                .fits();
+        return built(parts.stream().filter(p -> !ids.contains(p.id)).toList(),
+                wires.stream().filter(w -> !ids.contains(w.from) && !ids.contains(w.to)).toList()).fits();
     }
 
     /** Joins two holes; a wire already on the input is taken out first. */
@@ -318,22 +367,21 @@ public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs,
         List<Wire> l = new ArrayList<>(wires);
         l.removeIf(w -> w.to == to && w.in == in);
         l.add(new Wire(from, out, to, in, color));
-        return new Circuit(parts, l, inputs, outputs);
+        return built(parts, l);
     }
 
     public Circuit cut(Wire wire) {
-        return new Circuit(parts, wires.stream().filter(w -> !w.equals(wire)).toList(), inputs, outputs).fits();
+        return built(parts, wires.stream().filter(w -> !w.equals(wire)).toList()).fits();
     }
 
     public Circuit repaint(Wire wire, int color) {
-        return new Circuit(parts, wires.stream().map(w -> w.equals(wire) ? w.painted(color) : w).toList(), inputs,
-                outputs);
+        return built(parts, wires.stream().map(w -> w.equals(wire) ? w.painted(color) : w).toList());
     }
 
     public Circuit terminal(boolean output, int i, Terminal t) {
         List<Terminal> l = new ArrayList<>(output ? outputs : inputs);
         l.set(i, t);
-        return new Circuit(parts, wires, output ? inputs : l, output ? l : outputs).fits();
+        return new Circuit(parts, wires, output ? inputs : l, output ? l : outputs, frames).fits();
     }
 
     /** Copies another circuit's parts in beside this one's, with new ids; only wires between them come along. */
@@ -360,7 +408,168 @@ public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs,
                 w.add(new Wire(ids.get(x.from), x.out, ids.get(x.to), x.in, x.color));
             }
         }
-        return new Circuit(l, w, inputs, outputs).fits();
+        return built(l, w).fits();
+    }
+
+    public Circuit framed(List<Frame> f) {
+        return new Circuit(parts, wires, inputs, outputs, f);
+    }
+
+    /** The first empty input (or output) of a part that would take a wire from this hole, or -1. */
+    public int free(int id, int node, int index, boolean fromOutput) {
+        Part p = part(id).orElse(null);
+        if (p == null || node == id) {
+            return -1;
+        }
+        int n = fromOutput ? p.ins().size() : p.outs().size();
+        for (int i = 0; i < n; i++) {
+            if (fromOutput ? into(id, i).isEmpty() && canJoin(node, index, id, i) : canJoin(id, i, node, index)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Puts a part into the middle of a wire: what the wire carried goes through it. Empty if it doesn't fit there. */
+    public Optional<Circuit> inserted(int id, Wire wire) {
+        Circuit c = cut(wire);
+        int in = wire.from == id || wire.to == id ? -1 : c.free(id, wire.from, wire.out, true);
+        if (in < 0) {
+            return Optional.empty();
+        }
+        c = c.joined(wire.from, wire.out, id, in, wire.color);
+        int out = c.free(id, wire.to, wire.in, false);
+        return out < 0 ? Optional.empty() : Optional.of(c.joined(id, out, wire.to, wire.in, wire.color));
+    }
+
+    /** Takes parts out, and joins what came into each straight to where it went, as far as it fits. */
+    public Circuit bypassed(Set<Integer> ids) {
+        Circuit c = this;
+        for (int id : ids) {
+            Circuit had = c;
+            c = c.without(Set.of(id));
+            for (Wire out : had.wires) {
+                if (out.from != id || out.to == id) {
+                    continue;
+                }
+                for (Wire in : had.wires) {
+                    if (in.to == id && in.from != id && c.canJoin(in.from, in.out, out.to, out.in)) {
+                        c = c.joined(in.from, in.out, out.to, out.in, out.color);
+                        break;
+                    }
+                }
+            }
+        }
+        return c;
+    }
+
+    /** Makes a part another kind in the same place, with its name and every wire that still fits. */
+    public Circuit swapped(int id, PartType type) {
+        return part(id).map(p -> {
+            double[] s = type.freshSettings();
+            int now = p.type().grows();
+            int then = type.grows();
+            if (then >= 0) {
+                s[then] = now >= 0 ? p.settings[now] : Math.max(p.ins().size(), p.outs().size());
+            }
+            return change(id, q -> new Part(id, type.id(), p.x, p.y, s, new double[0], p.label).tidy());
+        }).orElse(this);
+    }
+
+    // ------------------------------------------------------------------ growing
+
+    /**
+     * Gives every growing part one empty socket after the last one in use, and takes spare ones away again. A socket is
+     * in use when it is wired or the player gave it a value of its own; gaps stay, so nothing ever changes sockets. A
+     * part that needs the room pushes what is under it down; with no room on a board this size it stays as it was.
+     */
+    public Circuit grown(int width, int height) {
+        Circuit c = this;
+        for (Part old : parts) {
+            Part p = c.part(old.id).orElseThrow();
+            int s = p.type().grows();
+            if (s < 0) {
+                continue;
+            }
+            int want = c.wanted(p, s);
+            if (want == (int) p.settings[s]) {
+                continue;
+            }
+            Part q = p.set(s, want);
+            List<Part> l = new ArrayList<>(c.parts);
+            l.replaceAll(x -> x.id == q.id ? q : x);
+            if (q.height() <= p.height() || pushed(l, q, height)) {
+                c = c.built(l, c.wires);
+            }
+        }
+        return c;
+    }
+
+    /** Whether a part has every socket in use and found no room for another. */
+    public boolean cramped() {
+        return parts.stream().anyMatch(p -> p.type().grows() >= 0
+                && wanted(p, p.type().grows()) > p.settings[p.type().grows()]);
+    }
+
+    private int wanted(Part p, int setting) {
+        PartType.Setting s = p.type().settings().get(setting);
+        List<PartType.Socket> all = s.ofOutputs() ? p.outs() : p.ins();
+        int first = all.size() - (int) p.settings[setting];
+        List<PartType.Socket> fresh = s.ofOutputs() ? List.of() : p.ins();
+        int last = -1;
+        for (int i = first; i < all.size(); i++) {
+            int socket = i;
+            boolean used = s.ofOutputs() ? wires.stream().anyMatch(w -> w.from == p.id && w.out == socket)
+                    : into(p.id, i).isPresent()
+                    || !Signal.same(p.rests[i], fresh.get(i).kind().clean(fresh.get(i).rest()));
+            if (used) {
+                last = i - first;
+            }
+        }
+        // a part that is already past the limit (the tuning changed) keeps the sockets it uses
+        return (int) s.clean(Math.max(last + 1, Math.min(last + 2, LogicTuning.get().sockets())));
+    }
+
+    /** Moves whatever {@code top} now covers down, and what that covers in turn. False if the board ends first. */
+    private static boolean pushed(List<Part> l, Part top, int height) {
+        if (top.y + top.height() > height) {
+            return false;
+        }
+        java.util.ArrayDeque<Part> todo = new java.util.ArrayDeque<>(List.of(top));
+        while (!todo.isEmpty()) {
+            Part a = todo.poll();
+            for (int i = 0; i < l.size(); i++) {
+                Part b = l.get(i);
+                if (b.id != a.id && b.id != top.id && a.overlaps(b)) {
+                    Part moved = b.at(b.x, a.y + a.height());
+                    if (moved.y + moved.height() > height) {
+                        return false;
+                    }
+                    l.set(i, moved);
+                    todo.add(moved);
+                }
+            }
+        }
+        return true;
+    }
+
+    /** The nearest place to its own where a part is clear of the others and inside the board, if there is any. */
+    public Optional<Part> nearest(Part p, int width, int height) {
+        Part best = null;
+        int near = Integer.MAX_VALUE;
+        for (int y = 0; y + p.height() <= height; y++) {
+            for (int x = 1; x + BoardRoutes.PART_WIDTH <= width - 1; x++) {
+                int d = Math.abs(x - p.x) + Math.abs(y - p.y);
+                if (d < near) {
+                    Part q = p.at(x, y);
+                    if (parts.stream().noneMatch(o -> o.id != p.id && o.overlaps(q))) {
+                        near = d;
+                        best = q;
+                    }
+                }
+            }
+        }
+        return Optional.ofNullable(best);
     }
 
     // ------------------------------------------------------------------ keeping it sound
@@ -377,12 +586,12 @@ public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs,
                 l.add(p.tidy());
             }
         }
-        return new Circuit(l, wires, inputs, outputs).fits();
+        return built(l, wires).fits();
     }
 
     /** Terminals added or taken away so there are exactly this many. */
     public Circuit fit(int ins, int outs) {
-        return new Circuit(parts, wires, fit(inputs, ins, false), fit(outputs, outs, true)).fits();
+        return new Circuit(parts, wires, fit(inputs, ins, false), fit(outputs, outs, true), frames).fits();
     }
 
     private static List<Terminal> fit(List<Terminal> have, int n, boolean output) {
@@ -409,7 +618,7 @@ public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs,
             if (good.size() == c.wires.size()) {
                 return c;
             }
-            c = new Circuit(c.parts, good, c.inputs, c.outputs);
+            c = c.built(c.parts, good);
         }
     }
 }

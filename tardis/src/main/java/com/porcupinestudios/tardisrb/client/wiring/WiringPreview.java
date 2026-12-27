@@ -189,7 +189,7 @@ public final class WiringPreview {
 
     private static void place(LogicScreen s, String type, int x, int y) {
         s.take(PartTypes.get(RingBearerApi.id(type)));
-        double[] at = sx(s, x + 4, y);
+        double[] at = sx(s, x + 3.5, y);
         s.mouseClicked(at[0], at[1], 0);
         s.mouseReleased(at[0], at[1], 0);
     }
@@ -353,25 +353,87 @@ public final class WiringPreview {
             case 590 -> LogicScreen.open(o.offset(4, 1, 7));
             case 620 -> {
                 shot("screen_large");
+                LogicScreen s = screen();
+                s.load(Circuit.empty(16, 8));
+                place(s, "add", 8, 10);
+                place(s, "not", 8, 14);
+                wire(s, -1, 0, 1, 0);
+                check("one socket is still free", s.shownCircuit().part(1).orElseThrow().ins().size() == 2);
+                wire(s, -2, 0, 1, 1);
+                check("it grew a third", s.shownCircuit().part(1).orElseThrow().ins().size() == 3);
+                wire(s, -3, 0, 1, 2);
+                check("and a fourth, moving the Not down", s.shownCircuit().part(1).orElseThrow().ins().size() == 4
+                        && s.shownCircuit().part(2).orElseThrow().y() == 15);
+                drag(s, sx(s, 15, 11), sx(s, 30, 11));
+                check("a wire over nothing opens the list", s.finding());
+            }
+            case 640 -> {
+                shot("finder");
+                LogicScreen s = screen();
+                "mult".chars().forEach(c -> s.charTyped((char) c, 0));
+                key(s, GLFW.GLFW_KEY_ENTER);
+                Circuit c = s.shownCircuit();
+                check("placed and wired: " + c.parts(), !s.finding() && c.into(3, 0).filter(w -> w.from() == 1).isPresent()
+                        && c.part(3).orElseThrow().x() == 30);
+                drag(s, sx(s, -1, BoardRoutes.terminalRow(3, 16, 60)), sx(s, 34, 11));
+                check("let go over a node, it takes the free socket", s.shownCircuit().into(3, 1).isPresent()
+                        && s.shownCircuit().part(3).orElseThrow().ins().size() == 3);
+                place(s, "limit", 19, 11);
+                c = s.shownCircuit();
+                check("dropped on a wire, it goes in between", c.into(4, 0).filter(w -> w.from() == 1).isPresent()
+                        && c.into(3, 0).filter(w -> w.from() == 4).isPresent());
+                key(s, GLFW.GLFW_KEY_S);
+                s.charTyped('s', 0);
+                check("S lists what it can be swapped for", s.finding());
+            }
+            case 655 -> {
+                shot("swap");
+                LogicScreen s = screen();
+                "round".chars().forEach(c -> s.charTyped((char) c, 0));
+                key(s, GLFW.GLFW_KEY_ENTER);
+                Circuit c = s.shownCircuit();
+                check("swapped, wires and all", c.part(4).orElseThrow().kind().getPath().equals("round")
+                        && c.into(3, 0).filter(w -> w.from() == 4).isPresent());
+                s.pickAll();
+                key(s, GLFW.GLFW_KEY_C);
+                s.charTyped('c', 0);
+                "Total thrust".chars().forEach(x -> s.charTyped((char) x, 0));
+                check("framed and named: " + s.shownCircuit().frames(), s.shownCircuit().frames().size() == 1
+                        && s.shownCircuit().frames().get(0).title().equals("Total thrust"));
+                Circuit.Frame f = s.shownCircuit().frames().get(0);
+                drag(s, sx(s, f.x() + f.w() - 1, f.y() + f.h() - 1), sx(s, 41, 23));
+                f = s.shownCircuit().frames().get(0);
+                check("sized by its corner: " + f, f.x() + f.w() == 42 && f.y() + f.h() == 24);
+                drag(s, sx(s, f.x() + 3, f.y()), sx(s, f.x() + 1, f.y() + 6));
+                c = s.shownCircuit();
+                check("moved with what is in it", c.frames().get(0).y() == f.y() + 6 && c.part(3).orElseThrow().y()
+                        == 16 && c.part(1).orElseThrow().x() == 6);
+            }
+            case 675 -> {
+                shot("grown");
+                Circuit mine = screen().shownCircuit();
+                server(p -> check("the server has the grown board", onServer(4).circuit().equals(mine)));
+            }
+            case 690 -> {
                 screen().onClose();
                 server(p -> {
                     SignalPorts port = Ports.of(p.level(), o.offset(12, 1, 7));
                     check("the vote passed the pilot and navigator", port != null);
                 });
             }
-            case 640 -> {
+            case 740 -> {
                 mc.options.guiScale().set(4); // the least room a 1080p window gives
                 mc.resizeDisplay();
                 LogicScreen.open(o.offset(9, 1, 7));
             }
-            case 650 -> {
+            case 750 -> {
                 LogicScreen s = screen();
                 s.show(PartType.Group.MATH);
                 double[] at = sx(s, -4, BoardRoutes.terminalRow(0, 8, 32));
                 s.mouseClicked(at[0], at[1], 0);
                 s.mouseReleased(at[0], at[1], 0);
             }
-            case 665 -> {
+            case 765 -> {
                 shot("small_terminal");
                 LogicScreen s = screen();
                 s.show(PartType.Group.MEMORY);
@@ -380,7 +442,7 @@ public final class WiringPreview {
                 s.mouseClicked(at[0], at[1], 0);
                 s.mouseReleased(at[0], at[1], 0);
             }
-            case 680 -> {
+            case 780 -> {
                 shot("small_wire");
                 LogicScreen s = screen();
                 s.show(PartType.Group.ROUTE);
@@ -388,7 +450,7 @@ public final class WiringPreview {
                 double[] at = sx(s, 20, 24);
                 GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), at[0] * 4, at[1] * 4);
             }
-            case 700 -> {
+            case 800 -> {
                 shot("small_holding");
                 TardisRB.LOG.info("[wiring preview] done");
                 mc.stop();

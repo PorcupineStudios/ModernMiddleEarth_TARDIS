@@ -11,5 +11,6 @@
     "ringbearer_api:memory_bank": 8,
     "ringbearer_api:memory_vault": 64
   },
-  "wire_reach": 96
+  "wire_reach": 96,
+  "sockets": 16
 }
