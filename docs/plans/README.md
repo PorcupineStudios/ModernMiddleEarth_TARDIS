@@ -45,7 +45,7 @@ in a claude.ai doc or artifact: Claude sessions often cannot open those.
 | TARDIS engine and rooms (2026-12-09): the repair core as a 3D furnace-boiler under the console, five ports (fuel, water, steam, SU in, SU out) apart from it, preset and hand-built rooms joined by service ducts, no teleporting | `docs/plans/engine-room-and-rooms.md` |
 | TARDIS Architect: rearrange the interior's rooms on a grid, corridors as tiles, rooms moved with their contents (2026-12-09) | `docs/plans/tardis-architect.md` |
 | TARDIS energy: every cost in kinetic, artron or rift energy; rifts (2026-12-09) | `docs/plans/tardis-energy.md` |
-| TARDIS engine (2026-12-27, design, not built): chamber, power dividers, thrusters, steering ring, dematerialisation circuit and heat sinks, each with its own ports; compass first, then coordinates from dials | `docs/plans/tardis-engine.md` |
+| TARDIS engine (2026-12-27, design, not built): engine, drive, helm, transmission and dematerialiser built from 20 one-block parts that work by touching, as in From the Depths; compass first, then coordinates from dials | `docs/plans/tardis-engine.md` |
 | The dead TARDIS: a wreck room and gutted console rebuilt piece by piece, the consciousness that sets its type (2026-12-09) | `docs/plans/dead-tardis.md` |
 | Cybermen: a Cyber version of every mob and NPC, skins painted at runtime from each mob's model (9-slice plating, rivets, faces), conversion on kill (2026-12-10); phase 1 built | `docs/plans/cybermen.md` |
 | The Nerdverse as a standalone Godot game (2026-12-18, proposal): an original paid game with mod support, engine choices, how each `api/` system carries over, milestones | `docs/plans/godot-standalone.md` |
