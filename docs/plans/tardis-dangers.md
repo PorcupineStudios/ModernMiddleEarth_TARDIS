@@ -1,6 +1,6 @@
 # TARDIS: vortex dangers, hull, shields and torn rooms
 
-Why the place you fly through hurts the ship, what it does exactly, and what players build against it. Goes with `tardis-engine-parts.md`.
+Why the place you fly through hurts the ship, what it does exactly, and what players build against it. Goes with `tardis-engine-parts.md`; how players find the dangers is in `tardis-sensors.md`.
 Status: design, 2026-12-27. Nothing is built, and no person has tried any of it. Lines marked **Owner** were decided or asked for by the owner; the rest is a suggestion.
 
 ## Why the vortex reaches the engine
