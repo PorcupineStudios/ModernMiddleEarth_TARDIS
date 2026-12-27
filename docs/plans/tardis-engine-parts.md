@@ -78,6 +78,23 @@ Without the staying-lit rule four chambers won every trip. With it, eight still 
 engine with both. A simple model only: it doesn't show that this is fun.
 Progression test of these rules, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
 
+## Layers you can run by hand
+**Owner's idea** (2026-12-27): a more complex system with levels of complexity that manual inputs let you skip. The layers are a suggestion, not simulated.
+Each layer is one job. A player leaves it out, does it by hand, or builds a circuit for it. By hand gives the full benefit for one lever.
+
+| Layer | What it adds | By hand | Built and wired |
+|---|---|---|---|
+| Fuel | The engine runs | Lever on the fuel valve | Charge sets the valve |
+| Cooling | Run harder for longer | Open the coolant valve when the chamber glows | A temperature gauge opens it |
+| Boost | A burst for gusts and takeoff | Hold a button on a second fuel valve | Logic that sees demand rise |
+| Mix | Coolant let into the fuel: thin saves Artron but runs hot, rich runs cool but thirsty | A dial, watching the flame's colour | Flow and temperature gauges with maths |
+| Sharing | Which machine gets power first | Switches in a crisis | Divider logic with priorities |
+
+The limit is the player's hands: two or three layers each, so all five need a crew or some automation. Nobody has to be handicapped.
+Aircraft engines went this way: separate levers, until the [BMW 801's command device](https://en.wikipedia.org/wiki/BMW_801) ran them from one. War Thunder says manual
+gives [more speed, better fuel use and cooling](https://wiki.warthunder.com/mechanics/245-guide-to-manual-engine-controls-mec); IL-2 players call automatic ["safe" power](https://forum.il2sturmovik.com/topic/68721-auto-engine-management-v-manual-any-advantages-in-speedpower), some with only a small gap.
+Progression test, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
+
 ## By hand first, automatic last
 **The owner decided** (2026-12-27): full self-sufficiency is meant for late game. Early on, a button or switch the player works
 must be far more effective than automation, and players who engineer their own sub-systems are rewarded.
