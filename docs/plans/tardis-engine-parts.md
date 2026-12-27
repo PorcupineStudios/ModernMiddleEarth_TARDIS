@@ -1,0 +1,67 @@
+# TARDIS engine: general parts for player-made contraptions
+
+A simple engine is a tank, a valve, a chamber and fins. Everything clever is something players make themselves from the same
+few parts and the logic panels. No part is named for one solution, so there is no "emergency coolant system" to craft.
+
+Status: design, 2026-12-27. Nothing is built. **The owner decided** the style (a mix of building a machine and watching it
+run, and working it like a submarine crew) and the principle above. The parts and numbers are suggestions.
+Meant to replace the 20-block engine kit in `tardis-engine.md` and the drive puzzles in `tardis-engine-mechanics.md`, which were
+turned down. A wire still goes to the part it controls. Readable copy: https://claude.ai/artifact/Xtq3avkMUQH4AF4rUo8R9u (change both).
+
+## The parts
+
+| Job | Part | What it does | Wires |
+|---|---|---|---|
+| Hold | **Tank** | Holds Artron or coolant. The fuller it is, the harder it pushes | |
+| Hold | **Power cell** | Holds power | Out: Charge |
+| Move | **Pipe** | Joins parts. Fluid flows from fuller to emptier by itself. An open end on the outer wall is a vent | |
+| Move | **Valve** | Lets fluid through, from shut to fully open. Has a hand wheel | In: Open |
+| Move | **Pump** | Pushes fluid even uphill, for power | In: Speed |
+| Change | **Chamber** | Burns whatever Artron reaches it into power and heat. It has no throttle: the valve before it is the throttle | |
+| Change | **Fins** | Lose heat from whatever they touch | |
+| Change | **Turbine** | Turns heat in hot coolant into power | |
+| Sense | **Gauge** | Clips on any part, with a needle to read | Out: Temperature, Fill, Flow |
+| Share | **Divider** | Shares power between machines (as in `tardis-engine.md`) | In: Share |
+
+Rules a player can see: parts that touch share heat, hot things glow, pipes show what moves in them, and a chamber at 100
+degrees stops until it is repaired. Valves and pumps also work by hand, so a crew can run a ship with no wiring at all.
+
+## What came out of them
+`tardis-engine/parts_test.py` simulates each one. It uses only the parts above and nodes the logic panels already have (pull request 303).
+
+| Contraption | Made from | Result |
+|---|---|---|
+| Simple engine | Fuel tank, valve, chamber, two fins | 80% throttle for good, at 67 degrees |
+| Emergency coolant dump | Full coolant tank, two valves, a vent, a gauge into Above | Full throttle for 192 s instead of 122 s, then the tank is empty |
+| Cooling loop | Tank with fins, a pump whose speed follows the gauge | Full throttle for good; the pump takes 11% of the power |
+| Boost bottle | Small second fuel tank, a valve on a button | 2.6 times the power for 10 s |
+| Silent running | Big coolant tank, a pump, every vent shut | 697 s without letting out heat, instead of 225 s |
+| Waste heat turbine | Turbine in the cooling loop | 16% more power after paying for the pump |
+| Steam thruster | Hot coolant let out of one vent | Pushes the ship with no drive |
+| Two chambers taking turns | Two chambers, a gauge into Above and Not | Full power for good; one alone lasts 122 s |
+
+The same valve is a throttle, a boost button, an emergency dump and a thruster, depending on what it joins. The thruster
+needs one more rule: a vent pushes the ship the other way. All of these were thought up while designing; whether players
+find others is what a real test has to show.
+
+**Trouble also comes from the rules.** Stop the pump of the cooling loop in a fight and the crew has 83 seconds to fix it
+or shut the fuel valve by hand.
+
+## What didn't work at first
+- The two chambers overheated when the first one was left to cool to 45 degrees. Switching at 85 and 80 fixed it. That is
+  the tuning a player would do, and the gauge shows why.
+- With a slow pump the turbine engine overheats; with a fast one and many fins it gains little. The best builds run hot, close to the limit.
+- 300 random machines were checked for free energy, and none made any.
+
+## Holes still open
+- Two engines still give twice the power. Vents need outer wall, and that may not be enough of a limit.
+- Pipes with real flow can be slow for the server. Joined pipes should count as one body of fluid, not one per block.
+- Nothing yet attacks or damages the inside of a ship, so the crew side has little to react to except heat.
+- The wiring plan has a ready-made "Emergency cooler" machine. That goes against the decision, and its example should be rebuilt from these parts.
+
+## Progression test
+Scored by the plan's own author with `.claude/skills/progression-design` (pull request 300), in its order: 2 2 2 2 2 2 1 2 = 15; 11 passes.
+
+## Next step
+Suggested: build the parts in the mod as a rough test, plain shapes, on the wiring of pull request 303, and see whether people invent things
+that are not in the table above.
