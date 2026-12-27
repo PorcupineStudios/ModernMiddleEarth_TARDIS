@@ -57,12 +57,12 @@ def currents(seed, x, z):
     return vx * c - vz * s, vx * s + vz * c, b
 
 
-PLACES = {                         # name: colour, trouble
-    "fast stream": ("#d9822b", "cracked pipes"),
-    "seam between currents": ("#7b4fc9", "surging fuel"),
-    "still water": ("#2f8f6b", "power leeches and clogs"),
-    "pressed together": ("#c8323c", "hot spots"),
-    "pulled apart": ("#4a90d9", "crusted fins"),
+PLACES = {                         # name: colour, kind of danger
+    "fast stream": ("#d9822b", "rough water"),
+    "seam between currents": ("#b8862f", "rough water"),
+    "still water": ("#2f8f6b", "growths"),
+    "pressed together": ("#c8323c", "heat"),
+    "pulled apart": ("#4a90d9", "cold"),
 }
 
 
@@ -134,7 +134,7 @@ def picture(seed, name):
     ax.set_xlim(0, 6000), ax.set_ylim(6000, 0)
     ax.set_aspect("equal")
     ax.set_xticks([]), ax.set_yticks([])
-    ax.set_title("The currents already say where trouble lives", color="white", fontsize=15, loc="left")
+    ax.set_title("The currents already say where each kind of danger lives", color="white", fontsize=15, loc="left")
     handles = [Patch(color=c, label=f"{n.capitalize()}: {t}") for n, (c, t) in PLACES.items()] + ax.get_legend_handles_labels()[0]
     ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1.01, 1), facecolor="#10131c", edgecolor="none", labelcolor="white", fontsize=10)
     fig.savefig(name, bbox_inches="tight", facecolor=fig.get_facecolor(), pil_kwargs={"quality": 88})
