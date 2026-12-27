@@ -38,26 +38,29 @@ All of these use nodes that exist in pull request 303. There is no radar node.
 ## Does it work?
 `tardis-engine/sonar_test.py`, 36 trips with a circuit steering by the quietest direction, against flying straight:
 
-| Sonar | Blocks | Beam | Hears | Danger, map as it is | Danger, map without specks |
+| Sonar | Blocks | Beam | Hears | Danger, map with lanes | Danger, first map |
 |---|---|---|---|---|---|
-| One small dish ahead, turn away when it hears something | 3 | 120° | 170 | **+34%** | -3% |
-| Three small fixed dishes | 15 | 40° | 270 | -32% | -41% |
-| Ring of seven | 35 | 40° | 270 | -37% | -48% |
-| The same ring beside the engine | 35 | 40° | 110 | -28% | -26% |
-| Wide dish on a turntable, 5 by 1 | 9 | 24° | 430 | -31% | -39% |
-| The same, flying at half speed | 9 | 24° | 430 | -39% | -57% |
-| Tall dish on a turntable, 1 by 5 | 9 | 120° | 430 | +4% | -9% |
-| Big dish, 5 by 3 | 19 | 24° | 640 | -21% | -44% |
-| Huge dish, 9 by 5 | 53 | 13° | 1,200 | -9% | -17% |
-| Knowing everything within 500 blocks | | | | -42% | -66% |
+| One small dish ahead, turn away when it hears something | 3 | 120° | 170 | -4% | **+34%** |
+| Three small fixed dishes | 15 | 40° | 270 | -51% | -32% |
+| Ring of seven | 35 | 40° | 270 | -64% | -37% |
+| The same ring beside the engine | 35 | 40° | 110 | -35% | -28% |
+| Wide dish on a turntable, 5 by 1 | 9 | 24° | 430 | -62% | -31% |
+| The same at a high pitch | 9 | 12° | 320 | -69% | -38% |
+| The same at the middle pitch, flying at half speed | 9 | 24° | 430 | -71% | -39% |
+| Tall dish on a turntable, 1 by 5 | 9 | 120° | 430 | -5% | +4% |
+| Big dish, 5 by 3 | 19 | 24° | 640 | -53% | -21% |
+| Huge dish, 9 by 5 | 53 | 13° | 1,200 | -27% | -9% |
+| Knowing everything within 500 blocks | | | | -77% | -42% |
+
+**The map with lanes is not yet approved by the owner.** The first one was 57% danger, in specks no ship can thread; this one is 33%, in fewer and larger places.
 
 What it shows:
-1. **It works**, and none of them wins at everything. The ring reacts fastest but uses about seven times the pulse power of the wide dish, which is a quarter of the blocks.
+1. **It works**, and better on a map with lanes.
 2. **The huge dish is one of the worst.** It hears furthest and turns too slowly. Bigger isn't better.
-3. **One dish and a warning light doesn't help.** Swerving blindly leads into the next danger. The smallest useful sonar compares two or three directions, which a person can do from three needles without any logic.
-4. **Slowing down to listen pays.**
-5. **Steering for the first echo fails**: it dodges well but wanders, and three trips in four never arrive. Adding up the whole echo works.
-6. **The map is too crowded.** 57% of it is dangerous in some way, in specks no ship can thread. Without specks it is 43% and the same sonars do better. The map should have fewer, larger dangers.
+3. **The wide dish may be too good**: with 9 blocks it does as well as a ring of 35 that uses eight times the pulse power. The ring should have something of its own, such as catching storms that move.
+4. **One dish and a warning light hardly helps.** Swerving blindly leads into the next danger. The smallest useful sonar compares two or three directions, which a person can do from three needles without any logic.
+5. **Slowing down to listen pays.**
+6. **Steering for the first echo fails**: it dodges well but wanders, and seven trips in ten never arrive. Adding up the whole echo works. The ring still lost its way on 3 trips of 36.
 
 At first pulses went 400 blocks a second, and turning dishes were useless: the ship had flown past before the sweep was done.
 Not tested: pitch as a way to tell dangers apart, moving storms, currents pushing the ship, creatures, a person at the controls.

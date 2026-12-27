@@ -155,8 +155,8 @@ The currents themselves stay fixed, as decided before. Random events are the eng
 The dangers, what each one breaks, integrity and stability, hull, shields and torn-off rooms: **`tardis-dangers.md`**.
 
 `tardis-engine/vortex_places.py` uses blind flight's current maths (pull request 300) with its own noise shuffle. Over 36 trips, straight lines were
-3,970 blocks with 2,148 in trouble; careful routes were 5,072 with 135. That is 28% longer for 94% less trouble, for someone who sees every place.
-Specks of a few blocks should be smoothed away. Not tried together with the engine simulation.
+4,261 blocks with 1,356 in danger; careful routes were 4,775 with 7, for someone who sees every place. That is so cheap that hiding the dangers matters.
+This map has fewer, larger dangers with clear lanes (33% of it, 160 blocks across typically), **not yet approved by the owner**. The first one was 57% and 120 blocks. Not tried together with the engine simulation.
 Progression test, scored by the plan's own author: 2 2 2 2 2 2 2 1 = 15.
 
 ## Steering: a heading and the player's own maths

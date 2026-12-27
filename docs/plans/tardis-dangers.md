@@ -44,7 +44,8 @@ damage, unevenly: one very common, others rare. It must not feel repetitive, so 
 | **Wreckage** | Where drifting things gather | A knock every few seconds; salvage floats here | 6 s | force 4, wear 1 | common: dented pipe; uncommon: torn fin, jammed vent, blocked drive; rare: hole in the wall |
 | **Bloom** | Around rifts | Tanks and cells fill by themselves | 12 s | charge 2, heat 1 | common: flooded chamber, overcharged cell, surging fuel; rare: hot spot |
 
-The first six are read from the currents, so nothing is stored. Storms drift along the currents. Places can overlap, and then both beats run.
+The first six are read from the currents, so nothing is stored. They use only the two large currents, averaged over 120 blocks each way, which gives fewer, larger places with lanes between them
+(**not yet approved by the owner**; the first map is kept as `CROWDED` in `tardis-engine/vortex_places.py`). Storms drift along the currents. Places can overlap, and then both beats run.
 
 1. **The beat is certain.** While the ship is in the place, a hit comes every so many seconds, and it can be heard coming. Calm water lets the beat run back.
 2. **The shield takes its share first.** The hull softens the rest, but part of it always gets in.
@@ -124,11 +125,11 @@ Damage comes in six kinds: wear, force, heat (or cold), charge, life and echo.
 
 | Shield | Gets past, a trip | Power, a trip |
 |---|---|---|
-| None | 23.0 | 0 |
-| Bare emitter, always on (the obvious one) | 12.0 | 203 |
-| Bare emitter, on only for each beat | 12.0 | 56 |
-| Iron filter, on only for each beat | 9.0 | 56 |
-| Four emitters with four filters, logic picks the one that suits the danger, on only for each beat | 4.0 | 56 |
+| None | 19.3 | 0 |
+| Bare emitter, always on (the obvious one) | 10.4 | 194 |
+| Bare emitter, on only for each beat | 10.4 | 48 |
+| Iron filter, on only for each beat | 9.3 | 48 |
+| Four emitters with four filters, logic picks the one that suits the danger, on only for each beat | 2.4 | 48 |
 
 So the invented one stops more for about a quarter of the power. It works because a danger's beat is certain. The right filter stops most dangers of ordinary strength completely, which is too good: stronger places
 must get past it.
@@ -179,15 +180,16 @@ What keeps it from ever being finished, without a hidden handicap:
 
 | Hull | Damage inside | Cracks to patch | Rooms lost |
 |---|---|---|---|
-| 20 plasm | 70.9 | 43 | 0.10 |
-| 60 plasm | 66.8 | 31 | 0.05 |
-| 160 plasm | 51.4 | 13 | 0.00 |
-| 300 plasm | 52.4 | 5 | 0.05 |
-| 60 plasm, nobody patches | 89.8 | 0 | 2.70 |
-| 60 plasm, nobody pumps | 211.3 | 49 | 0.30 |
-| 60 plasm, a shield taking 2 off each hit | 29.6 | 23 | 0.05 |
+| 20 plasm | 58.7 | 37 | 0.15 |
+| 60 plasm | 48.9 | 22 | 0.00 |
+| 160 plasm | 28.3 | 4 | 0.00 |
+| 300 plasm | 30.7 | 0 | 0.00 |
+| 60 plasm, nobody patches | 70.1 | 0 | 1.70 |
+| 60 plasm, nobody pumps | 172.2 | 39 | 0.05 |
+| 60 plasm, a shield taking 2 off each hit | 20.5 | 15 | 0.00 |
 
-Fifteen times the plasm takes off only a quarter of the damage, and past 160 it stops helping. It does buy calm: a tenth of the patching. The crew matters more than the hull.
+Fifteen times the plasm takes off about half the damage, and past 160 it stops helping. At that point almost nothing cracks, so the hull's work is gone although damage still gets in. That comes too close to what the owner
+doesn't want: stronger places have to go on cracking a full hull, or walls must hold less.
 Choosing three rooms to hold instead of all eight made almost no difference, so that choice isn't interesting yet.
 
 ## Holes, air and torn-off rooms
@@ -215,14 +217,14 @@ Risk: copying items by crashing in the middle. The room must be saved before it 
 
 | | First version, five groups | This version |
 |---|---|---|
-| Damage a trip | 4.7 | 4.8 |
-| Same damage as one of the last three | 46% | 26% |
-| Different kinds after 5 trips, after 15 | 6, 11 | 12, 25 |
-| Trips with the same set of damage as an earlier one | 19 | 4 |
+| Damage a trip | 4.0 | 4.2 |
+| Same damage as one of the last three | 31% | 13% |
+| Different kinds after 5 trips, after 15 | 10, 11 | 18, 26 |
+| Trips with the same set of damage as an earlier one | 6 | 2 |
 
-A cracked pipe is still a quarter of all damage, because fast streams are the most common danger. With sturdier parts there is less damage, and so less variety: 11 kinds after 15 trips.
-Knowing the danger and shutting its main way in cut damage by 63%; always shutting the fins, by 18%. Flying around everything cut it by 99%, for someone who sees every danger.
-With weak parts and a shaky engine a trip has 4.8 hits of damage and 2.9 malfunctions; sturdy parts make that 0.2 and 2.9, a stable engine 4.9 and 0.3.
+The most common damage, a cracked pipe, is 14% of it all. With sturdier parts there is less damage, and so less variety: 15 kinds after 15 trips.
+Knowing the danger and shutting its main way in cut damage by 58%; always shutting the fins, by 20%.
+With weak parts and a shaky engine a trip has 4.2 hits of damage and 2.9 malfunctions; sturdy parts make that 0.0 and 2.9, a stable engine 4.2 and 0.3. Parts that take three hits are too good.
 
 **Not simulated**: the parts reacting to this damage (the engine tests know only six kinds), air, tearing, regrowing, the shield's effect on the fins, trim, and any of the hull inventions. Wreckage, rifts and storms were placed by hand in the test.
 Progression test, scored by the plan's own author: dangers 2 2 2 2 2 2 2 1 = 15; shield 2 2 2 2 2 2 2 2 = 16; hull 2 2 2 2 2 2 1 2 = 15; torn rooms 2 1 2 2 2 2 1 2 = 14.

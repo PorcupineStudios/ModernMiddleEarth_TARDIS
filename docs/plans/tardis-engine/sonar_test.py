@@ -13,7 +13,7 @@ import multiprocessing
 
 import numpy as np
 
-from vortex_places import places, straight
+from vortex_places import CROWDED, LANES, places, straight
 
 CELL, SPEED = 40, 20.0
 PULSE_SPEED = 1000.0               # blocks a second, slow enough to time with a stopwatch
@@ -100,20 +100,9 @@ def fly(kind, start, end, sonar, whole=True, turn_cost=.35, bold=1.0, speed=SPEE
     return flown / straight_there, trouble, pings * 1.0, flown < 4 * straight_there
 
 
-def smoothed(kind, need=.62):
-    """The same map with only places where danger fills most of a 200-block square: no specks, wider lanes between."""
-    n = kind.shape[0]
-    full = np.pad((kind >= 0).astype(float), 2)
-    share = sum(full[2 + a:2 + a + n, 2 + b:2 + b + n] for a in range(-2, 3) for b in range(-2, 3)) / 25
-    out = np.where(share > need, kind, -1)
-    for a, b in ((0, 1), (1, 0), (0, -1), (-1, 0)):                 # holes inside a danger take their neighbour's kind
-        out = np.where((share > need) & (out < 0), np.roll(kind, (a, b), (0, 1)), out)
-    return out
-
-
-def trips(change=lambda k: k):
+def trips(rules):
     for seed in range(12):
-        kind = change(places(seed)[0])
+        kind = places(seed, rules=rules)[0]
         rng = np.random.default_rng(seed)
         for _ in range(3):
             while True:
@@ -139,8 +128,8 @@ PERFECT = Sonar(emitters=10 ** 9, wide=10, pitch="high", dishes=25, sweep=100, l
 
 
 def run(job):
-    name, sonar, whole, change, slow = job
-    flights = list(trips(change))
+    name, sonar, whole, rules, slow = job
+    flights = list(trips(rules))
     out = np.array([fly(k, a, b, sonar, whole, speed=SPEED * slow) for k, a, b in flights])
     plain = np.mean([straight(k, a, b)[2] for k, a, b in flights])
     seen = f"beam {sonar.beam:3.0f} deg, hears {sonar.range():5.0f}, {sonar.blocks:2.0f} blocks" if not name.startswith("knows") else " " * 37
@@ -148,16 +137,12 @@ def run(job):
             f"{0 if name.startswith("knows") else out[:, 2].mean():5.0f} pulses' power, arrived {out[:, 3].mean():.0%}"), plain, np.mean([np.mean(k >= 0) for k, _, _ in flights])
 
 
-def same(kind):
-    return kind
-
-
 if __name__ == "__main__":
     ring, wide = SETS["ring of seven"], SETS["wide dish 5x1, turning"]
     jobs = []
-    for title, change in (("the map as it is", same), ("the map without specks", smoothed)):
-        jobs += [(title, (n, s, True, change, 1.0)) for n, s in {**SETS, "knows everything within 500 blocks": PERFECT}.items()]
-        jobs += [(title, ("ring of seven, first echo only", ring, False, change, 1.0)), (title, ("wide dish 5x1, flying at half speed", wide, True, change, .5))]
+    for title, rules in (("crowded map", CROWDED), ("map with lanes", LANES)):
+        jobs += [(title, (n, s, True, rules, 1.0)) for n, s in {**SETS, "knows everything within 500 blocks": PERFECT}.items()]
+        jobs += [(title, ("ring of seven, first echo only", ring, False, rules, 1.0)), (title, ("wide dish 5x1, flying at half speed", wide, True, rules, .5))]
     with multiprocessing.Pool() as pool:
         last = None
         for (title, _), (line, plain, share) in zip(jobs, pool.imap(run, [j for _, j in jobs])):

@@ -12,7 +12,7 @@ import random
 import numpy as np
 
 from dangers import DANGERS, DECK, FAULTS, MALFUNCTIONS, WAYS
-from vortex_places import currents, noise, route, straight
+from vortex_places import LANES, PLACES, masks, noise, route, straight
 
 CELL, SIZE, SPEED = 40, 6000, 20.0
 FADE = 20.0                        # seconds of calm that take one hit's strain off every part
@@ -39,32 +39,25 @@ def check():
     print(f"  {sum(n > 1 for n in used.values())} kinds of damage come from more than one danger")
 
 
-def world(seed):
+def world(seed, rules=LANES):
     """Every danger's places. The first six follow from the current; wreckage, rifts and storms are stand-ins of a likely size."""
-    at = np.arange(0, SIZE, CELL) + CELL / 2
-    x, z = np.meshgrid(at, at)
-    vx, vz, _ = currents(seed, x, z)
-    fast = np.hypot(vx, vz)
-    xz, xx = np.gradient(vx, CELL)
-    zz, zx = np.gradient(vz, CELL)
-    shear, gather, spin = np.hypot(xz + zx, xx - zz), xx + zz, np.abs(zx - xz)
+    found, (x, z) = masks(seed, SIZE, CELL, rules)
     rng = np.random.default_rng(seed + 500)
     blobs = lambda n, r: np.any([np.hypot(x - a, z - b) < r for a, b in rng.uniform(0, SIZE, (n, 2))], axis=0)
     drift = noise((seed, 77))(x / 500, z / 500)
-    masks = {"time wind": fast > 6.3, "shear": shear > .072, "hot water": gather < -.026, "thin water": gather > .026,
-             "still water": (fast < 1.4) & (spin < .045), "echo": (spin > .06) & (fast < 3.5),
-             "storm": blobs(6, 300), "wreckage": drift > .72, "bloom": blobs(8, 180)}
+    out = {danger: m for (_, danger), m in zip(PLACES.values(), found)}
+    out.update({"storm": blobs(6, 300), "wreckage": drift > .78, "bloom": blobs(8, 180)})
     kind = np.full(x.shape, -1)
-    for m in masks.values():
+    for m in out.values():
         kind[m] = 0
-    return masks, kind
+    return out, kind
 
 
 def trips(count=60):
     out, share = [], collections.Counter()
     for seed in range(count // 5):
-        masks, kind = world(seed)
-        for k, m in masks.items():
+        found, kind = world(seed)
+        for k, m in found.items():
             share[k] += m.mean() / (count // 5)
         rng = np.random.default_rng(seed)
         for _ in range(5):
@@ -72,7 +65,7 @@ def trips(count=60):
                 a, b = (tuple(int(v) for v in rng.integers(5, 145, 2)) for _ in range(2))
                 if np.hypot(a[0] - b[0], a[1] - b[1]) > 60 and kind[a] < 0 and kind[b] < 0:
                     break
-            out.append((masks, straight(kind, a, b)[0], route(kind, a, b, 6)[0]))
+            out.append((found, straight(kind, a, b)[0], route(kind, a, b, 6)[0]))
     return out, share
 
 
@@ -91,7 +84,7 @@ def fly(flights, which, ready=None, old=False, dice=False, seed=1, integrity=1, 
     pick, log, piles = random.Random(seed), [], {}
     everything = decks(old)
     own = [f for f, n in MALFUNCTIONS for _ in range(n)]
-    for masks, *paths in flights:
+    for found, *paths in flights:
         path, clock, strain, got = paths[which], collections.Counter(), collections.Counter(), []
         due = stable and pick.uniform(.5, 1.5) * stable
         for a, b in zip(path, path[1:]):
@@ -103,11 +96,11 @@ def fly(flights, which, ready=None, old=False, dice=False, seed=1, integrity=1, 
                     if not piles.get("own"):
                         piles["own"] = pick.sample(own, len(own))
                     got.append(("own", piles["own"].pop()))
-            if not any(m[b] for m in masks.values()):
+            if not any(m[b] for m in found.values()):
                 for part in strain:
                     strain[part] = max(strain[part] - step / FADE, 0)
             for name, (d, place, cards) in everything.items():
-                if not masks[place][b]:
+                if not found[place][b]:
                     clock[name] = max(clock[name] - step, 0)          # calm water lets the beat run back
                     continue
                 clock[name] += step

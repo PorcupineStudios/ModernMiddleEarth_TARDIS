@@ -42,10 +42,10 @@ class Noise:
         return 70 * out
 
 
-def currents(seed, x, z):
+def currents(seed, x, z, layers=LAYERS):
     """The push in blocks a second, and how broken the flow is, 0 to 1."""
     vx = vz = 0.0
-    for i, (scale, strength) in enumerate(LAYERS):
+    for i, (scale, strength) in enumerate(layers):
         n, h = noise((seed, i)), 1e-3
         u, v = x / scale + n.xo, z / scale + n.yo
         vx = vx + (n(u, v + h) - n(u, v - h)) / (2 * h) / SLOPE * strength
@@ -67,18 +67,42 @@ PLACES = {                         # name: colour, danger (dangers.py)
 }
 
 
-def places(seed, size=6000, cell=40):
-    """Which place each square of the map is: -1 calm, else an index into PLACES. All of it follows from the current."""
+CROWDED = dict(layers=LAYERS, wide=0, whirl=0.06, slow_whirl=3.5, fast=6.3, shear=0.072, still=1.4, still_spin=0.045, gather=0.026)
+# Dangers read from the two large currents only, averaged over 120 blocks each way: fewer, larger places with lanes between them.
+# The small currents still push the ship.
+LANES = dict(layers=LAYERS[:2], wide=3, whirl=0.036, slow_whirl=3.6, fast=6.7, shear=0.061, still=2.35, still_spin=0.0307, gather=0.0207)
+
+
+def averaged(v, wide):
+    """Each square as the average of the squares up to wide away from it."""
+    if not wide:
+        return v
+    n, side = v.shape[0], range(2 * wide + 1)
+    padded = np.pad(v, wide, mode="edge")
+    return sum(padded[a:a + n, b:b + n] for a in side for b in side) / len(side) ** 2
+
+
+def masks(seed, size=6000, cell=40, rules=LANES):
+    """Where each danger is, in the order of PLACES, and the currents. All of it follows from the seed, nothing is stored."""
     at = np.arange(0, size, cell) + cell / 2
     x, z = np.meshgrid(at, at)
-    vx, vz, _ = currents(seed, x, z)
+    vx, vz, _ = currents(seed, x, z, rules["layers"])
     fast = np.hypot(vx, vz)
     dvx_dz, dvx_dx = np.gradient(vx, cell)
     dvz_dz, dvz_dx = np.gradient(vz, cell)
     shear, gather, spin = np.hypot(dvx_dz + dvz_dx, dvx_dx - dvz_dz), dvx_dx + dvz_dz, np.abs(dvz_dx - dvx_dz)
+    fast, shear, gather, spin = (averaged(v, rules["wide"]) for v in (fast, shear, gather, spin))
+    return (fast > rules["fast"], shear > rules["shear"], gather < -rules["gather"], gather > rules["gather"],
+            (fast < rules["still"]) & (spin < rules["still_spin"]), (spin > rules["whirl"]) & (fast < rules["slow_whirl"])), (x, z)
+
+
+def places(seed, size=6000, cell=40, rules=LANES):
+    """Which danger each square of the map is: -1 calm, else an index into PLACES."""
+    found, (x, z) = masks(seed, size, cell, rules)
     kind = np.full(x.shape, -1)
-    for i, mask in zip((5, 0, 1, 4, 2, 3), ((spin > 0.06) & (fast < 3.5), fast > 6.3, shear > 0.072, (fast < 1.4) & (spin < 0.045), gather < -0.026, gather > 0.026)):
-        kind[mask] = i
+    for i in (5, 0, 1, 4, 2, 3):
+        kind[found[i]] = i
+    vx, vz, _ = currents(seed, x, z)
     return kind, (x, z, vx, vz)
 
 
@@ -141,11 +165,12 @@ def picture(seed, name):
     fig.savefig(name, bbox_inches="tight", facecolor=fig.get_facecolor(), pil_kwargs={"quality": 88})
 
 
-if __name__ == "__main__":
-    share, plain, careful = np.zeros(len(PLACES)), [], []
+def tell(name, rules):
+    share, plain, careful, sizes = np.zeros(len(PLACES)), [], [], []
     for seed in range(12):
-        kind, _ = places(seed)
+        kind, _ = places(seed, rules=rules)
         share += [np.mean(kind == i) / 12 for i in range(len(PLACES))]
+        sizes += runs(kind)
         rng = np.random.default_rng(seed)
         for _ in range(3):
             while True:
@@ -154,9 +179,23 @@ if __name__ == "__main__":
                     break
             plain.append(straight(kind, a, b)[1:])
             careful.append(route(kind, a, b, 6)[1:])
-    for (name, (_, trouble)), s in zip(PLACES.items(), share):
-        print(f"{name:24}{s:5.0%} of the map  {trouble}")
+    print(f"{name}: calm {1 - share.sum():.0%}; " + ", ".join(f"{d} {s:.0%}" for (_, d), s in zip(PLACES.values(), share)))
     p, c = np.mean(plain, axis=0), np.mean(careful, axis=0)
-    print(f"calm {1 - share.sum():.0%}. 36 trips: straight {p[0]:.0f} blocks with {p[1]:.0f} in trouble; careful {c[0]:.0f} with {c[1]:.0f}")
+    print(f"  a danger is {np.median(sizes):.0f} blocks across on a straight line (typical). 36 trips: straight {p[0]:.0f} blocks with {p[1]:.0f} in danger; "
+          f"careful {c[0]:.0f} with {c[1]:.0f}: {c[0] / p[0] - 1:.0%} longer, {1 - c[1] / p[1]:.0%} less danger")
+
+
+def runs(kind, cell=40):
+    """How long a straight line stays in danger each time it enters one."""
+    out = []
+    for row in kind >= 0:
+        edges = np.flatnonzero(np.diff(np.concatenate(([0], row.astype(int), [0]))))
+        out += list((edges[1::2] - edges[::2]) * cell)
+    return out
+
+
+if __name__ == "__main__":
+    tell("crowded (first version)", CROWDED)
+    tell("lanes", LANES)
     if len(sys.argv) > 1:
         picture(3, sys.argv[1])
