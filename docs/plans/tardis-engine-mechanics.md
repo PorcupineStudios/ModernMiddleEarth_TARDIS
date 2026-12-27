@@ -63,6 +63,9 @@ Each coil also spreads the pulse, most when it is slow. A lens squeezes it back 
 | Best for quarter | `CCL...CCL.CC` | 0 (pulse lost) | 1.43 |
 | Best all-round | `CCL.CLCCL..C` | 2.04 | 1.32 |
 
+The readable copy has this drive to build and fire. The best full-throttle drive has one coil that slows the pulse on
+purpose, so it meets the later coils on the beat.
+
 Lenses crowd the slow end and thin out towards the exit, as in real accelerators. At 6 blocks a repeated pattern still ties
 for best, so small first drives stay easy.
 
