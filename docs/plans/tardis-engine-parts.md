@@ -82,30 +82,37 @@ Progression test of these rules, scored by the plan's own author: 2 2 2 2 2 2 1 
 **Owner's idea** (2026-12-27): flight events act on the player's devices, in place of a reaction mini-game with glowing controls. They vary, start
 small, escalate quickly, never just fade, and take a fairly complex circuit to automate. The events and numbers are suggestions.
 
-| Event | Why it grows | A person notices | What stops it | What makes it worse |
-|---|---|---|---|---|
-| Hot spot | Its heat makes more heat | One patch of the chamber glows | Fuel shut, flood until really cold | Stopping when only cooler |
-| Cracked pipe | Flow widens it | Steam from one pipe | Shut that pipe, use the other, let it seal | Dumping coolant |
-| Surging fuel | Each swing makes the next bigger | The flame pulses | Choke the fuel until calm | Holding or opening the throttle |
-| Power leech | Grows on the power it eats | One cable flickers | Cut that machine until it starves | Making more power |
+**Owner likes:** the same result from different problems with different solutions, obvious to a player, hard to put into nodes; possibly gated
+by sensors, as progression, that can detect integrity.
 
-A hot spot and a crack both show as a hot engine, and the cure for one wastes coolant on the other. A circuit must tell them apart: temperature
-against what this throttle should give; flow in against flow out per pipe; flow changing while the valve is still; draw against normal draw per machine.
+| Symptom | Cause | A person notices | What stops it |
+|---|---|---|---|
+| Engine hot | Hot spot: its heat makes more heat | One patch of the chamber glows | Fuel shut, flood until really cold |
+| Engine hot | Cracked pipe: flow widens it | Steam from one pipe | Shut that pipe, use the other; a dump runs out of the crack |
+| Engine hot | Crusted fins: crust builds on cold fins | White crust on the fins | Shut the fins, let it melt; a dump makes it grow faster |
+| Power low | Surging fuel: each swing makes the next bigger | The flame pulses | Choke the fuel until calm |
+| Power low | Clogged fuel pipe: packs tighter | A thin, steady flame | Blow the pipe back |
+| Power low | Power leech: grows on what it eats | One cable flickers | Cut that machine until it starves |
 
-`tardis-engine/events_test.py 60 1000`, flights that got through (hot spot, crack, surging, leech, three at random):
+Sensors, in order: **basic gauges** (temperature, charge: the symptom only); **flow sensors** (in and out of a pipe or cable: finds cracks, clogs, leeches,
+surges, but a hot spot and crust still look alike); **integrity sensors** (one per part: where and how bad, never what; surging damages nothing).
 
-| Who deals with it | Hot | Crack | Surge | Leech | Three |
-|---|---|---|---|---|---|
-| Nobody, or a simple automatic engine (2 nodes) | 0% | 0% | 0% | 0% | 0% |
-| Circuit for heat only (6 nodes) | 70% | 0% | 0% | 0% | 2% |
-| Circuits for all four (26 nodes) | 60% | 100% | 100% | 100% | 67% |
-| The same, tuned finer | 87% | 100% | 100% | 100% | 95% |
-| A person, 3 s to react | 100% | 100% | 100% | 100% | 100% |
-| A person, 8 s to react | 100% | 100% | 100% | 100% | 93% |
-| A person, 20 s to react | 23% | 60% | 92% | 100% | 28% |
+`tardis-engine/events_test.py 40 1000`, flights that got through:
 
-The simulated person always picks the right cure once they notice; a new player won't. Progression test, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
-Open: more events (drive, shields, helm); few or none on short hops; losing strands or damages the ship, never destroys it; how to switch the old mini-game off.
+| Who deals with it | Hot spot | Crack | Crust | Surging | Clog | Leech | Three random |
+|---|---|---|---|---|---|---|---|
+| Simple automatic (2 nodes) | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
+| Basic gauges, each cure in turn (13) | 0% | 22% | 0% | 0% | 100% | 0% | 5% |
+| Flow sensors (32) | 78% | 100% | 0% | 100% | 100% | 100% | 38% |
+| Integrity sensors (16) | 100% | 100% | 100% | 0% | 100% | 100% | 60% |
+| Integrity and flow (21) | 100% | 100% | 100% | 100% | 100% | 100% | 100% |
+| A person, 8 s to react | 100% | 100% | 100% | 100% | 100% | 100% | 98% |
+| A person, 20 s to react | 25% | 62% | 100% | 98% | 100% | 100% | 55% |
+
+Integrity sensors make the circuit too easy: fewer nodes than flow alone. Either they are expensive, one per part, or the same part can fail in two ways, so
+the circuit knows where but must still work out what. The simulated person always picks the right cure once they notice; a new player won't.
+Progression test, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
+Open: symptoms for the drive, shields and helm; few or no events on short hops; losing strands or damages the ship, never destroys it; how to switch the old mini-game off.
 
 ## Layers you can run by hand
 **Owner's idea** (2026-12-27): a more complex system with levels of complexity that manual inputs let you skip. The layers are a suggestion, not simulated.
