@@ -170,26 +170,30 @@ What players could make of it, with no part made for it:
 | 4, very late | Ribs that close small cracks by themselves, slowly, for a lot of plasm. Holes still need a person |
 
 What keeps it from ever being finished, without a hidden handicap:
-1. Even a full wall lets a fifth of each hit in.
-2. A wall holds only so much; more makes it bulge and crack.
-3. Plasm is heavy, so a full hull is slower and meets more beats.
-4. Every room needs its share, so a bigger TARDIS is harder to hold.
-5. Plasm grows slowly from Artron and is dear. This is the real price of the hull.
+1. Even a full wall lets a third of each hit in.
+2. Nearly every hit cracks the wall. A fuller wall gets fewer cracks, and only a light hit leaves none.
+3. A wall holds only so much; more makes it bulge and crack.
+4. Plasm is heavy, so a full hull is slower and meets more beats.
+5. Every room needs its share, so a bigger TARDIS is harder to hold.
+6. Plasm grows slowly from Artron and is dear. This is the real price of the hull.
+
+Some places are stronger than others, and the best routes and finds should lie past them. So a better hull opens new water; it doesn't make the old danger pointless.
 
 `tardis-engine/hull_test.py`, eight rooms, three trips without landing, one person patching:
 
-| Hull | Damage inside | Cracks to patch | Rooms lost |
-|---|---|---|---|
-| 20 plasm | 58.7 | 37 | 0.15 |
-| 60 plasm | 48.9 | 22 | 0.00 |
-| 160 plasm | 28.3 | 4 | 0.00 |
-| 300 plasm | 30.7 | 0 | 0.00 |
-| 60 plasm, nobody patches | 70.1 | 0 | 1.70 |
-| 60 plasm, nobody pumps | 172.2 | 39 | 0.05 |
-| 60 plasm, a shield taking 2 off each hit | 20.5 | 15 | 0.00 |
+| Hull | Damage inside | Cracks patched | Rooms lost | In places twice as strong: damage, patches, rooms |
+|---|---|---|---|---|
+| 20 plasm | 53.5 | 40 | 0.10 | 138, 59, 1.45 |
+| 60 plasm | 44.3 | 34 | 0.15 | 114, 59, 1.20 |
+| 160 plasm | 25.5 | 18 | 0.00 | 105, 62, 1.10 |
+| 300 plasm | 28.2 | 19 | 0.00 | 112, 69, 1.10 |
+| 60 plasm, nobody patches | 121.0 | 0 | 2.75 | |
+| 60 plasm, nobody pumps | 159.2 | 36 | 0.15 | |
+| 160 plasm, a shield taking 2 off each hit | 11.7 | 0 | 0.00 | 51, 41, 0.15 |
 
-Fifteen times the plasm takes off about half the damage, and past 160 it stops helping. At that point almost nothing cracks, so the hull's work is gone although damage still gets in. That comes too close to what the owner
-doesn't want: stronger places have to go on cracking a full hull, or walls must hold less.
+The best hull halves the damage and still leaves 18 cracks to run to; without anyone patching, even it loses rooms (1.9). More than 160 plasm is worse, not better: too heavy.
+In the first version a full hull hardly ever cracked, which made damage mean nothing.
+**Still open**: the best hull together with a good shield leaves nothing to patch in ordinary places. In strong ones it leaves plenty, so whether that is a fair reward for owning both, or too much, needs the owner.
 Choosing three rooms to hold instead of all eight made almost no difference, so that choice isn't interesting yet.
 
 ## Holes, air and torn-off rooms
