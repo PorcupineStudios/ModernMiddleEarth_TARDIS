@@ -67,6 +67,8 @@ Lenses crowd the slow end and thin out towards the exit, as in real accelerators
 for best, so small first drives stay easy.
 
 ### The same drive in whole numbers
+**Turned down by the owner on 2026-12-27**, who wants a different style of mechanic. Kept as a record; do not build it.
+
 The owner asked for it to be fun and to make sense from pure logic, so the fractions became counting. The readable copy has
 seven puzzles with these rules and a free build:
 1. The pulse hops once per beat, and its speed is how many blocks it hops. The throttle sets the first hop: 1, 2 or 3.
