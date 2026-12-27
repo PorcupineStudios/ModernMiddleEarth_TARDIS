@@ -47,6 +47,37 @@ find others is what a real test has to show.
 **Trouble also comes from the rules.** Stop the pump of the cooling loop in a fight and the crew has 83 seconds to fix it
 or shut the fuel valve by hand.
 
+## Why engineer more than a self-sufficient engine
+Because the flight keeps changing what it asks of the engine, and the engine can't change as fast. An engine that looks
+after itself is a good early goal and handles short trips; longer trips show the player what it lacks.
+
+| Game | What runs itself | What still goes wrong |
+|---|---|---|
+| Barotrauma | The reactor has automatic control from the start | It [can't keep up with big, sudden changes](https://steamcommunity.com/app/602960/discussions/0/2659872073614727320/): too little power and devices stop, too much and [junction boxes burn](https://gist.github.com/ignomen/0f5ff086b87a57600a1d64e7b3549b3f). Players add batteries |
+| Elite Dangerous | Cooling, in normal flight | Hiding [shuts the radiators](https://forums.frontier.co.uk/goto/post?id=9581495), so the ship heats up; heat sinks throw it out |
+| FTL | Power stays where it is set | The reactor usually [can't run everything](https://vigaroeentertainment.blogspot.com/2022/08/ftl-analysis-subsystems.html); that critic found late power juggling "boring optimization" |
+| Space Station 13 | A basic setup [almost always lasts the round](https://wiki.beestation13.com/view/Engine) | Broken pipes, wrong settings, sabotage |
+| Oxygen Not Included | A [cooling loop](https://ahembree.github.io/guidesnotincluded/thermo-aquatuner-steam-turbine-cooling-loop/) switched by a sensor | Building the self-running machine is the achievement |
+
+Rules to add: the ship asks for changing amounts of power; a chamber takes about 10 s from idle to full; unused power becomes
+heat once the cells are full; a lit chamber burns a little Artron to stay lit (our own rule, against "just build it bigger");
+fins can be shut to hide, and do nothing in a hot current.
+
+`tardis-engine/trips_test.py` flies engines through four trips:
+
+| Engine | Short hop | Gusts | Hot current | Hunted |
+|---|---|---|---|---|
+| Simple, fixed throttle | works | overheats | overheats | overheats |
+| Looks after itself (Charge sets the throttle) | works | 22% short | overheats | overheats |
+| The same + big power cell | works | works | overheats | overheats |
+| The same + coolant store | works | 22% short | works | works |
+| Both | works | works | works | works |
+| Eight chambers, nothing else | works | works | works | overheats |
+
+Without the staying-lit rule four chambers won every trip. With it, eight still win three, for 32% to 69% more Artron than the
+engine with both. A simple model only: it doesn't show that this is fun.
+Progression test of these rules, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
+
 ## What didn't work at first
 - The two chambers overheated when the first one was left to cool to 45 degrees. Switching at 85 and 80 fixed it. That is
   the tuning a player would do, and the gauge shows why.
@@ -63,5 +94,5 @@ or shut the fuel valve by hand.
 Scored by the plan's own author with `.claude/skills/progression-design` (pull request 300), in its order: 2 2 2 2 2 2 1 2 = 15; 11 passes.
 
 ## Next step
-Suggested: build the parts in the mod as a rough test, plain shapes, on the wiring of pull request 303, and see whether people invent things
-that are not in the table above.
+The owner decides whether flights should ask changing things of the engine. If so, build the parts in the mod as a rough test,
+plain shapes, on the wiring of pull request 303, and see whether people invent things that are not in the tables above.
