@@ -63,11 +63,19 @@ Each coil also spreads the pulse, most when it is slow. A lens squeezes it back 
 | Best for quarter | `CCL...CCL.CC` | 0 (pulse lost) | 1.43 |
 | Best all-round | `CCL.CLCCL..C` | 2.04 | 1.32 |
 
-The readable copy has this drive to build and fire. The best full-throttle drive has one coil that slows the pulse on
-purpose, so it meets the later coils on the beat.
-
 Lenses crowd the slow end and thin out towards the exit, as in real accelerators. At 6 blocks a repeated pattern still ties
 for best, so small first drives stay easy.
+
+### The same drive in whole numbers
+The owner asked for it to be fun and to make sense from pure logic, so the fractions became counting. The readable copy has
+seven puzzles with these rules and a free build:
+1. The pulse hops once per beat, and its speed is how many blocks it hops. The throttle sets the first hop: 1, 2 or 3.
+2. Land on a coil: 1 faster. Fly over a coil: 1 slower, never below 1.
+3. Land on a lens: same speed, squeezed narrow. After three coils the pulse needs a lens before the next, or it is lost.
+
+`tardis-engine/hop_search.c` tried every layout. One drive that leaves at 4 or more on all three throttles, in 15 blocks:
+128 of 14,348,907 layouts work, none is a repeated pattern, and the smallest is `C.C.CL.C..CL..C`. Of the seven puzzles,
+repeated patterns solve only the first and the fourth. Not yet played by a person.
 
 ### Shaft that shakes
 - Longer is worse: the widest smooth band shrank from 4 turns a second with 3 cells to 0.75 with 8.
