@@ -1,8 +1,8 @@
 # Wiring and logic panels
 
 Read when the task touches wires, the Wire Spool, Splitter, Signal Plate, logic panels or their screen. The logic itself
-(signals, parts, boards) is in the API: `api/docs/logic.md`. Design, tutorial and what comes next (bus casings, engine
-ports, control panel plugs): `docs/plans/tardis-wiring.md`.
+(signals, parts, boards) is in the API: `api/docs/logic.md`. Design, tutorial and what comes next:
+`docs/plans/tardis-wiring.md`. What is wrong with it and what to do about that: `docs/plans/tardis-wiring-review.md`.
 
 ## Blocks and items (`wiring/`)
 - **Wire Spool** (`WireSpoolItem`): click a port, then the port it goes to (either end first). A click on a bare block
@@ -13,6 +13,38 @@ ports, control panel plugs): `docs/plans/tardis-wiring.md`.
 - **Splitter**: one strand in, four copies out. Clicked, it splits a level into its 4 bits instead.
 - **Signal Plate**: a wire's level to redstone, or clicked over, redstone to a wire. Any block that gives redstone
   power (lever, button, detector) is also an output by itself (`Ports.Redstone`).
+
+## Buses, consoles, screens, covers (2026-12-27)
+- **Buses** (`Bus`, `BusItem`), 4, 8, 16 or 32 lines (`lines` in `logic.json`): click a machine, then the other. It
+  joins every port of the two with the same name, and says how many lines are missing if it is too small. A bigger bus
+  on the same two takes the old one's place. A strand in a bus is a `Wire` with `runs` (bus, lane, direction).
+- **Matching** (`WireNet.Trunk.plan`): same names first; then "Throttle" also goes to "Throttle 1", "Throttle 2"; then
+  ports with no name yet (panel, screen) take the name of what is left. It runs again when a port is renamed or added.
+- **Hub** (`HubBlock`): buses that meet in it are one trunk, so one console bus goes on as small ones to several
+  machines. A line that goes several ways is one line in the shared bus.
+- **Consoles** (`DeskBlock`: desk, table, wall; oak, iron, bronze): 4 x 2 slots, each its own line, so one block is never
+  more than 8. Blocks side by side are one bank: a bus on any of them takes all, up to `joined` blocks, which is never
+  more than the biggest bus. Controls (`Control`) are items that take 1 to 4 slots. Sneak-click one for its name, colour and
+  Take it off. Its strand takes its colour.
+- **Screens** (`DisplayBlock`): blocks in one plane join to a rectangle. Every wire or line into any of them is a value,
+  shown as number, bar, dial or lamp (sneak-click it). Players are sent only values that changed.
+- **Covers** (`CoverBlock`, up to six plates in a block, 5 or 8 pixels deep): look like the block behind them or one that was
+  sneak-clicked. They have no outline while a wiring tool is in the hand, so wires can be reached through them, and
+  wires can be laid under them.
+- **Inspect** (`client/wiring/Inspector`): with the spool in the hand, look at a strand, port or control: all of its run
+  lights up, through walls and covers, with its name, value, length and what it reaches.
+- A machine made of several blocks answers `SignalPorts.bank`; what a machine can say about itself is in
+  `api/docs/logic.md`.
+
+## In step
+- One order each tick for a whole level: buses are checked, all boards run on last tick's values, then all wires are read,
+  then all are written. So the order of blocks, chunks or wires never matters. Each node takes one tick, a wire none, a
+  Splitter block one.
+- Nothing is timed by the clock on the wall: a slow server makes everything slower, together.
+- Machines joined by wires are one ship (`WireNet.resting`): while a chunk of any of them isn't running, all wait.
+- Boards and wires are in different files. A normal stop saves both at one moment; after a crash they can be from
+  different autosaves, as everything in the game, and set themselves right as values come in; what a memory
+  took in between is lost.
 
 ## Wires (`WireNet`, one per level, saved data `tardis_rb_wires`)
 - A wire is a path of surfaces (block and face), a lane (0-7) and two ends; its exact line is worked out from those
@@ -39,12 +71,17 @@ ports, control panel plugs): `docs/plans/tardis-wiring.md`.
   wire is let go and Alt+click to unplug and C to frame (Unreal Blueprints), dropping on a wire and removing with the
   wire kept (Blender). Blender's users complain that dropping on a wire joins by accident, so only a part with no wires
   does it, the wire lights up first, and Alt stops it.
+- Groups (`LogicGroups`): a frame with what is in it moves, copies and saves as one. Saved ones are files in the
+  game folder, `ringbearer/logic_groups/*.json` (a `Circuit` with one frame and no terminals), so they work in every world.
+  Copy puts one on the clipboard as text; Paste takes it on another computer.
+- `Delays` (API) gives each output its delay in ticks; amber when ways of different length meet there.
 - `LogicExamples`: ready-made boards from `assets/<ns>/logic_examples/*.json`; any resource pack can add one.
 
 ## Tools and tests
 - `tools/wiring_art.py` makes all textures, models, block states, recipes and the example boards. Change it, not them.
-- GameTests, batch `wiring`: `CI_GAME_JVM="-Dringbearer.gametest.only=wiring" ./ci.sh tardis`.
+- GameTests, `WiringTests` and `ConsoleTests` (lag, restart, half-loaded ship):
+  `CI_GAME_JVM="-Dringbearer.gametest.only=wiring.*|consoles" ./ci.sh tardis`.
 - `TARDIS_RB_WIRING_PREVIEW=1` with a quick-play save (`docs/headless-client.md`): builds a wired room, uses the screen
   with real mouse events, checks each step (`[wiring preview]` in the log) and takes screenshots
-  (`run/screenshots/wiring_*.png`). About a minute.
+  (`run/screenshots/wiring_*.png`). About a minute. `=consoles` does the same for buses, consoles, screens and covers.
 - Pitfall: text over the world needs its dark backing drawn first in its own batch, or it covers the letters.

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "SS",
+    "RR",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:ingots/copper"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:console_wall_bronze",
+    "count": 2
+  }
+}

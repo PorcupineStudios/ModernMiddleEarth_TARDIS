@@ -542,6 +542,120 @@ class LogicTest {
     }
 
     @Test
+    void aSavedGroupWorksOnAnotherBoard() {
+        // a counter in a group: memory, add 1 and a clock; and a memory outside it that one recall reads
+        Circuit c = Circuit.empty(1, 1).with(Part.fresh(1, type("memory"), 5, 3)).with(Part.fresh(2, type("add"), 15, 3)
+                .rest(1, 1)).with(Part.fresh(3, type("clock"), 5, 10).set(0, 2).set(1, 8))
+                .with(Part.fresh(4, type("memory"), 40, 3)).with(Part.fresh(5, type("recall"), 15, 10).set(0, 4))
+                .joined(1, 0, 2, 0, 0).joined(2, 0, 1, 0, 0).joined(3, 0, 1, 1, 0).joined(1, 0, -1, 0, 0)
+                .framed(List.of(new Circuit.Frame(4, 2, 22, 14, "Counter", 5)));
+        Circuit g = c.group(0);
+        assertEquals(4, g.parts().size());
+        assertEquals(3, g.wires().size());
+        assertEquals(new Circuit.Frame(0, 0, 22, 14, "Counter", 5), g.frames().get(0));
+        assertEquals(0, g.part(5).orElseThrow().settings()[0], "it still points at a memory it hasn't got");
+        g = Circuit.CODEC.parse(JsonOps.INSTANCE, Circuit.CODEC.encodeStart(JsonOps.INSTANCE, g).getOrThrow())
+                .getOrThrow().sound();
+        List<Integer> ids = new ArrayList<>();
+        Circuit other = Circuit.empty(1, 1).terminal(true, 0, new Terminal("", Signal.NUMBER, 0))
+                .with(Part.fresh(1, type("not"), 5, 2)).pasted(g.parts(), g.wires(), 20, 5, ids).joined(2, 0, -1, 0, 0);
+        assertEquals(List.of(2, 3, 4, 5), ids);
+        Board b = new Board(other);
+        for (int i = 0; i < 100; i++) {
+            b.tick();
+        }
+        assertEquals(10, b.output(0), 1);
+    }
+
+    @Test
+    void delaysCountTheTicksOfEveryWay() {
+        Circuit c = Circuit.empty(2, 3).with(Part.fresh(1, type("not"), 5, 1)).with(Part.fresh(2, type("not"), 15, 1))
+                .with(Part.fresh(3, type("and"), 25, 1)).joined(-1, 0, 1, 0, 0).joined(1, 0, 2, 0, 0)
+                .joined(2, 0, 3, 0, 0).joined(-2, 0, 3, 1, 0).joined(3, 0, -1, 0, 0).joined(2, 0, -2, 0, 0);
+        Delays d = new Delays(c);
+        assertEquals(new Delays.Span(1, 3, false), d.output(0));
+        assertFalse(d.output(0).even());
+        assertEquals(new Delays.Span(2, 2, false), d.output(1));
+        assertEquals(null, d.output(2));
+        // what it says is what happens: two ticks through two gates
+        Board b = new Board(c);
+        for (int i = 0; i < 10; i++) {
+            b.tick();
+        }
+        double was = b.value(2, 0);
+        b.input(0, Signal.on(was) ? 0 : 1);
+        b.tick();
+        assertEquals(was, b.value(2, 0));
+        b.tick();
+        assertFalse(Signal.same(was, b.value(2, 0)));
+        Circuit loop = Circuit.empty(1, 1).with(Part.fresh(1, type("or"), 5, 1)).with(Part.fresh(2, type("not"), 15, 1))
+                .joined(-1, 0, 1, 0, 0).joined(1, 0, 2, 0, 0).joined(2, 0, 1, 1, 0).joined(2, 0, -1, 0, 0);
+        assertTrue(new Delays(loop).output(0).loop());
+    }
+
+    /** Whatever is on a board, the order its parts and wires are kept in changes nothing, nor does saving it mid-way. */
+    @Test
+    void randomBoardsRunTheSameInAnyOrderAndThroughSaving() {
+        List<PartType> types = PartTypes.all().stream().filter(t -> !t.id().getPath().contains("random")).toList();
+        for (int seed = 0; seed < 60; seed++) {
+            java.util.Random r = new java.util.Random(seed);
+            Circuit c = Circuit.empty(6, 4);
+            for (int i = 0; i < 4; i++) {
+                c = c.terminal(true, i, new Terminal("", Signal.NUMBER, 0));
+            }
+            for (int i = 0; i < 6; i++) {
+                c = c.terminal(false, i, new Terminal("", Signal.values()[i % 3], 0));
+            }
+            int n = 4 + r.nextInt(24);
+            for (int i = 1; i <= n; i++) {
+                c = c.with(Part.fresh(i, types.get(r.nextInt(types.size())), 5, 2));
+            }
+            for (int i = 0; i < n * 6; i++) {
+                int from = r.nextInt(n + 6) - 5;
+                from = from <= 0 ? from - 1 : from;
+                int to = 1 + r.nextInt(n);
+                int outs = from < 0 ? 1 : c.part(from).orElseThrow().outs().size();
+                int ins = c.part(to).orElseThrow().ins().size();
+                if (outs > 0 && ins > 0) {
+                    c = c.joined(from, r.nextInt(outs), to, r.nextInt(ins), 0);
+                }
+            }
+            for (int i = 0; i < 4; i++) {
+                c = c.joined(1 + r.nextInt(n), 0, -1 - i, 0, 0);
+            }
+            c = c.sound();
+            List<Part> parts = new ArrayList<>(c.parts());
+            List<Wire> wires = new ArrayList<>(c.wires());
+            java.util.Collections.shuffle(parts, r);
+            java.util.Collections.shuffle(wires, r);
+            Board a = new Board(c);
+            Board b = new Board(new Circuit(parts, wires, c.inputs(), c.outputs()));
+            a.random(RandomSource.create(1));
+            b.random(RandomSource.create(1));
+            for (int t = 0; t < 200; t++) {
+                int i = r.nextInt(6);
+                double v = r.nextInt(5) == 0 ? NONE : r.nextInt(20) - 4;
+                a.input(i, v);
+                b.input(i, v);
+                a.tick();
+                b.tick();
+                for (int p = 1; p <= n; p++) {
+                    for (int o = 0; o < c.part(p).orElseThrow().outs().size(); o++) {
+                        assertEquals(a.value(p, o), b.value(p, o), "board " + seed + ", tick " + t + ", "
+                                + c.part(p).orElseThrow().kind());
+                    }
+                }
+                if (t % 37 == 36) {
+                    Board again = new Board(b.circuit());
+                    again.random(RandomSource.create(1));
+                    again.load(b.save());
+                    b = again;
+                }
+            }
+        }
+    }
+
+    @Test
     void everyTextExists() throws Exception {
         JsonObject lang;
         try (var in = LogicTest.class.getResourceAsStream("/assets/ringbearer_api/lang/en_us.json")) {

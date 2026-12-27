@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "IBI",
+    "QTQ",
+    "IBI"
+  ],
+  "key": {
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "T": {
+      "item": "tardis_rb:temporal_circuit"
+    },
+    "B": {
+      "item": "tardis_rb:bus_16"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:bus_32",
+    "count": 1
+  }
+}

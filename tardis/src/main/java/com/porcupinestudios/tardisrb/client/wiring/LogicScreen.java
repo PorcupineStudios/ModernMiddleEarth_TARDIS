@@ -7,6 +7,7 @@ import com.porcupinestudios.ringbearer.api.logic.BoardRoutes;
 import com.porcupinestudios.ringbearer.api.logic.Circuit;
 import com.porcupinestudios.ringbearer.api.logic.Circuit.Part;
 import com.porcupinestudios.ringbearer.api.logic.Circuit.Terminal;
+import com.porcupinestudios.ringbearer.api.logic.Delays;
 import com.porcupinestudios.ringbearer.api.logic.LogicTuning;
 import com.porcupinestudios.ringbearer.api.logic.PartType;
 import com.porcupinestudios.ringbearer.api.logic.PartTypes;
@@ -114,6 +115,7 @@ public final class LogicScreen extends Screen {
 
     private PartType placing;
     private List<Part> pasting = List.of();
+    private Delays delays;
     private Hole wiring;
     private int wiringColor;
     /** A wire lifted off an input to be put elsewhere; dropped on nothing, it is gone. */
@@ -131,6 +133,7 @@ public final class LogicScreen extends Screen {
 
     private static List<Part> clipParts = List.of();
     private static List<Circuit.Wire> clipWires = List.of();
+    private static List<Circuit.Frame> clipFrames = List.of();
 
     public LogicScreen(LogicPanelBlockEntity be) {
         super(be.getBlockState().getBlock().getName());
@@ -298,6 +301,7 @@ public final class LogicScreen extends Screen {
         x = tool(x, "paste_board", "", b -> importBoard(), true);
         x = tool(x, "copy_board", "", b -> exportBoard(), true);
         x = tool(x, "examples", "", b -> minecraft.setScreen(new LogicExamples(this)), true);
+        x = tool(x, "groups", "", b -> minecraft.setScreen(new LogicGroups(this)), true);
         x = tool(x, "redo", "Ctrl+Y", b -> step(redo, undo), !redo.isEmpty());
         tool(x, "undo", "Ctrl+Z", b -> step(undo, redo), !undo.isEmpty());
 
@@ -467,7 +471,42 @@ public final class LogicScreen extends Screen {
             rebuildWidgets();
         });
         r.gap(4);
-        r.button(Component.translatable("tardis_rb.logic.remove_frame"), this::removePicked, null);
+        r.button(Component.translatable("tardis_rb.logic.save_group"), () -> saveGroup(i), "tardis_rb.logic.save_group.tip");
+        r.button(Component.translatable("tardis_rb.logic.duplicate"), this::duplicate, null);
+        r.button(Component.translatable("tardis_rb.logic.remove_frame"), this::removePicked, "tardis_rb.logic.remove_frame.tip");
+        r.button(Component.translatable("tardis_rb.logic.remove_group"), () -> {
+            Set<Integer> in = new java.util.HashSet<>();
+            inside(i).forEach(p -> in.add(p.id()));
+            commit(framed(i, null).without(in));
+            sound(0.7F);
+            rebuildWidgets();
+        }, "tardis_rb.logic.remove_group.tip");
+    }
+
+    private List<Part> inside(int frame) {
+        return circuit().parts().stream().filter(circuit().frames().get(frame)::holds).toList();
+    }
+
+    void saveGroup(int i) {
+        Circuit group = circuit().group(i);
+        if (group.parts().isEmpty()) {
+            say(Component.translatable("tardis_rb.logic.save_group.empty"));
+        } else if (group.frames().get(0).title().isBlank()) {
+            say(Component.translatable("tardis_rb.logic.save_group.name"));
+        } else {
+            say(LogicGroups.save(group) ? Component.translatable("tardis_rb.logic.save_group.done",
+                    group.frames().get(0).title()) : Component.translatable("tardis_rb.logic.save_group.failed"));
+            sound(1.3F);
+        }
+    }
+
+    /** Takes a saved group in hand, to be put down with a click. */
+    void hold(Circuit group) {
+        cancel();
+        clipParts = group.parts();
+        clipWires = group.wires();
+        clipFrames = group.frames();
+        pasting = clipParts;
     }
 
     /** The circuit with frame {@code i} changed, or taken away (null). */
@@ -1295,6 +1334,12 @@ public final class LogicScreen extends Screen {
         }
         if (hasControlDown()) {
             switch (key) {
+                case GLFW.GLFW_KEY_S -> {
+                    if (pickedFrame >= 0) {
+                        saveGroup(pickedFrame);
+                    }
+                    return true;
+                }
                 case GLFW.GLFW_KEY_Z -> {
                     if (hasShiftDown()) {
                         step(redo, undo);
@@ -1413,7 +1458,14 @@ public final class LogicScreen extends Screen {
     }
 
     private void copy() {
-        if (!picked.isEmpty()) {
+        if (pickedFrame >= 0) {
+            Circuit group = circuit().group(pickedFrame);
+            clipParts = group.parts();
+            clipWires = group.wires();
+            clipFrames = group.frames();
+            say(Component.translatable("tardis_rb.logic.copied", clipParts.size()));
+        } else if (!picked.isEmpty()) {
+            clipFrames = List.of();
             clipParts = circuit().parts().stream().filter(p -> picked.contains(p.id())).toList();
             clipWires = circuit().wires().stream().filter(w -> picked.contains(w.from()) && picked.contains(w.to()))
                     .toList();
@@ -1422,7 +1474,7 @@ public final class LogicScreen extends Screen {
     }
 
     private void duplicate() {
-        if (!picked.isEmpty()) {
+        if (!picked.isEmpty() || pickedFrame >= 0) {
             copy();
             pasting = clipParts;
         }
@@ -1487,11 +1539,20 @@ public final class LogicScreen extends Screen {
         if (pasting.isEmpty()) {
             return List.of();
         }
-        int x0 = pasting.stream().mapToInt(Part::x).min().orElse(0);
-        int y0 = pasting.stream().mapToInt(Part::y).min().orElse(0);
+        int x0 = clipFrames.isEmpty() ? pasting.stream().mapToInt(Part::x).min().orElse(0) : clipFrames.get(0).x();
+        int y0 = clipFrames.isEmpty() ? pasting.stream().mapToInt(Part::y).min().orElse(0) : clipFrames.get(0).y();
         int dx = (int) Math.floor(x / U) - x0 - BoardRoutes.PART_WIDTH / 2;
         int dy = (int) Math.floor(y / U) - y0;
         return pasting.stream().map(p -> p.at(p.x() + dx, p.y() + dy)).toList();
+    }
+
+    /** The frame of the group in hand, where its parts would go. */
+    private Circuit.Frame ghostFrame(List<Part> put) {
+        if (placing != null || clipFrames.isEmpty() || put.isEmpty()) {
+            return null;
+        }
+        Circuit.Frame f = clipFrames.get(0);
+        return f.at(f.x() + put.get(0).x() - pasting.get(0).x(), f.y() + put.get(0).y() - pasting.get(0).y());
     }
 
     private void drop(double x, double y) {
@@ -1510,6 +1571,12 @@ public final class LogicScreen extends Screen {
             if (through != null) {
                 next = next.inserted(put.get(0).id(), through).orElse(next);
             }
+        }
+        Circuit.Frame frame = ghostFrame(put);
+        if (frame != null && next.frames().size() < Circuit.FRAMES) {
+            List<Circuit.Frame> l = new ArrayList<>(next.frames());
+            l.add(frame);
+            next = next.framed(l);
         }
         if (!commit(next)) {
             cancel();
@@ -1967,6 +2034,11 @@ public final class LogicScreen extends Screen {
         if (over) {
             List<Part> put = ghosts(x, y);
             boolean ok = roomFor(put, Set.of());
+            Circuit.Frame frame = ghostFrame(put);
+            if (frame != null) {
+                renderFrame(g, frame, true);
+                renderTitle(g, frame);
+            }
             for (Part p : put) {
                 renderPart(g, p, !ok, false, null);
             }
@@ -2066,6 +2138,31 @@ public final class LogicScreen extends Screen {
         }
     }
 
+    private Delays delays() {
+        if (delays == null || delays.of() != circuit()) {
+            delays = new Delays(circuit());
+        }
+        return delays;
+    }
+
+    /** How long a change takes to get here, in words, and a warning when parts of it come at different times. */
+    private List<Component> timing(Hole h) {
+        Delays.Span s = h.output() ? h.node() < 0 ? null : delays().at(h.node()) : h.node() < 0
+                ? delays().output(-1 - h.node()) : null;
+        if (s == null) {
+            return List.of();
+        }
+        List<Component> out = new ArrayList<>();
+        out.add(Component.translatable("tardis_rb.logic.delay", s.last(), exact(s.last() / 20.0))
+                .withStyle(ChatFormatting.GRAY));
+        if (s.loop()) {
+            out.add(Component.translatable("tardis_rb.logic.delay.loop").withStyle(ChatFormatting.GOLD));
+        } else if (!s.even()) {
+            out.add(Component.translatable("tardis_rb.logic.delay.uneven", s.first()).withStyle(ChatFormatting.GOLD));
+        }
+        return out;
+    }
+
     private void renderTerminal(GuiGraphics g, Terminal t, Hole h, int i) {
         int n = h.output() ? circuit().inputs().size() : circuit().outputs().size();
         int y = BoardRoutes.terminalRow(i, n, limits.height()) * U;
@@ -2082,6 +2179,12 @@ public final class LogicScreen extends Screen {
         } else {
             fitted(g, v, x + 12, y + 2, 0.75F, 26, AMBER, false);
             fitted(g, name, x + PLATE * U - 5, y + 2, 0.75F, 48, INK, true);
+            Delays.Span s = delays().output(i);
+            if (s != null) {
+                // how many ticks behind its inputs this output is
+                fitted(g, s.loop() ? s.last() + "+ t" : s.even() ? s.last() + " t" : s.first() + "-" + s.last() + " t",
+                        x + PLATE * U - 5, y + U + 3, 0.75F, 60, s.even() ? DIM : AMBER, true);
+            }
         }
         socket(g, h, false);
     }
@@ -2203,9 +2306,11 @@ public final class LogicScreen extends Screen {
         Hole h = holeAt(bx(mx), by(my));
         if (h != null) {
             Signal k = kind(h);
-            g.renderComponentTooltip(font, List.of(holeName(h), Component.translatable("logic.kind."
+            List<Component> tip = new ArrayList<>(List.of(holeName(h), Component.translatable("logic.kind."
                     + k.getSerializedName()).append(": " + (k == Signal.ANY ? Signal.NUMBER : k).show(value(h)))
-                    .withStyle(ChatFormatting.GRAY)), mx, my);
+                    .withStyle(ChatFormatting.GRAY)));
+            tip.addAll(timing(h));
+            g.renderComponentTooltip(font, tip, mx, my);
             return;
         }
         if (wiring == null && partAt(bx(mx), by(my)) == null) {
@@ -2233,7 +2338,13 @@ public final class LogicScreen extends Screen {
         try {
             Circuit.CODEC.parse(JsonOps.INSTANCE, com.google.gson.JsonParser.parseString(
                     minecraft.keyboardHandler.getClipboard()))
-                    .ifSuccess(this::load).ifError(e -> say(Component.translatable("tardis_rb.logic.not_a_board")));
+                    .ifSuccess(c -> {
+                        if (c.inputs().isEmpty() && c.outputs().isEmpty() && c.frames().size() == 1) {
+                            hold(c.sound()); // somebody's group
+                        } else {
+                            load(c);
+                        }
+                    }).ifError(e -> say(Component.translatable("tardis_rb.logic.not_a_board")));
         } catch (com.google.gson.JsonParseException e) {
             say(Component.translatable("tardis_rb.logic.not_a_board"));
         }

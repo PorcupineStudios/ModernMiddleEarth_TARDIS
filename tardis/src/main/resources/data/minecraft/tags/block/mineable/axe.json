@@ -1,1 +1,9 @@
-{"values": ["tardis_rb:salvage_wreck"]}
+{
+  "values": [
+    "tardis_rb:salvage_wreck",
+    "tardis_rb:console_desk_oak",
+    "tardis_rb:console_table_oak",
+    "tardis_rb:console_wall_oak",
+    "tardis_rb:wire_cover"
+  ]
+}

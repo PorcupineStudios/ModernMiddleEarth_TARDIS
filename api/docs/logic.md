@@ -16,6 +16,12 @@ output or not, where it is, the way a wire leaves, and `row`, the axis its neigh
 is written `NONE`, which it treats as 0 or off, unless it is a "set" port (`keeps`), which holds its last value until a
 new one comes (the owner, 2026-12-26: "some ports are set, constant inputs go to 0 at once"). A machine of several blocks answers `home(clicked)` with the block that has the ports.
 
+For buses, all optional: `bank(pos)`, every block that counts as one machine with this one (a row of consoles, or engine
+parts joined by conduit), so a bus on one of them takes the ports of all; `hub()`, buses go on through it; `blank(id)`, a port
+with no name of its own yet, and `adopt(...)`, which gives it the name of what it was joined to; `pointed(...)`, the port the
+player looks at; `onward(id)`, what an input feeds inside, for the inspect tool; `color(id)`, the colour its strand should
+have. Buses join ports by name, and an output "Throttle" also feeds "Throttle 1", "Throttle 2" and so on: number equal inputs.
+
 ## Boards
 - `Circuit` (immutable, codec): parts, wires, the panel's named terminals. Every change returns a new one that is
   already legal; `fit(inputs, outputs)` and `sound()` drop what can't stand. Terminals are nodes -1, -2, ...
@@ -26,7 +32,9 @@ new one comes (the owner, 2026-12-26: "some ports are set, constant inputs go to
   means wired, or given its own resting value. Gaps stay, so wires never change sockets; parts below are pushed down; with
   no space it stays full (`cramped`). Only the editor calls it: the size is saved in the part, so running and saving never
   depend on it. Also there for editors: `free`, `inserted`, `bypassed`, `swapped`, `nearest`.
-- `Frame`: a coloured, named box behind the parts. It has no effect.
+- `Frame`: a coloured, named box behind the parts, a "group" to the player. It has no effect. `Circuit.group(i)` takes one
+  out with its parts and wires, to be saved or pasted.
+- `Delays`: the shortest and longest way from the inputs to any node or output, in ticks, and whether a loop is on it.
 - A socket with no wire reads its own resting value (`Part.rests`), which the player sets.
 
 ## Parts
@@ -49,8 +57,10 @@ Taking the panel down keeps the board and what it remembers.
 ## Numbers
 `data/<ns>/ringbearer/logic/logic.json` (`LogicTuning`, merged over all mods, live with `/reload`): `part_sizes` (nodes a
 part counts as, 1 when not listed), `memory` (slots per memory part), `panels` (inputs, outputs, gates = nodes it holds, board
-size in holes), `wire_reach`, `sockets` (the most a part grows to, 16).
+size in holes), `wire_reach`, `lines` (bus
+sizes), `joined` (consoles in a row that share a bus), `sockets` (the most a part grows to, 16).
 
 ## Tests
-`api/src/test/.../logic/LogicTest` (every part, memory, loops, saving, routes, texts):
+`api/src/test/.../logic/LogicTest` (every part, memory, loops, saving, routes, texts, and 60 random boards that must run
+the same with their parts in any order and through saving):
 `./gradlew :api:test --tests "*LogicTest*"`, about 12 seconds.

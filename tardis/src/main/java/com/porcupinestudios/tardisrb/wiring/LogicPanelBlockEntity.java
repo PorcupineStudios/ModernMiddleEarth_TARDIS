@@ -83,7 +83,7 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
     static void tick(Level level, BlockPos pos, BlockState state, LogicPanelBlockEntity be) {
         be.fit();
         be.board.random(level.random);
-        if (be.board.tick()) {
+        if (!(level instanceof ServerLevel here && WireNet.get(here).resting(here, pos)) && be.board.tick()) {
             be.news = true;
             level.blockEntityChanged(pos); // saved with the chunk; neighbours needn't hear of it
         }
@@ -134,6 +134,16 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
         if (fresh || c.cost() > p.gates() && c.cost() > was.cost()) {
             sync();
             return false;
+        }
+        for (int i = 0; i < c.inputs().size(); i++) {
+            if (!c.inputs().get(i).name().equals(was.inputs().get(i).name())) {
+                adopted.remove(i); // the player's own name now
+            }
+        }
+        for (int i = 0; i < c.outputs().size(); i++) {
+            if (!c.outputs().get(i).name().equals(was.outputs().get(i).name())) {
+                adopted.remove(-1 - i);
+            }
         }
         board.set(keepKinds(c, was));
         setChanged();
@@ -255,6 +265,38 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
         }
     }
 
+    /** Sockets that got their name from a bus: free again once nothing uses them. Inputs from 0, outputs from -1 down. */
+    private final java.util.Set<Integer> adopted = new java.util.TreeSet<>();
+
+    private int socket(String port) {
+        int in = index(port, IN, circuit().inputs().size());
+        return in >= 0 ? in : -1 - index(port, OUT, circuit().outputs().size());
+    }
+
+    @Override
+    public boolean blank(String port) {
+        int i = socket(port);
+        Circuit.Terminal t = i >= 0 ? circuit().inputs().get(i) : circuit().outputs().get(-1 - i);
+        End end = new End(worldPosition, port);
+        return (t.name().isEmpty() || adopted.contains(i))
+                && circuit().wires().stream().noneMatch(w -> (i >= 0 ? w.from() == -1 - i : w.to() == i))
+                && !(level instanceof ServerLevel server && WireNet.get(server).wires().stream()
+                        .anyMatch(w -> w.from().equals(end) || w.to().equals(end)));
+    }
+
+    @Override
+    public void adopt(String port, Component name, Signal kind) {
+        int i = socket(port);
+        Circuit.Terminal t = i >= 0 ? circuit().inputs().get(i) : circuit().outputs().get(-1 - i);
+        String n = name.getString();
+        Circuit.Terminal to = t.named(n.substring(0, Math.min(n.length(), Circuit.LABEL)));
+        boolean used = circuit().wires().stream().anyMatch(w -> i >= 0 ? w.from() == -1 - i : w.to() == i);
+        board.set(circuit().terminal(i < 0, i >= 0 ? i : -1 - i, used ? to : to.of(kind)));
+        adopted.add(i);
+        setChanged();
+        sync();
+    }
+
     // ------------------------------------------------------------------ the item
 
     public boolean built() {
@@ -299,6 +341,7 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
                 .resultOrPartial(e -> TardisRB.LOG.error("[wiring] can't save the board at {}: {}", worldPosition, e))
                 .ifPresent(t -> tag.put("circuit", t));
         tag.put("board", board.save());
+        tag.putIntArray("adopted", adopted.stream().mapToInt(Integer::intValue).toArray());
     }
 
     private void loadBoard(CompoundTag tag) {
@@ -313,6 +356,10 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
                         }
                     });
             board.load(tag.getCompound("board"));
+            adopted.clear();
+            for (int i : tag.getIntArray("adopted")) {
+                adopted.add(i);
+            }
             fitted = false;
         }
     }

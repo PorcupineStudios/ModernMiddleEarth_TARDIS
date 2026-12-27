@@ -1,0 +1,79 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "socket": "tardis_rb:block/wiring/socket",
+    "bracket": "tardis_rb:block/wiring/bracket",
+    "back": "tardis_rb:block/wiring/back",
+    "particle": "tardis_rb:block/wiring/socket"
+  },
+  "elements": [
+    {
+      "from": [
+        15.45,
+        0.6999999999999993,
+        10.1
+      ],
+      "to": [
+        16,
+        15.3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.45,
+            0.6999999999999993,
+            16.0,
+            15.3
+          ],
+          "texture": "#trim"
+        },
+        "south": {
+          "uv": [
+            15.45,
+            0.6999999999999993,
+            16.0,
+            15.3
+          ],
+          "texture": "#trim"
+        },
+        "east": {
+          "uv": [
+            10.1,
+            0.6999999999999993,
+            16.0,
+            15.3
+          ],
+          "texture": "#trim"
+        },
+        "west": {
+          "uv": [
+            10.1,
+            0.6999999999999993,
+            16.0,
+            15.3
+          ],
+          "texture": "#trim"
+        },
+        "up": {
+          "uv": [
+            15.45,
+            10.1,
+            16.0,
+            16.0
+          ],
+          "texture": "#trim"
+        },
+        "down": {
+          "uv": [
+            15.45,
+            10.1,
+            16.0,
+            16.0
+          ],
+          "texture": "#trim"
+        }
+      }
+    }
+  ]
+}

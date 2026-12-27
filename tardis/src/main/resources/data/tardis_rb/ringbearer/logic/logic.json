@@ -21,5 +21,22 @@
       "width": 90,
       "height": 60
     }
-  }
+  },
+  "lines": {
+    "tardis_rb:bus_4": 4,
+    "tardis_rb:bus_8": 8,
+    "tardis_rb:bus_16": 16,
+    "tardis_rb:bus_32": 32,
+    "tardis_rb:console_desk_bronze": 8,
+    "tardis_rb:console_desk_iron": 8,
+    "tardis_rb:console_desk_oak": 8,
+    "tardis_rb:console_table_bronze": 8,
+    "tardis_rb:console_table_iron": 8,
+    "tardis_rb:console_table_oak": 8,
+    "tardis_rb:console_wall_bronze": 8,
+    "tardis_rb:console_wall_iron": 8,
+    "tardis_rb:console_wall_oak": 8,
+    "tardis_rb:display_screen": 8
+  },
+  "joined": 4
 }

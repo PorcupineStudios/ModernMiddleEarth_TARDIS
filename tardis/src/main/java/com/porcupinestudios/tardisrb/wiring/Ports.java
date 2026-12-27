@@ -32,7 +32,10 @@ public final class Ports {
 
     /** The port nearest to where the player points, among those that can be the other end of a wire. */
     public static SignalPorts.Port aim(SignalPorts ports, BlockPos home, Vec3 at, Boolean output) {
-        SignalPorts.Port best = null;
+        SignalPorts.Port best = ports.pointed(at.subtract(Vec3.atLowerCornerOf(home)));
+        if (best != null) {
+            return output == null || best.output() == output ? best : null;
+        }
         double near = Double.MAX_VALUE;
         for (SignalPorts.Port p : ports.ports()) {
             double d = p.at().add(Vec3.atLowerCornerOf(home)).distanceToSqr(at);

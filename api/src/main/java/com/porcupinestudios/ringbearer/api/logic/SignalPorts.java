@@ -52,6 +52,54 @@ public interface SignalPorts {
         return clicked;
     }
 
+    // ------------------------------------------------------------------ buses: many strands between two machines at once
+
+    /**
+     * Every machine that a bus plugged into this one reaches: only itself, or everything it is joined to (consoles side
+     * by side, the parts of an engine), itself included.
+     */
+    default List<BlockPos> bank(BlockPos home) {
+        return List.of(home);
+    }
+
+    /** Whether buses only meet here and go on to each other's machines. */
+    default boolean hub() {
+        return false;
+    }
+
+    /**
+     * Whether nobody has named or used this port yet. A bus joins ports of the same name; one with no match goes to a
+     * blank port, which then takes its name and kind through {@link #adopt}.
+     */
+    default boolean blank(String port) {
+        return false;
+    }
+
+    /** A bus gives a {@link #blank} port the name and kind of what is at its other end (or a new name later on). */
+    default void adopt(String port, Component name, Signal kind) {}
+
+    // ------------------------------------------------------------------ pointing and inspecting
+
+    /** The port a player means by clicking here (0 to 1 a side), or null for the nearest one. */
+    default Port pointed(Vec3 at) {
+        return null;
+    }
+
+    /** Where a port shows itself to the player: its control on top of a console, or else where its wire ends. */
+    default Vec3 face(Port port) {
+        return port.at();
+    }
+
+    /** The dye colour (0 to 15) a player gave this port, which its strand in a bus takes on, or -1. */
+    default int color(String port) {
+        return -1;
+    }
+
+    /** The outputs that carry on, unchanged, what comes in here (a splitter's), so that a signal can be followed. */
+    default List<String> onward(String input) {
+        return List.of();
+    }
+
     default Port port(String id) {
         for (Port p : ports()) {
             if (p.id().equals(id)) {

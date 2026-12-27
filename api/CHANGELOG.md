@@ -7,7 +7,7 @@ All notable changes to this mod. Format: [Keep a Changelog](https://keepachangel
 First release (0.1.0) in development. Nothing has been released yet.
 
 ### Added
-- Breadboard logic (`logic`): signals, 46 part types that grow sockets as they are wired, frames, memory in three tiers, boards that run and save, wire routing, and
+- Breadboard logic (`logic`): signals, 46 part types that grow sockets as they are wired, groups, path delays, memory in three tiers, boards that run and save, wire routing, and
   the `SignalPorts` capability for blocks that open ports to wires.
 - Climbing with weight (gait `climb_surge`): while more of a climber's feet than usual are off the rock its body sags
   back down the wall, and once they grip it pulls itself up past where it was and settles.

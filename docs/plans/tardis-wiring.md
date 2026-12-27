@@ -1,10 +1,10 @@
 # TARDIS wiring: plan and tutorial
 
-Status, 2026-12-26: the wires, splitter, logic panels, breadboard and memory are built (`tardis/docs/wiring.md`, `api/docs/logic.md`); the rest is design. The circuits are tested by `python3 docs/plans/tardis-wiring/logic.py`.
+Status, 2026-12-27: everything here except the machines at the far end (engine, dimension circuit, teleporter) and dimension and record strands is built (`tardis/docs/wiring.md`, `api/docs/logic.md`). What is weak about it: `tardis-wiring-review.md`. The circuits are tested by `python3 docs/plans/tardis-wiring/logic.py`.
 
 Wires carry orders from your controls to the ship's machines, and carry readings back. You click where a wire starts and where it ends, and it lays itself.
 
-**Built and tested in the mod (draft):** the wires, the splitter, three logic panels, the breadboard and memory. **Still a plan:** bus casings, hubs, control panels, the engine's ports, and dimension and record strands.
+**Built and tested in the mod (draft):** wires, buses in four sizes, hubs, consoles with controls you choose, display screens, covers, the inspect tool, the splitter, three logic panels, the breadboard with groups, and memory. **Still a plan:** the engine's ports, the dimension circuit, and dimension and record strands. No person has played it yet.
 
 **Decided** marks what the owner has said. Everything else is a suggestion to accept or change.
 
@@ -16,7 +16,7 @@ A **control** (lever, dial, button) sends a signal. A **strand** carries it thro
 
 1. Buses sit on the block grid. No loose, swinging cables. **(Decided)**
 2. Pick a start and an end, and the wire finds its own route. No menu on each bus. **(Decided)**
-3. You can always follow a wire by eye. **(Decided)** Its colour never changes on the way, and a bus holds at most 8 strands side by side.
+3. You can always follow a wire by eye. **(Decided)** Its colour never changes on the way, and a bus shows every strand it holds: 4, 8, 16 or 32, in layers of 8.
 4. A strand may change lanes between buses. **(Decided)** You see a small kink where it does.
 5. Every cable is a real 3D cord, exactly 1 pixel wide and 1 pixel tall. **(Decided)**
 6. Strands never join by touching. They meet only at a port or a logic gate.
@@ -70,6 +70,10 @@ These steps use only what is built. The lessons after them show where it is goin
 5. Pull the lever. The lamp goes out when the lever is on.
 
 To guide a wire, click bare blocks on the way. Sneak-click a port to take its wires off.
+
+**See where a wire goes:** hold the spool and look at a wire. All of it lights up, through walls and covers, with its value at both ends.
+
+![Game screenshot: one strand of a bus lit from the hub to the screen, labelled Target Z, Number: -8812, 7 blocks long](tardis-wiring/inspect-in-game.jpg)
 
 ### Lesson 1: your first wire
 
@@ -170,6 +174,16 @@ And, Or, Add, Multiply, Splitter and every other node with a list of sockets alw
 The board on the wall shows the same layout, so a good circuit is worth looking at.
 
 In this picture the engine is hot at 15, so the throttle is held at 6. The memory called Top speed saved that 6 when the timer fired. The Examples button loads 10 ready-made boards, including most of the ones below.
+
+### Groups
+
+Pick some nodes and press **C** to group them under a name and a colour. A group moves, copies and duplicates as one. **Save group** keeps it in **My groups**, and from there you can put it on any board in any world. The Copy button there gives it as text, to send to a friend.
+
+![Game screenshot: a group called Total thrust and a second one placed from My groups](tardis-wiring/groups.jpg)
+
+### How long it takes
+
+Every node takes one tick, a twentieth of a second. Under each output the board says how far behind its inputs it is. If it shows two figures in amber, such as 1-3 t, parts of the answer arrive at different times, and for a moment it can be wrong. A Delay node on the short way evens it out. Lag never changes this: the whole ship slows down together.
 
 ### Three sizes
 
@@ -286,50 +300,72 @@ The same wires run the teleporter room. **(Decided)** Record strands come after 
 
 The circuits were run in a small simulator before being drawn. Its heat figures are for testing, not a proposed balance.
 
-## Panels with many controls
+## Consoles, buses and screens
 
-Every control keeps its own named socket, however many share a panel. You click the control itself, never a list of pins. Behind the panel, a **loom plate** gathers the strands into buses.
+### Build your own console
 
-![A panel with its loom plate pulled out below: ten sockets gathered into two buses](tardis-wiring/control-panel.jpg)
+A console block has **8 slots**, four across and two down, with a clear gap round each. You choose what goes in them.
 
-### Wire a whole panel at once
+![Game screenshot: a row of consoles with levers, switches, buttons, number drums, a dial and lamps](tardis-wiring/consoles-in-game.jpg)
 
-1. Sneak-click the panel with the tool, then sneak-click the engine.
-2. Sockets with the same name pair up. The ghost shows every pair in its own colour.
-3. Anything without a match blinks and stays unwired, so nothing is guessed.
-4. Click to build all of it.
+| Control | Slots | Gives or shows |
+| --- | --- | --- |
+| Switch, button | 1 | On/off; the button gives a pulse |
+| Lever | 1 wide, 2 high | Level, 0 to 15 |
+| Dial | 2 | Level, 0 to 15 |
+| Number drums | 4 | Number |
+| Lamp | 1 | Shows on/off |
+| Gauge | 2 | Shows a level |
+| Readout | 4 | Shows a number |
 
-You can rename any control, so "Throttle" on your panel finds "Throttle" on the engine.
+- Consoles come as a desk, a table and a wall panel, in oak, iron and bronze.
+- Click a slot with a control to fit it. Sneak-click a fitted one to name it, colour it or take it off.
+- **One block never needs more than 8 lines**, one for each slot, so it always fits a bus.
+- **Side by side they act as one**, up to 4 blocks. A bus on any of them takes them all, so a row has one bus behind it.
 
-### Worked example: the panel in the pictures
+### Wire a whole console at once
 
-| Lane | Orders bus: panel to engine | Strand | Readings bus: engine to panel | Strand |
-| --- | --- | --- | --- | --- |
-| 1 | Throttle | Level | Spare |  |
-| 2 | Brake | On/off | Spare |  |
-| 3 | Go to Take off | On/off | Speed | Number |
-| 4 | Land | On/off | Heat | Level |
-| 5 | X | Number | In flight | On/off |
-| 6 | Y | Number | Spare |  |
-| 7 | Z | Number | Spare |  |
-| 8 | Spare |  | Spare |  |
+1. With a bus in hand, click the console, then the machine.
+2. Controls and ports with the same name join up. Anything without a match stays unwired, so nothing is guessed.
+3. If the bus is too small, it says how many lines you need, and nothing changes.
+4. A bigger bus on the same two takes the old one's place.
 
-The panel's Mode dial isn't wired yet. It is for example 5.
+| Bus | Lines |
+| --- | --- |
+| Copper | 4 |
+| Bronze | 8 |
+| Brass | 16 |
+| Steel | 32 |
+
+"Throttle" also goes to "Throttle 1" and "Throttle 2" when a machine has several of the same.
 
 ### When it doesn't fit
 
-- **More than 8 strands:** the tool lays a second bus beside the first. Each face of a panel or machine takes one bus.
-- **One control, several machines:** pull another strand from the same socket. Each one is its own strand with its own lane.
-- **Two controls, one port:** the port refuses the second wire. Use a Switch, Or or Smaller gate to say which one wins.
-- **Several panels:** each station has its own loom plate, so 8 players can have 8 panels feeding one engine.
+- **One control, several machines:** end the bus in a hub and go on from there with smaller ones.
+- **Two controls, one port:** the port refuses the second wire. Use a Switch, Or or Smaller node to say which one wins.
+- **Rename a control** and its line finds the port of the new name.
 
 ### Hubs
 
-Where buses branch, the tool places a **hub**: a closed box with a lid. **(Decided)** Lift the lid to see the strands cross. They pass over each other and never mix. A larger hub for crowded spots and an open one come later.
+Where buses branch, put a **hub**: a closed box with a lid. **(Decided)** Click it to lift the lid and see the strands cross. They pass over each other and never mix.
 
-![An open hub: six strands come in, three go on and three turn off](tardis-wiring/hub.jpg)
+![Game screenshot: a wide bus from the console goes into a hub, and two smaller ones go on](tardis-wiring/hub-in-game.jpg)
+
+### Hide the wires
+
+A **cover** is a thin plate over a wire. It takes the look of the block behind it, or of any block you sneak-click with it. Hold the spool or a bus and the covers vanish, so you can see and reach what is behind.
+
+![Game screenshot: the same hub with its buses hidden under covers that look like the floor and wall](tardis-wiring/covers-in-game.jpg)
+
+### Screens
+
+Put **screen** blocks together and they join into one. Every line you wire in shows under its own name, as a number, a bar, a dial or a warning light. Sneak-click a value to change how it shows and when it warns. Screens only show; they control nothing.
+
+![Game screenshot: a screen of 3 by 2 blocks with dials, lamps and coordinates, fed by one bus](tardis-wiring/screens-in-game.jpg)
 
 ## Engine inputs and outputs
+
+> **Out of date.** The owner wants each input to go to the part it controls, not to one block. The engine now has its own plan: https://claude.ai/artifact/V8HXRPePbm9CP8xFP48oV1 . What follows is the first sketch, kept until that plan is agreed.
 
 The engine has 10 inputs and 6 outputs. Only **Throttle** and **Take off** are needed to leave the ground.
 
@@ -387,11 +423,11 @@ The engine moves the ship, and a **dimension circuit** decides which world it ar
 
 ## Build plan
 
-1. **One wire.** Buses, on/off and level strands, the tool with its ghost preview, a lever, a button, and the engine's Throttle and Take off ports on the rough blind flight. Done when a player can wire and fly it without help.
-2. **A full control panel.** Number strands, drums, gauges, lamps, the second bus and whole-panel wiring.
-3. **Logic and hubs.** Built: all 46 nodes, the breadboard, the three panel sizes, the splitter and the wires. Left: the closed hub.
-4. **Damage and themes.** Cut strands, sparks and splicing, then the Create casing.
-5. **Records.** Item and creature strands, Match, and the teleporter room.
+1. **Wires, buses, hubs, consoles, screens, covers and logic.** Built.
+2. **Somebody plays it.** Before anything else is added.
+3. **The engine's ports**, when its own plan is agreed.
+4. **Damage.** Cut strands, sparks and splicing, behind covers too.
+5. **Later.** Graphs on screens, and item and creature strands for the teleporter.
 
 ### How it is built
 

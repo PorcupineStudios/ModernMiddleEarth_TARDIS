@@ -33,6 +33,10 @@ public final class TardisClient {
         event.registerBlockEntityRenderer(TardisBlocks.DRIVE_OUTPUT_BE.get(), DrivePortRenderer::new);
         event.registerBlockEntityRenderer(com.porcupinestudios.tardisrb.wiring.Wiring.PANEL_BE.get(),
                 com.porcupinestudios.tardisrb.client.wiring.PanelRenderer::new);
+        event.registerBlockEntityRenderer(com.porcupinestudios.tardisrb.wiring.Wiring.DESK_BE.get(),
+                com.porcupinestudios.tardisrb.client.wiring.DeskRenderer::new);
+        event.registerBlockEntityRenderer(com.porcupinestudios.tardisrb.wiring.Wiring.DISPLAY_BE.get(),
+                com.porcupinestudios.tardisrb.client.wiring.DisplayRenderer::new);
         event.registerEntityRenderer(TardisEntities.BODY.get(), TardisBodyRenderer::new);
         event.registerEntityRenderer(TardisEntities.WORMHOLE.get(), WormholeRenderer::new);
         event.registerEntityRenderer(TardisEntities.ARC.get(), ArcRenderer::new);

@@ -29,12 +29,12 @@ import net.minecraft.world.level.Level;
 
 /**
  * The wiring tool. Click a port, then the port it should go to; the wire lays itself. Blocks clicked in between are
- * gone past on the way. Sneak-click a port to take its wires off. Used in the air it changes colour, or lets go of a
+ * gone past on the way. Sneak-click a port to take its wires off, or a wire to take off that one. Used in the air it changes colour, or lets go of a
  * wire that was started.
  */
 public final class WireSpoolItem extends Item {
     /** The order colours come up in: easily told apart first. */
-    static final int[] COLORS = {DyeColor.RED.getId(), DyeColor.YELLOW.getId(), DyeColor.LIME.getId(),
+    public static final int[] COLORS = {DyeColor.RED.getId(), DyeColor.YELLOW.getId(), DyeColor.LIME.getId(),
         DyeColor.LIGHT_BLUE.getId(), DyeColor.ORANGE.getId(), DyeColor.MAGENTA.getId(), DyeColor.WHITE.getId(),
         DyeColor.CYAN.getId(), DyeColor.PINK.getId(), DyeColor.BLUE.getId(), DyeColor.GREEN.getId(),
         DyeColor.PURPLE.getId(), DyeColor.LIGHT_GRAY.getId(), DyeColor.BROWN.getId()};
@@ -72,6 +72,17 @@ public final class WireSpoolItem extends Item {
         super(p);
     }
 
+    /** Whether this lays wires or buses, and so shows ports and follows wires. */
+    public static boolean tool(ItemStack stack) {
+        return stack.getItem() instanceof WireSpoolItem || stack.getItem() instanceof BusItem;
+    }
+
+    /** Whether whoever looks here has such a tool in hand. */
+    static boolean held(net.minecraft.world.phys.shapes.CollisionContext c) {
+        return c instanceof net.minecraft.world.phys.shapes.EntityCollisionContext e
+                && e.getEntity() instanceof Player p && (tool(p.getMainHandItem()) || tool(p.getOffhandItem()));
+    }
+
     public static Spool spool(ItemStack stack) {
         return stack.getOrDefault(Wiring.SPOOL_DATA.get(), Spool.FRESH);
     }
@@ -90,6 +101,14 @@ public final class WireSpoolItem extends Item {
         Spool s = spool(c.getItemInHand());
         SignalPorts ports = machine(level, c.getClickedPos());
         if (ports == null && s.startIn(level).isEmpty()) {
+            if (player.isSecondaryUseActive() && level instanceof ServerLevel server) {
+                WireNet.get(server).aimed(server, player.getEyePosition(), c.getClickLocation()).ifPresent(w -> {
+                    say(player, Component.translatable("tardis_rb.wire.cut_one", Ports.name(level, w.from()),
+                            Ports.name(level, w.to())));
+                    WireNet.get(server).cut(server, w.id());
+                    sound(level, player, 0.6F);
+                });
+            }
             return InteractionResult.PASS;
         }
         if (level instanceof ServerLevel server) {
@@ -190,11 +209,11 @@ public final class WireSpoolItem extends Item {
         return Component.translatable("color.minecraft." + d.getName()).withColor(d.getTextColor());
     }
 
-    private static void say(Player player, Component text) {
+    static void say(Player player, Component text) {
         player.displayClientMessage(text, true);
     }
 
-    private static void sound(Level level, Player player, float pitch) {
+    static void sound(Level level, Player player, float pitch) {
         level.playSound(null, player.blockPosition(), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.4F, pitch);
     }
 

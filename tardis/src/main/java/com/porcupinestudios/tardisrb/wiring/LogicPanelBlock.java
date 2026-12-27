@@ -198,7 +198,7 @@ public final class LogicPanelBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState s, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        return stack.getItem() instanceof WireSpoolItem ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
+        return WireSpoolItem.tool(stack) ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
                 : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 

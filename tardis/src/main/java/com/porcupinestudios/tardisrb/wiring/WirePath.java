@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,6 +47,61 @@ public final class WirePath {
 
     /** A lane of one surface of one block, along one axis: what two wires must not share. */
     private record Slot(BlockPos cell, Direction face, Direction.Axis axis, int lane) {}
+
+    /**
+     * What already lies on the surfaces. Wires keep off buses and buses off wires and each other, except that a wire
+     * may pass straight over a bus that runs straight the other way; it then steps up over the casing.
+     */
+    public static final class Ground {
+        private final Set<Wire.Step> shut = new HashSet<>();
+        private final Map<Wire.Step, Direction.Axis> cross = new HashMap<>();
+
+        /** What is in the way of a wire: buses. */
+        public static Ground forWire(Iterable<Bus> buses) {
+            Ground g = new Ground();
+            buses.forEach(b -> g.add(b.path(), true));
+            return g;
+        }
+
+        /** What is in the way of a bus: wires, and other buses. */
+        public static Ground forBus(Iterable<Wire> wires, Iterable<Bus> buses) {
+            Ground g = new Ground();
+            wires.forEach(w -> g.add(w.path(), true));
+            buses.forEach(b -> g.add(b.path(), false));
+            return g;
+        }
+
+        private void add(List<Wire.Step> path, boolean crossed) {
+            for (int i = 0; i < path.size(); i++) {
+                Wire.Step s = path.get(i);
+                Direction in = i == 0 ? null : arrive(path.get(i - 1), s);
+                Direction go = i + 1 == path.size() ? null : leave(s, path.get(i + 1));
+                if (!crossed || in == null || in != go
+                        || cross.getOrDefault(s, in.getAxis()) != in.getAxis()) {
+                    shut.add(s);
+                } else {
+                    cross.put(s, in.getAxis());
+                }
+            }
+        }
+
+        private boolean free(Wire.Step s) {
+            return !shut.contains(s) && !cross.containsKey(s);
+        }
+
+        /** Whether something that came into a step along {@code in} may go on along {@code go}. */
+        private boolean on(Wire.Step s, Direction in, Direction go) {
+            Direction.Axis a = cross.get(s);
+            return a == null || in == go && go.getAxis() != a;
+        }
+    }
+
+    /** How much higher than usual a wire lies on a step: the height of the bus it passes over there. */
+    public static Map<Wire.Step, Double> lifts(Iterable<Bus> buses) {
+        Map<Wire.Step, Double> out = new HashMap<>();
+        buses.forEach(b -> b.path().forEach(s -> out.put(s, b.height())));
+        return out;
+    }
 
     /** Wires' lanes in the way of new ones. */
     public static final class Lanes {
@@ -95,6 +151,18 @@ public final class WirePath {
         return sum;
     }
 
+    /** Where a look from {@code eye} to {@code end} first meets a cable (within a pixel or so of it), or null. */
+    public static Vec3 meets(List<Vec3> line, Vec3 eye, Vec3 end) {
+        Vec3 best = null;
+        for (int i = 0; i + 1 < line.size(); i++) {
+            Vec3 p = new AABB(line.get(i), line.get(i + 1)).inflate(1.1 * PX).clip(eye, end).orElse(null);
+            if (p != null && (best == null || p.distanceToSqr(eye) < best.distanceToSqr(eye))) {
+                best = p;
+            }
+        }
+        return best;
+    }
+
     private static Set<Slot> slots(List<Wire.Step> path, int lane) {
         Set<Slot> out = new HashSet<>();
         for (int i = 0; i < path.size(); i++) {
@@ -113,10 +181,10 @@ public final class WirePath {
 
     // ------------------------------------------------------------------ surfaces
 
-    /** Whether a cable may lie in this block: nothing solid and no liquid in it. */
+    /** Whether a cable may lie in this block: nothing solid and no liquid in it, or only plates that hide wires. */
     static boolean open(Level level, BlockPos p) {
         BlockState s = level.getBlockState(p);
-        return s.isAir() || s.getFluidState().isEmpty() && s.getCollisionShape(level, p).isEmpty();
+        return s.isAir() || s.getBlock() instanceof CoverBlock || s.getFluidState().isEmpty() && s.getCollisionShape(level, p).isEmpty();
     }
 
     static boolean holds(Level level, BlockPos cell, Direction face) {
@@ -135,7 +203,7 @@ public final class WirePath {
     }
 
     /** The direction a wire leaves step {@code a} toward step {@code b}. */
-    static Direction leave(Wire.Step a, Wire.Step b) {
+    public static Direction leave(Wire.Step a, Wire.Step b) {
         if (a.cell().equals(b.cell())) {
             return b.face(); // inside corner: it runs up to the wall, then along it
         }
@@ -147,7 +215,7 @@ public final class WirePath {
     }
 
     /** The direction it runs when it comes into step {@code b} from step {@code a}. */
-    static Direction arrive(Wire.Step a, Wire.Step b) {
+    public static Direction arrive(Wire.Step a, Wire.Step b) {
         if (a.cell().equals(b.cell())) {
             return a.face().getOpposite();
         }
@@ -161,18 +229,20 @@ public final class WirePath {
      * touch another wire in every lane, a few ways round are tried and the one that touches least is taken.
      */
     public static Optional<Laid> find(Level level, BlockPos from, SignalPorts.Port out, BlockPos to,
-            SignalPorts.Port in, List<BlockPos> via, Lanes lanes, int reach) {
+            SignalPorts.Port in, List<BlockPos> via, Lanes lanes, Iterable<Bus> buses, int reach) {
+        Ground ground = Ground.forWire(buses);
+        Map<Wire.Step, Double> lifts = lifts(buses);
         Laid best = null;
         double least = Double.MAX_VALUE;
         Set<Wire.Step> shun = new HashSet<>();
         for (int i = 0; i < TRIES && least > 1e-6; i++) {
-            List<Wire.Step> way = way(level, from, out, to, in, via, reach, shun);
+            List<Wire.Step> way = way(level, from, out, to, in, via, reach, shun, ground);
             if (way == null) {
                 break;
             }
             for (int lane : LANE_ORDER) {
                 if (lanes.free(way, lane)) {
-                    double over = lanes.overlap(line(way, lane, from, out, to, in), from, to);
+                    double over = lanes.overlap(line(way, lane, from, out, to, in, lifts), from, to);
                     if (over < least - 1e-6) {
                         least = over;
                         best = new Laid(List.copyOf(way), lane);
@@ -185,25 +255,65 @@ public final class WirePath {
     }
 
     private static List<Wire.Step> way(Level level, BlockPos from, SignalPorts.Port out, BlockPos to,
-            SignalPorts.Port in, List<BlockPos> via, int reach, Set<Wire.Step> shun) {
+            SignalPorts.Port in, List<BlockPos> via, int reach, Set<Wire.Step> shun, Ground ground) {
+        BlockPos first = from.relative(out.side());
+        BlockPos last = to.relative(in.side());
+        return way(level, around(level, List.of(from), true), around(level, List.of(to), true),
+                c -> c.equals(first) ? 0 : 15, c -> c.equals(last) ? 0 : 15, to, via, reach, shun, ground);
+    }
+
+    private static List<Wire.Step> way(Level level, Map<Wire.Step, Direction> starts, Map<Wire.Step, Direction> ends,
+            ToIntFunction<BlockPos> begin, ToIntFunction<BlockPos> finish, BlockPos to, List<BlockPos> via, int reach,
+            Set<Wire.Step> shun, Ground ground) {
         List<Wire.Step> whole = new ArrayList<>();
-        Set<Wire.Step> starts = around(level, from);
-        List<Set<Wire.Step>> goals = new ArrayList<>();
-        for (BlockPos v : via) {
-            goals.add(around(level, v));
-        }
-        goals.add(around(level, to));
-        for (int i = 0; i < goals.size(); i++) {
-            BlockPos next = i < via.size() ? via.get(i) : to;
-            List<Wire.Step> leg = search(level, starts, goals.get(i), i == 0 ? from.relative(out.side()) : null,
-                    i == via.size() ? to.relative(in.side()) : null, next, reach - whole.size(), shun);
+        for (int i = 0; i <= via.size(); i++) {
+            boolean end = i == via.size();
+            List<Wire.Step> leg = search(level, starts, end ? ends : around(level, List.of(via.get(i)), true),
+                    i == 0 ? begin : c -> 0, end ? finish : c -> 0, end ? to : via.get(i), reach - whole.size(), shun,
+                    ground);
             if (leg == null) {
                 return null;
             }
             whole.addAll(whole.isEmpty() ? leg : leg.subList(1, leg.size()));
-            starts = Set.of(whole.get(whole.size() - 1));
+            Map<Wire.Step, Direction> on = new HashMap<>();
+            on.put(whole.get(whole.size() - 1), null); // it may turn back from a via; unloop tidies that
+            starts = on;
         }
         return unloop(whole);
+    }
+
+    /**
+     * The way of a bus from one machine to another. It may end at any block beside anything the machines are joined to
+     * ({@link SignalPorts#bank}), rather not where their wires leave, and always sets off away from them.
+     */
+    public static Optional<Bus> findBus(Level level, BlockPos a, BlockPos b, int size, List<BlockPos> via,
+            Ground ground, int reach) {
+        SignalPorts from = Ports.of(level, a);
+        SignalPorts to = Ports.of(level, b);
+        if (from == null || to == null) {
+            return Optional.empty();
+        }
+        Map<Wire.Step, Direction> starts = around(level, from.bank(a), false);
+        Map<Wire.Step, Direction> ends = around(level, to.bank(b), false);
+        // a start knows the way it came: out of the machine
+        Map<Wire.Step, Direction> out = new HashMap<>();
+        starts.forEach((s, d) -> out.put(s, d == s.face() ? null : d.getOpposite()));
+        Set<BlockPos> wires = new HashSet<>();
+        from.ports().forEach(p -> wires.add(a.relative(p.side())));
+        to.ports().forEach(p -> wires.add(b.relative(p.side())));
+        List<Wire.Step> path = way(level, out, ends, c -> wires.contains(c) ? 15 : 0, c -> wires.contains(c) ? 15 : 0,
+                b, via, reach, Set.of(), ground);
+        if (path == null) {
+            return Optional.empty();
+        }
+        int n = path.size();
+        Direction head = starts.get(path.get(0));
+        Direction tail = ends.get(path.get(n - 1));
+        if (n > 1 && (leave(path.get(0), path.get(1)) == head
+                || arrive(path.get(n - 2), path.get(n - 1)) == tail.getOpposite())) {
+            return Optional.empty(); // a via made it run back into its own machine
+        }
+        return Optional.of(new Bus(0, a, b, size, List.copyOf(path), head, tail, List.copyOf(via)));
     }
 
     /** Takes out any loop that going past a {@code via} and back made. */
@@ -219,27 +329,40 @@ public final class WirePath {
         return out;
     }
 
-    /** Every surface a wire could start from beside a block, or in it when it isn't solid (a lever). */
-    private static Set<Wire.Step> around(Level level, BlockPos p) {
-        Set<Wire.Step> out = new HashSet<>();
-        List<BlockPos> cells = new ArrayList<>(List.of(p));
-        for (Direction d : Direction.values()) {
-            cells.add(p.relative(d));
-        }
-        for (BlockPos c : cells) {
-            if (level.isLoaded(c) && open(level, c)) {
-                for (Direction f : Direction.values()) {
-                    if (holds(level, c, f)) {
-                        out.add(new Wire.Step(c.immutable(), f));
-                    }
-                }
+    /**
+     * Every surface a wire could start from beside these blocks, or in them when they aren't solid (a lever), with the
+     * way from there to the block; {@code any} leaves that out, for wires, which may end in any direction.
+     */
+    private static Map<Wire.Step, Direction> around(Level level, List<BlockPos> blocks, boolean any) {
+        Map<Wire.Step, Direction> out = new HashMap<>();
+        for (BlockPos p : blocks) {
+            for (Direction d : Direction.values()) {
+                around(level, p.relative(d), any ? null : d.getOpposite(), out);
+            }
+            if (any) {
+                around(level, p, null, out);
             }
         }
         return out;
     }
 
-    private static List<Wire.Step> search(Level level, Set<Wire.Step> starts, Set<Wire.Step> goals, BlockPos prefer,
-            BlockPos preferEnd, BlockPos aim, int reach, Set<Wire.Step> shun) {
+    private static void around(Level level, BlockPos c, Direction to, Map<Wire.Step, Direction> out) {
+        if (level.isLoaded(c) && open(level, c)) {
+            for (Direction f : Direction.values()) {
+                if (holds(level, c, f)) {
+                    out.putIfAbsent(new Wire.Step(c.immutable(), f), to);
+                }
+            }
+        }
+    }
+
+    /**
+     * The cheapest way from any start to any goal. A start's direction is the way it was come into (or null); a goal's is
+     * the way on from it, which must not be straight back (or null).
+     */
+    private static List<Wire.Step> search(Level level, Map<Wire.Step, Direction> starts,
+            Map<Wire.Step, Direction> goals, ToIntFunction<BlockPos> begin, ToIntFunction<BlockPos> finish,
+            BlockPos aim, int reach, Set<Wire.Step> shun, Ground ground) {
         if (goals.isEmpty() || reach <= 0) {
             return null;
         }
@@ -250,9 +373,13 @@ public final class WirePath {
         PriorityQueue<Open> todo = new PriorityQueue<>(Comparator.comparingInt(Open::guess)
                 .thenComparing(o -> o.node.cell).thenComparing(o -> o.node.face)
                 .thenComparingInt(o -> o.node.dir == null ? -1 : o.node.dir.ordinal()).thenComparingInt(Open::cost));
-        for (Wire.Step s : starts) {
-            Node n = new Node(s.cell(), s.face(), null);
-            int c = prefer == null || s.cell().equals(prefer) ? 0 : 15;
+        for (Map.Entry<Wire.Step, Direction> e : starts.entrySet()) {
+            Wire.Step s = e.getKey();
+            if (!ground.free(s)) {
+                continue;
+            }
+            Node n = new Node(s.cell(), s.face(), e.getValue());
+            int c = begin.applyAsInt(s.cell());
             cost.put(n, c);
             todo.add(new Open(n, c, c + guess(s.cell(), aim)));
         }
@@ -267,15 +394,18 @@ public final class WirePath {
             if (o.cost > cost.get(n)) {
                 continue;
             }
-            if (goals.contains(new Wire.Step(n.cell, n.face))) {
-                int c = o.cost + (preferEnd == null || n.cell.equals(preferEnd) ? 0 : 15);
+            Wire.Step here = new Wire.Step(n.cell, n.face);
+            Direction on = goals.get(here);
+            if (goals.containsKey(here) && ground.free(here) && (on == null || n.dir == null || n.dir != on.getOpposite())) {
+                int c = o.cost + finish.applyAsInt(n.cell);
                 if (c < best) {
                     best = c;
                     end = n;
                 }
             }
             for (Direction d : Direction.values()) {
-                if (d.getAxis() == n.face.getAxis() || n.dir != null && d == n.dir.getOpposite()) {
+                if (d.getAxis() == n.face.getAxis() || n.dir != null && d == n.dir.getOpposite()
+                        || !ground.on(here, n.dir, d)) {
                     continue;
                 }
                 int turn = n.dir == null || n.dir == d ? 0 : 4;
@@ -302,7 +432,11 @@ public final class WirePath {
                     to = new Node(over, d.getOpposite(), n.face);
                     step = 14;
                 }
-                int c = o.cost + step + turn + (shun.contains(new Wire.Step(to.cell, to.face)) ? SAME_WAY : 0);
+                Wire.Step there = new Wire.Step(to.cell.immutable(), to.face);
+                if (ground.shut.contains(there)) {
+                    continue;
+                }
+                int c = o.cost + step + turn + (shun.contains(there) ? SAME_WAY : 0);
                 if (c < cost.getOrDefault(to, Integer.MAX_VALUE) && c <= reach * 10 + 30) {
                     cost.put(to, c);
                     prev.put(to, n);
@@ -350,34 +484,75 @@ public final class WirePath {
 
     /** The corners of a wire's middle line, from port to port; every stretch runs along one axis. */
     public static List<Vec3> line(List<Wire.Step> path, int lane, BlockPos from, SignalPorts.Port out, BlockPos to,
-            SignalPorts.Port in) {
+            SignalPorts.Port in, Map<Wire.Step, Double> lifts) {
         int n = path.size();
         List<Vec3> pts = fan(path.get(0), n == 1 ? null : leave(path.get(0), path.get(1)), lane, from, out);
-        for (int i = 0; i < n; i++) {
-            Wire.Step s = path.get(i);
-            Direction come = i == 0 ? null : arrive(path.get(i - 1), s);
-            Direction go = i + 1 == n ? null : leave(s, path.get(i + 1));
-            Vec3 base = Vec3.atCenterOf(s.cell()).add(vec(s.face(), 0.5));
-            if (come != null && go != null && come != go) {
-                Vec3 corner = base.add(left(s.face(), come).scale(across(lane)))
-                        .add(left(s.face(), go).scale(across(lane)));
-                pts.add(corner.add(vec(s.face(), -above(s.face(), come))));
-                pts.add(corner.add(vec(s.face(), -above(s.face(), go))));
-            }
-            if (go != null && path.get(i + 1).face() != s.face()) {
-                Wire.Step t = path.get(i + 1);
-                double h = above(s.face(), go);
-                double k = above(t.face(), arrive(s, t));
-                boolean inside = s.cell().equals(t.cell());
-                pts.add(base.add(left(s.face(), go).scale(across(lane))).add(vec(s.face(), -h))
-                        .add(vec(go, inside ? 0.5 - k : 0.5 + k)));
-            }
-        }
+        middle(pts, path, null, null, across(lane), (s, d) -> above(s.face(), d) + lifts.getOrDefault(s, 0.0));
         List<Vec3> tail = fan(path.get(n - 1), n == 1 ? null : arrive(path.get(n - 2), path.get(n - 1)).getOpposite(),
                 Wire.LANES - 1 - lane, to, in);
         Collections.reverse(tail);
         square(pts, tail.get(0));
         pts.addAll(tail);
+        return clean(pts);
+    }
+
+    private interface Height {
+        double at(Wire.Step s, Direction along);
+    }
+
+    /** The corners between the first and the last block of a path; {@code come} and {@code on} are the ways in and out. */
+    private static void middle(List<Vec3> pts, List<Wire.Step> path, Direction come, Direction on, double across,
+            Height height) {
+        for (int i = 0; i < path.size(); i++) {
+            Wire.Step s = path.get(i);
+            Wire.Step t = i + 1 == path.size() ? null : path.get(i + 1);
+            Direction go = t == null ? on : leave(s, t);
+            Vec3 base = Vec3.atCenterOf(s.cell()).add(vec(s.face(), 0.5));
+            if (come != null && go != null && come != go) {
+                Vec3 corner = base.add(left(s.face(), come).scale(across)).add(left(s.face(), go).scale(across));
+                pts.add(corner.add(vec(s.face(), -height.at(s, come))));
+                pts.add(corner.add(vec(s.face(), -height.at(s, go))));
+            }
+            if (t != null) {
+                Vec3 lie = base.add(left(s.face(), go).scale(across));
+                double h = height.at(s, go);
+                double k = height.at(t, arrive(s, t));
+                if (t.face() != s.face()) {
+                    boolean inside = s.cell().equals(t.cell());
+                    pts.add(lie.add(vec(s.face(), -h)).add(vec(go, inside ? 0.5 - k : 0.5 + k)));
+                } else if (Math.abs(h - k) > 1e-6) {
+                    // up over a bus, or down again, just outside its casing
+                    Vec3 edge = lie.add(vec(go, 0.5 + (h < k ? -0.5 : 0.5) * PX));
+                    pts.add(edge.add(vec(s.face(), -h)));
+                    pts.add(edge.add(vec(s.face(), -k)));
+                }
+                come = arrive(s, t);
+            }
+        }
+    }
+
+    /**
+     * The corners of something that runs along a whole path at one distance from its middle and one height: a strand in
+     * a bus, or a wall of its casing. {@code head} and {@code tail} are the ways to the machines at its ends.
+     */
+    public static List<Vec3> strip(List<Wire.Step> path, Direction head, Direction tail, double across, double height) {
+        List<Vec3> pts = new ArrayList<>();
+        int n = path.size();
+        Wire.Step s = path.get(0);
+        Wire.Step e = path.get(n - 1);
+        Direction come = head == s.face() ? null : head.getOpposite();
+        Direction on = tail == e.face() ? null : tail;
+        Direction go = n > 1 ? leave(s, path.get(1)) : on;
+        Direction first = come != null ? come : go;
+        Direction last = on != null ? on : n > 1 ? arrive(path.get(n - 2), e) : come;
+        if (first == null || last == null) {
+            return List.of(Vec3.atCenterOf(s.cell()), Vec3.atCenterOf(e.cell()));
+        }
+        pts.add(Vec3.atCenterOf(s.cell()).add(vec(s.face(), 0.5 - height)).add(left(s.face(), first).scale(across))
+                .add(vec(first, come == null ? 0 : -0.5)));
+        middle(pts, path, come, on, across, (x, d) -> height);
+        pts.add(Vec3.atCenterOf(e.cell()).add(vec(e.face(), 0.5 - height)).add(left(e.face(), last).scale(across))
+                .add(vec(last, on == null ? 0 : 0.5)));
         return clean(pts);
     }
 

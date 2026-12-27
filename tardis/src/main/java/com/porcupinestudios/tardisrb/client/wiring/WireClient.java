@@ -7,6 +7,8 @@ import com.porcupinestudios.ringbearer.api.logic.Signal;
 import com.porcupinestudios.ringbearer.api.logic.SignalPorts;
 import com.porcupinestudios.tardisrb.TardisRB;
 import com.porcupinestudios.tardisrb.net.WiringNet;
+import com.porcupinestudios.tardisrb.wiring.Bus;
+import com.porcupinestudios.tardisrb.wiring.BusItem;
 import com.porcupinestudios.tardisrb.wiring.End;
 import com.porcupinestudios.tardisrb.wiring.LogicPanelBlock;
 import com.porcupinestudios.tardisrb.wiring.LogicPanelBlockEntity;
@@ -65,13 +67,20 @@ public final class WireClient {
 
     /** A piece of a cable inside one block. {@code lit} pieces are drawn over it while the strand is on. */
     private record Piece(double x0, double y0, double z0, double x1, double y1, double z1, int color, boolean glows,
-            BlockPos light) {}
+            Boxes.Skin skin, BlockPos light) {}
 
-    private record Shape(Wire wire, List<Vec3> line, Map<Long, List<Piece>> solid, List<Piece> lit, AABB bounds) {}
+    /** One cable to be seen: a loose wire, or a line of a bus with the first of the strands on it. */
+    record Strand(Wire wire, List<Vec3> line, List<Piece> lit, AABB bounds) {}
 
+    /** What one wire or one bus looks like. */
+    private record Shape(List<Strand> strands, Map<Long, List<Piece>> solid) {}
+
+    private static final Map<Integer, Wire> WIRES = new java.util.TreeMap<>();
+    private static final Map<Integer, Bus> BUSES = new java.util.TreeMap<>();
+    private static Map<Wire.Step, Double> lifts = Map.of();
     private static final Map<Integer, Shape> SHAPES = new HashMap<>();
-    /** Wires whose machines weren't here yet when they arrived: tried again as chunks load. */
-    private static final Map<Integer, Wire> WAITING = new HashMap<>();
+    /** Wires and buses to shape: new ones, and wires whose machines aren't here yet, tried again as chunks load. */
+    private static final Set<Integer> WAITING = new HashSet<>();
     private static final Map<Integer, Double> VALUES = new HashMap<>();
     /** What the chunk builders read, from their own threads: each section's pieces, replaced whole. */
     private static final Map<Long, List<Piece>> SECTIONS = new ConcurrentHashMap<>();
@@ -87,6 +96,7 @@ public final class WireClient {
             }
         };
         WiringNet.openHandler = p -> LogicScreen.open(p.pos());
+        WiringNet.controlHandler = ControlScreen::open;
         WiringNet.panelHandler = p -> {
             Minecraft mc = Minecraft.getInstance();
             LogicPanelBlockEntity be = mc.level == null ? null : LogicPanelBlock.board(mc.level, p.pos());
@@ -105,26 +115,58 @@ public final class WireClient {
         if (p.all()) {
             clear();
         }
-        for (int id : p.gone()) {
-            remove(id);
-            VALUES.remove(id);
+        Set<Integer> old = new HashSet<>(p.gone());
+        p.buses().forEach(b -> old.add(b.id()));
+        p.laid().forEach(w -> old.add(w.id()));
+        boolean buses = !p.buses().isEmpty() || p.gone().stream().anyMatch(BUSES::containsKey);
+        Set<Wire.Step> under = new HashSet<>();
+        for (int id : old) {
+            unshape(id);
+            Bus b = BUSES.remove(id);
+            if (b != null) {
+                under.addAll(b.path());
+            }
+            Wire w = WIRES.remove(id);
+            if (w != null) {
+                w.runs().forEach(r -> WAITING.add(r.bus()));
+            }
+        }
+        p.gone().forEach(VALUES::remove);
+        for (Bus b : p.buses()) {
+            BUSES.put(b.id(), b);
+            WAITING.add(b.id());
+            under.addAll(b.path());
         }
         for (Wire w : p.laid()) {
-            remove(w.id());
-            WAITING.put(w.id(), w);
+            WIRES.put(w.id(), w);
+            if (w.runs().isEmpty()) {
+                WAITING.add(w.id());
+            } else {
+                w.runs().forEach(r -> WAITING.add(r.bus()));
+            }
         }
+        if (buses) {
+            lifts = WirePath.lifts(BUSES.values());
+            // wires that pass over a bus step up over its casing
+            WIRES.values().stream().filter(w -> w.path().stream().anyMatch(under::contains))
+                    .forEach(w -> WAITING.add(w.id()));
+        }
+        ghostKey = null;
         shape();
     }
 
     private static void clear() {
-        List.copyOf(SHAPES.keySet()).forEach(WireClient::remove);
+        List.copyOf(SHAPES.keySet()).forEach(WireClient::unshape);
+        WIRES.clear();
+        BUSES.clear();
+        lifts = Map.of();
         WAITING.clear();
         VALUES.clear();
         SECTIONS.clear();
         ghost = null;
     }
 
-    private static void remove(int id) {
+    private static void unshape(int id) {
         WAITING.remove(id);
         Shape s = SHAPES.remove(id);
         if (s != null) {
@@ -132,22 +174,66 @@ public final class WireClient {
         }
     }
 
-    /** Works out the shape of every wire whose two machines are here. */
+    /** Works out the shape of every bus, and of every wire whose two machines are here. */
     private static void shape() {
         Level level = Minecraft.getInstance().level;
         if (level == null || WAITING.isEmpty()) {
             return;
         }
-        for (Wire w : List.copyOf(WAITING.values())) {
-            List<Vec3> line = WireNet.line(level, w);
-            if (line == null) {
+        for (int id : List.copyOf(WAITING)) {
+            Wire w = WIRES.get(id);
+            Bus b = BUSES.get(id);
+            List<Vec3> line = w == null ? null : WireNet.line(level, w, lifts);
+            if (w != null && line == null) {
                 continue; // a block entity comes a moment after its chunk
             }
-            WAITING.remove(w.id());
-            Shape s = shape(w, line);
-            SHAPES.put(w.id(), s);
-            s.solid.keySet().forEach(WireClient::rebuild);
+            unshape(id);
+            if (w != null || b != null) {
+                Shape s = w != null ? shape(w, line) : shape(b);
+                SHAPES.put(id, s);
+                s.solid.keySet().forEach(WireClient::rebuild);
+            }
         }
+    }
+
+    // ------------------------------------------------------------------ for the inspector
+
+    static java.util.Collection<Wire> wires() {
+        return WIRES.values();
+    }
+
+    static List<Strand> strands() {
+        return SHAPES.values().stream().flatMap(s -> s.strands.stream()).toList();
+    }
+
+    static double value(int id) {
+        return VALUES.getOrDefault(id, Signal.NONE);
+    }
+
+    /** The cables of a wire, from its output to its input: its own, or one in each bus it goes through. */
+    static List<List<Vec3>> lines(Wire w) {
+        if (w.runs().isEmpty()) {
+            Shape s = SHAPES.get(w.id());
+            return s == null ? List.of() : List.of(s.strands.get(0).line);
+        }
+        List<List<Vec3>> out = new ArrayList<>();
+        for (Wire.Run r : w.runs()) {
+            Bus b = BUSES.get(r.bus());
+            if (b != null) {
+                out.add(r.back() ? b.line(r.lane()).reversed() : b.line(r.lane()));
+            }
+        }
+        return out;
+    }
+
+    static double length(Wire w) {
+        double sum = 0;
+        for (List<Vec3> l : lines(w)) {
+            for (int i = 0; i + 1 < l.size(); i++) {
+                sum += l.get(i).distanceTo(l.get(i + 1));
+            }
+        }
+        return sum;
     }
 
     private static void rebuild(long section) {
@@ -166,9 +252,35 @@ public final class WireClient {
         }
     }
 
-    /** Cuts a wire's line into pixel boxes: runs of two pixels, cut again where it passes from block to block. */
     private static Shape shape(Wire w, List<Vec3> line) {
         Map<Long, List<Piece>> solid = new HashMap<>();
+        Strand s = strand(w, line, solid);
+        for (WirePath.Clip c : WirePath.clips(w.path(), w.lane())) {
+            if (w.path().stream().noneMatch(x -> lifts.containsKey(x) && x.cell().equals(BlockPos.containing(c.at())))) {
+                clip(c, solid);
+            }
+        }
+        return new Shape(List.of(s), solid);
+    }
+
+    /** A bus: its casing, and one cable on every line that is used. */
+    private static Shape shape(Bus b) {
+        Map<Long, List<Piece>> solid = new HashMap<>();
+        Casing.build(b, (p, q, skin, tint, cell) -> solid.computeIfAbsent(SectionPos.asLong(cell),
+                k -> new ArrayList<>()).add(new Piece(Math.min(p.x, q.x), Math.min(p.y, q.y), Math.min(p.z, q.z),
+                Math.max(p.x, q.x), Math.max(p.y, q.y), Math.max(p.z, q.z), tint, false, skin, cell)));
+        Map<Integer, Strand> lines = new HashMap<>();
+        for (Wire w : WIRES.values()) {
+            int lane = w.lane(b.id());
+            if (lane >= 0 && lane < b.size() && !lines.containsKey(lane)) {
+                lines.put(lane, strand(w, b.line(lane), solid));
+            }
+        }
+        return new Shape(List.copyOf(lines.values()), solid);
+    }
+
+    /** Cuts a cable's line into pixel boxes: runs of two pixels, cut again where it passes from block to block. */
+    private static Strand strand(Wire w, List<Vec3> line, Map<Long, List<Piece>> solid) {
         List<Piece> lit = new ArrayList<>();
         AABB bounds = new AABB(line.get(0), line.get(0));
         double along = 0;
@@ -198,20 +310,17 @@ public final class WireClient {
                 double z1 = Math.max(p.z, q.z) + hz;
                 boolean glows = w.kind() == Signal.NUMBER;
                 solid.computeIfAbsent(SectionPos.asLong(in), k -> new ArrayList<>()).add(new Piece(x0, y0, z0, x1, y1,
-                        z1, WireLook.run(w.color(), w.kind(), run, false), glows, in));
+                        z1, WireLook.run(w.color(), w.kind(), run, false), glows, null, in));
                 if (w.kind() == Signal.SWITCH && (run & 1) == 1) {
                     double e = 0.002;
                     lit.add(new Piece(x0 - e, y0 - e, z0 - e, x1 + e, y1 + e, z1 + e,
-                            WireLook.run(w.color(), w.kind(), run, true), true, in));
+                            WireLook.run(w.color(), w.kind(), run, true), true, null, in));
                 }
                 t = stop;
             }
             along += len;
         }
-        for (WirePath.Clip c : WirePath.clips(w.path(), w.lane())) {
-            clip(c, solid);
-        }
-        return new Shape(w, line, solid, lit, bounds.inflate(PX));
+        return new Strand(w, line, lit, bounds.inflate(PX));
     }
 
     /** A bronze staple over the cable: two legs and a bar, one pixel along it. */
@@ -229,7 +338,7 @@ public final class WireClient {
             Vec3 b = ground.add(side.scale(p[1])).add(up.scale(p[3])).add(way.scale(HALF));
             solid.computeIfAbsent(SectionPos.asLong(in), k -> new ArrayList<>()).add(new Piece(Math.min(a.x, b.x),
                     Math.min(a.y, b.y), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.y, b.y),
-                    Math.max(a.z, b.z), CLIP, false, in));
+                    Math.max(a.z, b.z), CLIP, false, null, in));
         }
     }
 
@@ -251,6 +360,11 @@ public final class WireClient {
         TextureAtlasSprite tex = Boxes.sprite();
         for (Piece p : pieces) {
             int light = p.glows ? Boxes.BRIGHT : LevelRenderer.getLightColor(level, p.light);
+            if (p.skin != null) {
+                Boxes.skin(out, pose, p.skin, p.x0 - o.x, p.y0 - o.y, p.z0 - o.z, p.x1 - o.x, p.y1 - o.y, p.z1 - o.z,
+                        p.color, light, false);
+                continue;
+            }
             int grain = (int) Math.floor((p.x0 + p.y0 * 3 + p.z0 * 7) * 16);
             Boxes.box(out, pose, tex, p.x0 - o.x, p.y0 - o.y, p.z0 - o.z, p.x1 - o.x, p.y1 - o.y, p.z1 - o.z, p.color,
                     light, p.glows, grain);
@@ -279,7 +393,7 @@ public final class WireClient {
         stack.pushPose();
         stack.translate(-eye.x, -eye.y, -eye.z);
         VertexConsumer solid = buffers.getBuffer(RenderType.solid());
-        for (Shape s : SHAPES.values()) {
+        for (Strand s : strands()) {
             if (s.wire.kind() == Signal.SWITCH && Signal.on(VALUES.getOrDefault(s.wire.id(), 0.0))
                     && s.bounds.distanceToSqr(eye) < SEE_LIT * SEE_LIT && event.getFrustum().isVisible(s.bounds)) {
                 for (Piece p : s.lit) {
@@ -289,13 +403,14 @@ public final class WireClient {
             }
         }
         buffers.endBatch(RenderType.solid());
-        ItemStack spool = mc.player.getMainHandItem().getItem() instanceof WireSpoolItem ? mc.player.getMainHandItem()
-                : mc.player.getOffhandItem().getItem() instanceof WireSpoolItem ? mc.player.getOffhandItem()
-                : ItemStack.EMPTY;
-        if (!spool.isEmpty() && !mc.options.hideGui) {
-            tool(mc, WireSpoolItem.spool(spool), stack, buffers, event);
+        ItemStack tool = WireSpoolItem.tool(mc.player.getMainHandItem()) ? mc.player.getMainHandItem()
+                : WireSpoolItem.tool(mc.player.getOffhandItem()) ? mc.player.getOffhandItem() : ItemStack.EMPTY;
+        CoverModel.see(!tool.isEmpty());
+        if (!tool.isEmpty() && !mc.options.hideGui) {
+            tool(mc, tool, stack, buffers, eye);
         } else {
             ghost = null;
+            ghostKey = null;
         }
         stack.popPose();
     }
@@ -306,8 +421,10 @@ public final class WireClient {
     private static Shape ghost;
     private static Object ghostKey;
 
-    private static void tool(Minecraft mc, WireSpoolItem.Spool s, PoseStack stack, MultiBufferSource.BufferSource buffers,
-            RenderLevelStageEvent event) {
+    private static void tool(Minecraft mc, ItemStack tool, PoseStack stack, MultiBufferSource.BufferSource buffers,
+            Vec3 eye) {
+        WireSpoolItem.Spool s = WireSpoolItem.spool(tool);
+        BusItem bus = tool.getItem() instanceof BusItem b ? b : null;
         Optional<End> start = s.startIn(mc.level);
         SignalPorts first = start.map(e -> Ports.of(mc.level, e.pos())).orElse(null);
         SignalPorts.Port begin = first == null ? null : first.port(start.get().port());
@@ -317,44 +434,62 @@ public final class WireClient {
         if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK) {
             home = WireSpoolItem.home(mc.level, hit.getBlockPos());
             ports = Ports.of(mc.level, home);
-            if (ports != null) {
+            if (ports != null && bus == null) {
                 aim = Ports.aim(ports, home, hit.getLocation(), begin == null ? null : !begin.output());
             }
         }
-        Set<SignalPorts.Port> shown = new HashSet<>();
         if (ports != null) {
             for (SignalPorts.Port p : ports.ports()) {
-                mark(stack, buffers, home, p, p.equals(aim) ? 0xFFFFFFFF : p.output() ? 0xFFFFC24A : 0xFF62C8F0,
-                        p.equals(aim) ? 1.4 : 1);
-                shown.add(p);
+                mark(stack, buffers, home, ports, p, p.equals(aim) ? 0xFFFFFFFF : p.output() ? 0xFFFFC24A : 0xFF62C8F0,
+                        p.equals(aim) ? 1.2 : 0.7);
             }
         }
         if (begin != null) {
-            mark(stack, buffers, start.get().pos(), begin, 0xFF7BE07B, 1.6);
+            mark(stack, buffers, start.get().pos(), first, begin, 0xFF7BE07B, 1.6);
         }
-        preview(mc, s, start.orElse(null), begin, home, aim);
+        covers(stack, buffers, eye);
+        if (bus != null) {
+            preview(mc, bus, s, start.orElse(null), ports == null ? null : home);
+        } else {
+            preview(mc, s, start.orElse(null), begin, home, aim);
+        }
         if (ghost != null) {
             VertexConsumer out = buffers.getBuffer(RenderType.translucent());
             for (List<Piece> l : ghost.solid.values()) {
                 for (Piece p : l) {
                     if (p.color != CLIP) {
                         Boxes.box(out, stack.last(), Boxes.sprite(), p.x0, p.y0, p.z0, p.x1, p.y1, p.z1,
-                                p.color & 0xFFFFFF | 0xA0000000, Boxes.BRIGHT, true, 0);
+                                (p.skin == Boxes.Skin.BACK ? 0x302A36 : p.color) & 0xFFFFFF | 0xA0000000, Boxes.BRIGHT, true, 0);
                     }
                 }
             }
             buffers.endBatch(RenderType.translucent());
         }
+        if (start.isEmpty()) {
+            End here = aim == null ? null : new End(home, aim.id());
+            Wire wire = Inspector.aimed(mc, eye, here);
+            if (wire != null) {
+                Inspector.Signals run = Inspector.follow(mc.level, wire);
+                Inspector.draw(stack, buffers, run, eye);
+                Inspector.ends(mc, stack, buffers, run, eye, here);
+                if (aim == null) {
+                    Vec3 way = mc.player.getViewVector(1);
+                    board(mc, stack, buffers, eye.add(way.scale(1.2)).add(0, 0.12, 0), Inspector.words(mc.level, run));
+                }
+            }
+        }
         if (aim != null) {
-            label(mc, stack, buffers, home, aim);
+            label(mc, stack, buffers, home, ports, aim);
+        } else if (bus != null && ports != null) {
+            lines(mc, stack, buffers, home, ports, bus);
         }
         buffers.endBatch();
     }
 
     /** The small square that shows where a port is. */
-    private static void mark(PoseStack stack, MultiBufferSource buffers, BlockPos home, SignalPorts.Port p, int color,
-            double size) {
-        Vec3 c = p.at().add(Vec3.atLowerCornerOf(home));
+    private static void mark(PoseStack stack, MultiBufferSource buffers, BlockPos home, SignalPorts ports,
+            SignalPorts.Port p, int color, double size) {
+        Vec3 c = ports.face(p).add(Vec3.atLowerCornerOf(home));
         double h = HALF * size + 0.004;
         Boxes.box(buffers.getBuffer(RenderType.solid()), stack.last(), Boxes.sprite(), c.x - h, c.y - h, c.z - h,
                 c.x + h, c.y + h, c.z + h, color, Boxes.BRIGHT, true, 0);
@@ -383,26 +518,82 @@ public final class WireClient {
             return;
         }
         WirePath.find(mc.level, from.pos(), out, to.pos(), in, forward ? s.via() : s.via().reversed(),
-                new WirePath.Lanes(SHAPES.values().stream().map(Shape::wire).toList(),
-                w -> SHAPES.get(w.id()).line()), LogicTuning.get().wireReach())
+                new WirePath.Lanes(loose(), w -> lines(w).isEmpty() ? null : lines(w).get(0)), BUSES.values(),
+                LogicTuning.get().wireReach())
                 .ifPresent(way -> {
                     Wire w = new Wire(0, from, to, out.kind() == Signal.ANY ? Signal.NUMBER : out.kind(), s.dye(),
                             way.lane(), way.path(), List.of());
-                    ghost = shape(w, WirePath.line(way.path(), way.lane(), from.pos(), out, to.pos(), in));
+                    ghost = shape(w, WirePath.line(way.path(), way.lane(), from.pos(), out, to.pos(), in, lifts));
                 });
+    }
+
+    /** The loose wires that are shown. */
+    private static List<Wire> loose() {
+        return WIRES.values().stream().filter(w -> w.runs().isEmpty() && SHAPES.containsKey(w.id())).toList();
+    }
+
+    private static void preview(Minecraft mc, BusItem bus, WireSpoolItem.Spool s, End start, BlockPos home) {
+        if (start == null || home == null || home.equals(start.pos())) {
+            ghost = null;
+            ghostKey = null;
+            return;
+        }
+        Object key = List.of(start, home, s.via(), SHAPES.size(), bus.lines(), mc.level.getGameTime() / 20);
+        if (!key.equals(ghostKey)) {
+            ghostKey = key;
+            ghost = WirePath.findBus(mc.level, start.pos(), home, bus.lines(), s.via(),
+                    WirePath.Ground.forBus(loose(), BUSES.values()), LogicTuning.get().wireReach())
+                    .map(WireClient::shape).orElse(null);
+        }
+    }
+
+    /** With a bus in hand: how many lines there are to carry here, and whether this one holds them. */
+    private static void lines(Minecraft mc, PoseStack stack, MultiBufferSource.BufferSource buffers, BlockPos home,
+            SignalPorts ports, BusItem bus) {
+        int n = 0;
+        int machines = 0;
+        for (BlockPos p : ports.bank(home)) {
+            SignalPorts one = Ports.of(mc.level, p);
+            if (one != null) {
+                machines++;
+                n += (int) one.ports().stream().filter(x -> !one.blank(x.id())).count();
+            }
+        }
+        List<Component> say = new ArrayList<>();
+        if (ports.hub()) {
+            say.add(Component.translatable("tardis_rb.bus.hub"));
+        } else {
+            say.add(machines > 1 ? Component.translatable("tardis_rb.bus.lines_of", n, machines)
+                    : Component.translatable("tardis_rb.bus.lines", n));
+            say.add(Component.translatable("tardis_rb.bus.carries", bus.lines()).withStyle(n > bus.lines()
+                    ? ChatFormatting.RED : ChatFormatting.GRAY));
+        }
+        board(mc, stack, buffers, mc.hitResult.getLocation().add(0, 0.2, 0), say);
+    }
+
+    /** Where plates hide wires, a thin outline stands in for them. */
+    private static void covers(PoseStack stack, MultiBufferSource.BufferSource buffers, Vec3 eye) {
+        Level level = Minecraft.getInstance().level;
+        for (BlockPos p : com.porcupinestudios.tardisrb.wiring.CoverBlockEntity.SHOWN) {
+            net.minecraft.world.level.block.state.BlockState b = level.getBlockState(p);
+            if (p.closerToCenterThan(eye, 12) && b.getBlock() instanceof com.porcupinestudios.tardisrb.wiring.CoverBlock) {
+                LevelRenderer.renderVoxelShape(stack, buffers.getBuffer(RenderType.lines()), b.getCollisionShape(level, p),
+                        p.getX(), p.getY(), p.getZ(), 0.9F, 0.75F, 0.5F, 0.35F, true);
+            }
+        }
+        buffers.endBatch(RenderType.lines());
     }
 
     /** The port's name, what it takes or gives, and what its wire carries, floating beside it. */
     private static void label(Minecraft mc, PoseStack stack, MultiBufferSource.BufferSource buffers, BlockPos home,
-            SignalPorts.Port p) {
+            SignalPorts ports, SignalPorts.Port p) {
         List<Component> lines = new ArrayList<>();
         lines.add(p.name());
         lines.add(Component.translatable(p.output() ? "tardis_rb.wire.gives" : "tardis_rb.wire.takes",
                 Component.translatable("logic.kind." + p.kind().getSerializedName())).withStyle(ChatFormatting.GRAY));
         End end = new End(home, p.id());
         int n = 0;
-        for (Shape s : SHAPES.values()) {
-            Wire w = s.wire;
+        for (Wire w : WIRES.values()) {
             if (w.from().equals(end) || w.to().equals(end)) {
                 if (n++ == 0) {
                     lines.add(Component.translatable("tardis_rb.wire.carries", WireSpoolItem.show(w.kind(),
@@ -414,7 +605,12 @@ public final class WireClient {
         if (n > 1) {
             lines.add(Component.translatable("tardis_rb.wire.more", n - 1).withStyle(ChatFormatting.GRAY));
         }
-        Vec3 at = p.at().add(Vec3.atLowerCornerOf(home)).add(0, 0.14, 0);
+        board(mc, stack, buffers, ports.face(p).add(Vec3.atLowerCornerOf(home)).add(0, 0.14, 0), lines);
+    }
+
+    /** Lines of text on a dark backing that face the player, seen through everything. */
+    static void board(Minecraft mc, PoseStack stack, MultiBufferSource.BufferSource buffers, Vec3 at,
+            List<Component> lines) {
         stack.pushPose();
         stack.translate(at.x, at.y, at.z);
         stack.mulPose(mc.gameRenderer.getMainCamera().rotation());
@@ -449,6 +645,6 @@ public final class WireClient {
 
     /** For the development client's check: how many wires are shown, and how many still wait for their machines. */
     static int[] counts() {
-        return new int[] {SHAPES.size(), WAITING.size()};
+        return new int[] {WIRES.size(), WAITING.size(), BUSES.size()};
     }
 }

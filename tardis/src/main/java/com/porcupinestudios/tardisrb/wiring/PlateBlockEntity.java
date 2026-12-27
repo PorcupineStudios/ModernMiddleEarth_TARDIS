@@ -84,6 +84,11 @@ public final class PlateBlockEntity extends BlockEntity implements SignalPorts {
     }
 
     @Override
+    public List<String> onward(String input) {
+        return splitter() ? List.of("out0", "out1", "out2", "out3") : List.of();
+    }
+
+    @Override
     public void write(String port, double v) {
         if (!Signal.same(v, value)) {
             value = v;

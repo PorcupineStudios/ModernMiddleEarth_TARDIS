@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "tardis_rb:block/wiring/bus_hub"
+    },
+    "open=true": {
+      "model": "tardis_rb:block/wiring/bus_hub_open"
+    }
+  }
+}

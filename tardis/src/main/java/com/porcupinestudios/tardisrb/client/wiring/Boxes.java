@@ -14,7 +14,64 @@ final class Boxes {
     /** Down, up, north, south, west, east: as vanilla shades a block's sides. */
     private static final float[] SHADE = {0.5F, 1, 0.8F, 0.8F, 0.6F, 0.6F};
 
+    /** What bigger boxes are made of: a block texture laid on by where they stand, so it runs on from one to the next. */
+    enum Skin {
+        PLAIN("strand"), CASE("case"), BACK("back"), BRACKET("bracket"), COPPER("copper"), FRAME("frame"), GLASS("glass"),
+        BOARD("board"), KNOB("knob");
+
+        private final String name;
+
+        Skin(String name) {
+            this.name = name;
+        }
+
+        TextureAtlasSprite sprite() {
+            return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                    .apply(TardisRB.id("block/wiring/" + name));
+        }
+    }
+
     private Boxes() {}
+
+    /** Adds a textured box no bigger than a block. */
+    static void skin(VertexConsumer out, PoseStack.Pose pose, Skin skin, double x0, double y0, double z0, double x1,
+            double y1, double z1, int argb, int light, boolean glows) {
+        skin(out, pose, skin.sprite(), x0, y0, z0, x1, y1, z1, argb, light, glows, SHADE);
+    }
+
+    /** @param shade how bright each side is (down, up, north, south, west, east), for boxes that are turned in the world */
+    static void skin(VertexConsumer out, PoseStack.Pose pose, TextureAtlasSprite tex, double x0, double y0, double z0,
+            double x1, double y1, double z1, int argb, int light, boolean glows, float[] shade) {
+        double[] lo = {x0, y0, z0};
+        double[] hi = {x1, y1, z1};
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+            int n = d.getAxis().ordinal();
+            int u = n == 0 ? 2 : 0;
+            int v = n == 1 ? 2 : 1;
+            double at = d.getAxisDirection() == net.minecraft.core.Direction.AxisDirection.POSITIVE ? hi[n] : lo[n];
+            float s = glows ? 0.75F + 0.25F * shade[d.ordinal()] : shade[d.ordinal()];
+            int col = argb & 0xFF000000 | (int) ((argb >> 16 & 255) * s) << 16 | (int) ((argb >> 8 & 255) * s) << 8
+                    | (int) ((argb & 255) * s);
+            // round the face so that its front is outside
+            boolean flip = d == net.minecraft.core.Direction.UP || d == net.minecraft.core.Direction.WEST
+                    || d == net.minecraft.core.Direction.SOUTH;
+            double[][] c = {{lo[u], hi[v]}, {lo[u], lo[v]}, {hi[u], lo[v]}, {hi[u], hi[v]}};
+            double bu = Math.floor(lo[u] + 1e-4);
+            double bv = Math.floor(lo[v] + 1e-4);
+            for (int k = 0; k < 4; k++) {
+                double[] q = c[flip ? k : 3 - k];
+                double[] p = new double[3];
+                p[n] = at;
+                p[u] = q[0];
+                p[v] = q[1];
+                float tu = (float) net.minecraft.util.Mth.clamp(q[0] - bu, 0, 1);
+                float tv = (float) net.minecraft.util.Mth.clamp(q[1] - bv, 0, 1);
+                out.addVertex(pose, (float) p[0], (float) p[1], (float) p[2]).setColor(col)
+                        .setUv(tex.getU(tu), tex.getV(1 - tv)).setLight(light)
+                        .setNormal(pose, d.getStepX(), d.getStepY(), d.getStepZ());
+            }
+        }
+    }
 
     static TextureAtlasSprite sprite() {
         return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)

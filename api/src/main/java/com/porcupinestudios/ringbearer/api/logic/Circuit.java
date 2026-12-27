@@ -411,6 +411,25 @@ public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs,
         return built(l, w).fits();
     }
 
+    /** The parts in one of the frames and the wires between them, on their own: to be saved and put down elsewhere. */
+    public Circuit group(int frame) {
+        Frame f = frames.get(frame);
+        List<Part> in = parts.stream().filter(f::holds).toList();
+        java.util.Set<Integer> ids = new java.util.HashSet<>();
+        in.forEach(p -> ids.add(p.id));
+        return new Circuit(in.stream().map(p -> {
+            Part q = p.at(p.x - f.x, p.y - f.y);
+            for (int i = 0; i < p.type().settings().size(); i++) {
+                if (p.type().settings().get(i).style() == PartType.Style.MEMORY && !ids.contains((int) p.settings[i])) {
+                    q = q.set(i, 0); // on another board that number would be some other memory
+                }
+            }
+            return q;
+        }).toList(), wires.stream()
+                .filter(w -> ids.contains(w.from) && ids.contains(w.to)).toList(), List.of(), List.of(),
+                List.of(f.at(0, 0)));
+    }
+
     public Circuit framed(List<Frame> f) {
         return new Circuit(parts, wires, inputs, outputs, f);
     }

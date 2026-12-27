@@ -53,12 +53,14 @@ public final class WiringPreview {
     private WiringPreview() {}
 
     public static void init() {
-        if (System.getenv("TARDIS_RB_WIRING_PREVIEW") != null) {
+        if ("consoles".equals(System.getenv("TARDIS_RB_WIRING_PREVIEW"))) {
+            ConsolePreview.init();
+        } else if (System.getenv("TARDIS_RB_WIRING_PREVIEW") != null) {
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> step());
         }
     }
 
-    private static void server(Consumer<ServerPlayer> task) {
+    static void server(Consumer<ServerPlayer> task) {
         Minecraft mc = Minecraft.getInstance();
         var id = mc.player.getUUID();
         mc.getSingleplayerServer().execute(() -> {
@@ -73,12 +75,12 @@ public final class WiringPreview {
         });
     }
 
-    private static void shot(String name) {
+    static void shot(String name) {
         Minecraft mc = Minecraft.getInstance();
         Screenshot.grab(mc.gameDirectory, "wiring_" + name + ".png", mc.getMainRenderTarget(), c -> { });
     }
 
-    private static void check(String what, boolean ok) {
+    static void check(String what, boolean ok) {
         if (ok) {
             TardisRB.LOG.info("[wiring preview] ok: {}", what);
         } else {
@@ -452,6 +454,46 @@ public final class WiringPreview {
             }
             case 800 -> {
                 shot("small_holding");
+                mc.options.guiScale().set(2);
+                mc.resizeDisplay();
+                LogicScreen.open(o.offset(4, 1, 7));
+            }
+            case 815 -> {
+                LogicScreen s = screen();
+                Circuit.Frame f = s.shownCircuit().frames().get(0);
+                double[] at = sx(s, f.x() + 3, f.y());
+                s.mouseClicked(at[0], at[1], 0);
+                s.mouseReleased(at[0], at[1], 0);
+                s.saveGroup(0);
+            }
+            case 830 -> {
+                shot("group");
+                mc.setScreen(new LogicGroups(screen()));
+            }
+            case 845 -> {
+                shot("groups");
+                mc.screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button b
+                        && b.getMessage().getString().equals("Place")).findFirst().ifPresentOrElse(
+                                b -> ((net.minecraft.client.gui.components.Button) b).onPress(),
+                                () -> check("the saved group is listed", false));
+                double[] at = sx(screen(), 42, 34);
+                GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), at[0] * 2, at[1] * 2);
+            }
+            case 860 -> {
+                shot("group_holding");
+                LogicScreen s = screen();
+                Circuit was = s.shownCircuit();
+                double[] at = sx(s, 42, 34);
+                s.mouseClicked(at[0], at[1], 0);
+                s.mouseReleased(at[0], at[1], 0);
+                Circuit c = s.shownCircuit();
+                check("the group is there twice: " + c.frames(), c.frames().size() == 2
+                        && c.frames().get(1).title().equals("Total thrust")
+                        && c.parts().size() == was.parts().size() + was.group(0).parts().size()
+                        && c.parts().stream().filter(c.frames().get(1)::holds).count() == was.group(0).parts().size());
+            }
+            case 875 -> {
+                shot("group_twice");
                 TardisRB.LOG.info("[wiring preview] done");
                 mc.stop();
             }

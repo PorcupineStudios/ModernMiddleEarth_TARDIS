@@ -239,7 +239,7 @@ public final class WiringTests {
         h.assertTrue(mine.size() == 6, "wires " + mine.size());
         for (Wire w : mine) {
             h.assertTrue(WirePath.stands(h.getLevel(), w.path()), "a wire hangs in the air: " + w.path());
-            List<Vec3> line = WireNet.line(h.getLevel(), w);
+            List<Vec3> line = WireNet.get(h.getLevel()).line(h.getLevel(), w);
             for (int i = 0; i + 1 < line.size(); i++) {
                 Vec3 d = line.get(i + 1).subtract(line.get(i));
                 int axes = (Math.abs(d.x) > 1e-6 ? 1 : 0) + (Math.abs(d.y) > 1e-6 ? 1 : 0)
@@ -248,9 +248,9 @@ public final class WiringTests {
             }
             for (Wire other : mine) {
                 if (other.id() < w.id()) {
-                    double over = WirePath.touching(line, WireNet.line(h.getLevel(), other));
+                    double over = WirePath.touching(line, WireNet.get(h.getLevel()).line(h.getLevel(), other));
                     h.assertTrue(over == 0, "wires to " + other.to().port() + " and " + w.to().port() + " overlap by "
-                            + over + " in " + what + ": " + line + " and " + WireNet.line(h.getLevel(), other));
+                            + over + " in " + what + ": " + line + " and " + WireNet.get(h.getLevel()).line(h.getLevel(), other));
                 }
             }
         }
