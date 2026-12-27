@@ -84,27 +84,19 @@ must be far more effective than automation, and players who engineer their own s
 
 | Stage | How the engine is run | What the player gets |
 |---|---|---|
-| 1 | By hand: levers, buttons, needles read by eye | The best results, for someone who pays attention |
+| 1 | By hand: levers, buttons, needles read by eye | One switch handles many situations, because the player decides when |
 | 2 | Their own sub-systems, each on a switch | A new thing the ship can do: boost, dump heat, hide, push with steam |
-| 3 | Rough gauges on wires | Alarms and simple safety cut-offs, too slow to fly well |
-| 4 | Precise gauges and logic | An engine that runs itself |
+| 3 | Gauges and logic on some of those switches | One job at a time taken off the player's hands |
+| 4 | Every job covered, with stores of power and coolant | An engine that runs itself |
 
-Two rules make this true. A person sees trouble coming, while a gauge only knows what has already happened, and chambers are slow, so acting early
-wins. Early gauges send a reading down the wire only every 10 s (the needle on the part is always live). Barotrauma did the
-same: a patch made [reactor signals slower](https://steamcommunity.com/app/602960/discussions/0/3764479392881339300/), and players found working it by hand more worthwhile.
+Nothing is made worse on purpose to get there. A switch is cheap and covers everything, because the player's judgement does the work;
+automation needs its own gauge, logic and tuning for each situation. Acting early also wins: chambers are slow and a person sees a gust
+coming, while a gauge only knows what has already happened.
+**Turned down by the owner:** early gauges that send a reading only every 10 s, a handicap on automation (still in the test, for the record).
 
-`tardis-engine/hands_test.py`, one small engine with a boost valve, ten gusts in ten minutes:
-
-| Who works the boost | Short of power |
-|---|---|
-| Nobody | 43% |
-| Rough gauge, a reading every 10 s, best of 55 settings | 25% |
-| Instant gauge that also sets the throttle, best of 55 settings | 4% |
-| A person, up to 2 s off | 0.4% |
-
-A person up to 3 s off overheated once in 20 flights. Without the slow gauges, hands were only a little better, so that rule is needed.
-Sub-systems pay by adding an action, never a percentage bonus. Late automation needs precise gauges plus stores of power and coolant.
-Progression test, scored by the plan's own author: 2 2 2 2 2 1 1 1 = 13 (flipping a switch every gust could become a chore).
+`tardis-engine/hands_test.py`, one small engine with a boost valve, ten gusts in ten minutes: nobody on the boost, 43% short of power; gauges
+on boost and throttle at the best of 55 settings, 4%; a person on one switch, up to 2 s off, 0.4% (up to 3 s off overheated once in 20 flights).
+Not tested: how large the early advantage is in parts and effort. A sub-system pays by adding an action, never a percentage bonus.
 
 ## What didn't work at first
 - The two chambers overheated when the first one was left to cool to 45 degrees. Switching at 85 and 80 fixed it. That is
