@@ -114,6 +114,20 @@ the circuit knows where but must still work out what. The simulated person alway
 Progression test, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
 Open: symptoms for the drive, shields and helm; few or no events on short hops; losing strands or damages the ship, never destroys it; how to switch the old mini-game off.
 
+## The numbers a player juggles
+Asked for by the owner (speed, stability, efficiency and so on); this list is a suggestion. All come from the parts and how the engine is run.
+
+| Number | In flight | Raised by | Costs |
+|---|---|---|---|
+| Speed | How soon you arrive, so how few events you meet | More fuel, less weight | Heat room, range, stability |
+| Range | How far one tank of Artron goes | Thin fuel mix, turbine on waste heat | Heat room |
+| Heat room | How long you have when cooling fails | Coolant, fins, lower throttle | Weight or speed |
+| Stability | How slowly problems grow, how close to the target you land | Lower throttle, balanced lines | Speed |
+| Burst | Extra power for takeoff and gusts | Full power cells, boost tank | Weight, heat when used |
+| Quietness | How hard you are to find | Fins shut, heat stored in coolant | Heat room, only for a while |
+
+Weight is the price behind most of them. Not simulated yet: the mix, balanced lines, landing accuracy, being hunted.
+
 ## Safe or fast, and backups
 **Owner's idea** (2026-12-27): some designs safer but slower, some faster but fragile, with redundancy such as two coolant lines that valves can shut off.
 No engine is labelled fast or safe. Every part has weight; an engine run harder is hotter and trouble grows faster in it; and a slower ship is
