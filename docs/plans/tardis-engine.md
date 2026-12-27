@@ -6,6 +6,8 @@ finished structure; any block can be added, moved or taken out and the machine c
 Status: design, 2026-12-27. Nothing here is built. **Owner's idea** marks what was asked for; the rest is a suggestion.
 Builds on `tardis-power.md` (pull request 302) and `tardis-wiring.md` (pull request 303), and replaces the wiring plan's
 engine with all its ports on one block. Readable copy: https://claude.ai/artifact/V8HXRPePbm9CP8xFP48oV1 (change both).
+**Under review:** `tardis-engine-review.md` finds this kit is mostly "more blocks, better machine" and proposes changes; read it
+before building anything here.
 **Turned down by the owner:** a placed thruster and a placed steering ring (large structures, not self-made devices).
 
 ![A whole ship built from one-block parts and wired to one console](tardis-engine/whole-ship.jpg)
