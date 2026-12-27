@@ -5,6 +5,7 @@ numbers, copied from tardis/currents/vortex.json. The noise itself is a standard
 isn't the same map as in the game, only the same kind of map. Nothing is random in flight: the place decides.
 Needs numpy and matplotlib. Run: python3 vortex_places.py [picture.jpg]
 """
+import functools
 import heapq
 import sys
 
@@ -15,6 +16,11 @@ BROKEN = dict(scale=1500, above=0.3, edge=0.2)
 SLOPE, FULL_SPEED = 2.98, 30.0
 GRADIENTS = np.array([(1, 1), (-1, 1), (1, -1), (-1, -1), (1, 0), (-1, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (0, 1), (0, -1)], float)
 F2, G2 = 0.5 * (3 ** 0.5 - 1), (3 - 3 ** 0.5) / 6
+
+
+@functools.lru_cache(64)
+def noise(seed):
+    return Noise(seed)
 
 
 class Noise:
@@ -40,11 +46,11 @@ def currents(seed, x, z):
     """The push in blocks a second, and how broken the flow is, 0 to 1."""
     vx = vz = 0.0
     for i, (scale, strength) in enumerate(LAYERS):
-        n, h = Noise((seed, i)), 1e-3
+        n, h = noise((seed, i)), 1e-3
         u, v = x / scale + n.xo, z / scale + n.yo
         vx = vx + (n(u, v + h) - n(u, v - h)) / (2 * h) / SLOPE * strength
         vz = vz - (n(u + h, v) - n(u - h, v)) / (2 * h) / SLOPE * strength
-    n = Noise((seed, 99))
+    n = noise((seed, 99))
     b = np.clip((n(x / BROKEN["scale"] + n.xo, z / BROKEN["scale"] + n.yo) - BROKEN["above"]) / BROKEN["edge"], 0, 1)
     b = b * b * (3 - 2 * b)
     c, s = np.cos(b * np.pi / 2), np.sin(b * np.pi / 2)

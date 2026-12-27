@@ -141,9 +141,14 @@ Weight is the price behind most of them.
 Two engines may be too good: the price in speed is small here. They should also burn more fuel, which is not modelled.
 
 ## Flight events come from the vortex map
-**Owner's idea** (2026-12-27): flight events have a lot to do with the vortex map, which already drives the vortex wind. How is a suggestion:
-the current itself tells what lives where, so no second map is stored and nothing is rolled. This keeps to earlier decisions: currents are
-mostly fixed, are not weather, and there is almost no luck.
+**Owner's idea** (2026-12-27): flight events have a lot to do with the vortex map, which already drives the vortex wind. They are a mixture:
+1. **Danger tiles** that stay where they are, hidden until scanned.
+2. **Moving ones**, such as storms.
+3. **Random events** that can't be predicted but might be softened: spare lines, coolant in store, a lower speed.
+
+The scanner can look for danger zones, so players can steer around them. How it works is a suggestion: danger tiles follow from the current itself, so no
+second map is stored. A storm's place is computed from the seed and the time and drifts along the current, so someone who reads the current can guess where it goes.
+The currents themselves stay fixed, as decided before. Random events are the engine troubles above, more likely the longer the flight.
 
 ![Trouble read from the currents, with a straight and a careful route](tardis-engine/vortex-places.jpg)
 
@@ -156,13 +161,34 @@ mostly fixed, are not weather, and there is almost no luck.
 | Where currents pull apart | Crusted fins | 9% |
 | Calm | None | 47% |
 
-Three things decide an event: the **place** which one, the **time** spent there whether it starts, the **speed** how hard it hits.
+For danger tiles and storms the **place** decides which trouble, the **time** spent there whether it starts, the **speed** how hard it hits.
 A fast ship meets fewer but worse. Players see the currents, never the colours: they learn to read them. Radar later shows the trouble ahead, and the hidden
 dangerous tiles, which are single spots worse than their surroundings.
 
 `tardis-engine/vortex_places.py` uses blind flight's current maths (pull request 300) with its own noise shuffle. Over 36 trips, straight lines were
 4,002 blocks with 2,075 in trouble; careful routes were 5,090 with 136. That is 27% longer for 93% less trouble, for someone who sees every place.
 Specks of a few blocks should be smoothed away. Not tried together with the engine simulation.
+Progression test, scored by the plan's own author: 2 2 2 2 2 2 2 1 = 15.
+
+## Steering: a heading and the player's own maths
+**Owner's idea** (2026-12-27): players may never fly by exact coordinates. Their logic works out the heading from where they are to where they want to be. A detour
+button lets them steer around danger mid-flight and then hand back to their autopilot. There is **no autopilot block and no autopilot node**: only maths
+players come up with from the variables they have. This would replace Target X and Z on the helm (`tardis-engine.md`), so the ship takes a heading and a throttle.
+
+The nodes of pull request 303 already do it: two Constants (target), two Subtracts, Heading, Distance, Above, Not, Toggle and Switch (the detour): ten nodes.
+Heading only turns two differences into compass degrees. `tardis-engine/autopilot_test.py`, 25 trips of about 2,900 blocks through the currents:
+
+| How often the ship knows its position | Lands off by (typical) | Worst |
+|---|---|---|
+| Once, before leaving | 131 blocks | 362 |
+| Every 30 s | 44 | 110 |
+| Every 10 s | 24 | 82 |
+| Always | 10 | 18 |
+| Always, with a 25 s detour | 12 | 20 |
+| Once, with a 25 s detour | 796 | 1,054 |
+
+So the position fix already decided for blind flight (one a flight, then for power per use, then always on) is what makes an autopilot better, and a detour needs a
+fresh fix after it. Not simulated: storms, and the autopilot together with engine trouble.
 Progression test, scored by the plan's own author: 2 2 2 2 2 2 2 1 = 15.
 
 ## Safe or fast, and backups
