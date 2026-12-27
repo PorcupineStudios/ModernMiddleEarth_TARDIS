@@ -16,6 +16,7 @@ import com.porcupinestudios.tardisrb.wiring.Wire;
 import com.porcupinestudios.tardisrb.wiring.WireNet;
 import com.porcupinestudios.tardisrb.wiring.WirePath;
 import com.porcupinestudios.tardisrb.wiring.Wiring;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -210,11 +211,31 @@ public final class WiringTests {
         for (int i = 0; i < 6; i++) {
             h.setBlock(i, 2, 1, Wiring.SIGNAL_PLATE.get().defaultBlockState().setValue(PlateBlock.OTHER, true));
         }
-        for (int i = 0; i < 6; i++) {
-            BlockPos at = new BlockPos(i, 2, 1);
-            lay(h, end(h, at, "out"), end(h, new BlockPos(5, 2, 6), "in" + i));
+        // whatever order they are laid in, over the wall and with it gone
+        for (int round = 0; round < 16; round++) {
+            if (round == 8) {
+                for (int x = 0; x < 8; x++) {
+                    h.setBlock(x, 3, 4, Blocks.AIR);
+                    h.setBlock(x, 2, 4, Blocks.AIR);
+                }
+            }
+            List<Integer> order = new ArrayList<>(List.of(0, 1, 2, 3, 4, 5));
+            if (round % 8 > 0) {
+                java.util.Collections.shuffle(order, new java.util.Random(round));
+            }
+            for (int i : order) {
+                lay(h, end(h, new BlockPos(i, 2, 1), "out"), end(h, new BlockPos(5, 2, 6), "in" + (round % 2 * 3 + i)));
+            }
+            apart(h, be.getBlockPos(), "round " + round + " " + order);
+            for (int i : order) {
+                net.cut(h.getLevel(), end(h, new BlockPos(i, 2, 1), "out"));
+            }
         }
-        List<Wire> mine = net.wires().stream().filter(w -> w.to().pos().equals(be.getBlockPos())).toList();
+        h.succeed();
+    }
+
+    private static void apart(GameTestHelper h, BlockPos panel, String what) {
+        List<Wire> mine = WireNet.get(h.getLevel()).wires().stream().filter(w -> w.to().pos().equals(panel)).toList();
         h.assertTrue(mine.size() == 6, "wires " + mine.size());
         for (Wire w : mine) {
             h.assertTrue(WirePath.stands(h.getLevel(), w.path()), "a wire hangs in the air: " + w.path());
@@ -229,11 +250,10 @@ public final class WiringTests {
                 if (other.id() < w.id()) {
                     double over = WirePath.touching(line, WireNet.line(h.getLevel(), other));
                     h.assertTrue(over == 0, "wires to " + other.to().port() + " and " + w.to().port() + " overlap by "
-                            + over + ": " + line + " and " + WireNet.line(h.getLevel(), other));
+                            + over + " in " + what + ": " + line + " and " + WireNet.line(h.getLevel(), other));
                 }
             }
         }
-        h.succeed();
     }
 
     /** One strand into a Splitter comes out as four; clicked over, a level comes out as its bits. */

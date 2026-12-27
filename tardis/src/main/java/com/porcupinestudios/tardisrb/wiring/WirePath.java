@@ -4,6 +4,7 @@ import com.porcupinestudios.ringbearer.api.logic.SignalPorts;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -31,6 +32,9 @@ public final class WirePath {
     /** Lanes from the middle of the surface outward, so a few wires stay together. */
     private static final int[] LANE_ORDER = {3, 4, 2, 5, 1, 6, 0, 7};
     private static final int LIMIT = 60000;
+    /** How many ways are tried when every lane of the first would touch another wire, and what going the same way costs. */
+    private static final int TRIES = 5;
+    private static final int SAME_WAY = 12;
 
     private WirePath() {}
 
@@ -152,9 +156,36 @@ public final class WirePath {
 
     // ------------------------------------------------------------------ finding the way
 
-    /** The way from one machine to another past every {@code via}, or empty when there is none within reach. */
+    /**
+     * The way from one machine to another past every {@code via}, or empty when there is none within reach. If it would
+     * touch another wire in every lane, a few ways round are tried and the one that touches least is taken.
+     */
     public static Optional<Laid> find(Level level, BlockPos from, SignalPorts.Port out, BlockPos to,
             SignalPorts.Port in, List<BlockPos> via, Lanes lanes, int reach) {
+        Laid best = null;
+        double least = Double.MAX_VALUE;
+        Set<Wire.Step> shun = new HashSet<>();
+        for (int i = 0; i < TRIES && least > 1e-6; i++) {
+            List<Wire.Step> way = way(level, from, out, to, in, via, reach, shun);
+            if (way == null) {
+                break;
+            }
+            for (int lane : LANE_ORDER) {
+                if (lanes.free(way, lane)) {
+                    double over = lanes.overlap(line(way, lane, from, out, to, in), from, to);
+                    if (over < least - 1e-6) {
+                        least = over;
+                        best = new Laid(List.copyOf(way), lane);
+                    }
+                }
+            }
+            shun.addAll(way);
+        }
+        return Optional.ofNullable(best);
+    }
+
+    private static List<Wire.Step> way(Level level, BlockPos from, SignalPorts.Port out, BlockPos to,
+            SignalPorts.Port in, List<BlockPos> via, int reach, Set<Wire.Step> shun) {
         List<Wire.Step> whole = new ArrayList<>();
         Set<Wire.Step> starts = around(level, from);
         List<Set<Wire.Step>> goals = new ArrayList<>();
@@ -165,26 +196,14 @@ public final class WirePath {
         for (int i = 0; i < goals.size(); i++) {
             BlockPos next = i < via.size() ? via.get(i) : to;
             List<Wire.Step> leg = search(level, starts, goals.get(i), i == 0 ? from.relative(out.side()) : null,
-                    i == via.size() ? to.relative(in.side()) : null, next, reach - whole.size());
+                    i == via.size() ? to.relative(in.side()) : null, next, reach - whole.size(), shun);
             if (leg == null) {
-                return Optional.empty();
+                return null;
             }
             whole.addAll(whole.isEmpty() ? leg : leg.subList(1, leg.size()));
             starts = Set.of(whole.get(whole.size() - 1));
         }
-        whole = unloop(whole);
-        int best = -1;
-        double least = Double.MAX_VALUE;
-        for (int lane : LANE_ORDER) {
-            if (lanes.free(whole, lane)) {
-                double over = lanes.overlap(line(whole, lane, from, out, to, in), from, to);
-                if (over < least - 1e-6) {
-                    least = over;
-                    best = lane;
-                }
-            }
-        }
-        return best < 0 ? Optional.empty() : Optional.of(new Laid(List.copyOf(whole), best));
+        return unloop(whole);
     }
 
     /** Takes out any loop that going past a {@code via} and back made. */
@@ -220,16 +239,17 @@ public final class WirePath {
     }
 
     private static List<Wire.Step> search(Level level, Set<Wire.Step> starts, Set<Wire.Step> goals, BlockPos prefer,
-            BlockPos preferEnd, BlockPos aim, int reach) {
+            BlockPos preferEnd, BlockPos aim, int reach, Set<Wire.Step> shun) {
         if (goals.isEmpty() || reach <= 0) {
             return null;
         }
         Map<Node, Integer> cost = new HashMap<>();
         Map<Node, Node> prev = new HashMap<>();
         Map<Long, Boolean> openCells = new HashMap<>();
-        PriorityQueue<Open> todo = new PriorityQueue<>((a, b) -> a.guess != b.guess ? Integer.compare(a.guess, b.guess)
-                : a.node.cell.compareTo(b.node.cell) != 0 ? a.node.cell.compareTo(b.node.cell)
-                : a.node.face.compareTo(b.node.face));
+        // every tie is settled, so the same place always gives the same way, on the server and on every client
+        PriorityQueue<Open> todo = new PriorityQueue<>(Comparator.comparingInt(Open::guess)
+                .thenComparing(o -> o.node.cell).thenComparing(o -> o.node.face)
+                .thenComparingInt(o -> o.node.dir == null ? -1 : o.node.dir.ordinal()).thenComparingInt(Open::cost));
         for (Wire.Step s : starts) {
             Node n = new Node(s.cell(), s.face(), null);
             int c = prefer == null || s.cell().equals(prefer) ? 0 : 15;
@@ -282,7 +302,7 @@ public final class WirePath {
                     to = new Node(over, d.getOpposite(), n.face);
                     step = 14;
                 }
-                int c = o.cost + step + turn;
+                int c = o.cost + step + turn + (shun.contains(new Wire.Step(to.cell, to.face)) ? SAME_WAY : 0);
                 if (c < cost.getOrDefault(to, Integer.MAX_VALUE) && c <= reach * 10 + 30) {
                     cost.put(to, c);
                     prev.put(to, n);

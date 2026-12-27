@@ -21,6 +21,8 @@ ports, control panel plugs): `docs/plans/tardis-wiring.md`.
   along one axis lie on the surface and those along the other pass over them, so crossings never touch.
 - At a machine strands fan out (`WirePath.fan`): straight out, along the row of ports at their own lane's distance, then
   off. The lane with the least overlap with the machine's other wires wins.
+- Every tie in the search is settled by position, never by hash order: enum hashes differ in each run, which made routes
+  (and a test) differ between runs. If every lane would touch another wire, up to 5 ways round are tried (`TRIES`).
 - Built over: it finds a new way. No way, or an end gone: it is cut and its input is told "no signal"
   (0 or off), unless the input is "set": then it keeps its last value. A panel's inputs have a button for that.
 - Values are carried each tick, only when changed, and sent to players every 2 ticks.
