@@ -78,6 +78,35 @@ Without the staying-lit rule four chambers won every trip. With it, eight still 
 engine with both. A simple model only: it doesn't show that this is fun.
 Progression test of these rules, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
 
+## Flight events hit your machines
+**Owner's idea** (2026-12-27): flight events act on the player's devices, in place of a reaction mini-game with glowing controls. They vary, start
+small, escalate quickly, never just fade, and take a fairly complex circuit to automate. The events and numbers are suggestions.
+
+| Event | Why it grows | A person notices | What stops it | What makes it worse |
+|---|---|---|---|---|
+| Hot spot | Its heat makes more heat | One patch of the chamber glows | Fuel shut, flood until really cold | Stopping when only cooler |
+| Cracked pipe | Flow widens it | Steam from one pipe | Shut that pipe, use the other, let it seal | Dumping coolant |
+| Surging fuel | Each swing makes the next bigger | The flame pulses | Choke the fuel until calm | Holding or opening the throttle |
+| Power leech | Grows on the power it eats | One cable flickers | Cut that machine until it starves | Making more power |
+
+A hot spot and a crack both show as a hot engine, and the cure for one wastes coolant on the other. A circuit must tell them apart: temperature
+against what this throttle should give; flow in against flow out per pipe; flow changing while the valve is still; draw against normal draw per machine.
+
+`tardis-engine/events_test.py 60 1000`, flights that got through (hot spot, crack, surging, leech, three at random):
+
+| Who deals with it | Hot | Crack | Surge | Leech | Three |
+|---|---|---|---|---|---|
+| Nobody, or a simple automatic engine (2 nodes) | 0% | 0% | 0% | 0% | 0% |
+| Circuit for heat only (6 nodes) | 70% | 0% | 0% | 0% | 2% |
+| Circuits for all four (26 nodes) | 60% | 100% | 100% | 100% | 67% |
+| The same, tuned finer | 87% | 100% | 100% | 100% | 95% |
+| A person, 3 s to react | 100% | 100% | 100% | 100% | 100% |
+| A person, 8 s to react | 100% | 100% | 100% | 100% | 93% |
+| A person, 20 s to react | 23% | 60% | 92% | 100% | 28% |
+
+The simulated person always picks the right cure once they notice; a new player won't. Progression test, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
+Open: more events (drive, shields, helm); few or none on short hops; losing strands or damages the ship, never destroys it; how to switch the old mini-game off.
+
 ## Layers you can run by hand
 **Owner's idea** (2026-12-27): a more complex system with levels of complexity that manual inputs let you skip. The layers are a suggestion, not simulated.
 Each layer is one job. A player leaves it out, does it by hand, or builds a circuit for it. By hand gives the full benefit for one lever.
@@ -124,7 +153,7 @@ Not tested: how large the early advantage is in parts and effort. A sub-system p
 ## Holes still open
 - Two engines still give twice the power. Vents need outer wall, and that may not be enough of a limit.
 - Pipes with real flow can be slow for the server. Joined pipes should count as one body of fluid, not one per block.
-- Nothing yet attacks or damages the inside of a ship, so the crew side has little to react to except heat.
+- The flight events have only been simulated, never tried by a person.
 - The wiring plan has a ready-made "Emergency cooler" machine. That goes against the decision, and its example should be rebuilt from these parts.
 
 ## Progression test
