@@ -152,38 +152,11 @@ The currents themselves stay fixed, as decided before. Random events are the eng
 
 ![Trouble read from the currents, with a straight and a careful route](tardis-engine/vortex-places.jpg)
 
-**Owner's idea** (2026-12-27): dangers come in categories, like FTL's map hazards. Even when the category is known, it doesn't say exactly what it will damage;
-each category has a group of damages. The groups and rules below are a suggestion.
-
-| Danger | Where (share of the map) | What it might do | Works on the ship |
-|---|---|---|---|
-| Heat | Currents press together (9%) | Hot spot, a full coolant line bursts, a valve seizes | By the second |
-| Rough water | Fast streams, seams (29%) | A pipe cracks, the fuel surges, the ship is knocked off its heading | By the block, harder at speed |
-| Cold | Currents pull apart (9%) | Fins crust over, fuel thickens into a clog, a hot pipe cracks | By the second |
-| Growths | Still water inside loops (5%) | Power leech, clogged pipe, crusted fins | By the second |
-| Static | Storms, which move | Gauges read wrong, a power cell drains, a switch flips by itself | By the second |
-
-The same damage sits in more than one group, so the category is a clue and not an answer. It also helps to tell look-alike problems apart: an engine running hot in cold
-water is more likely crusted than burning.
-
-**When.** Not a dice roll each second. Each second (or block) in a zone adds strain; calm water takes it away; when it is full, something gives. How much it takes varies
-a little each time and is never shown, but the ship creaks first. In `tardis-engine/danger_test.py`: 8 s in a zone never hurts and 20 s always does, where dice with a similar average
-hurt 42% and 75% of the time. Three dips of 8 s with 16 s of calm between never hurt; without the calm they always do.
-**How bad.** The zone's strength decides how strong the trouble starts, and it grows from there. Rough water also counts speed.
-**Which part.** The most strained part is likeliest: how full it is, how hot, and whether it is near the outer wall. An empty pipe can't burst, so draining a spare line protects it.
-Rough water can still crack an empty pipe near the outer wall; it leaks only once something flows. In the test, draining one of two coolant lines took it from 31% to 0%, and moving
-both away from the wall took each from 31% to 22%.
-**Random events** use the same groups, start weaker, and can come anywhere.
-**Scanner**: first "something is there", then the category, never the exact damage.
-
-FTL's hazards also work as themes: a [sun starts fires, asteroids hit random rooms, a pulsar knocks out systems, a storm halves the power](https://ftl.fandom.com/wiki/Plasma_Storm), and flares give a 5 s warning.
-
-Players see the currents, never the colours: they learn to read them. Radar later shows what is ahead, and single hidden tiles worse than their surroundings.
+The dangers, what each one breaks, integrity and stability, hull, shields and torn-off rooms: **`tardis-dangers.md`**.
 
 `tardis-engine/vortex_places.py` uses blind flight's current maths (pull request 300) with its own noise shuffle. Over 36 trips, straight lines were
-4,002 blocks with 2,075 in trouble; careful routes were 5,090 with 136. That is 27% longer for 93% less trouble, for someone who sees every place.
+3,970 blocks with 2,148 in trouble; careful routes were 5,072 with 135. That is 28% longer for 94% less trouble, for someone who sees every place.
 Specks of a few blocks should be smoothed away. Not tried together with the engine simulation.
-`danger_test.py` is not tied to the engine simulation yet, and static isn't simulated.
 Progression test, scored by the plan's own author: 2 2 2 2 2 2 2 1 = 15.
 
 ## Steering: a heading and the player's own maths

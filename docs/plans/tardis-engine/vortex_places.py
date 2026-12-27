@@ -1,4 +1,4 @@
-"""What the vortex map already says about each place, and which trouble could live there. See ../tardis-engine-parts.md.
+"""What the vortex map already says about each place, and which danger lives there. See ../tardis-engine-parts.md.
 
 Uses the current maths of blind flight (pull request 300: curl of simplex noise in three sizes, with broken patches) and its
 numbers, copied from tardis/currents/vortex.json. The noise itself is a standard simplex with its own shuffle, so a seed here
@@ -57,12 +57,13 @@ def currents(seed, x, z):
     return vx * c - vz * s, vx * s + vz * c, b
 
 
-PLACES = {                         # name: colour, kind of danger
-    "fast stream": ("#d9822b", "rough water"),
-    "seam between currents": ("#b8862f", "rough water"),
-    "still water": ("#2f8f6b", "growths"),
-    "pressed together": ("#c8323c", "heat"),
-    "pulled apart": ("#4a90d9", "cold"),
+PLACES = {                         # name: colour, danger (dangers.py)
+    "fast stream": ("#d9822b", "time wind"),
+    "seam between currents": ("#d8c33a", "shear"),
+    "pressed together": ("#c8323c", "hot water"),
+    "pulled apart": ("#4a90d9", "thin water"),
+    "middle of a big loop": ("#2f8f6b", "still water"),
+    "small tight whirl": ("#9a5fd0", "echo"),
 }
 
 
@@ -74,9 +75,9 @@ def places(seed, size=6000, cell=40):
     fast = np.hypot(vx, vz)
     dvx_dz, dvx_dx = np.gradient(vx, cell)
     dvz_dz, dvz_dx = np.gradient(vz, cell)
-    shear, gather = np.hypot(dvx_dz + dvz_dx, dvx_dx - dvz_dz), dvx_dx + dvz_dz
+    shear, gather, spin = np.hypot(dvx_dz + dvz_dx, dvx_dx - dvz_dz), dvx_dx + dvz_dz, np.abs(dvz_dx - dvx_dz)
     kind = np.full(x.shape, -1)
-    for i, mask in enumerate((fast > 6.3, shear > 0.072, fast < 1.4, gather < -0.026, gather > 0.026)):
+    for i, mask in zip((5, 0, 1, 4, 2, 3), ((spin > 0.06) & (fast < 3.5), fast > 6.3, shear > 0.072, (fast < 1.4) & (spin < 0.045), gather < -0.026, gather > 0.026)):
         kind[mask] = i
     return kind, (x, z, vx, vz)
 
