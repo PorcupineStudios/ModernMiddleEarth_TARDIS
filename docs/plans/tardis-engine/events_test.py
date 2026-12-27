@@ -20,23 +20,26 @@ FIRST = {"hot spot": 0.5, "crack": 0.1, "crust": 0.05, "surging": 0.1, "clog": 0
 
 
 class Ship:
+    pipes, valves, usual, tank, length = "AB", True, 0.6, 200.0, FLIGHT     # designs_test.py tries other ships
+
     def __init__(self, seed, events):
         pick = random.Random(seed)
-        self.time, self.temp, self.cell, self.pool, self.reserve = 0.0, 37.0, 40.0, 40.0, 200.0
+        self.needs = {k: n * self.usual / 0.6 for k, n in NEEDS.items()}
+        self.time, self.temp, self.cell, self.pool, self.reserve = 0.0, 37.0, 40.0, 40.0, self.tank
         self.level = {k: 0.0 for k in KINDS}          # how strong each event is, 0 = none
-        self.where = {"crack": pick.choice("AB"), "leech": pick.choice(list(NEEDS))}
+        self.where = {"crack": pick.choice(self.pipes), "leech": pick.choice(list(NEEDS))}
         self.starts = [(40.0 + 120.0 * i + pick.uniform(0, 30), k) for i, k in enumerate(events)]
-        self.grow = {k: pick.uniform(0.8, 1.25) for k in KINDS}
+        self.grow = {k: pick.uniform(0.8, 1.25) * self.usual / 0.6 for k in KINDS}      # trouble grows faster in an engine run harder
         self.still()
-        self.flow_lost, self.draw = {"A": 0.0, "B": 0.0}, dict(NEEDS)
+        self.flow_lost, self.draw = {p: 0.0 for p in self.pipes}, dict(self.needs)
         self.unmet = self.asked = 0.0
         self.flow = self.fuel
         self.end = None
 
     def still(self):
         """Everything a crew or a circuit can set, at its usual place."""
-        self.fuel, self.dump, self.back, self.fins = 0.6, 0.0, False, True
-        self.open, self.lines = {"A": True, "B": True}, {k: True for k in NEEDS}
+        self.fuel, self.dump, self.back, self.fins = self.usual, 0.0, False, True
+        self.open, self.lines = {p: True for p in self.pipes}, {k: True for k in NEEDS}
 
     def step(self):
         t, lv = self.time, self.level
@@ -60,30 +63,30 @@ class Ship:
         swing = max(1.0 + lv["surging"] * math.sin(2 * math.pi * t / 4.0), 0.0) / (1.0 + 0.5 * lv["surging"])
         self.flow = 0.0 if self.back else self.fuel * swing / (1.0 + lv["clog"])
         ways = sum(self.open.values())
-        for side in "AB":
+        for side in self.pipes:
             leak = lv["crack"] if side == self.where["crack"] and self.open[side] else 0.0
             self.flow_lost[side] = leak
             self.pool = max(self.pool - leak * STEP, 0.0)
         used = min(4.0 * self.dump, self.reserve / STEP)
         self.reserve -= used * STEP
         spilt = 0.95 if self.flow_lost[self.where["crack"]] > 0.3 else 0.0  # a dump into a cracked pipe runs out
-        cool = 0.05 + 0.0035 * self.pool * (1.0 if ways == 2 else 0.8 if ways else 0.0)
+        cool = 0.05 + 0.0035 * self.pool * (0.0, 0.8, 1.0, 1.1)[ways]
         cool = (cool + 0.12 * used * (1 - spilt)) / (1.0 + lv["crust"]) if self.fins else 0.02
         self.temp += (10.0 * self.flow + 1.0 * (self.flow > 0) + lv["hot spot"] - cool * self.temp) * STEP / 8.0
         self.cell = min(self.cell + 10.0 * self.flow * STEP, 40.0)
-        for line, need in NEEDS.items():
+        for line, need in self.needs.items():
             self.draw[line] = (need + (lv["leech"] if line == self.where["leech"] else 0.0)) if self.lines[line] else 0.0
         want = sum(self.draw.values()) * STEP
         share = min(1.0, self.cell / want) if want else 0.0
         self.cell -= want * share
-        self.asked += sum(NEEDS.values()) * STEP
-        self.unmet += sum(n * (1 - (share if self.lines[k] else 0.0)) for k, n in NEEDS.items()) * STEP
+        self.asked += sum(self.needs.values()) * STEP
+        self.unmet += sum(n * (1 - (share if self.lines[k] else 0.0)) for k, n in self.needs.items()) * STEP
         self.time += STEP
         if self.temp >= 100:
             self.end = "overheats"
         elif lv["surging"] > 1.5:
             self.end = "flame blows out"
-        elif self.unmet > 0.2 * sum(NEEDS.values()) * FLIGHT:
+        elif self.unmet > 0.2 * sum(self.needs.values()) * self.length:
             self.end = "out of power"
 
     def damage(self, part):

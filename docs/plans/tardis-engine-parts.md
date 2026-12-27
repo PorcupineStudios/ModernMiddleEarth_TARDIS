@@ -114,6 +114,26 @@ the circuit knows where but must still work out what. The simulated person alway
 Progression test, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
 Open: symptoms for the drive, shields and helm; few or no events on short hops; losing strands or damages the ship, never destroys it; how to switch the old mini-game off.
 
+## Safe or fast, and backups
+**Owner's idea** (2026-12-27): some designs safer but slower, some faster but fragile, with redundancy such as two coolant lines that valves can shut off.
+No engine is labelled fast or safe. Every part has weight; an engine run harder is hotter and trouble grows faster in it; and a slower ship is
+longer in the vortex, so it meets more events, which stops "ever safer" from paying forever.
+
+`tardis-engine/designs_test.py 60`, a person who reacts in 8 s, flights that got through:
+
+| Design | One cracked pipe | Medium trip | Long trip | Time for the long trip |
+|---|---|---|---|---|
+| Racer: one coolant line, no valves | 0% | 73% | 43% | 330 s |
+| Racer: two lines, no valves | 0% | 72% | 33% | 360 s |
+| Racer: two lines with valves | 100% | 82% | 52% | 375 s |
+| The same with spare coolant | 100% | 83% | 53% | 435 s |
+| Middle: two valved lines, spare coolant | 100% | 100% | 78% | 725 s |
+| Tank: three valved lines, lots of coolant | 100% | 100% | 83% | 1183 s |
+
+Every design got through every short trip. The valves make the second line a backup: without them both lines share the leak. Any backup needs a way to
+cut the broken part off. Spare coolant hardly helped the racer. Weights and distances are test numbers, not a balance proposal.
+Progression test, scored by the plan's own author: 2 2 2 2 2 1 2 1 = 14.
+
 ## Layers you can run by hand
 **Owner's idea** (2026-12-27): a more complex system with levels of complexity that manual inputs let you skip. The layers are a suggestion, not simulated.
 Each layer is one job. A player leaves it out, does it by hand, or builds a circuit for it. By hand gives the full benefit for one lever.
