@@ -2,6 +2,7 @@
 
 Why the place you fly through hurts the ship, what it does exactly, and what players build against it. Goes with `tardis-engine-parts.md`; how players find the dangers is in `tardis-sensors.md`.
 Status: design, 2026-12-27. Nothing is built, and no person has tried any of it. Lines marked **Owner** were decided or asked for by the owner; the rest is a suggestion.
+**Still being refined** (2026-12-28): the owner isn't happy yet with the reason why the place you fly through affects the engine, and wants more flavor, more variety and a fresher concept for the dangers. The sections below are the current state, not a final one.
 
 ## Why the vortex reaches the engine
 **Owner**: there must be a canonical, grounded reason; the heat wave made no sense.
@@ -52,6 +53,50 @@ The first six are read from the currents, so nothing is stored. They use only th
 3. **What is inside strains one part.** Each danger has a deck of 12 cards in the proportions above, some of them blank. A deck is used up before it is shuffled, so a rare card stays rare without luck.
 4. **A part breaks when its strain passes its integrity.** It creaks first, so the crew knows which part is next. Calm water lets strain fade.
 5. **A shut way lets nothing in, and an empty pipe can't burst.** So the crew shuts what it can spare, drains the spare line, and waits.
+
+## Two layers
+**Owner** (2026-12-28, by voice):
+- **Static dangers never move.** Players chart them, plan routes around them, and even automate a route.
+- **Storms drift.** Players keep looking for them from afar. Once the static ones are charted, they change their filters to hear only storms.
+- **Danger is spread evenly**, not worse further from the start. The space is as endless as the Minecraft world.
+- **Every danger has a clumsy way to deal with it by hand** from the first flight. Automating it comes later.
+- **Every danger can be detected with early gear**, at least crudely, or being caught feels random. A scrappy detector is nearly required for the first takeoff; flying without one is possible at great risk.
+
+For this, storms need a signal of their own, since filters choose by kind and not by place.
+**A problem**: in `detector_test.py` the first detector avoids 11% of the danger without filters and 48% with them. So the first one needs a danger filter early, or it hardly helps.
+
+## Nanites
+**Owner** (2026-12-28, by voice): a field of nanites, small machines that keep chewing on the hull after the ship has left. They eat only the hull, never the devices inside. At first you patch faster than they chew. The clever answer is to find a hot place and fly into it, which burns them off.
+
+This is a static danger. The rest here is a suggestion:
+- Every 6 seconds in the field one nest takes hold. It eats a hull block every 15 seconds, and after four blocks it splits.
+- You hear scratching, and see the spot. One person scrapes off a nest in 10 seconds, then puts the blocks back.
+- 15 seconds in hot water kills every nest. The fins shed only half their heat there, so the engine has to be cool before you go in.
+
+`tardis-engine/nanite_test.py`, 120 hull blocks:
+
+| Way through the field | Nobody does anything | One person, at once | One person, a minute late | Nobody, but into the heat |
+|---|---|---|---|---|
+| 160 blocks | Down after 5 min | 0 blocks lost | 5 lost | 2 lost |
+| 320 blocks | Down after 4 min | 0 lost | 14 lost | 4 lost |
+| 640 blocks | Down after 3 min | 2 lost | **Down** after 5 min | 13 lost |
+| 1,280 blocks | Down after 2.5 min | 10 lost | **Down** after 2.5 min | 42 lost |
+
+- One person can keep up, but only when they start at once. That is the lesson the owner wants.
+- A hot place is near: half of the time within 360 blocks, 18 seconds away, and nine times in ten within 620. So the heat dive nearly always works, for anyone who knows where the heat is. If that is too easy, make hot places rarer.
+- The test leaves out what the heat does to the engine, and other dangers on the way.
+
+## When the hull is gone
+**Owner** (2026-12-28, by voice): the ship crash-lands somewhere along its route, not where you wanted, though not somewhere especially dangerous. The TARDIS is never lost and everything can be repaired. Repairs take long and are inconvenient on purpose, for example putting the hull blocks back one by one by hand. It teaches players to have protection ready, and holds for almost every danger. Self-repair is a late upgrade.
+
+**To settle**: this needs hull *blocks*, while the hull below is fluid in the walls. Suggestion: the blocks are what holds the plasm. A missing block is a crack that patching alone can't close.
+
+## Only ideas so far
+- The vortex becomes a flat, two-dimensional space the ship dematerializes into, with no up or down. It has no name yet.
+- Kinds of zone the owner floated: hull damage, heat up, heat down, ion, and quantum or paradox.
+- An engine that breathes the vortex like a jet breathes air, so each place is what you feed it. The owner hasn't answered this one.
+
+Turned down: static zones that slowly drift, danger that grows with distance from the start, and creases, shear lines, dense and thin patches, static fields and folds as zone types.
 
 ## The damage
 31 kinds, each with its own cure. Several look the same on the needles, as the owner liked.
