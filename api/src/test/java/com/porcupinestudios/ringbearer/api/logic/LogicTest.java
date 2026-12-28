@@ -588,6 +588,77 @@ class LogicTest {
         assertEquals(m.knots().get(0).x(), m.hops().get(0).x());
     }
 
+    /** A node of {@link #aPlayerCanWorkOutAHeading}: each input is a wire's origin (a node, or an input below 0) or a value. */
+    private static Circuit put(Circuit c, int id, String type, double[] settings, Object... in) {
+        Part p = Part.fresh(id, type(type), 2 + id % 11 * 10, 2 + id / 11 * 12);
+        for (int i = 0; i < settings.length; i++) {
+            p = p.set(i, settings[i]);
+        }
+        for (int i = 0; i < in.length; i++) {
+            if (in[i] instanceof Double v) {
+                p = p.rest(i, v);
+            }
+        }
+        Circuit d = c.with(p);
+        for (int i = 0; i < in.length; i++) {
+            if (in[i] instanceof Integer from) {
+                assertTrue(d.canJoin(from, 0, id, i), "into " + id);
+                d = d.joined(from, 0, id, i, 0);
+            }
+        }
+        return d;
+    }
+
+    /** There is no Heading node: from two places to compass degrees must stay possible with plain nodes, on one panel. */
+    @Test
+    void aPlayerCanWorkOutAHeading() {
+        Circuit c = Circuit.empty(4, 1);
+        for (int i = 0; i < 4; i++) {
+            c = c.terminal(false, i, new Terminal("", Signal.NUMBER, 0));
+        }
+        c = c.terminal(true, 0, new Terminal("", Signal.NUMBER, 0));
+        // inputs: from X, from Z, to X, to Z
+        c = put(c, 1, "subtract", NO, -3, -1); // east
+        c = put(c, 2, "subtract", NO, -2, -4); // north
+        c = put(c, 3, "scale", NO, 1, 1);
+        c = put(c, 4, "scale", new double[] {3}, 1, 2, 57.3);
+        c = put(c, 5, "scale", NO, 2, 2);
+        c = put(c, 6, "scale", NO, 3, 0.28);
+        c = put(c, 7, "scale", NO, 5, 0.28);
+        c = put(c, 8, "add", NO, 6, 5);
+        c = put(c, 9, "add", NO, 7, 3);
+        c = put(c, 10, "compare", new double[] {5}, 2, 0.0); // south?
+        c = put(c, 11, "compare", new double[] {5}, 1, 0.0); // west?
+        c = put(c, 12, "divide", NO, 4, 8);
+        c = put(c, 13, "divide", NO, 4, 9);
+        c = put(c, 14, "switch", NO, 0.0, 180.0, 10);
+        c = put(c, 15, "switch", NO, 90.0, 270.0, 11);
+        c = put(c, 16, "add", NO, 12, 14); // good near north and south
+        c = put(c, 17, "compare", new double[] {0}, 3, 5);
+        c = put(c, 18, "subtract", NO, 15, 13); // good near east and west
+        c = put(c, 19, "switch", NO, 16, 18, 17);
+        c = put(c, 20, "round", NO, 19);
+        c = put(c, 21, "remainder", NO, 20, 360.0).joined(21, 0, -1, 0, 0);
+        assertEquals(21, c.cost());
+        Board b = new Board(c);
+        Set<Integer> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 3600; i++) {
+            double way = Math.toRadians(i / 10.0);
+            double[] in = {10840, -6767, 10840 + Math.rint(20000 * Math.sin(way)), -6767 - Math.rint(20000 * Math.cos(way))};
+            for (int k = 0; k < 4; k++) {
+                b.input(k, in[k]);
+            }
+            for (int t = 0; t < 12; t++) {
+                b.tick();
+            }
+            double got = b.output(0);
+            assertTrue(got >= 0 && got < 360 && got == Math.rint(got), i + ": " + got);
+            assertEquals(0, (got - i / 10.0 + 540) % 360 - 180, 0.85, "course " + i / 10.0);
+            seen.add((int) got);
+        }
+        assertEquals(360, seen.size());
+    }
+
     @Test
     void aSavedGroupWorksOnAnotherBoard() {
         // a counter in a group: memory, add 1 and a clock; and a memory outside it that one recall reads
