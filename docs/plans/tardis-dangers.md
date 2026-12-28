@@ -2,7 +2,7 @@
 
 Why the place you fly through hurts the ship, what it does exactly, and what players build against it. Goes with `tardis-engine-parts.md`; how players find the dangers is in `tardis-sensors.md`.
 Status: design, 2026-12-27. Nothing is built, and no person has tried any of it. Lines marked **Owner** were decided or asked for by the owner; the rest is a suggestion.
-**Still being refined** (2026-12-28): the owner isn't happy yet with the reason why the place you fly through affects the engine, and wants more flavor, more variety and a fresher concept for the dangers. The sections below are the current state, not a final one.
+**Still being refined** (2026-12-28): the owner isn't happy yet with the reason why the place you fly through affects the engine, and wants more flavor, more variety and a fresher concept for the dangers. The sections below are the current state, not a final one. A second concept is in `tardis-dangers-flat.md`, not approved yet.
 
 ## Why the vortex reaches the engine
 **Owner**: there must be a canonical, grounded reason; the heat wave made no sense.
@@ -63,7 +63,7 @@ The first six are read from the currents, so nothing is stored. They use only th
 - **Every danger can be detected with early gear**, at least crudely, or being caught feels random. A scrappy detector is nearly required for the first takeoff; flying without one is possible at great risk.
 
 For this, storms need a signal of their own, since filters choose by kind and not by place.
-**A problem**: in `detector_test.py` the first detector avoids 11% of the danger without filters and 48% with them. So the first one needs a danger filter early, or it hardly helps.
+**A problem**: in `detector_test.py` the first detector avoids 11% of the danger without filters and 48% with them. Suggestion, **not approved**: a basic danger filter among the first things players can make. It lets every danger through and nothing harmless, and doesn't say which danger it is.
 
 ## Nanites
 **Owner** (2026-12-28, by voice): a field of nanites, small machines that keep chewing on the hull after the ship has left. They eat only the hull, never the devices inside. At first you patch faster than they chew. The clever answer is to find a hot place and fly into it, which burns them off.
@@ -89,7 +89,7 @@ This is a static danger. The rest here is a suggestion:
 ## When the hull is gone
 **Owner** (2026-12-28, by voice): the ship crash-lands somewhere along its route, not where you wanted, though not somewhere especially dangerous. The TARDIS is never lost and everything can be repaired. Repairs take long and are inconvenient on purpose, for example putting the hull blocks back one by one by hand. It teaches players to have protection ready, and holds for almost every danger. Self-repair is a late upgrade.
 
-**To settle**: this needs hull *blocks*, while the hull below is fluid in the walls. Suggestion: the blocks are what holds the plasm. A missing block is a crack that patching alone can't close.
+**Owner** (2026-12-28, by voice): the hull is made of real blocks that hold the pumped fluid in. Every block the nanites chew out is a leak, and the player rebuilds it by hand. So in the hull section below, plasm sits behind hull blocks; a crack is patched, a missing block is rebuilt.
 
 ## Only ideas so far
 - The vortex becomes a flat, two-dimensional space the ship dematerializes into, with no up or down. It has no name yet.
