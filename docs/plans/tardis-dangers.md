@@ -91,6 +91,33 @@ This is a static danger. The rest here is a suggestion:
 
 **Owner** (2026-12-28, by voice): the hull is made of real blocks that hold the pumped fluid in. Every block the nanites chew out is a leak, and the player rebuilds it by hand. So in the hull section below, plasm sits behind hull blocks; a crack is patched, a missing block is rebuilt.
 
+## A broken hull lets the air out
+**Owner** (2026-12-28): as in FTL, a break in the hull lets the room's oxygen out, so the room has to be sealed off until it is repaired.
+
+`tardis-engine/air_test.py`, eight rooms, two minutes after the hull breaks. How many rooms nobody can breathe in, and how much air the other seven have left:
+
+| Missing blocks | Door shut within 20 s | After a minute | Never |
+|---|---|---|---|
+| 1 | 1 room, 100% | 1 room, 100% | 0 rooms, 89% |
+| 4 | 1 room, 100% | 1 room, 79% | 0 rooms, 41% and falling |
+| 12 | 1 room, 98% | 1 room, 54% | 7 rooms, 16% |
+
+- A big hole takes the whole ship's air when nobody shuts the door. A single missing block can be left open, since the ship makes air faster than it leaks. FTL players [use that too](https://ftl.fandom.com/wiki/Door_System).
+- The ship makes air slowly by itself in this test. Where air comes from is open; plants would suit.
+
+**Repairing from inside without air** is a suggestion, not approved:
+
+| Stage | How | What it is like |
+|---|---|---|
+| First | Hold your breath, dash in, dash out | One breath of 15 s is enough for 7 blocks. 12 blocks take two dashes, 30 take five and a minute and a half |
+| Then | An airlock players build from two doors | Going in and out costs the ship no air; without one, five dashes cost the other rooms a fifth of theirs |
+| Late | A suit | One trip, half the time for a big hole |
+
+- Staying in to finish 12 blocks costs 14 of 20 health, and 30 can't be survived. So a hole has a size at which the plan has to change.
+- The air comes back once the last block is in: open the door and let the other rooms fill it, or pump it in.
+- **Letting the air out on purpose** is a tool: it puts out a fire, as in FTL, and gets rid of anything that breathes.
+- It fits the nanites badly in one way: they keep chewing while you catch your breath. In `nanite_test.py` people don't run out of air, so nanites are harder than its numbers say.
+
 ## Only ideas so far
 - The vortex becomes a flat, two-dimensional space the ship dematerializes into, with no up or down. It has no name yet.
 - Kinds of zone the owner floated: hull damage, heat up, heat down, ion, and quantum or paradox.
@@ -275,5 +302,5 @@ The most common damage, a cracked pipe, is 14% of it all. With sturdier parts th
 Knowing the danger and shutting its main way in cut damage by 58%; always shutting the fins, by 20%.
 With weak parts and a shaky engine a trip has 4.2 hits of damage and 2.9 malfunctions; sturdy parts make that 0.0 and 2.9, a stable engine 4.2 and 0.3. Parts that take three hits are too good.
 
-**Not simulated**: the parts reacting to this damage (the engine tests know only six kinds), air, tearing, regrowing, the shield's effect on the fins, trim, and any of the hull inventions. Wreckage, rifts and storms were placed by hand in the test.
+**Not simulated**: the parts reacting to this damage (the engine tests know only six kinds), tearing, regrowing, the shield's effect on the fins, trim, and any of the hull inventions. Wreckage, rifts and storms were placed by hand in the test.
 Progression test, scored by the plan's own author: dangers 2 2 2 2 2 2 2 1 = 15; shield 2 2 2 2 2 2 2 2 = 16; hull 2 2 2 2 2 2 1 2 = 15; torn rooms 2 1 2 2 2 2 1 2 = 14.
