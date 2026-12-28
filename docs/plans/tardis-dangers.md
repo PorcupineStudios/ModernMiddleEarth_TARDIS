@@ -207,7 +207,9 @@ So the invented one stops more for about a quarter of the power. It works becaus
 must get past it.
 
 ## Hull
-**Turned down by the owner (2026-12-28): the fluid hull.** Nothing is pumped into the hull: no plasm, ribs, drains or spill. The text below is kept until the owner picks a replacement; don't build from it.
+**Shelved by the owner (2026-12-28).** Don't work on the hull until the owner brings it back. Offered last and not answered: general devices in sockets that every prefab room has, or one player-built hull machine that sends strength to each room.
+
+**Turned down by the owner (2026-12-28): the fluid hull.** Nothing is pumped into the hull: no plasm, ribs, drains or spill. The text below is kept for when the hull comes back; don't build from it.
 What still holds: the hull is made of real blocks that are rebuilt by hand, a break lets the room's air out, repairs are manual at first, the hull is very dear to upgrade and damage never stops mattering, and hull contraptions need as much freedom as the engine's while a simple hull stays easy.
 
 **Constraint from the owner (2026-12-28)**: hull contraptions have to work with prefab rooms, whose walls the player didn't build. Three ideas were turned down for that: wired panels that slide, swing or let go; panels that carry a charge; and a frame of beams and jacks.
