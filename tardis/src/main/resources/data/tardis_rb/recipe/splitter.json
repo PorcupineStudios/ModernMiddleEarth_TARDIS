@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "RRR",
+    "CTC"
+  ],
+  "key": {
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "T": {
+      "item": "minecraft:comparator"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:splitter",
+    "count": 2
+  }
+}

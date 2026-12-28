@@ -1,0 +1,61 @@
+{
+  "dataVersion": 1,
+  "parts": [
+    {
+      "id": 1,
+      "type": "ringbearer_api:and",
+      "x": 14,
+      "y": 6,
+      "settings": [
+        "2"
+      ],
+      "rests": [
+        "1",
+        "1"
+      ],
+      "label": ""
+    }
+  ],
+  "wires": [
+    {
+      "from": -1,
+      "out": 0,
+      "to": 1,
+      "in": 0,
+      "color": 14
+    },
+    {
+      "from": -2,
+      "out": 0,
+      "to": 1,
+      "in": 1,
+      "color": 4
+    },
+    {
+      "from": 1,
+      "out": 0,
+      "to": -1,
+      "in": 0,
+      "color": 1
+    }
+  ],
+  "inputs": [
+    {
+      "name": "Doors shut",
+      "kind": "switch",
+      "color": 14
+    },
+    {
+      "name": "World locked",
+      "kind": "switch",
+      "color": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Clear",
+      "kind": "switch",
+      "color": 10
+    }
+  ]
+}

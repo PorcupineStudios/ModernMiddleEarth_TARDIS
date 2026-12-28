@@ -35,6 +35,7 @@ Read both with the Claude Docs tools, not a web fetch. Add notes in `docs/<area>
 | Chrono-Glasses, the Time Watch, the timeline and markers, the time HUD and its look (`time/gear/`, `client/time/`, `net/TimeNet`) | `docs/time-gear.md` |
 | The engine (furnace-boiler under the Create room's console) and its ports (`engine/`, `tools/engine_room.py`) | `docs/engine.md` |
 | The console room, the console, its stations, sockets, tiers and interior styles (data `tardis/station/`, `tardis/control/`, `tools/console_stations.py`, `tools/console_kinds.py`), clicking controls, the monitor per side, Jade | `docs/console.md` |
+| Wires, buses, hubs, consoles and their controls, display screens, covers, the Wire Spool, Splitter, Signal Plate, the three logic panels and their breadboard screen (`wiring/`, `client/wiring/`, `net/WiringNet`, `tools/wiring_art.py`) | `docs/wiring.md` |
 | The Cyberman Mod (required, private dependency; its jar brings Immersive Portals): the addon plan, `compat/cyberman`, faction bridge | `../docs/plans/cyberman-addon.md` |
 
 ## Build

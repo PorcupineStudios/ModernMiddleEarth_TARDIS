@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "facing=up,other=false": {
+      "model": "tardis_rb:block/wiring/signal_plate"
+    },
+    "facing=up,other=true": {
+      "model": "tardis_rb:block/wiring/signal_plate_other"
+    },
+    "facing=down,other=false": {
+      "model": "tardis_rb:block/wiring/signal_plate",
+      "x": 180
+    },
+    "facing=down,other=true": {
+      "model": "tardis_rb:block/wiring/signal_plate_other",
+      "x": 180
+    },
+    "facing=north,other=false": {
+      "model": "tardis_rb:block/wiring/signal_plate",
+      "x": 90
+    },
+    "facing=north,other=true": {
+      "model": "tardis_rb:block/wiring/signal_plate_other",
+      "x": 90
+    },
+    "facing=south,other=false": {
+      "model": "tardis_rb:block/wiring/signal_plate",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,other=true": {
+      "model": "tardis_rb:block/wiring/signal_plate_other",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west,other=false": {
+      "model": "tardis_rb:block/wiring/signal_plate",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,other=true": {
+      "model": "tardis_rb:block/wiring/signal_plate_other",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,other=false": {
+      "model": "tardis_rb:block/wiring/signal_plate",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,other=true": {
+      "model": "tardis_rb:block/wiring/signal_plate_other",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

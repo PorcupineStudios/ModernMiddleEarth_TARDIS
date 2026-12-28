@@ -1,0 +1,8 @@
+{
+  "parent": "tardis_rb:block/wiring/console_wall_middle",
+  "textures": {
+    "body": "tardis_rb:block/wiring/console_iron",
+    "trim": "tardis_rb:block/wiring/trim_iron",
+    "particle": "tardis_rb:block/wiring/console_iron"
+  }
+}

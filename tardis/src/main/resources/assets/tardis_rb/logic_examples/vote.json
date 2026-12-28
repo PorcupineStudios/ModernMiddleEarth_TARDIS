@@ -1,0 +1,95 @@
+{
+  "dataVersion": 1,
+  "parts": [
+    {
+      "id": 1,
+      "type": "ringbearer_api:at_least",
+      "x": 7,
+      "y": 6,
+      "settings": [
+        "3",
+        "2"
+      ],
+      "rests": [
+        "0",
+        "0",
+        "0"
+      ],
+      "label": ""
+    },
+    {
+      "id": 2,
+      "type": "ringbearer_api:pulse",
+      "x": 22,
+      "y": 7,
+      "settings": [
+        "0"
+      ],
+      "rests": [
+        "0"
+      ],
+      "label": ""
+    }
+  ],
+  "wires": [
+    {
+      "from": -1,
+      "out": 0,
+      "to": 1,
+      "in": 0,
+      "color": 14
+    },
+    {
+      "from": -2,
+      "out": 0,
+      "to": 1,
+      "in": 1,
+      "color": 4
+    },
+    {
+      "from": -3,
+      "out": 0,
+      "to": 1,
+      "in": 2,
+      "color": 5
+    },
+    {
+      "from": 1,
+      "out": 0,
+      "to": 2,
+      "in": 0,
+      "color": 1
+    },
+    {
+      "from": 2,
+      "out": 0,
+      "to": -1,
+      "in": 0,
+      "color": 2
+    }
+  ],
+  "inputs": [
+    {
+      "name": "Pilot",
+      "kind": "switch",
+      "color": 14
+    },
+    {
+      "name": "Engineer",
+      "kind": "switch",
+      "color": 4
+    },
+    {
+      "name": "Navigator",
+      "kind": "switch",
+      "color": 5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Take off",
+      "kind": "switch",
+      "color": 10
+    }
+  ]
+}

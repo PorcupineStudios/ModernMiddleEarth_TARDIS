@@ -1,0 +1,22 @@
+{
+  "parent": "tardis_rb:block/wiring/signal_plate",
+  "display": {
+    "gui": {
+      "rotation": [
+        40,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        3.5,
+        0
+      ],
+      "scale": [
+        1.05,
+        1.05,
+        1.05
+      ]
+    }
+  }
+}

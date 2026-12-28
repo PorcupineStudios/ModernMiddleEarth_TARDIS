@@ -1,0 +1,48 @@
+{
+  "panels": {
+    "tardis_rb:logic_panel_small": {
+      "inputs": 4,
+      "outputs": 2,
+      "gates": 4,
+      "width": 38,
+      "height": 30
+    },
+    "tardis_rb:logic_panel_medium": {
+      "inputs": 8,
+      "outputs": 4,
+      "gates": 12,
+      "width": 64,
+      "height": 32
+    },
+    "tardis_rb:logic_panel_large": {
+      "inputs": 16,
+      "outputs": 8,
+      "gates": 64,
+      "width": 120,
+      "height": 80
+    }
+  },
+  "custom_nodes": {
+    "inputs": 16,
+    "outputs": 16,
+    "width": 64,
+    "height": 40
+  },
+  "lines": {
+    "tardis_rb:bus_4": 4,
+    "tardis_rb:bus_8": 8,
+    "tardis_rb:bus_16": 16,
+    "tardis_rb:bus_32": 32,
+    "tardis_rb:console_desk_bronze": 8,
+    "tardis_rb:console_desk_iron": 8,
+    "tardis_rb:console_desk_oak": 8,
+    "tardis_rb:console_table_bronze": 8,
+    "tardis_rb:console_table_iron": 8,
+    "tardis_rb:console_table_oak": 8,
+    "tardis_rb:console_wall_bronze": 8,
+    "tardis_rb:console_wall_iron": 8,
+    "tardis_rb:console_wall_oak": 8,
+    "tardis_rb:display_screen": 8
+  },
+  "joined": 4
+}

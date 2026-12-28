@@ -1,0 +1,101 @@
+{
+  "dataVersion": 1,
+  "parts": [
+    {
+      "id": 1,
+      "type": "ringbearer_api:above",
+      "x": 4,
+      "y": 2,
+      "settings": [],
+      "rests": [
+        "0",
+        "12",
+        "9"
+      ],
+      "label": ""
+    },
+    {
+      "id": 2,
+      "type": "ringbearer_api:switch",
+      "x": 16,
+      "y": 2,
+      "settings": [],
+      "rests": [
+        "15",
+        "6",
+        "0"
+      ],
+      "label": ""
+    },
+    {
+      "id": 3,
+      "type": "ringbearer_api:smaller",
+      "x": 26,
+      "y": 12,
+      "settings": [
+        "2"
+      ],
+      "rests": [
+        "NaN",
+        "NaN"
+      ],
+      "label": ""
+    }
+  ],
+  "wires": [
+    {
+      "from": -1,
+      "out": 0,
+      "to": 1,
+      "in": 0,
+      "color": 14
+    },
+    {
+      "from": 1,
+      "out": 0,
+      "to": 2,
+      "in": 2,
+      "color": 1
+    },
+    {
+      "from": 2,
+      "out": 0,
+      "to": 3,
+      "in": 0,
+      "color": 2
+    },
+    {
+      "from": -2,
+      "out": 0,
+      "to": 3,
+      "in": 1,
+      "color": 4
+    },
+    {
+      "from": 3,
+      "out": 0,
+      "to": -1,
+      "in": 0,
+      "color": 9
+    }
+  ],
+  "inputs": [
+    {
+      "name": "Heat",
+      "kind": "level",
+      "color": 14
+    },
+    {
+      "name": "Throttle",
+      "kind": "level",
+      "color": 4
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Throttle",
+      "kind": "level",
+      "color": 10
+    }
+  ]
+}

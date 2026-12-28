@@ -1,0 +1,16 @@
+{
+  "part_sizes": {
+    "ringbearer_api:splitter": 0,
+    "ringbearer_api:recall": 0,
+    "ringbearer_api:constant": 0,
+    "ringbearer_api:memory_bank": 2,
+    "ringbearer_api:memory_vault": 4
+  },
+  "memory": {
+    "ringbearer_api:memory": 1,
+    "ringbearer_api:memory_bank": 8,
+    "ringbearer_api:memory_vault": 64
+  },
+  "wire_reach": 96,
+  "sockets": 16
+}

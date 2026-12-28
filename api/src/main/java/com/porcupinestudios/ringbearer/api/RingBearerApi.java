@@ -34,6 +34,7 @@ public final class RingBearerApi {
         com.porcupinestudios.ringbearer.api.rig.Rigs.register(modBus);
         com.porcupinestudios.ringbearer.api.navigation.SizeProfile.register();
         com.porcupinestudios.ringbearer.api.navigation.PathSync.register(modBus);
+        com.porcupinestudios.ringbearer.api.logic.LogicTuning.register(modBus, NeoForge.EVENT_BUS); // api/docs/logic.md
         HistoryRecorder.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.time.WorldClock.register(NeoForge.EVENT_BUS);
         com.porcupinestudios.ringbearer.api.world.Worlds.register(NeoForge.EVENT_BUS);

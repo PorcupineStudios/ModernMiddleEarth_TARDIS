@@ -2,6 +2,19 @@
   "values": [
     "tardis_rb:winder",
     "tardis_rb:artron_alternator",
-    "tardis_rb:duct_grating"
+    "tardis_rb:duct_grating",
+    "tardis_rb:logic_panel_small",
+    "tardis_rb:logic_panel_medium",
+    "tardis_rb:logic_panel_large",
+    "tardis_rb:signal_plate",
+    "tardis_rb:splitter",
+    "tardis_rb:console_desk_bronze",
+    "tardis_rb:console_desk_iron",
+    "tardis_rb:console_table_bronze",
+    "tardis_rb:console_table_iron",
+    "tardis_rb:console_wall_bronze",
+    "tardis_rb:console_wall_iron",
+    "tardis_rb:display_screen",
+    "tardis_rb:bus_hub"
   ]
 }

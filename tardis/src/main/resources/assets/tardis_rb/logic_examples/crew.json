@@ -1,0 +1,72 @@
+{
+  "dataVersion": 1,
+  "parts": [
+    {
+      "id": 1,
+      "type": "ringbearer_api:switch",
+      "x": 14,
+      "y": 8,
+      "settings": [],
+      "rests": [
+        "0",
+        "0",
+        "0"
+      ],
+      "label": ""
+    }
+  ],
+  "wires": [
+    {
+      "from": -1,
+      "out": 0,
+      "to": 1,
+      "in": 0,
+      "color": 14
+    },
+    {
+      "from": -2,
+      "out": 0,
+      "to": 1,
+      "in": 1,
+      "color": 4
+    },
+    {
+      "from": -3,
+      "out": 0,
+      "to": 1,
+      "in": 2,
+      "color": 5
+    },
+    {
+      "from": 1,
+      "out": 0,
+      "to": -1,
+      "in": 0,
+      "color": 1
+    }
+  ],
+  "inputs": [
+    {
+      "name": "Pilot",
+      "kind": "level",
+      "color": 14
+    },
+    {
+      "name": "Engineer",
+      "kind": "level",
+      "color": 4
+    },
+    {
+      "name": "Crew mode",
+      "kind": "switch",
+      "color": 5
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Throttle",
+      "kind": "level",
+      "color": 10
+    }
+  ]
+}

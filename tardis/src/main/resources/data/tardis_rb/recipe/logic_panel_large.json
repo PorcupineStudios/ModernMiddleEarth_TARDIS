@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GTG",
+    "MQM",
+    "GTG"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "Q": {
+      "tag": "c:gems/quartz"
+    },
+    "T": {
+      "item": "tardis_rb:temporal_circuit"
+    },
+    "M": {
+      "item": "tardis_rb:logic_panel_medium"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:logic_panel_large",
+    "count": 1
+  }
+}

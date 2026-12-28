@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CTC",
+    "SRS",
+    "CTC"
+  ],
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "T": {
+      "item": "tardis_rb:temporal_circuit"
+    },
+    "S": {
+      "item": "tardis_rb:logic_panel_small"
+    }
+  },
+  "result": {
+    "id": "tardis_rb:logic_panel_medium",
+    "count": 1
+  }
+}
