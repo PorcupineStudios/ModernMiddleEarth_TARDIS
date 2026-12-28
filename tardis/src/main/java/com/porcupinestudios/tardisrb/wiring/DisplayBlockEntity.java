@@ -113,7 +113,8 @@ public final class DisplayBlockEntity extends BlockEntity implements SignalPorts
     private int y;
     private int w = 1;
     private int h = 1;
-    private boolean news;
+    /** On the client: goes up whenever the joined screen this is the corner of may look different. */
+    private int looks;
 
     public DisplayBlockEntity(BlockPos pos, BlockState state) {
         super(Wiring.DISPLAY_BE.get(), pos, state);
@@ -128,7 +129,6 @@ public final class DisplayBlockEntity extends BlockEntity implements SignalPorts
         y = py;
         w = pw;
         h = ph;
-        setChanged();
         sync();
     }
 
@@ -207,7 +207,6 @@ public final class DisplayBlockEntity extends BlockEntity implements SignalPorts
             l.sort(java.util.Comparator.comparingInt(Shown::line));
         }
         values = List.copyOf(l);
-        setChanged();
     }
 
     /** Names and colours a value, or takes it off with its wire. */
@@ -236,17 +235,49 @@ public final class DisplayBlockEntity extends BlockEntity implements SignalPorts
         }
     }
 
+    /** Saves it and sends all of it. A value that only changed goes by {@link DisplayNews} instead. */
     private void sync() {
-        news = false;
+        setChanged();
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 
-    void send() {
-        if (news) {
-            sync();
+    /** What the lines whose bits are set show now. */
+    java.util.Map<Integer, Double> values(long lines) {
+        java.util.Map<Integer, Double> out = new java.util.HashMap<>();
+        values.stream().filter(s -> (lines >> s.line() & 1) != 0).forEach(s -> out.put(s.line(), s.value()));
+        return out;
+    }
+
+    /** On the client: a value from the server. */
+    public void show(int line, double v) {
+        Shown s = line(line);
+        if (s != null && !Signal.same(s.value(), v)) {
+            put(line, s.set(v));
+            changed();
         }
+    }
+
+    public int looks() {
+        return looks;
+    }
+
+    /** On the client: tells the block that draws the screen. */
+    private void changed() {
+        looks++;
+        if (level != null && level.isClientSide && !corner()) {
+            BlockPos c = block(0, 0);
+            if (level.isLoaded(c) && level.getBlockEntity(c) instanceof DisplayBlockEntity be) {
+                be.looks++;
+            }
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        changed();
     }
 
     // ------------------------------------------------------------------ ports
@@ -313,9 +344,9 @@ public final class DisplayBlockEntity extends BlockEntity implements SignalPorts
         Shown s = line(index(port));
         if (s != null && !Signal.same(s.value(), v)) {
             put(s.line(), s.set(v));
-            if (!news && level != null) {
-                news = true;
-                level.scheduleTick(worldPosition, getBlockState().getBlock(), 2);
+            if (level instanceof ServerLevel server) {
+                level.blockEntityChanged(worldPosition); // saved with the chunk; neighbours needn't hear of it
+                WireNet.get(server).screens().add(worldPosition, s.line());
             }
         }
     }
@@ -374,6 +405,7 @@ public final class DisplayBlockEntity extends BlockEntity implements SignalPorts
                     .resultOrPartial(e -> TardisRB.LOG.error("[wiring] screen at {}: {}", worldPosition, e))
                     .ifPresent(l -> values = List.copyOf(l));
         }
+        changed();
     }
 
     @Override

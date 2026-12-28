@@ -67,6 +67,7 @@ public final class WireNet extends SavedData {
     private final Map<BlockPos, Set<Integer>> along = new HashMap<>();
     private final Set<Integer> disturbed = new HashSet<>();
     private final Map<Integer, Double> news = new HashMap<>();
+    private final DisplayNews screens = new DisplayNews();
     private int nextId = 1;
     private long ticks;
 
@@ -74,10 +75,17 @@ public final class WireNet extends SavedData {
         return level.getDataStorage().computeIfAbsent(new Factory<>(WireNet::new, WireNet::load), NAME);
     }
 
+    /** Which values on screens players have yet to hear of. */
+    DisplayNews screens() {
+        return screens;
+    }
+
     public static void register() {
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post e) -> {
             if (e.getLevel() instanceof ServerLevel level) {
-                get(level).tick(level);
+                WireNet net = get(level);
+                net.tick(level);
+                net.screens.send(level);
             }
         });
         NeoForge.EVENT_BUS.addListener((BlockEvent.NeighborNotifyEvent e) -> {

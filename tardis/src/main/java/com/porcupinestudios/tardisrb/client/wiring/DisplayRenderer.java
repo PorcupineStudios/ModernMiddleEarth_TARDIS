@@ -1,30 +1,48 @@
 package com.porcupinestudios.tardisrb.client.wiring;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.porcupinestudios.ringbearer.api.logic.Signal;
 import com.porcupinestudios.tardisrb.wiring.DisplayBlock;
 import com.porcupinestudios.tardisrb.wiring.DisplayBlockEntity;
 import com.porcupinestudios.tardisrb.wiring.DisplayBlockEntity.Cell;
 import com.porcupinestudios.tardisrb.wiring.DisplayBlockEntity.Shown;
-import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
-/** What a joined screen shows, drawn by its lower left block over all of them. The glass and rim are block models. */
+/**
+ * What a joined screen shows, drawn by its lower left block over all of them. The glass and rim are block models. Players
+ * have many screens (the owner, 2026-12-28), so a value is worked out once and kept until it changes, nothing is drawn for
+ * a screen seen from the back, and what is too small to make out is left away.
+ */
 public final class DisplayRenderer implements BlockEntityRenderer<DisplayBlockEntity> {
     private static final int RED = 0xFFFF5A44;
     private static final int DIM = 0xFF8D8698;
     private static final int GROOVE = 0xFF2C2734;
 
+    /** Blocks away up to which the thin edges of what is raised are drawn. */
+    private static final double CLOSE = 4;
+    /** Writing smaller than its distance over this (about 3 pixels on a screen of 1080) can't be read and is left out. */
+    private static final double READABLE = 250;
+
+    /** What a screen looks like, value by value, and which of its looks ({@code DisplayBlockEntity.looks}) that was. */
+    private record Baked(int looks, Map<Cell, Mesh> cells) {}
+
     private final Font font;
+    /** Dropped with this renderer when resources reload, so the places on the texture stay right. */
+    private final Map<DisplayBlockEntity, Baked> baked = new WeakHashMap<>();
 
     public DisplayRenderer(BlockEntityRendererProvider.Context c) {
         font = c.getFont();
@@ -37,21 +55,48 @@ public final class DisplayRenderer implements BlockEntityRenderer<DisplayBlockEn
             return;
         }
         Vec3 right = Vec3.atLowerCornerOf(DisplayBlock.right(be.getBlockState()).getNormal());
-        Direction front = be.getBlockState().getValue(DisplayBlock.FACING);
-        Vec3 out = Vec3.atLowerCornerOf(front.getNormal());
+        Vec3 out = Vec3.atLowerCornerOf(be.getBlockState().getValue(DisplayBlock.FACING).getNormal());
         Vec3 o = new Vec3(0.5, be.height(), 0.5).add(right.scale(-0.5)).add(out.scale(-0.5 + (DisplayBlock.DEPTH - 0.9)
                 / 16));
-        Easel e = new Easel(stack, buffers, font, LevelRenderer.getLightColor(be.getLevel(), be.getBlockPos()), o, right,
-                new Vec3(0, -1, 0));
-        List<Cell> cells = be.cells();
+        stack.pushPose();
+        stack.mulPose(new Matrix4f((float) right.x, 0, (float) right.z, 0, 0, 1, 0, 0, (float) out.x, 0, (float) out.z, 0,
+                (float) o.x, (float) o.y, (float) o.z, 1));
+        Matrix4f pose = stack.last().pose();
+        // from the pose, not the block's place, so that it holds on moving ships and through portals: the eye is at 0
+        Vector3f middle = Mesh.from(pose, be.width() / 2.0, -be.height() / 2.0);
+        if (middle.dot(pose.transformDirection(new Vector3f(0, 0, 1))) < 0) {
+            double away = Math.max(0, middle.length() - Math.hypot(be.width(), be.height()) / 2);
+            Baked b = baked.get(be);
+            if (b == null || b.looks != be.looks()) {
+                b = bake(be, b == null ? Map.of() : b.cells);
+                baked.put(be, b);
+            }
+            VertexConsumer solid = buffers.getBuffer(RenderType.solid());
+            for (Mesh m : b.cells.values()) {
+                m.draw(solid, pose, away < CLOSE);
+            }
+            stack.scale(1 / 16F, 1 / 16F, 1 / 16F);
+            for (Mesh m : b.cells.values()) {
+                m.write(stack, buffers, font, away / READABLE);
+            }
+        }
+        stack.popPose();
+    }
+
+    /** Draws what changed and keeps the rest of {@code was}. */
+    private Baked bake(DisplayBlockEntity be, Map<Cell, Mesh> was) {
+        int looks = be.looks();
+        Map<Cell, Mesh> cells = new LinkedHashMap<>();
+        for (Cell c : be.cells()) {
+            Mesh m = was.get(c);
+            cells.put(c, m != null ? m : Mesh.of(font, e -> draw(e, c)));
+        }
         if (cells.isEmpty()) {
-            e.text(Component.translatable("tardis_rb.display.empty").getString(), be.width() * 8, be.height() * 8, 0.1,
-                    be.width() * 11, 1.6, DIM, true);
+            cells.put(new Cell(be.getBlockPos(), null, 0, 0, be.width(), be.height()), Mesh.of(font, e -> e.text(
+                    Component.translatable("tardis_rb.display.empty").getString(), be.width() * 8, be.height() * 8, 0.1,
+                    be.width() * 11, 1.6, DIM, true)));
         }
-        for (Cell c : cells) {
-            draw(e, c);
-        }
-        e.done(true);
+        return new Baked(looks, cells);
     }
 
     private static void draw(Easel e, Cell c) {

@@ -43,6 +43,8 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
     /** Who has the breadboard open, and which memory they are looking into, by its path on the board ("": none). */
     private final Map<UUID, String> watching = new HashMap<>();
     private boolean news;
+    /** Players too far off to be shown the last values, who may walk up to them, have yet to get them. */
+    private boolean late;
 
     public LogicPanelBlockEntity(BlockPos pos, BlockState state) {
         super(Wiring.PANEL_BE.get(), pos, state);
@@ -97,6 +99,16 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
         } else if (t % 10 == 0 && !be.watching.isEmpty() && level instanceof ServerLevel server) {
             be.show(server, false);
         }
+        if (be.late && (t + pos.asLong()) % 20 == 0 && level instanceof ServerLevel server) {
+            be.late = false;
+            double[] values = be.board.values();
+            for (ServerPlayer p : server.getChunkSource().chunkMap.getPlayers(new net.minecraft.world.level.ChunkPos(pos),
+                    false)) {
+                if (p.distanceToSqr(Vec3.atCenterOf(pos)) >= SEE * SEE * 4) {
+                    WiringNet.sendPanel(p, pos, values, new double[0]);
+                }
+            }
+        }
     }
 
     private void show(ServerLevel server, boolean all) {
@@ -110,6 +122,7 @@ public final class LogicPanelBlockEntity extends BlockEntity implements SignalPo
             }
         }
         news &= !all;
+        late |= all;
     }
 
     public void watch(ServerPlayer player, boolean open, String part) {

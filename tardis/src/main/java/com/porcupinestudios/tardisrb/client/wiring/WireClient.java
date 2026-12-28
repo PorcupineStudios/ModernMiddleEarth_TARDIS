@@ -98,6 +98,13 @@ public final class WireClient {
         WiringNet.openHandler = p -> LogicScreen.open(p.pos());
         WiringNet.controlHandler = ControlScreen::open;
         WiringNet.choicesHandler = ConsoleScreen::choices;
+        WiringNet.screensHandler = p -> p.all().forEach((pos, lines) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level != null && mc.level.getBlockEntity(pos)
+                    instanceof com.porcupinestudios.tardisrb.wiring.DisplayBlockEntity be) {
+                lines.forEach(be::show);
+            }
+        });
         WiringNet.panelHandler = p -> {
             Minecraft mc = Minecraft.getInstance();
             LogicPanelBlockEntity be = mc.level == null ? null : LogicPanelBlock.board(mc.level, p.pos());

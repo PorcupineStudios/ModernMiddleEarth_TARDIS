@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -210,13 +209,6 @@ public final class DisplayBlock extends BaseEntityBlock {
             com.porcupinestudios.tardisrb.net.WiringNet.openControl(sp, c.at(), c.shown().line());
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    @Override
-    protected void tick(BlockState s, net.minecraft.server.level.ServerLevel level, BlockPos pos, RandomSource random) {
-        if (level.getBlockEntity(pos) instanceof DisplayBlockEntity be) {
-            be.send();
-        }
     }
 
     @Override

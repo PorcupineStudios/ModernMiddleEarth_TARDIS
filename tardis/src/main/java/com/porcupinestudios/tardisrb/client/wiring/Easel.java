@@ -19,7 +19,17 @@ final class Easel {
     /** Sides as they are lit on a surface that faces the reader: down, up, back, front, left, right. */
     private static final float[] LYING = {0.62F, 0.9F, 0.5F, 1, 0.75F, 0.75F};
 
-    private record Words(String text, double x, double y, double z, double wide, double high, int color, int light) {}
+    /** A line of writing round x, y; {@code scale} is pixels of the surface to one of the font. */
+    record Words(String text, double x, double y, double z, int width, float scale, int color, int light) {
+        void draw(PoseStack stack, MultiBufferSource buffers, Font font) {
+            stack.pushPose();
+            stack.translate(x, -y, z);
+            stack.scale(scale, -scale, scale);
+            font.drawInBatch(text, -width / 2F, -3.5F, color, false, stack.last().pose(), buffers,
+                    Font.DisplayMode.POLYGON_OFFSET, 0, light);
+            stack.popPose();
+        }
+    }
 
     private final PoseStack stack;
     private final MultiBufferSource buffers;
@@ -89,21 +99,18 @@ final class Easel {
 
     /** Writing in the middle of a place, as big as fits. */
     void text(String text, double x, double y, double z, double wide, double high, int color, boolean glows) {
-        words.add(new Words(text, x, y, z, wide, high, color, glows ? Boxes.BRIGHT : light));
+        int width = Math.max(1, font.width(text) - 1);
+        words.add(new Words(text, x, y, z, width, (float) Math.min(wide / width, high / 7), color,
+                glows ? Boxes.BRIGHT : light));
+    }
+
+    List<Words> words() {
+        return List.copyOf(words);
     }
 
     void done(boolean writing) {
         if (writing) {
-            for (Words w : words) {
-                int width = Math.max(1, font.width(w.text()) - 1);
-                float s = (float) Math.min(w.wide() / width, w.high() / 7);
-                stack.pushPose();
-                stack.translate(w.x(), -w.y(), w.z());
-                stack.scale(s, -s, s);
-                font.drawInBatch(w.text(), -width / 2F, -3.5F, w.color(), false, stack.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0,
-                        w.light());
-                stack.popPose();
-            }
+            words.forEach(w -> w.draw(stack, buffers, font));
         }
         stack.popPose();
     }

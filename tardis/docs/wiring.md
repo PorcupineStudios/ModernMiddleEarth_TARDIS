@@ -31,7 +31,14 @@ Read when the task touches wires, the Wire Spool, Splitter, Signal Plate, logic 
   tray, free labels (`DeskBlockEntity.Label`), where each line comes out (`Fitted.outlet`, a `Side` and a place on it), and
   "Goes to". Controls have no names, only their lines do (the owner, 2026-12-27); gauges, lamps and readouts have a label.
 - **Screens** (`DisplayBlock`): blocks in one plane join to a rectangle. Every wire or line into any of them is a value,
-  shown as number, bar, dial or lamp (sneak-click it). Players are sent only values that changed.
+  shown as number, bar, dial or lamp (sneak-click it).
+- **Many screens** (the owner, 2026-12-28: players will have a lot of them, performance is a big deal): `DisplayNews` sends
+  only changed values, all screens in one packet, ten times a second within 48 blocks and once a second to everyone else
+  who has the chunk (so nobody walks up to an old value); the whole block entity only when its setup changes.
+  `DisplayRenderer` keeps each value's drawing (`Mesh`) until it changes (`DisplayBlockEntity.looks`), draws only sides
+  facing the reader, thin edges within 4 blocks, no writing under about 3 pixels, and nothing from the back. 60 screens
+  with 4 dials (`ConsolePreview`, processor time in the cloud): 7.9 ms and 196,800 corners a frame before, 0.55 ms and
+  32,640 after. Everything on a screen must glow, or `Mesh` would have to depend on the light.
 - **Covers** (`CoverBlock`, up to six plates in a block, 5 or 8 pixels deep): look like the block behind them or one that was
   sneak-clicked. They have no outline while a wiring tool is in the hand, so wires can be reached through them, and
   wires can be laid under them.

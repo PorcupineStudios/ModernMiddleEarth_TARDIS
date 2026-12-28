@@ -358,11 +358,123 @@ final class ConsolePreview {
             }
             case 620 -> {
                 shot("items");
+                mc.setScreen(null);
+                look(MANY_X + 9, 6, -6, 0, 0);
+                server(ConsolePreview::many);
+            }
+            case 670 -> {
+                check("60 screens show their values", showing(mc, 6));
+                long[] c = cost(mc);
+                check("screens cost " + c[0] + " microseconds and " + c[1] + " corners a frame", c[1] < 60000);
+                shot("screens_many");
+                look(MANY_X + 9, 6, -80, 0, 0);
+            }
+            case 690 -> server(p -> manyScreens(p.level()).forEach(d -> {
+                for (int i = 0; i < 4; i++) {
+                    d.write("value" + i, 11 + i % 2);
+                }
+            }));
+            case 715 -> {
+                check("screens far away catch up too", showing(mc, 11));
+                look(MANY_X + 9, 6, 20, 180, 0);
+            }
+            case 725 -> {
+                long[] c = cost(mc);
+                check("screens seen from the back cost " + c[0] + " microseconds and " + c[1] + " corners a frame",
+                        c[1] == 0);
                 TardisRB.LOG.info("[wiring preview] done");
                 mc.stop();
             }
             default -> { }
         }
+    }
+
+    // ------------------------------------------------------------------ many screens at once
+
+    private static final int MANY_X = 60;
+
+    /** Sixty separate screens with four dials each. */
+    private static void many(ServerPlayer p) {
+        for (int i = 0; i < 60; i++) {
+            p.level().setBlockAndUpdate(at(MANY_X + i % 10 * 2, i / 10 * 2, 8), Wiring.DISPLAY.get().defaultBlockState()
+                    .setValue(DisplayBlock.FACING, Direction.NORTH));
+        }
+        manyScreens(p.level()).forEach(d -> {
+            for (int i = 0; i < 4; i++) {
+                d.wired("value" + i, Signal.LEVEL);
+                d.write("value" + i, 6 + i % 2);
+            }
+        });
+    }
+
+    private static List<DisplayBlockEntity> manyScreens(net.minecraft.world.level.Level level) {
+        List<DisplayBlockEntity> out = new java.util.ArrayList<>();
+        for (int i = 0; i < 60; i++) {
+            if (level.getBlockEntity(at(MANY_X + i % 10 * 2, i / 10 * 2, 8)) instanceof DisplayBlockEntity d) {
+                out.add(d);
+            }
+        }
+        return out;
+    }
+
+    private static boolean showing(Minecraft mc, int first) {
+        List<DisplayBlockEntity> all = manyScreens(mc.level);
+        return all.size() == 60 && all.stream().allMatch(d -> d.line(3) != null && d.line(0).value() == first
+                && d.line(3).value() == first + 1);
+    }
+
+    /** What the screens' drawing code costs the processor for one frame of all of them, and the corners it sends. */
+    private static long[] cost(Minecraft mc) {
+        long[] corners = {0};
+        com.mojang.blaze3d.vertex.VertexConsumer count = new com.mojang.blaze3d.vertex.VertexConsumer() {
+            @Override
+            public com.mojang.blaze3d.vertex.VertexConsumer addVertex(float x, float y, float z) {
+                corners[0]++;
+                return this;
+            }
+
+            @Override
+            public com.mojang.blaze3d.vertex.VertexConsumer setColor(int r, int g, int b, int a) {
+                return this;
+            }
+
+            @Override
+            public com.mojang.blaze3d.vertex.VertexConsumer setUv(float u, float v) {
+                return this;
+            }
+
+            @Override
+            public com.mojang.blaze3d.vertex.VertexConsumer setUv1(int u, int v) {
+                return this;
+            }
+
+            @Override
+            public com.mojang.blaze3d.vertex.VertexConsumer setUv2(int u, int v) {
+                return this;
+            }
+
+            @Override
+            public com.mojang.blaze3d.vertex.VertexConsumer setNormal(float x, float y, float z) {
+                return this;
+            }
+        };
+        Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
+        List<DisplayBlockEntity> all = manyScreens(mc.level);
+        int rounds = 300;
+        long from = 0;
+        for (int r = -rounds; r < rounds; r++) { // the first half only warms up
+            if (r == 0) {
+                corners[0] = 0;
+                from = System.nanoTime();
+            }
+            for (DisplayBlockEntity d : all) {
+                com.mojang.blaze3d.vertex.PoseStack stack = new com.mojang.blaze3d.vertex.PoseStack();
+                Vec3 to = Vec3.atLowerCornerOf(d.getBlockPos()).subtract(eye);
+                stack.translate(to.x, to.y, to.z);
+                mc.getBlockEntityRenderDispatcher().getRenderer(d).render(d, 0, stack, t -> count, 0, 0);
+            }
+        }
+        return new long[] {(System.nanoTime() - from) / rounds / 1000, corners[0] / rounds};
     }
 
     /** The new items, big. */

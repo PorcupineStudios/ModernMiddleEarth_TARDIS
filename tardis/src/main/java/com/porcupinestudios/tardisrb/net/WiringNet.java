@@ -18,6 +18,7 @@ import io.netty.handler.codec.EncoderException;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -78,6 +79,7 @@ public final class WiringNet {
     public static Consumer<Wires> wiresHandler = p -> { };
     public static Consumer<Values> valuesHandler = p -> { };
     public static Consumer<Panel> panelHandler = p -> { };
+    public static Consumer<Screens> screensHandler = p -> { };
     public static Consumer<OpenControl> controlHandler = p -> { };
     public static Consumer<Choices> choicesHandler = p -> { };
 
@@ -254,6 +256,19 @@ public final class WiringNet {
         }
     }
 
+    /** Values that changed on screens: for each screen block its lines and what they show now. */
+    public record Screens(Map<BlockPos, Map<Integer, Double>> all) implements CustomPacketPayload {
+        public static final Type<Screens> TYPE = new Type<>(TardisRB.id("display_values"));
+        static final StreamCodec<ByteBuf, Screens> CODEC = ByteBufCodecs.<ByteBuf, BlockPos, Map<Integer, Double>,
+                Map<BlockPos, Map<Integer, Double>>>map(HashMap::new, BlockPos.STREAM_CODEC, ByteBufCodecs.map(HashMap::new,
+                        ByteBufCodecs.VAR_INT, ByteBufCodecs.DOUBLE)).map(Screens::new, Screens::all);
+
+        @Override
+        public Type<Screens> type() {
+            return TYPE;
+        }
+    }
+
     /** The longest path to a node inside others: an id and a "/" for each. */
     private static final int PATH = 12 * (Customs.DEPTH + 1);
     /** What a sent circuit may unpack to, so that a small packet can't fill the server's memory. */
@@ -329,6 +344,7 @@ public final class WiringNet {
         r.playToClient(Wires.TYPE, Wires.CODEC, (p, c) -> c.enqueueWork(() -> wiresHandler.accept(p)));
         r.playToClient(Values.TYPE, Values.CODEC, (p, c) -> c.enqueueWork(() -> valuesHandler.accept(p)));
         r.playToClient(Panel.TYPE, Panel.CODEC, (p, c) -> c.enqueueWork(() -> panelHandler.accept(p)));
+        r.playToClient(Screens.TYPE, Screens.CODEC, (p, c) -> c.enqueueWork(() -> screensHandler.accept(p)));
         r.playToClient(OpenControl.TYPE, OpenControl.CODEC, (p, c) -> c.enqueueWork(() -> controlHandler.accept(p)));
         r.playToServer(Label.TYPE, Label.CODEC, (p, c) -> c.enqueueWork(() -> {
             if (c.player() instanceof ServerPlayer sp && reaches(sp, p.pos())) {
@@ -421,6 +437,10 @@ public final class WiringNet {
         if (!level.players().isEmpty()) {
             PacketDistributor.sendToPlayersInDimension(level, values(now));
         }
+    }
+
+    public static void sendScreens(ServerPlayer player, Map<BlockPos, Map<Integer, Double>> all) {
+        PacketDistributor.sendToPlayer(player, new Screens(all));
     }
 
     public static void sendPanel(ServerPlayer player, BlockPos pos, double[] values, double[] memory) {
