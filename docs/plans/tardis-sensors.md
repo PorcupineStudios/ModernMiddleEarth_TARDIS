@@ -1,69 +1,80 @@
-# TARDIS: a sonar players build from the ground up
+# TARDIS: the detector
 
-How players find the dangers of `tardis-dangers.md` before flying into them. Nothing is built, and no person has tried it. Lines marked **Owner** were decided or asked for by the owner.
+How players find the dangers of `tardis-dangers.md` before flying into them. It was called the sonar until 2026-12-28. Nothing is built, and no person has tried it.
 
-**Owner** (2026-12-27): no ready-made ports such as "bearing of nearest danger"; the sensors should be gritty and designed from the ground up. The owner likes parts that only give raw signals,
-and wants the physical blocks to matter as much as the wiring: they set the strength, accuracy and greatest distance.
+**Owner** (2026-12-27): no ready-made ports such as "bearing of nearest danger"; players design their sensors from the ground up. The physical blocks matter as much as the wiring: they set strength, accuracy and greatest distance.
 
-## The blocks
+## Ports
+**Owner** (2026-12-28): these ports, each on the part it belongs to. The last column is a suggestion.
 
-| Block | What it does | What more of it costs |
-|---|---|---|
-| **Emitter** | Sends a pulse. More of them make it louder | Power for every pulse, and living things hear it |
-| **Dish plate** | Part of the dish. The dish's **width** narrows the beam; its **area** hears fainter echoes | Weight: a heavy dish turns slowly |
-| **Receiver** | In the middle of the dish. Out: Level, how loud it is right now. Nothing else | One a dish |
-| **Turntable** | Turns what stands on it. In: Angle | Speed falls with the dish's weight |
+| Part | Port | What it does | Suggested detail |
+|---|---|---|---|
+| Emitter | **Power** in | Feeds it | More emitters or more power reach further. Turning the power down is useful too |
+| Emitter | **Activate** in, on/off | Sends the signal. Depending on the block it can only pulse, or be held on | The pulse emitter comes first |
+| Swivel | **Heading** in, 0 to 360 | Which way to ping | A heavy detector turns slowly |
+| Scope | none early; **Angle** in on the late one | How wide it looks. Early scopes have one fixed angle and are swapped by hand | The same signal squeezed into a narrower scope reaches further |
+| Filter | none early; **Filter** in on the late one | What it may hear. Early filters are blocks placed on the detector | The late block holds several filters and has an on/off wire for each |
+| Receiver | **Detection** out | 0, then flashes 1 when the signal comes back | Receiver plates around it hear fainter signals, so reach grows |
 
-- **Strength** is emitters. **Accuracy** is width. **Greatest distance** is emitters times area, and twice the distance takes four times the blocks.
-- **Shape matters**: a wide, low dish is exact; a tall, narrow one hears as far but can't tell where. A bigger dish isn't simply better, since it is slow to turn and hears one narrow slice at a time.
-- **Noise**: pumps, chambers and the drive are loud. A dish beside the engine hears less than half as far. Cork behind it, or a place at the far end of the ship, helps.
-- **Pitch** is a number wired into the emitters. Low pitch goes far but blurs; high pitch is exact but fades. Each danger answers differently, so comparing pitches tells what it is.
+- **Owner**: what it hit is unconfirmed. With filters on, players know only that it is one of the allowed signals, not which.
+- There is no loudness output any more. The older design, where the receiver gave a level, is dropped.
+- **One pulse, one flash**: the first thing that the filters let through sends the signal back, and what is behind it stays hidden. A thing that is filtered out lets the signal pass (suggested).
+- **Held on**, Detection stays 1 while anything is within reach. That is instant, but says nothing about how far (suggested).
+- **Harmless things flash too** (suggested): drifting wreckage, calm eddies. That is what makes an unfiltered detector jumpy and a filter worth having.
+- **Twice the reach** takes four times the emitters or plates, or a quarter of the scope. Machines nearby drown faint signals, so a detector beside the engine reaches less far.
 
-Real sonar has the same trades: a narrow beam at a low pitch [needs a large array, and low pitch carries much further](https://man.fas.org/dod-101/navy/docs/fun/tass.htm). In Barotrauma [active sonar draws creatures, listening doesn't](https://www.barotraumagame.com/wiki/Sonar).
+Real sonar has the same trades: a narrow beam at a low pitch [needs a large array](https://man.fas.org/dod-101/navy/docs/fun/tass.htm). In Barotrauma [active sonar draws creatures](https://www.barotraumagame.com/wiki/Sonar), which would suit whatever lives in the vortex.
 
-## What players make of a raw level
+## What players make of one flash
 
-| They want | They wire |
+| They want | They build |
 |---|---|
-| Distance | A Stopwatch started by the pulse, stopped when the level goes Above a number. Pulses go 1,000 blocks a second, so 500 blocks away answers after a second |
-| How bad it is that way | Turn the level up as the echo gets older (times the time squared) and add it all up |
-| Direction | The turntable's angle when the level was highest, or which of several dishes hears most |
-| Kind | Two or three pitches, compared |
-| Movement | This sweep against the last, in a Memory Bank |
-| When a danger's beat falls | A dish that only listens. It can time the shield |
-| A lure | An emitter far from the engine, shouting at whatever lives there |
+| Is something there? | A button on Activate and a lamp on Detection |
+| Distance | A Stopwatch from Activate to Detection. Signals go 1,000 blocks a second there and back, so a flash after one second is 500 blocks away. By hand: count, as with thunder |
+| Distance without a stopwatch | Hold it on and turn the power down until the light goes out |
+| Direction | The heading at the moment of the flash. As exact as the scope is narrow |
+| The edge of a danger | Turn until the flash stops |
+| Which danger it is | One filter at a time takes up to 8 more pulses for nine dangers. Opening half of the filters, then half of those, takes 4 |
+| What is behind it | Take out the filter for the thing in front |
+| Movement | The same heading again, and the two times compared in Memory |
+| A map | Heading and distance of every flash, kept in a Memory Bank |
 
-All of these use nodes that exist in pull request 303. There is no radar node.
+Pull request 303 has these nodes. There is no radar node.
+
+**The first one**: an emitter, a receiver, a fixed scope and a swivel, with a dial on Heading, a button on Activate and a lamp. Ping ahead; if it flashes, turn the dial until it doesn't, and fly there. No logic at all.
+This replaces the three needles, which compared loudness.
 
 ## Does it work?
-`tardis-engine/sonar_test.py`, 36 trips with a circuit steering by the quietest direction, against flying straight:
+`tardis-engine/detector_test.py`, 36 trips against flying straight, on the map with lanes (33% danger). "By hand" looks at the course first and searches to both sides only when that isn't free. "Swinging" is a circuit that sweeps all the time.
 
-| Sonar | Blocks | Beam | Hears | Danger, map with lanes | Danger, first map |
-|---|---|---|---|---|---|
-| One small dish ahead, turn away when it hears something | 3 | 120° | 170 | -4% | **+34%** |
-| Three small fixed dishes | 15 | 40° | 270 | -51% | -32% |
-| Ring of seven | 35 | 40° | 270 | -64% | -37% |
-| The same ring beside the engine | 35 | 40° | 110 | -35% | -28% |
-| Wide dish on a turntable, 5 by 1 | 9 | 24° | 430 | -62% | -31% |
-| The same at a high pitch | 9 | 12° | 320 | -69% | -38% |
-| The same at the middle pitch, flying at half speed | 9 | 24° | 430 | -71% | -39% |
-| Tall dish on a turntable, 1 by 5 | 9 | 120° | 430 | -5% | +4% |
-| Big dish, 5 by 3 | 19 | 24° | 640 | -53% | -21% |
-| Huge dish, 9 by 5 | 53 | 13° | 1,200 | -27% | -9% |
-| Knowing everything within 500 blocks | | | | -77% | -42% |
+| Detector | Blocks | Scope | Reach | Danger met | Trip length | Arrived |
+|---|---|---|---|---|---|---|
+| By hand, no filters | 5 | 60° | 200 | -11% | 1.65 | 100% |
+| By hand, danger filters | 5 | 60° | 200 | -48% | 1.38 | 97% |
+| The same, held on | 5 | 60° | 200 | -56% | 1.46 | 100% |
+| By hand, stronger | 7 | 120° | 283 | **+17%** | 1.79 | 94% |
+| By hand, stronger | 7 | 60° | 400 | -10% | 1.68 | 100% |
+| By hand, stronger | 7 | 20° | 693 | -49% | 1.43 | 97% |
+| By hand, stronger | 7 | 8° | 1,095 | -56% | 1.32 | 100% |
+| By hand, half speed | 7 | 20° | 693 | -68% | 1.47 | 94% |
+| By hand, scope that changes | 7 | 60°, then 20° | 693 | -45% | 1.39 | 100% |
+| By hand, huge | 19 | 20° | 2,771 | **+42%** | 1.81 | 89% |
+| Swinging | 7 | 20° | 693 | -63% | 1.21 | 100% |
+| Swinging, no filters | 7 | 20° | 693 | -45% | 1.31 | 97% |
+| Swinging, half of the filters | 7 | 20° | 693 | -37% | 1.14 | 100% |
+| Three fixed | 18 | 40° | 490 | -71% | 1.45 | 92% |
+| Seven fixed | 42 | 30° | 566 | -79% | 1.46 | 92% |
 
-**The map with lanes is not yet approved by the owner.** The first one was 57% danger, in specks no ship can thread; this one is 33%, in fewer and larger places.
+1. **One flash is enough.** The best design here avoids more than the best one that heard loudness did (79% against 64%), because the circuit was rebuilt: it takes the way nearest the goal that is free for 180 blocks, not the freest way. The two tests count a trip lost at different lengths, so compare them loosely.
+2. **Filters matter most early.** Without them the starter turns away from harmless things into real danger.
+3. **A wide scope with a long reach is worse than none.** It always flashes at something. Long reach needs a narrow scope.
+4. **Too much detector hurts**: slow to turn, and it waits for signals from far away. Turning the power down should fix the second part (not tested).
+5. **Asking for more free space makes long detours**: at 400 blocks, trips double and up to a third never arrive.
+6. **The changing scope isn't worth it yet**: it does no better than a fixed 20° one. It needs a job of its own, such as aiming one detector at both storms far off and things close by.
+7. **Fixed ones buy speed with blocks and power**: seven use four times the power of the swinging one.
 
-What it shows:
-1. **It works**, and better on a map with lanes.
-2. **The huge dish is one of the worst.** It hears furthest and turns too slowly. Bigger isn't better.
-3. **The wide dish may be too good**: with 9 blocks it does as well as a ring of 35 that uses eight times the pulse power. The ring should have something of its own, such as catching storms that move.
-4. **One dish and a warning light hardly helps.** Swerving blindly leads into the next danger. The smallest useful sonar compares two or three directions, which a person can do from three needles without any logic.
-5. **Slowing down to listen pays.**
-6. **Steering for the first echo fails**: it dodges well but wanders, and seven trips in ten never arrive. Adding up the whole echo works. The ring still lost its way on 3 trips of 36.
+On the first map (57% danger, in specks) every hand-turned detector made things worse (+13% to +111%), and seven fixed saved 32%. The detector needs the map with lanes, **which the owner has not approved yet**.
 
-At first pulses went 400 blocks a second, and turning dishes were useless: the ship had flown past before the sweep was done.
-Not tested: pitch as a way to tell dangers apart, moving storms, currents pushing the ship, creatures, a person at the controls.
+Not tested: several flashes from one pulse, telling dangers apart in flight, moving storms, currents pushing the ship, creatures, a person at the controls. Harmless things filled 8% of the calm water, a guess.
 
-A round radar picture needs a new kind of screen. Until then, a row of lamps or needles, one a direction, shows the same.
 Progression test, scored by the plan's own author: 2 2 2 2 2 2 2 1 = 15.

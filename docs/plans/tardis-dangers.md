@@ -193,7 +193,7 @@ Some places are stronger than others, and the best routes and finds should lie p
 
 The best hull halves the damage and still leaves 18 cracks to run to; without anyone patching, even it loses rooms (1.9). More than 160 plasm is worse, not better: too heavy.
 In the first version a full hull hardly ever cracked, which made damage mean nothing.
-**Still open**: the best hull together with a good shield leaves nothing to patch in ordinary places. In strong ones it leaves plenty, so whether that is a fair reward for owning both, or too much, needs the owner.
+**Owner** (2026-12-28): the best hull together with a good shield may leave nothing to patch in ordinary places. That is a fair reward late in the game; strong places still leave about 40 cracks.
 Choosing three rooms to hold instead of all eight made almost no difference, so that choice isn't interesting yet.
 
 ## Holes, air and torn-off rooms
