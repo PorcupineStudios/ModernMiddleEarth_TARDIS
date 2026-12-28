@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.UnaryOperator;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -83,9 +84,9 @@ public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs,
             return type().outputs(settings);
         }
 
-        /** Holes the part covers: a title row, then a row per socket. */
+        /** Holes the part covers: a title row, one for what it does, then a row per socket. */
         public int height() {
-            return 1 + Math.max(1, Math.max(ins().size(), outs().size()));
+            return BoardRoutes.FACE + Math.max(1, Math.max(ins().size(), outs().size()));
         }
 
         public Part at(int nx, int ny) {
@@ -884,6 +885,12 @@ public record Circuit(List<Part> parts, List<Wire> wires, List<Terminal> inputs,
             }
         }
         return true;
+    }
+
+    /** What a part does in a few words or signs, as on its face: "A - B", with its own settings and memory filled in. */
+    public Component does(Part p) {
+        return p.type().does(p.settings, id -> part(id).map(q -> q.label.isEmpty() ? q.type().title()
+                : Component.literal(q.label)).orElse(Component.literal("?")));
     }
 
     // ------------------------------------------------------------------ growing

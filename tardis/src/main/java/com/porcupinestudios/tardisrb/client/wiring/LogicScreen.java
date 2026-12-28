@@ -95,6 +95,7 @@ public final class LogicScreen extends Screen {
     /** Saved nodes that were changed here, to be written when the player is done with them. */
     private final Set<ResourceLocation> follow = new LinkedHashSet<>();
     private Map<Circuit.Wire, List<int[]>> routes = Map.of();
+    private BoardRoutes.Marks marks = BoardRoutes.Marks.NONE;
     private final Deque<Circuit> undo = new ArrayDeque<>();
     private final Deque<Circuit> redo = new ArrayDeque<>();
     /** The circuit last seen on the block, to notice another player's changes. */
@@ -256,6 +257,7 @@ public final class LogicScreen extends Screen {
 
     private void lay() {
         routes = BoardRoutes.lay(circuit(), boardW, boardH);
+        marks = BoardRoutes.marks(routes);
     }
 
     /** Puts a changed circuit on the board and sends it, unless it needs more room than the panel has. */
@@ -2055,7 +2057,7 @@ public final class LogicScreen extends Screen {
             int hy = (int) Math.floor(y / U);
             int socket = from == null ? -1 : socket(t);
             Part p = Part.fresh(id, t, from == null ? hx - BoardRoutes.PART_WIDTH / 2
-                    : from.output() ? hx : hx - BoardRoutes.PART_WIDTH + 1, hy - socket - 1);
+                    : from.output() ? hx : hx - BoardRoutes.PART_WIDTH + 1, hy - socket - BoardRoutes.FACE);
             Part put = circuit().nearest(p, boardW, boardH).orElse(null);
             if (put == null) {
                 say(Component.translatable("tardis_rb.logic.no_room"));
@@ -2095,6 +2097,15 @@ public final class LogicScreen extends Screen {
                 g.fill(left + 4, ry, left + 6, ry + ROW - 1, WireLook.tint(t));
                 g.drawString(font, t.title(), left + 10, ry + 2, t.cost() <= free || swap > 0
                         ? INK : 0xFF6E675E, false);
+                if (t.custom() == null) {
+                    String does = does(t).getString();
+                    float room = W - 24 - font.width(t.title());
+                    float size = Math.min(0.75F, room / Math.max(1, font.width(does)));
+                    if (size >= 0.55F) {
+                        small(g, Component.literal(does), left + W - 9 - font.width(does) * size, ry + 6 - 4 * size, size,
+                                on ? INK : DIM);
+                    }
+                }
             }
             if (list.size() > ROWS) {
                 int h = ROWS * ROW;
@@ -2358,18 +2369,7 @@ public final class LogicScreen extends Screen {
         for (int i = 0; i < circuit().outputs().size(); i++) {
             renderTerminal(g, circuit().outputs().get(i), new Hole(-1 - i, 0, false), i);
         }
-        List<Circuit.Wire> order = new ArrayList<>(circuit().wires());
-        order.sort(Comparator.comparingInt(c -> c.equals(pickedWire) ? 2 : c.equals(under) ? 1 : 0));
-        for (Circuit.Wire c : order) {
-            boolean faint = moving && (moveX != 0 || moveY != 0) && (picked.contains(c.from()) || picked.contains(c.to()));
-            boolean of = on != null && (c.from() == on.id() || c.to() == on.id()) || hover != null && wiring == null
-                    && (hover.output() ? c.from() == hover.node() && c.out() == hover.index()
-                            : c.to() == hover.node() && c.in() == hover.index());
-            int glow = c.equals(through) ? GOOD : c.equals(pickedWire) ? 0xFFFFFFFF : c.equals(under) ? 0x90FFFFFF
-                    : of ? 0x60FFFFFF : 0;
-            renderWire(g, routes.getOrDefault(c, List.of()), c.color(), circuit().kindOut(c.from(), c.out()),
-                    board.value(path, c.from(), c.out()), glow, faint);
-        }
+        renderWires(g, through, under, on, hover);
         for (int i = 0; i < circuit().frames().size(); i++) {
             renderTitle(g, i == pickedFrame ? heldFrame() : circuit().frames().get(i));
         }
@@ -2463,33 +2463,77 @@ public final class LogicScreen extends Screen {
         fitted(g, title, x + 4, y + 2, 0.75F, room, pale ? 0xFF1C161E : 0xFFFFFFFF, false);
     }
 
-    private void renderWire(GuiGraphics g, List<int[]> path, int color, Signal kind, double value, int glow,
-            boolean faint) {
-        if (path.size() < 1) {
-            return;
-        }
-        List<double[]> pts = new ArrayList<>();
-        int[] s = path.get(0);
-        int[] e = path.get(path.size() - 1);
-        pts.add(new double[] {(s[0] - 0.5) * U, (s[1] + 0.5) * U});
-        for (int[] p : path) {
-            pts.add(new double[] {(p[0] + 0.5) * U, (p[1] + 0.5) * U});
-        }
-        pts.add(new double[] {(e[0] + 1.5) * U, (e[1] + 0.5) * U});
-        if (glow != 0) {
-            for (int i = 0; i + 1 < pts.size(); i++) {
-                WireLook.glow(g, pts.get(i), pts.get(i + 1), glow);
+    /** The wires: first all that go across, then those that go down over them, so a crossing never looks like a join. */
+    private void renderWires(GuiGraphics g, Circuit.Wire through, Circuit.Wire under, Part on, Hole hover) {
+        List<Circuit.Wire> order = new ArrayList<>(circuit().wires());
+        order.sort(Comparator.comparingInt(c -> c.equals(pickedWire) ? 2 : c.equals(under) ? 1 : 0));
+        Map<Circuit.Wire, List<double[]>> lines = new java.util.HashMap<>();
+        for (Circuit.Wire c : order) {
+            List<double[]> line = line(routes.getOrDefault(c, List.of()));
+            lines.put(c, line);
+            boolean of = on != null && (c.from() == on.id() || c.to() == on.id()) || hover != null && wiring == null
+                    && (hover.output() ? c.from() == hover.node() && c.out() == hover.index()
+                            : c.to() == hover.node() && c.in() == hover.index());
+            int glow = c.equals(through) ? GOOD : c.equals(pickedWire) ? 0xFFFFFFFF : c.equals(under) ? 0x90FFFFFF
+                    : of ? 0x60FFFFFF : 0;
+            for (int i = 0; glow != 0 && i + 1 < line.size(); i++) {
+                WireLook.glow(g, line.get(i), line.get(i + 1), glow);
             }
         }
-        for (int i = 0; i + 1 < pts.size(); i++) {
-            WireLook.shadow(g, pts.get(i), pts.get(i + 1));
+        for (int down = 0; down < 2; down++) {
+            for (Circuit.Wire c : order) {
+                stretches(g, c, lines.get(c), down == 1, true);
+            }
+            if (down == 1) {
+                for (BoardRoutes.Spot s : marks.hops()) {
+                    WireLook.sleeve(g, (s.x() + 0.5) * U, (s.y() + 0.5) * U);
+                }
+            }
+            for (Circuit.Wire c : order) {
+                stretches(g, c, lines.get(c), down == 1, false);
+            }
         }
-        double along = 0;
-        for (int i = 0; i + 1 < pts.size(); i++) {
-            double[] a = pts.get(i);
-            double[] b = pts.get(i + 1);
-            WireLook.flat(g, a, b, color, kind, value, along, faint);
-            along += Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+        for (BoardRoutes.Spot s : marks.knots()) {
+            WireLook.knot(g, (s.x() + 0.5) * U, (s.y() + 0.5) * U, s.wire().color());
+        }
+    }
+
+    /** A wire's corners on the board, from the plug at its output to the plug at its input. */
+    private static List<double[]> line(List<int[]> path) {
+        List<double[]> pts = new ArrayList<>();
+        if (path.isEmpty()) {
+            return pts;
+        }
+        int[] s = path.get(0);
+        int[] e = path.get(path.size() - 1);
+        pts.add(new double[] {s[0] * U + 2, (s[1] + 0.5) * U});
+        for (int i = 1; i + 1 < path.size(); i++) {
+            pts.add(new double[] {(path.get(i)[0] + 0.5) * U, (path.get(i)[1] + 0.5) * U});
+        }
+        if (path.size() > 1 && s[1] != path.get(1)[1]) {
+            pts.add(1, new double[] {(s[0] + 0.5) * U, (s[1] + 0.5) * U});
+        }
+        if (path.size() > 1 && e[1] != path.get(path.size() - 2)[1]) {
+            pts.add(new double[] {(e[0] + 0.5) * U, (e[1] + 0.5) * U});
+        }
+        pts.add(new double[] {(e[0] + 1) * U - 2, (e[1] + 0.5) * U});
+        return pts;
+    }
+
+    private void stretches(GuiGraphics g, Circuit.Wire c, List<double[]> line, boolean down, boolean shadow) {
+        boolean faint = moving && (moveX != 0 || moveY != 0) && (picked.contains(c.from()) || picked.contains(c.to()));
+        for (int i = 0; i + 1 < line.size(); i++) {
+            double[] a = line.get(i);
+            double[] b = line.get(i + 1);
+            if (a[1] != b[1] != down) {
+                continue;
+            }
+            if (shadow) {
+                WireLook.shadow(g, a, b);
+            } else {
+                WireLook.flat(g, a, b, c.color(), circuit().kindOut(c.from(), c.out()),
+                        board.value(path, c.from(), c.out()), 0, faint);
+            }
         }
     }
 
@@ -2557,6 +2601,9 @@ public final class LogicScreen extends Screen {
         double[] p = at(h);
         int x = (int) p[0];
         int y = (int) p[1];
+        circuit().wires().stream().filter(w -> h.output() ? w.from() == h.node() && w.out() == h.index()
+                : w.to() == h.node() && w.in() == h.index()).findFirst()
+                .ifPresent(w -> WireLook.plug(g, x + (h.output() ? 5 : -5), y, h.output(), w.color()));
         Signal k = kind(h);
         g.fill(x - 3, y - 3, x + 3, y + 3, hover ? 0xFFFFFFFF : 0xFF0C0A0E);
         double v = value(h);
@@ -2588,12 +2635,18 @@ public final class LogicScreen extends Screen {
         g.fill(x + 1, y + 1, x + w - 1, y + 2, WireLook.tint(t));
         String title = p.label().isEmpty() ? t.title().getString() : p.label();
         fitted(g, title, x + 4, y + 3, 0.75F, w - 8, p.label().isEmpty() ? INK : AMBER, false);
+        // what it does, the largest thing on it
+        g.fill(x + 1, y + U, x + w - 1, y + BoardRoutes.FACE * U - 1, 0x38000000);
+        String does = circuit().does(p).getString();
+        float size = Math.min(0.95F, (w - 6F) / Math.max(1, font.width(does)));
+        small(g, Component.literal(does), x + (w - font.width(does) * size) / 2, y + U + 4.5F - 4 * size, size,
+                0xFFFFF3D0);
         boolean held = circuit().part(p.id()).isEmpty() || moving && on; // still in the hand: nothing live to show
         List<PartType.Socket> in = p.ins();
         List<PartType.Socket> out = p.outs();
         for (int i = 0; i < in.size(); i++) {
             Hole s = new Hole(p.id(), i, false);
-            int ry = y + (1 + i) * U;
+            int ry = y + (BoardRoutes.FACE + i) * U;
             boolean wired = !held && circuit().into(p.id(), i).isPresent();
             String label = in.get(i).label().getString();
             float room = i < out.size() ? 40 : 66;
@@ -2610,7 +2663,7 @@ public final class LogicScreen extends Screen {
         }
         for (int i = 0; i < out.size(); i++) {
             Hole s = new Hole(p.id(), i, true);
-            int ry = y + (1 + i) * U;
+            int ry = y + (BoardRoutes.FACE + i) * U;
             if (held) {
                 fitted(g, out.get(i).label().getString(), x + w - 10, ry + 2, 0.7F, in.size() > i ? 26 : 62, DIM, true);
                 g.fill(x + w - 7, ry + 3, x + w - 3, ry + 7, 0xFF000000);
@@ -2625,27 +2678,15 @@ public final class LogicScreen extends Screen {
         long since = Util.getMillis() - grew.getOrDefault(p.id(), 0L);
         if (!held && since < 600 && t.grows() >= 0) {
             // light the new socket's row up for a moment
-            int row = y + (t.settings().get(t.grows()).ofOutputs() ? out.size() : in.size()) * U;
+            int row = y + (t.settings().get(t.grows()).ofOutputs() ? out.size() : in.size()) * U
+                    + (BoardRoutes.FACE - 1) * U;
             g.fill(x + 1, row, x + w - 1, row + U, (int) (0x70 * (1 - since / 600.0)) << 24 | BRASS & 0xFFFFFF);
-        }
-        String extra = summary(p);
-        if (!extra.isEmpty() && in.size() < p.height() - 1 || in.isEmpty() && out.size() == 1 && !extra.isEmpty()) {
-            fitted(g, extra, x + 4, y + h - 8, 0.7F, 40, DIM, false);
         }
     }
 
-    /** A part's main setting in a few letters. */
-    private String summary(Part p) {
-        for (int i = 0; i < p.type().settings().size(); i++) {
-            PartType.Setting s = p.type().settings().get(i);
-            if (s.style() == PartType.Style.SECONDS) {
-                return exact(p.settings()[i] / 20) + " s";
-            }
-            if (s.style() == PartType.Style.MEMORY) {
-                return circuit().part((int) p.settings()[i]).map(q -> called(q).getString()).orElse("?");
-            }
-        }
-        return "";
+    /** What a node fresh from the tray does. */
+    private static Component does(PartType t) {
+        return t.does(t.freshSettings(), id -> Component.translatable("tardis_rb.logic.a_memory"));
     }
 
     private void renderTips(GuiGraphics g, int mx, int my) {
@@ -2653,7 +2694,10 @@ public final class LogicScreen extends Screen {
         if (t != null && placing == null) {
             List<FormattedCharSequence> l = new ArrayList<>(List.of(t.title().copy().withStyle(ChatFormatting.GOLD)
                     .getVisualOrderText()));
-            l.addAll(font.split(t.description(), 170));
+            if (t.custom() == null) {
+                l.add(does(t).copy().withStyle(ChatFormatting.WHITE).getVisualOrderText());
+            }
+            l.addAll(font.split(t.description().copy().withStyle(ChatFormatting.GRAY), 170));
             l.add(Component.translatable("tardis_rb.logic.cost", t.cost())
                     .withStyle(ChatFormatting.GRAY).getVisualOrderText());
             g.renderTooltip(font, l, mx, my);

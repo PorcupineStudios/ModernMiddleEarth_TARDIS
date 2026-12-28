@@ -149,6 +149,14 @@ Logic is optional. A solo pilot can fly with levers and gauges alone. When you w
 3. Drag from hole to hole to join them. The screen refuses a mismatch, just as the tool does.
 4. Everything is live. On/off wires light up when they are on, and every socket shows its value.
 
+### Reading a node
+
+- **Its face says what it does.** Under the name is its formula, such as A - B. **(Decided)** It follows your wires and settings: with three wires Add reads A + B + C, and a Timer reads "on for 3 s".
+- **A brass plug** marks each end of a wire, with a stripe in the wire's colour. Wires come to it straight wherever there is space.
+- **A knot** marks where one output splits. A wire that only crosses another passes over it with a dark edge.
+
+![Game screenshot: Switch reads A, or B if Pick; Smaller reads lowest of A, B; Timer reads on for 3 s](tardis-wiring/node-faces.png)
+
 ### Nodes that grow
 
 And, Or, Add, Multiply, Splitter and every other node with a list of sockets always keeps one empty. **(Decided)** Fill the last one and another appears, up to 16. Unplug it and the spare goes away. Nodes underneath move down to make space.
@@ -231,7 +239,7 @@ The counter at the top, such as **Nodes: 3/12**, turns amber when the panel is f
 | Multiply | All inputs multiplied. Turns a level into a number |
 | Match (later) | On when a record fits the filter |
 
-### All 46 nodes
+### All 49 nodes
 
 These are built, and each has its own test. Hover over one in the game to read what it does.
 
@@ -240,9 +248,11 @@ These are built, and each has its own test. Hover over one in the game to read w
 | Logic | And, Or, Not, Xor, Nand, Nor, Xnor, At Least |
 | Compare | Above, Compare, Between |
 | Route | Splitter, Split Bits, Join Bits, Split Digits, Join Digits, Switch, Selector, Router, Valve |
-| Maths | Constant, Add, Subtract, Multiply, Divide, Remainder, Smaller, Larger, Average, Limit, Remap, Round, Absolute, Distance, Heading, Change, Dice |
+| Maths | Constant, Add, Subtract, Multiply, Divide, Remainder, Smaller, Larger, Average, Limit, Remap, Round, Absolute, Distance, Change, Dice |
 | Time | Hold, Toggle, Pulse, Timer, Wait, Delay, Clock, Counter, Stopwatch |
 | Memory | Memory, Memory Bank, Memory Vault, Recall |
+
+No node works out a compass heading for you. Finding the angle is your job as the pilot. **(Decided)**
 
 ### Memory and variables
 

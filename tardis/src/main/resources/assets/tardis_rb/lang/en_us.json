@@ -570,6 +570,7 @@
   "tardis_rb.logic.frame.tip": "Put a coloured box with a name round them. They move and copy as one (C)",
   "tardis_rb.logic.frame.none": "Pick the nodes to group first",
   "tardis_rb.logic.a_frame": "Group",
+  "tardis_rb.logic.a_memory": "a memory",
   "tardis_rb.logic.a_frame.tip": "Drag its title to move it with all its nodes. Drag its corner to size it.",
   "tardis_rb.logic.remove_frame": "Ungroup",
   "tardis_rb.logic.remove_frame.tip": "Take the box off and leave its nodes",

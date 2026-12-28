@@ -163,10 +163,6 @@ class LogicTest {
         gives("absolute", NO, 4, -4);
         assertEquals(1, new Bench("absolute").in(-4).ticks(1).out(1));
         gives("distance", NO, 5, 3, -4);
-        gives("heading", NO, 0, 0, -10);
-        gives("heading", NO, 90, 10, 0);
-        gives("heading", NO, 180, 0, 10);
-        gives("heading", NO, 270, -10, 0);
         gives("constant", new double[] {-1180.25}, -1180.25);
         Bench speed = new Bench("change").in(100).ticks(30);
         assertEquals(0, speed.out(0));
@@ -359,14 +355,14 @@ class LogicTest {
 
     @Test
     void partsGrowOneFreeSocketAtATime() {
-        Circuit c = Circuit.empty(4, 2).with(Part.fresh(1, type("add"), 9, 1)).with(Part.fresh(2, type("not"), 9, 5));
+        Circuit c = Circuit.empty(4, 2).with(Part.fresh(1, type("add"), 9, 1)).with(Part.fresh(2, type("not"), 9, 6));
         assertEquals(2, ins(c.joined(-1, 0, 1, 0, 0).grown(48, 26)), "one is still free");
         c = c.joined(-1, 0, 1, 0, 0).joined(-2, 0, 1, 1, 0).grown(48, 26);
         assertEquals(3, ins(c));
-        assertEquals(5, c.part(2).orElseThrow().y(), "it had room");
+        assertEquals(6, c.part(2).orElseThrow().y(), "it had room");
         c = c.joined(-3, 0, 1, 2, 0).grown(48, 26);
         assertEquals(4, ins(c));
-        assertEquals(6, c.part(2).orElseThrow().y(), "what is under it moves down");
+        assertEquals(7, c.part(2).orElseThrow().y(), "what is under it moves down");
         assertEquals(c, c.grown(48, 26), "nothing left to do");
         Circuit gap = c.cut(c.into(1, 1).orElseThrow()).grown(48, 26);
         assertEquals(4, ins(gap), "a gap in the middle stays");
@@ -541,6 +537,57 @@ class LogicTest {
         }
     }
 
+    /** Every node says on its face what it does, and what it needs for that has a text. */
+    @Test
+    void everyNodeSaysWhatItDoes() throws java.io.IOException {
+        com.google.gson.JsonObject texts;
+        try (var in = new java.io.InputStreamReader(LogicTest.class.getResourceAsStream(
+                "/assets/ringbearer_api/lang/en_us.json"), java.nio.charset.StandardCharsets.UTF_8)) {
+            texts = JsonParser.parseReader(in).getAsJsonObject();
+        }
+        for (PartType t : PartTypes.all()) {
+            assertTrue(texts.has(t.key() + ".does") && texts.get(t.key() + ".does").getAsString().length() < 22, t.key());
+            for (var s : t.settings()) {
+                s.choices().forEach(c -> assertTrue(texts.has("logic.does." + c), c));
+            }
+        }
+        Circuit c = Circuit.empty(5, 0).with(Part.fresh(1, type("add"), 5, 5));
+        assertEquals(2, lettersOf(c));
+        for (int i = 0; i < 3; i++) {
+            c = c.joined(-1 - i, 0, 1, i, 0).grown(64, 64);
+        }
+        assertEquals(3, lettersOf(c), "the spare socket isn't in it");
+    }
+
+    private static long lettersOf(Circuit c) {
+        var does = (net.minecraft.network.chat.contents.TranslatableContents) c.does(c.parts().get(0)).getContents();
+        return ((net.minecraft.network.chat.Component) does.getArgs()[0]).getSiblings().stream().filter(x ->
+                x.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents k
+                        && k.getKey().startsWith("logic.socket.")).count();
+    }
+
+    @Test
+    void wiresMeetSocketsStraightAndCrossingsAreMarked() {
+        // one output to two parts, and another wire across the way down
+        Circuit c = Circuit.empty(1, 1).with(Part.fresh(1, type("not"), 5, 2)).with(Part.fresh(2, type("not"), 25, 2))
+                .with(Part.fresh(3, type("not"), 25, 20)).with(Part.fresh(4, type("not"), 5, 11))
+                .with(Part.fresh(5, type("not"), 25, 11)).joined(1, 0, 2, 0, 0).joined(1, 0, 3, 0, 0)
+                .joined(4, 0, 5, 0, 1);
+        Map<Wire, List<int[]>> r = BoardRoutes.lay(c, 48, 30);
+        for (List<int[]> p : r.values()) {
+            for (int i = 1; i + 1 < p.size(); i++) {
+                assertTrue(p.get(i)[0] > 13 && p.get(i)[0] < 24, "a bend right at a socket");
+            }
+            assertEquals(p.get(0)[1], p.get(1)[1]);
+        }
+        BoardRoutes.Marks m = BoardRoutes.marks(r);
+        assertEquals(1, m.knots().size());
+        assertEquals(4, m.knots().get(0).y());
+        assertEquals(1, m.hops().size());
+        assertEquals(13, m.hops().get(0).y());
+        assertEquals(m.knots().get(0).x(), m.hops().get(0).x());
+    }
+
     @Test
     void aSavedGroupWorksOnAnotherBoard() {
         // a counter in a group: memory, add 1 and a clock; and a memory outside it that one recall reads
@@ -608,7 +655,7 @@ class LogicTest {
      */
     @Test
     void aCustomNodeDoesWhatItsNodesDid() {
-        List<PartType> types = PartTypes.all().stream().filter(t -> !t.id().getPath().contains("random")
+        List<PartType> types = PartTypes.all().stream().filter(t -> !t.id().getPath().equals("dice")
                 && !t.id().getPath().equals("recall")).toList();
         int nested = 0;
         for (int seed = 0; seed < 80; seed++) {
@@ -829,7 +876,7 @@ class LogicTest {
     /** Whatever is on a board, the order its parts and wires are kept in changes nothing, nor does saving it mid-way. */
     @Test
     void randomBoardsRunTheSameInAnyOrderAndThroughSaving() {
-        List<PartType> types = PartTypes.all().stream().filter(t -> !t.id().getPath().contains("random")).toList();
+        List<PartType> types = PartTypes.all().stream().filter(t -> !t.id().getPath().equals("dice")).toList();
         for (int seed = 0; seed < 60; seed++) {
             java.util.Random r = new java.util.Random(seed);
             Circuit c = Circuit.empty(6, 4);

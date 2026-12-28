@@ -27,7 +27,10 @@ have. Buses join ports by name, and an output "Throttle" also feeds "Throttle 1"
   already legal; `fit(inputs, outputs)` and `sound()` drop what can't stand. Terminals are nodes -1, -2, ...
 - `Board` runs one: `input(i, v)`, `tick()`, `output(i)`, `save()`/`load()`. Every part takes 1 tick and reads last
   tick's values, so loops are safe and the order of parts never matters. A board where nothing changes sleeps.
-- `BoardRoutes.lay` puts the wires on the holes; the screen and the wall draw the same routes.
+- `BoardRoutes.lay` puts the wires on the holes; the screen and the wall draw the same routes. Bends keep a hole away from
+  parts where they can. `BoardRoutes.marks` says where one output's wires part (knots) and where wires cross (hops).
+- A part covers a title row, a row that says what it does (`Circuit.does`: "A - B", from the text `.does` with its settings
+  filled in; growing parts list their wired inputs with `.with` between) and its sockets, from row `BoardRoutes.FACE`.
 - `Circuit.grown(width, height)` keeps one free socket at the end of every growing part and takes spare ones away. In use
   means wired, or given its own resting value. Gaps stay, so wires never change sockets; parts below are pushed down; with
   no space it stays full (`cramped`). Only the editor calls it: the size is saved in the part, so running and saving never
@@ -44,14 +47,16 @@ have. Buses join ports by name, and an output "Throttle" also feeds "Throttle 1"
 - A socket with no wire reads its own resting value (`Part.rests`), which the player sets.
 
 ## Parts
-`PartTypes` holds the 46 built in, by drawer: logic (And, Or, Not, Xor, Nand, Nor, Xnor, At Least), compare (Above,
+`PartTypes` holds the 49 built in, by drawer: logic (And, Or, Not, Xor, Nand, Nor, Xnor, At Least), compare (Above,
 Compare, Between), route (Splitter, Split/Join Bits, Split/Join Digits, Switch, Selector, Router, Valve), maths
-(Constant, Add, Subtract, Multiply (id `scale`), Divide, Remainder, Smaller, Larger, Average, Limit, Remap, Round, Absolute, Distance, Heading,
+(Constant, Add, Subtract, Multiply (id `scale`), Divide, Remainder, Smaller, Larger, Average, Limit, Remap, Round, Absolute, Distance,
 Change, Dice), time (Hold, Toggle, Pulse, Timer, Wait, Delay, Clock, Counter, Stopwatch), memory (Memory, Memory Bank,
 Memory Vault, Recall).
 
+There is no Heading node, on purpose: working out the angle is the player's job (owner, 2026-12-28).
+
 Add one from any mod with `PartTypes.register` during mod construction. It then needs texts (`logic.<ns>.<path>`,
-`.desc`, new sockets and settings; see `PartType`) and nothing else: tray, screen, saving and wall drawing follow.
+`.desc`, `.does` for its face, new sockets and settings; see `PartType`) and nothing else: tray, screen, saving and wall drawing follow.
 A part with a list of sockets grows by itself: put `Setting.grows("inputs", 2)` (or "outputs") first in its settings, make
 that many sockets from it, last on their side, and let an unwired one change nothing.
 A part's `run` returns true to be run again next tick although nothing changed (timers).

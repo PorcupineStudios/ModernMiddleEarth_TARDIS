@@ -100,6 +100,36 @@ public final class WireLook {
         }
     }
 
+    /** The dark edge that lifts a wire going down over one it crosses. */
+    static void sleeve(GuiGraphics g, double x, double y) {
+        g.fill((int) x - 3, (int) y - 3, (int) x + 3, (int) y + 3, 0xFF17151A);
+    }
+
+    /** Where one output's wires part: a tied joint. */
+    static void knot(GuiGraphics g, double x, double y, int dye) {
+        int cx = (int) x;
+        int cy = (int) y;
+        g.fill(cx - 4, cy - 3, cx + 4, cy + 3, 0xFF17151A);
+        g.fill(cx - 3, cy - 4, cx + 3, cy + 4, 0xFF17151A);
+        g.fill(cx - 3, cy - 3, cx + 3, cy + 3, rgb(dye));
+        g.fill(cx - 3, cy - 3, cx + 3, cy - 2, pale(rgb(dye)));
+        g.fill(cx - 3, cy + 2, cx + 3, cy + 3, shade(rgb(dye), 0.55));
+        g.fill(cx - 1, cy - 1, cx + 1, cy + 1, 0xFF17151A);
+    }
+
+    /** The brass plug at a wire's end: {@code x} is the node's edge, and it stands out to the right or the left of it. */
+    static void plug(GuiGraphics g, int x, int y, boolean right, int dye) {
+        int a = right ? x : x - 4;
+        int b = right ? x + 4 : x;
+        g.fill(a + 2, y - 2, b + 2, y + 6, 0x40000000);
+        g.fill(right ? a : a - 1, y - 4, right ? b + 1 : b, y + 4, 0xFF17151A);
+        g.fill(a, y - 3, b, y + 3, 0xFFC79A54);
+        g.fill(a, y - 3, b, y - 2, 0xFFF0CF8C);
+        g.fill(a, y + 2, b, y + 3, 0xFF7C5728);
+        int band = right ? b - 1 : a;
+        g.fill(band, y - 3, band + 1, y + 3, rgb(dye));
+    }
+
     /** The colour of a node's kind; a custom node has its own. */
     static int tint(PartType t) {
         return switch (t.group()) {

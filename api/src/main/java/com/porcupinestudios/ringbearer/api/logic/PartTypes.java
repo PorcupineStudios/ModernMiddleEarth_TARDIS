@@ -312,13 +312,6 @@ public final class PartTypes {
             return false;
         }));
         fold("distance", Math::hypot, (v, n) -> Math.abs(v));
-        // compass degrees from X (east) and Z (south): 0 north, 90 east
-        add("heading", Group.MATH, b -> b.in(s("x", NUMBER, 0), s("z", NUMBER, 0)).out(out(NUMBER)).step(c -> {
-            double x = c.in(0);
-            double z = c.in(1);
-            c.out(0, x == 0 && z == 0 ? NONE : (Math.toDegrees(Math.atan2(x, -z)) + 360) % 360);
-            return false;
-        }));
         add("change", Group.MATH, b -> b.in(s("a", NUMBER, NONE)).out(s("per_second", NUMBER, 0)).memory(22).step(c -> {
             // one second of readings in a ring: mem 0 is where the oldest sits
             start(c, 21);

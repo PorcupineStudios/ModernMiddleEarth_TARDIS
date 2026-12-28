@@ -7,7 +7,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * One kind of breadboard part: its sockets, its settings and what it does each tick. Register it with
- * {@link PartTypes#register}. Its texts are {@code logic.<ns>.<path>} (name), {@code .desc} (one line), and for each
+ * {@link PartTypes#register}. Its texts are {@code logic.<ns>.<path>} (name), {@code .desc} (one line), {@code .does}
+ * (its face, see {@link #does}; a part whose lettered inputs grow also has {@code .with}, what stands between them), and for each
  * socket or setting {@code logic.socket.<key>} / {@code logic.setting.<key>}.
  */
 public final class PartType {
@@ -223,6 +224,49 @@ public final class PartType {
     public Component description() {
         return custom != null ? Component.translatable("logic.custom.desc", custom.inside().parts().size())
                 : Component.translatable(key() + ".desc");
+    }
+
+    /**
+     * What it does, short enough for its face: "A - B". The text gets one argument for each setting, in order: a number, a
+     * time in seconds, a choice's {@code logic.does.<choice>}, the name of a memory, or for a growing part its lettered
+     * inputs in use with {@code .with} between them.
+     */
+    public Component does(double[] set, java.util.function.IntFunction<Component> memory) {
+        if (custom != null) {
+            return description();
+        }
+        Object[] args = new Object[settings.size()];
+        for (int i = 0; i < args.length; i++) {
+            Setting s = settings.get(i);
+            double v = i < set.length ? set[i] : s.start();
+            args[i] = switch (s.style()) {
+                case NUMBER -> Signal.NUMBER.show(v);
+                case SECONDS -> Signal.NUMBER.show(v / 20);
+                case CHOICE -> Component.translatable("logic.does." + s.choices().get((int) s.clean(v)));
+                case MEMORY -> memory.apply((int) v);
+                case GROWS -> s.ofOutputs() ? "" : letters(set, (int) Math.max(s.min(), v - 1));
+            };
+        }
+        return Component.translatable(key() + ".does", args);
+    }
+
+    /** The first {@code n} inputs by name; of many, the first two and the last. */
+    private Component letters(double[] set, int n) {
+        List<Socket> in = inputs(set);
+        net.minecraft.network.chat.MutableComponent all = Component.empty();
+        for (int i = 0; i < Math.min(n, in.size()); i++) {
+            if (n > 4 && i > 1 && i < n - 1) {
+                if (i == 2) {
+                    all.append(Component.translatable(key() + ".with")).append("..");
+                }
+                continue;
+            }
+            if (i > 0) {
+                all.append(Component.translatable(key() + ".with"));
+            }
+            all.append(in.get(i).label());
+        }
+        return all;
     }
 
     public static Builder builder(ResourceLocation id, Group group) {

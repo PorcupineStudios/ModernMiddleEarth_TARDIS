@@ -365,8 +365,8 @@ public final class WiringPreview {
                 check("it grew a third", s.shownCircuit().part(1).orElseThrow().ins().size() == 3);
                 wire(s, -3, 0, 1, 2);
                 check("and a fourth, moving the Not down", s.shownCircuit().part(1).orElseThrow().ins().size() == 4
-                        && s.shownCircuit().part(2).orElseThrow().y() == 15);
-                drag(s, sx(s, 15, 11), sx(s, 30, 11));
+                        && s.shownCircuit().part(2).orElseThrow().y() == 16);
+                drag(s, sx(s, 15, 12), sx(s, 30, 12));
                 check("a wire over nothing opens the list", s.finding());
             }
             case 640 -> {
@@ -380,7 +380,7 @@ public final class WiringPreview {
                 drag(s, sx(s, -1, BoardRoutes.terminalRow(3, 16, s.limits().height())), sx(s, 34, 11));
                 check("let go over a node, it takes the free socket", s.shownCircuit().into(3, 1).isPresent()
                         && s.shownCircuit().part(3).orElseThrow().ins().size() == 3);
-                place(s, "limit", 19, 11);
+                place(s, "limit", 19, 12);
                 c = s.shownCircuit();
                 check("dropped on a wire, it goes in between", c.into(4, 0).filter(w -> w.from() == 1).isPresent()
                         && c.into(3, 0).filter(w -> w.from() == 4).isPresent());
@@ -512,7 +512,7 @@ public final class WiringPreview {
                 Circuit in = s.shownCircuit();
                 int put = in.parts().get(in.parts().size() - 1).id();
                 int[] a = BoardRoutes.inHole(in, -3, 0, 64, 40);
-                drag(s, sx(s, 47, 31), sx(s, a[0] + 1, a[1]));
+                drag(s, sx(s, 47, 32), sx(s, a[0] + 1, a[1]));
                 check("wired to it: " + s.shownCircuit().wires(), s.shownCircuit().into(-3, 0).filter(w -> w.from() == put)
                         .isPresent());
                 Circuit all = s.wholeCircuit();
@@ -548,7 +548,7 @@ public final class WiringPreview {
             case 940 -> {
                 shot("custom_tray");
                 mc.setScreen(null);
-                look(6, 2.6, 5, 0, 0);
+                look(9, 1.55, 6.1, 0, 0);
             }
             case 965 -> {
                 shot("custom_wall");
