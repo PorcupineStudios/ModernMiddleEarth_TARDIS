@@ -210,6 +210,8 @@ must get past it.
 **Turned down by the owner (2026-12-28): the fluid hull.** Nothing is pumped into the hull: no plasm, ribs, drains or spill. The text below is kept until the owner picks a replacement; don't build from it.
 What still holds: the hull is made of real blocks that are rebuilt by hand, a break lets the room's air out, repairs are manual at first, the hull is very dear to upgrade and damage never stops mattering, and hull contraptions need as much freedom as the engine's while a simple hull stays easy.
 
+**Constraint from the owner (2026-12-28)**: hull contraptions have to work with prefab rooms, whose walls the player didn't build. Three ideas were turned down for that: wired panels that slide, swing or let go; panels that carry a charge; and a frame of beams and jacks.
+
 **Why it exists.** A TARDIS's rooms are bubbles of space held open inside the vortex, which presses in on all of them. What holds them open is **plasm** in the walls, a thick fluid named after the show's
 [plasmic shell](https://tardis.wiki/wiki/Plasmic_shell). It is a submarine turned around: not water kept out of a steel tube, but a tube that exists only while it is kept pumped up.
 
