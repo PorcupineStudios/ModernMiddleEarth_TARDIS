@@ -89,7 +89,7 @@ This is a static danger. The rest here is a suggestion:
 ## When the hull is gone
 **Owner** (2026-12-28, by voice): the ship crash-lands somewhere along its route, not where you wanted, though not somewhere especially dangerous. The TARDIS is never lost and everything can be repaired. Repairs take long and are inconvenient on purpose, for example putting the hull blocks back one by one by hand. It teaches players to have protection ready, and holds for almost every danger. Self-repair is a late upgrade.
 
-**Owner** (2026-12-28, by voice): the hull is made of real blocks that hold the pumped fluid in. Every block the nanites chew out is a leak, and the player rebuilds it by hand. So in the hull section below, plasm sits behind hull blocks; a crack is patched, a missing block is rebuilt.
+**Owner** (2026-12-28): the hull is made of real blocks. Every block the nanites chew out leaves a gap that lets the air out, and the player rebuilds it by hand. The blocks hold no fluid: that was agreed first and turned down later the same day.
 
 ## A broken hull lets the air out
 **Owner** (2026-12-28): as in FTL, a break in the hull lets the room's oxygen out, so the room has to be sealed off until it is repaired.
@@ -207,6 +207,9 @@ So the invented one stops more for about a quarter of the power. It works becaus
 must get past it.
 
 ## Hull
+**Turned down by the owner (2026-12-28): the fluid hull.** Nothing is pumped into the hull: no plasm, ribs, drains or spill. The text below is kept until the owner picks a replacement; don't build from it.
+What still holds: the hull is made of real blocks that are rebuilt by hand, a break lets the room's air out, repairs are manual at first, the hull is very dear to upgrade and damage never stops mattering, and hull contraptions need as much freedom as the engine's while a simple hull stays easy.
+
 **Why it exists.** A TARDIS's rooms are bubbles of space held open inside the vortex, which presses in on all of them. What holds them open is **plasm** in the walls, a thick fluid named after the show's
 [plasmic shell](https://tardis.wiki/wiki/Plasmic_shell). It is a submarine turned around: not water kept out of a steel tube, but a tube that exists only while it is kept pumped up.
 
