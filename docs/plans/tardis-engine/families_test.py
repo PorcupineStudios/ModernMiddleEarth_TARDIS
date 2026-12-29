@@ -23,6 +23,7 @@ GENES = {
     "fuel": (0, 3, 1), "fins": (0, 3, 1), "pipe": (0, 2, 1), "pump": (0, 2, 1), "chamber kind": (0, 2, 1),
     "store": (0, 3, 1), "sense": (0, 4, 1), "second sense": (0, 4, 1),
     "plate kind": (0, 2, 1), "core kind": (0, 2, 1), "wheel kind": (0, 2, 1), "ring kind": (0, 2, 1),
+    "drive": (1, 6, 1), "rudder": (1, 6, 1), "rudder kind": (0, 2, 1),
 }
 NAMES = list(GENES)
 LOW, HIGH, WHOLE = (np.array([g[i] for g in GENES.values()], float) for i in range(3))
@@ -32,7 +33,7 @@ SEEN = np.array([[60, 70, 40, 60, 90, 50, 30, 60, 60, 120, 60], [15, 5, 60, 5, 9
 SOURCES = ["chamber", "plates", "ember", "wheel", "ring"]
 FAMILY = ["fire", "plate", "ember", "wheel", "ring"]
 KINDS = {"fuel": FUELS, "fins": FINS, "pipe": PIPES, "pump": PUMPS, "chamber kind": CHAMBERS, "store": TANKS, "sense": SENSES, "second sense": SENSES, "plate kind": ["thin", "thick", "hot"], "core kind": ["steady", "quick", "slow"],
-         "wheel kind": ["narrow", "broad", "caged"], "ring kind": ["even", "wide", "tight"]}
+         "wheel kind": ["narrow", "broad", "caged"], "ring kind": ["even", "wide", "tight"], "rudder kind": ["vane", "gyro", "pusher"]}
 OWNER = {"chamber kind": "chamber", "plate kind": "plates", "core kind": "ember", "wheel kind": "wheel", "ring kind": "ring"}
 
 HAND = {  # thought up by hand; every search may start from them
@@ -52,6 +53,7 @@ HAND = {  # thought up by hand; every search may start from them
 
 def by_hand(only=None):
     x = np.zeros((len(HAND), len(NAMES)))
+    x[:, NAMES.index("drive")], x[:, NAMES.index("rudder")] = 4, 3
     for i, parts in enumerate(HAND.values()):
         for k, v in parts.items():
             x[i, NAMES.index(k)] = v
@@ -62,7 +64,7 @@ def by_hand(only=None):
     return x
 
 
-RULES = dict(room=70.0, strain=.0012, limit=80.0, plate=.85, ember=2.6, wheel=2.2, ring=.8, dynamo=.9, fire=1.7, tank=1500.0, core=0.0, drag=0.0, dump=0.0, jolt=1.0, knock=0.0, soak=0.0, turbine=.12, lag=0.0, subs=0.0, kinds=0.0, hidden=.5)
+RULES = dict(room=70.0, strain=.0012, limit=80.0, plate=.85, ember=2.6, wheel=2.2, ring=.8, dynamo=.9, fire=1.7, tank=1500.0, core=0.0, drag=0.0, dump=0.0, jolt=1.0, knock=0.0, soak=0.0, turbine=.12, lag=0.0, subs=0.0, kinds=0.0, hidden=.5, nav=0.0)
 ROUNDS = [
     ("first rules", {}),
     ("an ember eats its core, a wheel drags, a ring is stronger and can dump its store", dict(core=.35, drag=.035, ring=1.25, dump=1.0, jolt=.6)),
@@ -71,6 +73,7 @@ ROUNDS = [
     ("four ways to store fuel, five ways to find damage, spray cooling", dict(subs=1.0)),
     ("three kinds of plate, core, wheel and ring; a ring cares about its fuel and its cooling", dict(kinds=1.0)),
     ("damage hides three times as long unless something is looking for it", dict(hidden=1.6)),
+    ("the engine only makes power: a drive and a rudder ask for it, and every source follows what they ask in its own way", dict(nav=1.0)),
 ]
 
 
@@ -167,10 +170,17 @@ def rising(g, r):
     return choose(g["plate kind"], 1, .8, .5), choose(g["ring kind"], 1, .5, 2.2) * choose(g["fuel"], 1, 1.5, .6, .9)
 
 
-def size(g):
+def follows(g):
+    """Seconds each source needs to follow what is asked of it: chamber, plates, ring. An ember and a wheel don't follow at all."""
+    return np.stack([choose(g["chamber kind"], 12, 25, 5), choose(g["plate kind"], 45, 60, 90), np.full(len(g["fuel"]), 1.0)], 1)
+
+
+def size(g, r):
     blocks = sum(g[k] for k in ("chamber", "plates", "ring", "cells", "feet", "discs", "tank")) + 2 * g["ember"] + 2.5 * g["wheel"] + 2.5 * g["turbine"]
     blocks = blocks + 2 * g["flywheel"] + .7 * g["cooling"] + 2 * g["lines"] + .5 * g["distance"] * g["lines"] + 3 + 1.0 * (g["sense"] > 0) + 1.0 * (g["second sense"] > 0)
     mass = 60 + g["chamber"] + 1.4 * g["plates"] + 4 * g["ember"] + 2 * g["wheel"] + 1.2 * g["ring"] + 3 * g["turbine"] + 1.3 * g["cells"] + 5 * g["flywheel"]
+    if r["nav"]:
+        blocks, mass = blocks - 6 + 2 * g["drive"] + 1.5 * g["rudder"], mass - 10 + 3 * g["drive"] + 3.5 * g["rudder"]
     return blocks, mass + .5 * g["cooling"] + 1.5 * g["tank"] + 1.5 * g["lines"] + g["feet"]
 
 
@@ -183,7 +193,7 @@ def fly(x, trip, seeds, r, step=5.0):
     count, many = len(x), len(x) * seeds
     x = np.repeat(x, seeds, 0)
     g = genes(x)
-    blocks, mass = size(g)
+    blocks, mass = size(g, r)
     rng = np.random.default_rng(5)
     spread = lambda draw: np.tile(np.stack([draw() for _ in range(seeds)]), (count,) + (1,) * draw().ndim)
     decks = spread(lambda: np.stack([rng.permutation(DECK) for _ in SYSTEMS]))
@@ -195,7 +205,9 @@ def fly(x, trip, seeds, r, step=5.0):
     settled = np.zeros((many, 2)) + .1
     rise = rising(g, r)
     store = 40.0 * g["cells"]
-    full = 40.0 * g["cells"]
+    load, peak = np.full((many, 3), .6), np.maximum(np.stack([1.4 * g["chamber"], g["plates"], 1.5 * g["ember"], 1.5 * g["wheel"], g["ring"]], 1), .01)
+    spare = swung = asked_turn = np.zeros(many)
+    full = 40.0 * g["cells"] + r["nav"] * 12.0 * g["flywheel"]
     gone, clock, burnt, jobs, urgent, noise, air = (np.zeros(many) for _ in range(7))
     melt, core = np.zeros(many), np.zeros(many)
     made, dead, on = np.zeros((many, 5)), np.zeros(many, bool), np.ones(many, bool)
@@ -220,7 +232,26 @@ def fly(x, trip, seeds, r, step=5.0):
         alive[:, 2] = np.sqrt(ok[:, 0])                                     # an ember needs nothing to keep going
         dry = burnt >= hold
         alive[:, [0, 1, 4]] *= (~dry)[:, None]
+        if r["nav"]:                                                        # what drive and rudder ask for, and how hard each source works for it
+            kind_r = g["rudder kind"]
+            asked_turn = np.where(bend, g["rudder"] * choose(kind_r, .6, 2.0, 5.5), g["rudder"] * choose(kind_r, .05, .6, 0))
+            asked_drive = 5.5 * g["drive"] * np.where(bend, .35, 1)
+            asked = asked_turn + asked_drive
+            free = peak[:, 2] + peak[:, 3]                                  # an ember and a wheel make what they make
+            aim = np.clip((asked * 1.05 + 2 - free) / np.maximum(peak[:, 0] + peak[:, 1] + peak[:, 4], .1), .05, 1)
+            before = load.copy()
+            tau = follows(g)
+            load = load + (aim[:, None] - load) * (1 - np.exp(-step / tau))
+            swung = np.abs(load[:, 0] - before[:, 0]) * 10
+            settled[:, 1] = np.clip(settled[:, 1] - np.abs(load[:, 2] - before[:, 2]) * .12, .02, 1)     # a ring follows at once, but it loses its tune
+            alive[:, 0] *= load[:, 0]
+            alive[:, 1] *= load[:, 1]
+            alive[:, 4] *= load[:, 2]
         e = run(g, r, flow, alive, settled, speed)
+        if r["nav"]:
+            e["use"] = e["use"] + .22 * g["chamber"] * g["throttle"] * (1 - load[:, 0]) * (~dry)       # a chamber burns fuel even when it idles
+            part = np.stack([load[:, 0], load[:, 1], np.ones(many), np.ones(many), load[:, 2]], 1)
+            peak = np.maximum(e["parts"] / np.maximum(part, .05), .01)
         over = np.clip(e["temp"] / (1.25 * r["limit"]) - 1, 0, 1)                # far too hot: a fire stops itself, an ember can't
         melt = np.where((e["temp"] > 1.5 * r["limit"]) & (g["ember"] > 0), melt + step, 0)
         e["power"] = np.maximum(e["power"] * (1 - np.minimum(over * 3, .95)), .01)
@@ -229,10 +260,26 @@ def fly(x, trip, seeds, r, step=5.0):
         want = e["power"]
         got = e["power"] * np.where(bend, .8, 1)
         push = np.clip(store / 60, 0, 1) * np.where((e["power"] < .5 * (made.sum(1) / np.maximum(clock, 1))) | (clock < 120), .5 * g["cells"], 0)
+        store_before = store.copy()
         store = np.clip(store - push * step + .05 * e["power"] * step, 0, full)
         got = got + push
         new_speed = np.maximum(30 * (np.maximum(got * (1 - g["shield"]), .01) / mass * 6) ** .6 / (1 + r["drag"] * g["wheel"]) * easy * (.6 + .4 * ok[:, 5]), 1.0)
         pick_up = (.35 + .08 * g["flywheel"]) * (1 - r["lag"] * .09 * g["turbine"]) * np.minimum((115 / mass) ** (2 * r["lag"]), 1.3)
+        if r["nav"]:
+            made_now = e["power"]
+            short = np.maximum(asked - made_now, 0)
+            lent = np.minimum(np.minimum(short, g["cells"] * 1.0 + g["flywheel"] * 1.0), store / step)
+            spare = np.maximum(made_now - asked, 0)
+            kept = np.minimum(np.minimum(spare, g["cells"] * .8 + g["flywheel"] * 1.0), (full - store) / step)
+            store = store_before - lent * step + kept * step
+            spare = spare - kept
+            have = made_now + lent
+            turn_got = np.minimum(asked_turn, have)                         # turning comes first
+            drive_got = np.minimum(asked_drive, have - turn_got) * (1 - g["shield"])
+            flat = 30 * (np.maximum(drive_got, .01) / mass * 6) ** .6 / (1 + r["drag"] * g["wheel"] + .012 * g["rudder"] * (kind_r == 0))
+            force = g["rudder"] * choose(kind_r, 1.5, 1.3, 2.6) * np.where(kind_r == 0, np.clip(speed / 20, .1, 1.5) * np.clip(flow, .3, 1.3), 1)
+            corner = 22 * np.sqrt(force * turn_got / np.maximum(asked_turn, .01) / (mass / 115) ** 1.5 / (5 if turns < .5 else 8)) * (.5 + .5 * ok[:, 6])
+            new_speed = np.maximum(np.where(bend, np.minimum(np.maximum(flat, speed), corner), flat) * (.6 + .4 * ok[:, 5]), 1.0)
         speed = speed + (new_speed - speed) * (1 - (1 - np.clip(np.where(bend, .8, pick_up), .03, .95)) ** (step / 5))
         jolt = bend * .35 + .03 * e["shake"] + .5 * (hurt[:, 9] > .3)
         settled[:, 0] = np.clip(settled[:, 0] + step / 90 * rise[0] - bend * .05, .05, 1)
@@ -255,6 +302,12 @@ def fly(x, trip, seeds, r, step=5.0):
             hit[:, 3] *= np.where(store_kind == 1, 2.2, 1)
             leak[:, 0] += (store_kind == 1) * hit[:, 3] * .3
         leak[:, 1] += (g["pipe"] == 1) * e["shake"] * .4 + (g["pump"] == 1) * (g["fuel"] == 2) * 1.0
+        if r["nav"]:
+            hit[:, 0] *= 1 + main[:, 2]                                     # a knock loosens an ember
+            leak[:, 4] += .5 * spare                                        # power nobody wants has to go somewhere
+            leak[:, 2] += .3 * spare
+            leak[:, 0] += .8 * swung * main[:, 0] * choose(g["chamber kind"], .6, 1.8, .4)
+            leak[:, 6] += np.where(kind_r == 2, .22, .1) * asked_turn
         own = lean * (.4 + .6 * (g["throttle"] * (1 + .5 * main[:, 0]))[:, None])
         chain = np.zeros_like(own)
         chain[:, 0] = 20 * (hurt[:, 1] + .6 * hurt[:, 2] + .4 * hurt[:, 3]) * (main[:, 0] + main[:, 2] * .8 + .3 * main[:, 1])
@@ -453,6 +506,58 @@ def matters(number):
         print(f"{KINDS[k][v] + ' ' + k:28}" + "".join(f"{c:>28}" for c in cells))
 
 
+BENCH = {"pot chamber": ("V6", {"cooling": 7}), "sealed chamber": ("V8", {"fuel": 0}), "twin chamber": ("V6", {"chamber kind": 2, "cooling": 5}), "thin plates": ("plates", {}), "thick plates": ("plates", {"plate kind": 1}),
+         "ember": ("ember", {"turbine": 6}), "wheel": ("wheel", {"cells": 0}), "even ring": ("ring", {"cells": 0, "fins": 1, "cooling": 16}), "tight ring": ("ring", {"cells": 0, "fins": 1, "cooling": 16, "ring kind": 2})}
+
+
+def bench(r):
+    """The same average use, once steady and once swinging between a quarter and full every ten seconds: how much of what is asked arrives, and what it costs."""
+    print(f"{'':16}{'steady: arrives':>16}{'fuel per power':>16}{'swinging: arrives':>20}{'fuel per power':>16}{'wasted':>8}{'with six cells: arrives':>25}")
+    for name, (base, change) in BENCH.items():
+        x = by_hand()[list(HAND).index(base)][None].copy()
+        for k, v in change.items():
+            x[0, NAMES.index(k)] = v
+        g, row = genes(x), []
+        for swing, cells in ((0, 0), (1, 0), (1, 6)):
+            load, tune, store, got, want, used, waste = np.full((1, 3), .6), .9, 20.0 * cells, 0, 0, 0, 0
+            top = run(g, r, np.ones(1), np.ones((1, 5)), np.array([[1.0, .9]]), np.full(1, 22.0))["power"][0]
+            for i in range(1200):
+                ask = top * (.6 if not swing else 1.0 if i // 20 % 2 else .2)
+                new = load + (np.clip(ask / top, .05, 1) - load) * (1 - np.exp(-.5 / follows(g)))
+                tune = np.clip(tune + .5 / 240 * rising(g, r)[1][0] - abs(new[0, 2] - load[0, 2]) * .12, .02, 1)
+                load = new
+                alive = np.array([[load[0, 0], load[0, 1], 1, 1, load[0, 2]]])
+                e = run(g, r, np.ones(1), alive, np.array([[1.0, tune]]), np.full(1, 22.0))
+                give = min(max(ask - e["power"][0], 0), cells, store / .5)
+                keep = min(max(e["power"][0] - ask, 0), .8 * cells, (40 * cells - store) / .5)
+                store += (keep - give) * .5
+                got, want = got + min(e["power"][0] + give, ask), want + ask
+                waste += max(e["power"][0] - ask - keep, 0)
+                used += e["use"][0] + .22 * g["chamber"][0] * g["throttle"][0] * (1 - load[0, 0])
+            row += [got / want, used / got, waste / want]
+        print(f"{name:16}{row[0]:>16.0%}{row[1]:>16.2f}{row[3]:>20.0%}{row[4]:>16.2f}{row[5]:>8.0%}{row[6]:>25.0%}")
+
+
+def seeded(job):
+    global SEED
+    SEED = job[0]
+    return breed(job[1:])
+
+
+def overlap(first, second, numbers):
+    """Longer searches for two jobs only: how good is the best engine for one at the other? Low is good."""
+    a, b = GOALS.index(first), GOALS.index(second)
+    jobs = [(seed, g, n - 1, 16, 48, None, by_hand()) for n in numbers for g in (a, b) for seed in range(4)]
+    with multiprocessing.Pool(4) as pool:
+        x = np.stack(pool.map(seeded, jobs, 1))
+    for i, n in enumerate(numbers):
+        s = measure(x[8 * i:8 * i + 8], rules(n - 1), 30)
+        s = s / s.max(0)
+        kinds = family(x[8 * i:8 * i + 8], rules(n - 1))
+        print(f"round {n}: {first} engines at {second}: " + ", ".join(f"{s[k, a]:.0%}/{s[k, b]:.0%} {kinds[k]}" for k in range(4)))
+        print(f"         {second} engines at {first}: " + ", ".join(f"{s[k, b]:.0%}/{s[k, a]:.0%} {kinds[k]}" for k in range(4, 8)))
+
+
 def describe(row):
     skip = OWNER
     out = []
@@ -478,6 +583,12 @@ def table(x, names, r):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["hand"]:
         table(by_hand(), HAND, rules(int(sys.argv[2]) - 1 if len(sys.argv) > 2 else len(ROUNDS) - 1))
+        sys.exit()
+    if sys.argv[1:2] == ["swings"]:
+        bench(rules(len(ROUNDS) - 1))
+        sys.exit()
+    if sys.argv[1:2] == ["overlap"]:                                        # overlap fast winding 7 9
+        overlap(sys.argv[2], sys.argv[3], [int(v) for v in sys.argv[4:]])
         sys.exit()
     if sys.argv[1:2] == ["matters"]:
         matters(len(ROUNDS) - 1)
