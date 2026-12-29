@@ -99,7 +99,7 @@ def plates(g, bad, steps=(60, 180)):
 # ---------------------------------------------------------------- ember
 EMBER = {
     "ore": (3, 60, 1), "shape": (0, 2, 1), "spacing": (0, 2, 1), "kind": (0, 2, 1), "cover": (0, 1, 0), "mirror": (0, 3, 1), "coolant": (0, 2, 1), "pump": (0, 3, 0), "pump runs on": (0, 1, 1), "rise": (0, 5, 1),
-    "boiler": (0, 12, 1), "wick": (0, 6, 1), "pressure": (.3, 2, 0), "hot mass": (0, 4, 1), "fins": (0, 6, 1), "blanket": (0, 2, 1), "gear": (.3, 9, 0), "follower": (0, 1, 0),
+    "boiler": (0, 12, 1), "wick": (0, 6, 1), "pressure": (.3, 2, 0), "fins": (0, 6, 1), "blanket": (0, 2, 1), "gear": (.3, 9, 0), "follower": (0, 1, 0),
 }
 
 
@@ -113,7 +113,7 @@ def ember(g, bad, steps=(80, 200)):
     room_for_flow = pick(g["spacing"], .45, .9, 1.4) * pick(g["shape"], 1.5, 1.1, .75)
     calm, takes, boils = pick(g["coolant"], .55, .10, -.30), pick(g["coolant"], 1.0, .75, 1.35), pick(g["coolant"], 1.0, 2.6, 1.5)   # water-like, molten, oil-like
     rays, ash, seed, temp, liquid, boiler = np.full(m, .4), np.full(m, .3), np.full(m, .3), np.full(m, .9), np.full(m, .6), np.full(m, .6)
-    spin, flow, shut, mass = np.full(m, .5), np.full(m, .4), g["cover"].copy(), np.full(m, .7)
+    spin, flow, shut = np.full(m, .5), np.full(m, .4), g["cover"].copy()
     log, wear, noise, used, burst = [], np.zeros(m), np.zeros(m), np.zeros(m), np.zeros(m)
     for t in range(sum(steps)):
         ask = .25 if t < steps[0] else 1.0
@@ -137,7 +137,6 @@ def ember(g, bad, steps=(80, 200)):
         carry = carry * np.clip(1 - 1.1 * gas, .1, 1)
         shed = .06 * temp / (1 + 1.2 * g["blanket"]) * pick(g["shape"], 1.6, 1.2, .8)
         temp = np.clip(temp + (work * .33 - carry - shed) * .28, .1, 9)
-        soaked = (liquid - mass) * .25 * np.minimum(g["hot mass"], 1)
         # boiler: needs heat above its pressure; a high pressure gets more out of the same heat but needs it hotter
         steam = np.clip(liquid - .45 - .50 * g["pressure"], 0, 3) * g["boiler"] * .34
         steam = steam * (.25 + .75 * ask)                                              # nobody asks for power, so the steam and its heat stay put
@@ -146,8 +145,7 @@ def ember(g, bad, steps=(80, 200)):
         dry = g["wick"] * .030 * liquid
         fins = .035 * g["fins"] * liquid
         got_in = carry
-        liquid = np.clip(liquid + (got_in - (steam + dry + fins) * 8 / ore - soaked * g["hot mass"] * 2 / ore) * .30, .1, 6)
-        mass = mass + soaked * .5
+        liquid = np.clip(liquid + (got_in - (steam + dry + fins) * 8 / ore) * .30, .1, 6)
         boiler = boiler + (np.clip(liquid - steam * .5, .1, 5) - boiler) * .2
         push = steam * good * 11.0
         load = g["gear"] * spin ** 2 * (.45 + .55 * ask)
@@ -163,14 +161,14 @@ def ember(g, bad, steps=(80, 200)):
             wear += (hurt + .12 * work + .25 * peak) / 40
             noise += (.55 * steam * g["pressure"] ** .5 + .12 * spin ** 2 * (g["boiler"] > 0) + .10 * g["pump"] ** 1.3 + .20 * rays * ore ** .5 * (1 - .8 * shut) * (1 - snug * .5) * .5 + .3 * gas + .05 * fins * 4) / 40
             used += (.30 * work ** 1.35 * ore / 8 / life) / 40
-    blocks = ore * pick(g["spacing"], 1, 1.6, 2.4) + .9 * g["mirror"] * ore ** .67 * pick(g["shape"], 1.5, 1.2, .8) + 5 * g["boiler"] + 2 * g["wick"] + 2 * g["hot mass"] + 3 * g["fins"] + 4 * g["pump"] + 10 * g["rise"] + .25 * ore * g["blanket"] + 3 * g["gear"] ** .5 + 4 * (g["follower"] > .05) + 4
+    blocks = ore * pick(g["spacing"], 1, 1.6, 2.4) + .9 * g["mirror"] * ore ** .67 * pick(g["shape"], 1.5, 1.2, .8) + 5 * g["boiler"] + 2 * g["wick"] + 3 * g["fins"] + 4 * g["pump"] + 10 * g["rise"] + .25 * ore * g["blanket"] + 3 * g["gear"] ** .5 + 4 * (g["follower"] > .05) + 4
     return dict(log=np.array(log), blocks=blocks, use=used, noise=noise + .03, wear=wear, rays=rays, ash=ash, temp=temp, liquid=liquid, flow=flow, spin=spin, gas=gas, shut=shut, start=steps[0])
 
 
 # ---------------------------------------------------------------- wheel
 WHEEL = {
     "blades": (2, 9, 1), "length": (1, 4, 0), "steep": (.1, 1, 0), "twist": (0, 1, 0), "stiff": (0, 1, 0), "chord": (.3, 1.5, 0), "second": (0, 2, 1), "between": (.5, 4, 0), "funnel": (0, 3, 1), "tail": (0, 3, 1),
-    "gear": (.2, 4, 0), "magnets": (1, 6, 1), "rim": (0, 4, 1), "grease": (0, 2, 1), "arm": (0, 4, 1), "cage": (0, 1, 1), "brake": (0, 1, 0),
+    "gear": (.2, 4, 0), "magnets": (1, 6, 1), "rim": (0, 4, 1), "grease": (0, 2, 1), "arm": (0, 4, 1), "cage": (0, 1, 1),
 }
 
 
@@ -214,9 +212,8 @@ def wheel(g, bad, steps=(80, 200)):
         rub = thick * np.clip(1.5 - .8 * heat, .3, 1.5) * (1 + .3 * long) * spin + .16 * long * np.clip(.30 + 1.0 * bend + .12 * b * g["chord"] ** 1.5 * long / 5 - 2.6 * film, 0, 1.5)      # a thin film can't carry a bent, heavy blade; a hot one runs thin
         ask = .3 if t < steps[0] else 1
         hold = .035 * g["magnets"] * g["gear"] ** .5 / (1 + spin) + g["gear"] * ask * np.minimum(spin * passing * g["gear"] * .8, 1.0 * g["magnets"] / g["gear"].clip(.5)) * .55
-        brake = 1.2 * g["brake"] * np.clip(spin * long - 2.6, 0, 5)
         inertia = .4 + .18 * b * g["chord"] * long ** 1.6 * (.6 + .4 * g["stiff"]) + .5 * (g["second"] > 0) * long + .7 * g["rim"] * long
-        spin = np.clip(spin + (turn_all - hold - rub - brake) / inertia * .12, .02, 8)
+        spin = np.clip(spin + (turn_all - hold - rub) / inertia * .12, .02, 8)
         rate = b * spin / 6.0
         shiver = np.exp(-((rate / natural - 1) / .28) ** 2) * (.4 + .8 * loaded)         # blades passing in step with their own sway
         flutter = np.clip(spin * long * (1.25 - g["stiff"]) - 3.6, 0, 4) * .5
@@ -231,9 +228,9 @@ def wheel(g, bad, steps=(80, 200)):
         if t >= sum(steps) - 40:
             force = bend * (1.3 - g["stiff"] * .5)
             wear += (.9 * shiver * long ** .5 + 1.2 * flutter + 1.1 * np.clip(heat - 1.1, 0, 3) + .35 * beat + .12 * force * long * (.6 if not bad else 1.4) * np.where(g["cage"] == 1, .35, 1) + .16 * long * g["arm"] * .5 + .04 * spin + .05 * (g["funnel"] + g["tail"]) * long * .5) / 40
-            noise += (.05 * (spin * long) ** 2 * b ** -.3 + .5 * shiver + .8 * flutter + .45 * beat * b ** .5 * .5 + .35 * stalled * solid * blow ** 2 + .15 * brake) * np.where(g["cage"] == 1, .7, 1) / 40
+            noise += (.05 * (spin * long) ** 2 * b ** -.3 + .5 * shiver + .8 * flutter + .45 * beat * b ** .5 * .5 + .35 * stalled * solid * blow ** 2) * np.where(g["cage"] == 1, .7, 1) / 40
             used += (1 / np.maximum(ship, .2) - 1) * 14 / 40 + .02 / 40
-    blocks = b * long * g["chord"] * .8 + 3 + (g["second"] > 0) * (b * long * g["chord"] * .8 + 2 + g["between"]) + g["funnel"] * long * 3.2 + g["tail"] * long * 3.0 + 2.5 * g["magnets"] + 1.5 * g["rim"] * long ** .5 + 2 * g["arm"] + g["cage"] * long ** 2 * 1.6 + 3 * (g["brake"] > .05) + 3 * g["gear"] ** .5
+    blocks = b * long * g["chord"] * .8 + 3 + (g["second"] > 0) * (b * long * g["chord"] * .8 + 2 + g["between"]) + g["funnel"] * long * 3.2 + g["tail"] * long * 3.0 + 2.5 * g["magnets"] + 1.5 * g["rim"] * long ** .5 + 2 * g["arm"] + g["cage"] * long ** 2 * 1.6 + 3 * g["gear"] ** .5
     return dict(log=np.array(log), blocks=blocks, use=used, noise=noise + .02, wear=wear, spin=spin, tip=tip, stalled=stalled, heat=heat, wake=wake, ship=ship, shiver=shiver, flutter=flutter, loaded=loaded, start=steps[0])
 
 
@@ -252,7 +249,7 @@ def ring(g, bad, steps=(90, 220)):
     crowd = np.clip(coils * 1.25 / around, 0, 1.6)                                        # coils too close heat each other, too far apart let the hum out between them
     leak0 = .005 + .035 * np.clip(.75 - crowd, 0, 1) + .006 * g["taps"] ** .7 + .002 * g["pushers"]
     hum, lop, cold_loss, strain, sore = np.full(m, .15), np.full(m, .03), np.full(m, .25), np.zeros(m), np.zeros(m)
-    lost = np.zeros(m)
+    lost, tapped = np.zeros(m), .3 * g["draw"]
     log, wear, noise, used = [], np.zeros(m), np.zeros(m), np.zeros(m)
     purity, lively = pick(g["fuel"], 1, .75, .45, 1.1), pick(g["fuel"], 1, 1.45, .8, .75)
     same = np.where(g["pushers"] % np.maximum(g["taps"], 1) == 0, 1.0, .0)                 # pushers and taps in step pull the hum lopsided
@@ -266,14 +263,17 @@ def ring(g, bad, steps=(90, 220)):
         shove = g["push"] * g["pushers"] ** .7 * lively * .085 * step * (.22 + 1.5 * hum / (hum + 2.5))     # the fuller it hums, the better a push takes hold
         fight = g["push"] * g["pushers"] ** .7 * .05 * (1 - step)                          # out of time they work against it, and that comes out as heat
         over = np.clip(hum / np.maximum(most, .05) - 1, 0, 3)
-        takes = g["draw"] * ask * g["taps"] ** .6 * .030 * hum * np.where(g["tap place"] == 1, 1.45, 1)          # bunched taps catch the hum where it piles up
+        tapped = tapped + (g["draw"] * ask - tapped) * np.clip(.35 * g["taps"] / (coils * g["turns"] ** 1.2), .01, 1)      # a big coil answers slowly when you ask it for more
+        takes = tapped * g["taps"] ** .6 * .030 * hum * np.where(g["tap place"] == 1, 1.45, 1)          # bunched taps catch the hum where it piles up
         rough = lop * (1 + .5 * (g["tap place"] == 1))
         leak = leak0 * hum * (1 + 1.5 * rough) + .010 * g["damper"] * hum + .25 * over * hum
+        before = hum
         hum = np.clip(hum + shove - fight * np.minimum(hum, 1) * .5 - leak - takes, .01, 30)
+        shift = np.abs(hum - before)
         lop = np.clip(lop + .035 * hum ** .5 * (np.where(g["tap place"] == 1, .5, .08) * g["draw"] * ask + .25 * same * .4 + .3 * brittle * strain * .2) - lop * (.05 + .10 * g["damper"] + .04 * g["braces"]) + jolt * .8, 0, 3)
         field = hum * g["turns"] ** .35
         strain = strain + (.10 * field ** 1.6 / (1 + .9 * g["braces"]) / (.5 + .12 * size) - strain) * .15
-        warmth = (.030 + .055 * lop * hum ** .5 + .9 * over * hum ** .5 * .5 + .20 * fight + .012 * hum * g["turns"] ** .5 * hates * .5 + .020 * np.clip(crowd - .9, 0, 1) * hum + jolt * .25 + .012 * (1 - purity) * g["push"]) / (1 + .25 * g["jacket"] * .5)
+        warmth = (.030 + .055 * lop * hum ** .5 + .9 * over * hum ** .5 * .5 + .20 * fight + .11 * shift * g["turns"] ** .8 * coils ** .5 + .004 * g["shield"] * hum + .012 * hum * g["turns"] ** .5 * hates * .5 + .020 * np.clip(crowd - .9, 0, 1) * hum + jolt * .25 + .012 * (1 - purity) * g["push"]) / (1 + .25 * g["jacket"] * .5)
         power_for_chill = np.where(g["chill runs on"] == 1, np.clip(takes * 9, 0, 1), 1)        # feed the chiller from the ring and it dies with the ring
         cools = (.05 + .20 * g["chill"] * power_for_chill) * cold_loss / (.45 + .055 * coils * g["turns"] ** .4)
         outside = (.022 / (1 + .8 * g["jacket"])) * (1.6 - cold_loss).clip(0)
@@ -289,7 +289,7 @@ def ring(g, bad, steps=(90, 220)):
         if t >= sum(steps) - 40:
             wear += (.35 * strain * (.5 + brittle) + .8 * lop * hum ** .5 * .5 + 1.5 * gone + .5 * np.clip(cold_loss - .8, 0, 2) + .06 * g["push"]) / 40
             noise += (.30 * field * (1 + lop) * .55 ** g["shield"] * (1 + .5 * (g["tap place"] == 1)) * .5 + .8 * fight + .05 * g["chill"] ** 1.3 + 1.2 * gone + .05) / 40
-            used += (g["push"] * g["pushers"] ** .7 * .9 * pick(g["fuel"], 1, 1.7, .85, .8) + .25 * g["chill"] + .1) / 40
+            used += (g["push"] ** 1.4 * g["pushers"] ** .7 * .9 * pick(g["fuel"], 1, 1.7, .85, .8) + .25 * g["chill"] + .1) / 40
     blocks = around * 1.2 + coils * (1.2 + .7 * g["turns"]) + 4 * g["chill"] + 2 * g["pushers"] + 1.5 * g["taps"] + 2 * g["weights"] + .35 * around * g["braces"] + 2 * g["damper"] + .2 * around * g["shield"] + .4 * around * g["jacket"] + 2 * (g["listening"] > .05) + 4
     return dict(log=np.array(log), blocks=blocks, use=used, noise=noise, wear=wear, hum=hum, most=most, tone=tone, step=step, lop=lop, cold=cold_loss, strain=strain, lost=lost, start=steps[0])
 
@@ -299,6 +299,8 @@ ENGINES = {"plates": (PLATES, plates), "ember": (EMBER, ember), "wheel": (WHEEL,
 
 # ---------------------------------------------------------------- the same tests for all
 class Engine:
+    jobs, people, rounds = JOBS, 700, 34
+
     def __init__(self, name):
         self.name, (self.genes, self.step) = name, ENGINES[name]
         self.names = list(self.genes)
@@ -321,10 +323,17 @@ class Engine:
         o["power"] = end * (1 - np.clip(o["swing"], 0, .8) * .7) / (1 + np.clip(o["wear"] - 1.6, 0, 9))
         return o
 
-    def score(self, x, job):
+    def score(self, x, job, roomy=False):
+        """Half the average, half the worst, over the settings as they are and three times slightly off: nobody sets a dial perfectly."""
+        off = np.random.default_rng(5).choice([-.03, .03], (3, len(self.names))) * (1 - self.whole) * (self.high - self.low)
+        every = np.concatenate([x] + [self.tidy(x + d) for d in off])
+        s = self.exact(every, job, roomy).reshape(4, -1)
+        return .5 * s.mean(0) + .5 * s.min(0)
+
+    def exact(self, x, job, roomy=False):
         o = self.run(x)
         p = o["power"]
-        fits = 1.0 * (o["blocks"] <= (SMALL if job == "tiny" else ROOM))
+        fits = 1.0 * (o["blocks"] <= (SMALL if job == "tiny" else ROOM) * (1.5 if roomy else 1))
         enough, easy = np.clip(p / 3.0, 0, 1) ** 1.5, 1 / (1 + .35 * o["wear"])
         if job in ("power", "tiny"):
             return p * fits * easy
@@ -343,10 +352,11 @@ class Engine:
         return ", ".join(f"{k} {v:.0f}" if w else f"{k} {v:.2f}" for k, v, w in zip(self.names, x, self.whole))
 
 
-def breed(args, people=700, rounds=34):
-    name, job, seed = args
-    e = Engine(name)
-    rng = np.random.default_rng(1000 * seed + JOBS.index(job))
+def breed(args):
+    make, name, job, seed = args
+    e = make(name)
+    people, rounds = e.people, e.rounds
+    rng = np.random.default_rng(1000 * seed + e.jobs.index(job))
     many = len(e.names)
     x = e.tidy(rng.uniform(e.low - .49 * e.whole, e.high + .49 * e.whole, (people * 4, many)))
     v = e.score(x, job)
@@ -361,32 +371,31 @@ def breed(args, people=700, rounds=34):
 
 
 def ties(args):
-    """What is lost at this job by changing A and leaving B alone, instead of finding the B that suits the new A."""
-    name, x, job = args
-    e = Engine(name)
+    """Change A. How much of this engine's score comes back by then changing B as well, beyond what B could have won anyway? Changes that break the engine count too."""
+    make, name, x, job = args
+    e = make(name)
     n = len(e.names)
-    levels = [np.arange(lo, hi + 1)[np.linspace(0, hi - lo, min(int(hi - lo) + 1, 6)).round().astype(int)] if w else np.linspace(lo, hi, 6) for lo, hi, w in e.genes.values()]
+    levels = [np.arange(lo, hi + 1)[np.linspace(0, hi - lo, min(int(hi - lo) + 1, 6)).round().astype(int)] if w else np.linspace(lo, hi, 7) for lo, hi, w in e.genes.values()]
 
     def with_(base, i, v):
         y = np.repeat(base[None], len(v), 0)
         y[:, i] = v
         return y
-    home = e.score(x[None], job)[0]
-    alone = [e.score(with_(x, i, v), job) for i, v in enumerate(levels)]
+    home = e.score(x[None], job, True)[0]
+    alone = [e.score(with_(x, i, v), job, True) / home for i, v in enumerate(levels)]
     lost = np.zeros((n, n))
     for i in range(n):
-        ok = [j for j in range(len(levels[i])) if home * .3 < alone[i][j] and abs(alone[i][j] / home - 1) > .01][:4]
+        ok = [j for j in np.argsort(np.abs(levels[i] - x[i])) if abs(alone[i][j] - 1) > .01][:4]
         if not ok:
             continue
-        many = np.concatenate([with_(with_(x, i, [levels[i][j]])[0], b, levels[b]) for j in ok for b in range(n)])
-        s = e.score(many, job)
+        s = e.score(np.concatenate([with_(with_(x, i, [levels[i][j]])[0], b, levels[b]) for j in ok for b in range(n)]), job, True) / home
         at = 0
         for j in ok:
             for b in range(n):
                 got = s[at:at + len(levels[b])].max()
                 at += len(levels[b])
                 if b != i:
-                    lost[i, b] = max(lost[i, b], got / alone[i][j] / max(alone[b].max() / home, 1) - 1)
+                    lost[i, b] = max(lost[i, b], got - alone[i][j] - max(alone[b].max() - 1, 0))
     return lost
 
 
@@ -406,7 +415,7 @@ STORIES = {
         ("more blades", dict(blades=8)), ("lighter magnets", dict(magnets=2)), ("second wheel, turning back", dict(second=2)), ("steepest blades", dict(steep=1)),
         ("longer blades", dict(length=3)), ("longer blades and second wheel", dict(length=3, second=2))]),
     "ring": (RING_START, dict(push=3), [
-        ("bigger coil", dict(turns=4)), ("chiller fed by the ring", {"chill runs on": 1}), ("stronger chiller", dict(chill=2.5)), ("take more out", dict(draw=2.5)),
+        ("bigger coil", dict(turns=4)), ("chiller fed by the ring", {"chill runs on": 1}), ("stronger chiller", dict(chill=2.5)), ("take more out", dict(draw=2.5)), ("two more taps", dict(taps=6)), ("one pusher fewer", dict(pushers=2)),
         ("more damping", dict(damper=3)), ("thicker jacket", dict(jacket=4))]),
 }
 
@@ -423,30 +432,31 @@ def follow(name):
         print(f"{n:34}{settled[:, i].mean():6.2f} {settled[:, i].min():6.2f} {settled[:, i].max():6.2f} {o['use'][i]:6.2f} {o['noise'][i]:6.2f} {o['wear'][i]:6.2f} {o['blocks'][i]:7.0f}")
 
 
-def main():
+def main(make=Engine, tell=follow):
     mode, name, seed = (sys.argv[1:] + ["breed"])[0], (sys.argv[2:] + ["plates"])[0], int((sys.argv[3:] + ["0"])[0])
-    e = Engine(name)
+    e = make(name)
+    jobs = e.jobs
     if mode == "follow":
-        follow(name)
+        tell(name)
     if mode == "breed":
         with multiprocessing.Pool(4) as pool:
-            got = pool.map(breed, [(name, j, seed + 10 * t) for t in range(2) for j in JOBS], 1)
-        won = [max(got[i::len(JOBS)], key=lambda q: q[1]) for i in range(len(JOBS))]
+            got = pool.map(breed, [(make, name, j, seed + 10 * t) for t in range(2) for j in jobs], 1)
+        won = [max(got[i::len(jobs)], key=lambda q: q[1]) for i in range(len(jobs))]
         x, top = np.stack([w[0] for w in won]), np.array([w[1] for w in won])
         np.save(f"/tmp/{name}_{seed}.npy", x)
-        table = np.stack([e.score(x, j) for j in JOBS], 1) / np.maximum(top, 1e-9) * 100
-        print(name + "\n" + " " * 9 + "".join(f"{j:>8}" for j in JOBS))
-        for i, j in enumerate(JOBS):
+        table = np.stack([e.score(x, j) for j in jobs], 1) / np.maximum(top, 1e-9) * 100
+        print(name + "\n" + " " * 9 + "".join(f"{j:>8}" for j in jobs))
+        for i, j in enumerate(jobs):
             print(f"{j:9}" + "".join(f"{v:8.0f}" for v in table[i]) + "  " + e.show(x[i]))
         o = e.run(x)
-        keys = [k for k in o if k not in ("log", "start")]
+        keys = [k for k in o if k not in ("log", "start", "way")]
         print("\n" + " " * 9 + "".join(f"{k[:7]:>8}" for k in keys))
-        for i, j in enumerate(JOBS):
+        for i, j in enumerate(jobs):
             print(f"{j:9}" + "".join(f"{o[k][i]:8.2f}" for k in keys))
     if mode == "tied":
         x = np.load(f"/tmp/{name}_{seed}.npy")
         with multiprocessing.Pool(4) as pool:
-            lost = np.stack(pool.map(ties, [(name, a, j) for a, j in zip(x, JOBS)], 1))
+            lost = np.stack(pool.map(ties, [(make, name, a, j) for a, j in zip(x, jobs)], 1))
         off = ~np.eye(len(e.names), dtype=bool)
         most = lost.max(0)
         print(f"{name}: {100 * (most[off] > .05).mean():.0f}% of pairs matter by 5% or more somewhere; on one engine {100 * (lost[:, off] > .05).mean():.0f}%")

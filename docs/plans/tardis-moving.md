@@ -4,6 +4,8 @@ The engine only makes power. Thrust and turning are two machines of their own th
 
 Nothing is built or played. Every number is invented, so only comparisons count. The parts and names are suggestions.
 
+The ten machines are worked out in depth in `tardis-moving-webs.md`, which replaces the three fixed kinds here.
+
 Builds on `tardis-engine-families.md`. Readable copy: the "Thrust and turning" tab of https://claude.ai/artifact/Xtq3avkMUQH4AF4rUo8R9u (change both).
 
 ## What the owner asked for (2026-12-29)

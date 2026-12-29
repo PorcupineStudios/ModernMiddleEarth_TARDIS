@@ -89,33 +89,45 @@ A hum runs round and round a ring of coils. **Pushers** feed it, **taps** take p
 
 | | Power | Fuel used | Noise | Wear |
 |---|---|---|---|---|
-| **The good ring** | 3.3 | 3.3 | 0.5 | 0.2 |
-| **Push twice as hard** | 3.3, but lurches between 2.3 and 4.0 | 6.2 | 0.7 | 0.6 |
-| More windings on each coil | 0.0 | 6.2 | 1.5 | 2.3 |
-| Run the chiller from the ring | 0.0 | 6.2 | 1.5 | 2.7 |
-| **Stronger chiller** | 5.5 | 6.6 | 0.9 | 0.3 |
-| **Thicker jacket** | 5.0 | 6.2 | 0.7 | 0.3 |
-| **Take more out** | 7.2 | 6.2 | 0.5 | 0.3 |
+| **The good ring** | 3.4 | 3.8 | 0.5 | 0.2 |
+| **Push twice as hard** | 1.9, lurching between 0.9 and 3.2 | 9.4 | 0.7 | 0.9 |
+| More windings on each coil | 0.0 | 9.4 | 1.5 | 2.4 |
+| Run the chiller from the ring | 0.0 | 9.4 | 1.5 | 2.7 |
+| Ask more of the taps you have | 0.0 | 9.4 | 1.4 | 2.5 |
+| **Two more taps** | 6.7 | 9.4 | 0.7 | 0.3 |
+| **Stronger chiller** | 5.5 | 9.8 | 0.9 | 0.3 |
+| **One pusher fewer** | 5.2 | 7.2 | 0.7 | 0.3 |
+| **Thicker jacket** | 3.4, still lurching | 9.4 | 0.7 | 0.6 |
 
-More windings should hold more hum, but they also make more to keep cold, and this chiller can't. The best way out costs no parts at all: the ring was too full, so take more from it.
+The ring is too full, so power has to come out faster. Two more taps do that. Asking more of the same taps doesn't: a big coil answers slowly, and by the time it does, the ring has overheated.
 
 ## Is it really tangled?
-Same test as the burning engine: take the best engine found at each of seven jobs (power, small, thrifty, quiet, quick to answer, long-lasting, rough flying), change one part, and check which other choices are now worth redoing, meaning at least 5% better. Two separate searches.
+Take the best engine found at each of seven jobs (power, small, thrifty, quiet, quick to answer, long-lasting, rough flying) and change one part. Then check which other choices are now worth changing too, meaning they win back at least 5% of what the engine scored.
 
 | | Pairs that matter somewhere | On a typical engine |
 |---|---|---|
-| **Burning engine** | 60% | 18% |
-| **Ember** | 60% and 54% | 15% and 12% |
-| **Plates** | 45% and 45% | 11% and 10% |
-| **Ring** | 36% and 38% | 10% and 9% |
-| **Vortex wheel** | 34% and 35% | 10% and 9% |
+| **Ring** | 89% and 89% | 46% and 40% |
+| **Vortex wheel** | 87% and 88% | 44% and 47% |
+| **Ember** | 85% and 84% | 36% and 35% |
+| **Plates** | 67% and 67% | 25% and 26% |
+| **Burning engine** | 66% | 23% |
 
-So the burning engine is still the most tangled, and the ring and the wheel need more.
+Two numbers are two separate searches. The burning engine was searched once.
+
+**An earlier version of this page was wrong.** It said the ring and wheel were the least tangled, and that several of their parts did nothing. In fact the "best" engines were set so finely that moving a dial 3% could stop them, and the test skipped every change that stopped an engine. Now an engine only counts as good if it still works with its dials slightly off, and changes that stop it count too.
+
+## What changed in the ring
+One ring used to be close to best at power, saving fuel and quick response. Three costs that real coils have split those up:
+- Changing how full the ring is warms the coils.
+- Pushing hard wastes more fuel than pushing gently.
+- A big coil is slow to give more when you ask for it.
+
+Now the best ring at one job scores at most 82% at power, thrift or quick response in any other.
 
 ## What is still weak
-- **One ring is close to best at three jobs.** The quickest ring also scores 98% at power and 91% at saving fuel. That breaks the rule that nothing is best at everything, so the ring needs a real cost for being big and full.
-- **These parts change nothing else yet:** the ember's heat store, the wheel's twist, mast, cage, brake and the space between two wheels, and the ring's shield and listening pushers. Each needs a reason to exist, or should go.
+- **Lasting and quiet want nearly the same engine**, for embers and wheels: the longest-lasting one scores about 92% at quiet.
 - **Bigger usually wins.** Most winning embers use all the ore allowed, and most winning plates the widest sheets.
+- **Dropped, because nothing reacted to them:** the ember's heat store and the wheel's brake.
 - The second search never found a small ring that works. The first did, so small rings are possible but hard to hit on.
 - The ember's swings are slow. A player needs a gauge with a history to understand them.
 - Tested alone: not yet with whole flights, damage or starting from cold.
@@ -123,4 +135,4 @@ So the burning engine is still the most tangled, and the ring and the wheel need
 Progression test, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
 
 ## Running it
-In `tardis-engine/`: `engines_deep.py follow <plates|ember|wheel|ring>` prints a story above. `breed <engine> 0` finds the seven best, and `tied <engine> 0`, after it, counts what depends on what.
+In `tardis-engine/`: `engines_deep.py follow <plates|ember|wheel|ring>` prints a story above. `breed <engine> 0` finds the seven best, and `tied <engine> 0`, after it, counts what depends on what (one to two minutes each).

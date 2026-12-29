@@ -87,13 +87,12 @@ Same first engine, only moved around:
 | **Two on each side, a pipe for each side** | 6.6 | 0.7 | Quieter, but each pair now puffs together, so they no longer pull each other's gas out |
 
 ## Is it really tangled?
-We took seven engines, each the best the simulation found at one job, and changed one part. Then we checked which of the other 23 choices were now worth redoing, meaning at least 5% better.
+We took seven engines, each the best the simulation found at one job, and changed one part. Then we checked which of the other 23 choices were now worth changing too, meaning they win back at least 5% of what the engine scored. An engine only counts as good if it still works with its dials slightly off.
 
-- **On a typical engine, about one in five of the other choices had to change.** Counting all seven engines, 60% of all pairs matter somewhere.
-- Changing the fins made 21 of the other 23 worth redoing on at least one engine. The return valve and the mix did it for 20, and the blower, stroke and chambers for 19.
-- The flywheel used to affect nothing. Now it changes 12 others, and the rubber feet 4.
-- **Two things still affect nothing else:** what drives the blower, once an engine is built around the other kind, and the relief valve.
-- The seven engines are really different. The most powerful one scores 13% at being quiet, and the quiet one 10% at power. They range from two chambers to eight, with and without blowers, coolers and returned gas.
+- **On a typical engine, about one in four of the other choices mattered (23%).** Counting all seven engines, 66% of all pairs matter somewhere.
+- Changing the blower made 21 of the other 23 worth redoing on at least one engine. Squeeze, the return valve and which sides the chambers sit on did it for 20.
+- **The flywheel still changes nothing else** on these seven engines, and the rubber feet only 3 others. The flywheel needs a stronger reason to exist, or should go.
+- The seven engines are really different. The most powerful one scores 6% at being quiet, and the quiet one 11% at power. They range from two chambers to eight.
 
 ## What is still weak
 - A blower with a cooler gives 26% more power, for a lot of work and a slow answer.
@@ -107,4 +106,4 @@ Progression test, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
 Plates, ember, vortex wheel and ring now have loops of their own: `tardis-engine-webs.md`.
 
 ## Running it
-In `tardis-engine/`: `chamber_test.py breed 0` breeds the seven engines, `follow` prints the story above, and `tied 0` (about three minutes, after `breed 0`) counts what depends on what.
+In `tardis-engine/`: `chamber_test.py breed 0` breeds the seven engines, `follow` prints the story above, and `tied 0` (several minutes, after `breed 0`) counts what depends on what.

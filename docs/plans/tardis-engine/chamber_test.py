@@ -150,10 +150,17 @@ def run(x, bad=0.0, steps=(90, 200)):
                 back=back, off=off, wheel=wheel, shake=total, out=blast, idle=idle, stall=stall * 1.0, full=full, good=good, ratio=ratio, lump=lump, whip=whip, share=end / (used * energy + 1e-3))
 
 
-def score(x, job):
+def score(x, job, roomy=False):
+    """Half the average, half the worst, over the settings as they are and twice slightly off: nobody sets a dial perfectly."""
+    off = np.random.default_rng(5).choice([-.03, .03], (2, len(NAMES))) * (1 - WHOLE) * (HIGH - LOW)
+    s = exact(np.concatenate([x] + [tidy(x + d) for d in off]), job, roomy).reshape(3, -1)
+    return .5 * s.mean(0) + .5 * s.min(0)
+
+
+def exact(x, job, roomy=False):
     o = run(x)
     p = o["power"] * (1 - np.clip(o["swing"], 0, .8))
-    fits = 1.0 * (o["blocks"] <= (SMALL if job == "tiny" else ROOM))
+    fits = 1.0 * (o["blocks"] <= (SMALL if job == "tiny" else ROOM) * (1.5 if roomy else 1))
     enough = np.clip(p / 3.0, 0, 1) ** 1.5
     easy = 1 / (1 + .35 * o["wear"])
     if job in ("power", "tiny"):
@@ -219,25 +226,20 @@ def put(x, what):
 
 
 def ties(args):
-    """How much is lost at this job if you change A and leave B as it was, instead of finding the B that suits the new A?"""
+    """Change A. How much of this engine's score comes back by then changing B as well, beyond what B could have won anyway? Changes that break the engine count too."""
     x, job = args
     table = swaps()
     names = list(table)
-    home = score(x[None], job)[0]
+    home = score(x[None], job, True)[0]
+    alone = {a: score(np.stack([put(x, v) for v in table[a]]), job, True) / home for a in names}
     lost = np.zeros((len(names), len(names)))
     for i, a in enumerate(names):
-        alone = np.stack([put(x, v) for v in table[a]])
-        s = score(alone, job)
-        ok = [j for j in range(len(s)) if home * .3 < s[j] and abs(s[j] / home - 1) > .01][:4]       # changes that still leave a working engine
-        if not ok:
-            continue
-        for b in range(len(names)):
-            if b == i:
-                continue
-            many = np.concatenate([[put(alone[j], v) for v in table[names[b]]] for j in ok])
-            v = score(many, job).reshape(len(ok), -1).max(1)
-            stay = max(score(np.stack([put(x, q) for q in table[names[b]]]), job).max() / home, 1)     # what b could have won anyway
-            lost[i, b] = np.maximum(v / s[ok] / stay - 1, 0).max()
+        far = [abs(v[1] - x[NAMES.index(v[0])]) if v[0] in NAMES else 0 for v in table[a]]
+        ok = [j for j in np.argsort(far, kind="stable") if abs(alone[a][j] - 1) > .01][:3]
+        for b, name in enumerate(names):
+            if b != i and ok:
+                v = score(np.concatenate([[put(put(x, table[a][j]), q) for q in table[name]] for j in ok]), job, True).reshape(len(ok), -1).max(1) / home
+                lost[i, b] = max((v - alone[a][ok]).max() - max(alone[name].max() - 1, 0), 0)
     return lost
 
 
