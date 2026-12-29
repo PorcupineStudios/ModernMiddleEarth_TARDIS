@@ -197,7 +197,7 @@ def kicker_blocks(g):
 
 def kicker_start(g, m):
     r = np.arange(6)[None] * g["in turn"][:, None] / np.maximum(g["kickers"], 1)[:, None]
-    return dict(load=r * g["let go"][:, None], hot=np.full(m, .4), at=np.zeros(m), going=np.zeros(m))
+    return dict(load=r * g["let go"][:, None], hot=np.full(m, .4), at=np.zeros(m), going=np.zeros(m), back=np.zeros((m, 6)))
 
 
 def kicker(g, s, ask, v, flow, t):
@@ -209,12 +209,19 @@ def kicker(g, s, ask, v, flow, t):
     power = np.minimum(g["wind"], SUPPLY) * ask
     rattle = np.minimum(np.abs(s["going"]), 3)
     slips = rattle * .22 * (1 - .7 * g["catch"])                                       # shaking makes the winding slip
-    each = power / k * .11 * clip(1 - slips, .1, 1)
-    s["load"] = s["load"] + here * each[:, None] * (1.25 - .5 * s["load"]) / np.maximum(most, .1)[:, None]
+    ready = here & (s["back"] <= 0)                                                    # a thrown weight has to come home before its spring can be wound
+    s["back"] = np.maximum(s["back"] - 1, 0)
+    waiting = np.maximum(ready.sum(1), 1)
+    each = power / waiting * .11 * clip(1 - slips, .1, 1)                              # the winder's power goes to whichever springs are ready
+    wound = s["load"] + ready * each[:, None] * (1.25 - .5 * s["load"]) / np.maximum(most, .1)[:, None]
+    spilt = (np.maximum(wound - 1, 0) * here).sum(1) * most + .11 * power * (ready.sum(1) == 0)     # a full spring takes no more: the rest grinds away as heat
+    s["load"] = np.minimum(wound, 1)
     fires = here & (s["load"] >= g["let go"][:, None])
     energy = (np.where(fires, np.maximum(s["load"], 0) ** 1.6, 0) * most[:, None]).sum(1)
     n = fires.sum(1)
     s["load"] = np.where(fires, -.08 * g["weight"][:, None], s["load"])                   # a heavy weight takes a while to haul back
+    away = 1 + 1.1 * g["stroke"] * g["weight"] ** .5                                    # long throws and heavy weights are away for longer
+    s["back"] = np.where(fires, away[:, None], s["back"])
     speed = (2 * energy / np.maximum(n, 1) / g["weight"]) ** .5 * 14                     # light weights fly off fast
     grips = clip(1.15 - v / np.maximum(speed, 1) * .75, 0, 1) * clip(1.3 - speed / 90, .3, 1) * flow ** .5     # slower than the ship: no push. Too fast: it tears through
     timing = clip(1 + .30 * s["going"], .35, 1.5)                                      # landing as the mount swings forward helps, swinging back it's wasted
@@ -223,7 +230,7 @@ def kicker(g, s, ask, v, flow, t):
     s["going"] = s["going"] + (-stiff * s["at"] - (.10 + .8 * g["damper"]) * s["going"]) * .5 - kick * .045
     s["at"] = clip(s["at"] + s["going"] * .5, -6, 6)
     s["going"] = clip(s["going"], -5, 5)
-    s["hot"] = clip(s["hot"] + (energy * .55 * (1 + .5 * g["let go"]) / k ** .8 / g["spring"] ** .5 + slips * power * .02 - s["hot"] * (.05 + .035 * g["fins"])) * .5, .1, 6)
+    s["hot"] = clip(s["hot"] + (energy * .55 * (1 + .5 * g["let go"]) / k ** .8 / g["spring"] ** .5 + slips * power * .02 + spilt * .12 / k ** .5 - s["hot"] * (.05 + .035 * g["fins"])) * .5, .1, 6)
     felt = np.abs(s["going"]) * (.35 + .65 * g["mount"])
     return kick * (1 - .15 * g["damper"]), power, .04 + .12 * kick ** .7 + .35 * felt, .05 + .5 * felt * (1 - .4 * g["damper"]) + .6 * clip(s["hot"] - 1.8, 0, 5) + .25 * np.where(n > 0, (g["let go"] ** 3) * most ** .5, 0) + .10 * (np.abs(s["at"]) > 3) + .10 * g["catch"] * n
 
@@ -507,7 +514,7 @@ STORIES = {
     "sail": (dict(area=13.5, sails=2, gap=3.8, belly=.6, stiff=.9, mast=5.9, bend=.3, trim=.3, holes=.1, keel=2, power=4.4) | {"self trim": 0}, dict(stiff=0), [
         ("taller mast", dict(mast=8)), ("more power", dict(power=6)), ("trims itself", {"self trim": 1}), ("three times the cloth", dict(area=40)), ("cut it flat", dict(belly=0))], 0),
     "kicker": (dict(kickers=5, weight=.9, spring=1.4, wind=13.8, mount=.3, damper=.8, fins=4, stroke=1.4, catch=.5) | {"let go": .8, "in turn": .2}, dict(weight=6), [
-        ("wind harder", dict(wind=14)), ("more damping", dict(damper=1)), ("stronger springs", dict(spring=4.6)), ("longer throw", dict(stroke=3)), ("only one kicker", dict(kickers=1))], 0),
+        ("wind harder", dict(wind=14)), ("more damping", dict(damper=1)), ("stronger springs", dict(spring=4.6)), ("longer throw", dict(stroke=3)), ("only one kicker", dict(kickers=1)), ("one more kicker", dict(kickers=6)), ("let go only when full", {"let go": 1.0})], 0),
     "vane": (dict(vanes=3, area=5.6, narrow=0, hinge=.2, motor=.9, most=1, slot=0, stiff=1, back=4, stop=.6, eager=1.6), dict(hinge=0), [
         ("stiffer stops", dict(stop=1)), ("more vanes", dict(vanes=4)), ("bigger vanes", dict(area=8)), ("smaller vanes", dict(area=3)), ("turn it less far", dict(most=.33)), ("bigger motor", dict(motor=4)), ("hinge in the middle", dict(hinge=.5))], 20),
     "gyro": (dict(wheels=5, weight=1.9, spin=1.2, tilt=1.6, motor=3.5, pairs=1, bearing=2, oil=.3, frame=3, unwind=.4, eager=2.8), dict(unwind=0), [

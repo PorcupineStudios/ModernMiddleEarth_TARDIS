@@ -90,21 +90,23 @@ Cloth in the vortex current. The faster the ship goes, the further forward the c
 Wind up a spring, let go, and throw a weight at the vortex.
 - Heavy, slow weights push harder for the same energy, until the ship outruns them.
 - Every kick throws the mount back. The next kick helps if it lands as the mount swings forward, and is wasted if it lands swinging back. Shaking also makes the winding slip.
+- A thrown weight has to come home before its spring can be wound again. Heavy weights and long throws take longer.
+- A spring only holds so much. If none is ready, the winding grinds away as heat. More kickers, taking turns, always leave one ready.
 - Working springs get hot, and hot springs go soft.
 
 **Follow one:** five kickers with light weights. You fit weights more than six times as heavy.
 
 | | Push | Noise | Wear |
 |---|---|---|---|
-| The good kickers | 4.1 | 0.3 | 0.2 |
-| Heavy weights | 1.9 | 0.2 | 0.2 |
-| Wind harder | 1.7 | 0.2 | 0.2 |
-| More damping | 1.9 | 0.2 | 0.2 |
-| **Stronger springs** | 3.6, but slow to come back after a bend | 0.3 | 0.2 |
-| **Longer throw** | 3.6 | 0.3 | 0.3 |
-| **Keep only one kicker** | 5.3 | 0.5 | 2.7 |
-
-One kicker gets all the winding, so it kicks fast enough. It also wears itself out.
+| The good kickers | 3.3 | 0.3 | 0.2 |
+| Heavy weights | 1.4 | 0.2 | 0.1 |
+| Wind harder | 1.6 | 0.2 | 0.2 |
+| More damping | 1.5 | 0.2 | 0.1 |
+| Keep only one kicker | 1.0 | 0.1 | 0.1 |
+| **Longer throw** | 3.1, but slower to get going | 0.3 | 0.2 |
+| **Stronger springs** | 3.0 | 0.3 | 0.2 |
+| **One more kicker** | 2.1 | 0.2 | 0.2 |
+| **Let go only when full** | 2.0 | 0.2 | 0.2 |
 
 # Turning
 
@@ -207,7 +209,7 @@ Take the best machine found at each of eight jobs and change one part. Then chec
 |---|---|---|
 | **Screw** | 75% | 34% |
 | **Vent** | 90% | 34% |
-| **Kicker** | 91% | 29% |
+| **Kicker** | 100% | 61% |
 | **Sail** | 52% | 17% |
 | **Coil** | 46% | 16% |
 | **Vane** | 94% | 50% |
@@ -216,12 +218,12 @@ Take the best machine found at each of eight jobs and change one part. Then chec
 | **Side vent** | 56% | 16% |
 | **Swivel** | 54% | 14% |
 
-This is one search per machine. The burning engine, by the same test, is at 66% and 23%.
+This is one search per machine. An earlier kicker let one weak spring take any amount of winding, so a single one won at speed, size and weak vortex. That was a hole in the simulation. In two new searches, each of the eight jobs has a different kicker, though the quickest one comes within 5% of the fastest at speed. The burning engine, by the same test, is at 66% and 23%.
 
 The pushing jobs were fast, heavy ship, small, thrifty, quiet, quick to answer, long-lasting and a weak vortex. The turning jobs were sharp bends, a slow ship, a fast ship, small, thrifty, quiet, steady and long-lasting.
 
 # What is still weak
-- **One big kicker wins too much.** The same single kicker is the fastest and the smallest, and scores 98% in a weak vortex. It needs a real cost.
+- **Vents and sails beat the other pushers too often.** Side by side, the vent is best at four of the eight jobs (fast, small, quick, weak vortex) and the sail at three (heavy ship, thrifty, quiet). The kicker is best only at lasting, and the screw and coil at nothing, though both come within 7% at lasting.
 - **Some jobs want the same machine.** The fast, quick and weak-vortex coils are nearly identical, and so are the thrifty and quiet sails.
 - **Coil, sail, gyro, side vent and swivel are the least tangled.** They need another feedback each.
 - **These changed nothing else:** the coil's listening rings and power cells, the sail that trims itself, the gyro's standing up, and the hook's damper. The gyro's standing up still matters by itself, as its table shows.
