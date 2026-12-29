@@ -54,7 +54,7 @@ Each has three kinds:
 Two ways of finding damage can be used together. A method's weakness is often another part's side effect: listening suits quiet plates and is wasted beside a big chamber.
 
 ## What the simulation found
-Seven rounds: breed engines for ten jobs, look for what is useless or always best, change the rules, repeat. Then again from another random start.
+These seven rounds came before thrust and turning were split off (`tardis-moving.md`). Breed engines for ten jobs, look for what is useless or always best, change the rules, repeat. Then again from another random start.
 
 | Job | Best, first run | Best, second run |
 |---|---|---|
@@ -74,15 +74,29 @@ Seven rounds: breed engines for ten jobs, look for what is useless or always bes
 - **But they are not the same.** Swapping one method on a finished engine, without retuning, often costs 20 to 100 points at its job and sometimes gains 20 at another. On one plate engine, listening for damage gained 30 points in rough places.
 - **Hot plates and slow cores are the weakest kinds**, at 77% and 83% of a record.
 
+## Starting each one
+Every way of making power asks for another skill. `families_startup_test.py` tried a new player, a practised one and circuits, on all three kinds.
+
+| | Skill | What you do | New player | Practised | Circuit with your own numbers |
+|---|---|---|---|---|---|
+| **Plates** | Patience | Fill them until the air is out. Take a little charge so they warm themselves, never more than they can give | 86 to 169 s, about half fail | 97 to 133 s | 78 to 109 s |
+| **Ember** | Thinking ahead | It is always hot. Lifting the covers shows up seconds later, the pump runs on a battery until the turbine turns, and a cold turbine cracks | 59 to 109 s, but a quick core nearly always overheats | 55 to 107 s | 33 to 64 s |
+| **Wheel** | Timing | One short push gets the ship moving. Stand the blades steep, flatten them as the wheel speeds up, let go in a gust | 26 to 30 s | 21 to 25 s | 20 to 24 s |
+| **Ring** | Listening | Push in time with its tone, which drops as it fills. You hear how far off you are, but not on which side | 45 to 134 s | 24 to 83 s | 17 to 49 s |
+
+- Another kind's numbers often fail: they flood plates, overheat an ember, or never get a ring going.
+- No single circuit starts all three kinds of plates. On a wheel, a practised person beats the circuit that suits every kind.
+- **On a ring, a circuit that just listens beats a practised person**, 28 s against 41 s, without knowing any numbers. That is too easy to automate.
+
 ## What is still wrong
-- One chamber engine is best at both fast and winding, and one ember engine nearly best at both calm and rough places. Those pairs of jobs are too alike.
+- One ember engine is nearly best at both calm and rough places. Fast and winding were too alike as well; `tardis-moving.md` pulls them apart.
 - An ember and a wheel don't care which fuel you use, because they don't burn any. An ember's core does the job of fuel: which ore it is decides how it behaves.
 - A wheel hardly cares how fuel is stored, so on it those choices are free.
 - The searches are short, so better engines than these exist. "Record" means the best found, not the best possible.
-- Starting, refining and quality grades were tested on chambers only. Plates, embers, wheels and rings will need their own way of starting.
+- Refining and quality grades were tested on chambers only.
 
 Progression test, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
 
 ## Running it
-In `tardis-engine/`: `families_test.py` breeds the engines of the last round (about 45 s; `7 11 1` is the second start), then `families_test.py matters` changes one method at a time, and
+In `tardis-engine/`: `families_test.py` breeds the engines of the last round (about a minute; `7 11 0` and `7 11 1` are the two runs above), then `families_test.py matters` changes one method at a time, and
 `families_test.py mix pairs`, `mix kinds`, `mix first` and `mix second` force combinations (up to 2 minutes each). `hand` flies engines designed by hand. A round's number replays older rules.
