@@ -70,8 +70,9 @@ def run(x, bad=0.0, steps=(90, 200)):
     speed, wheel, boost, wall, soak = np.full(m, .5), np.zeros(m), np.ones(m), np.full(m, .6), np.full(m, .5)
     size, by_shaft = g["blower"], g["blower drive"] == 1
     area_in, area_out = g["in ports"] / w ** 2 / stroke, g["out ports"] / w ** 2 / stroke
+    loose = np.zeros(m)
     log, ready, worst, total = [], np.full(m, 1.0 * sum(steps)), np.zeros(m), np.zeros(m)
-    back = np.ones(m)
+    back, rattle = np.ones(m), np.zeros(m)
     for t in range(sum(steps)):
         gas = .16 if t < steps[0] else 1.0
         # a long inlet pipe keeps pushing gas in at low speed, a short one at high speed; the same with puffs in the outlet
@@ -80,19 +81,20 @@ def run(x, bad=0.0, steps=(90, 200)):
         breath = 1 / (1 + (speed * .22 / area_in) ** 2)                       # too small a port can't fill a big fast chamber
         flow_out = (crowd.sum(1) / n) * speed * volume * boost
         back = 1 + .035 * flow_out / g["out bore"] ** 1.6 * (1 + .06 * g["out pipe"]) + (speed * .16 / area_out) ** 2 * .3 + ((size > 0) & ~by_shaft) * .22 * (boost - 1) + .02 * g["cooler"] * speed
-        warm = .9 + 1.0 * (boost ** .45 - 1) * .8 ** g["cooler"] + .30 * g["return"] + .22 * wall - chill * g["mix"]
+        warm = .9 + 1.0 * (boost ** .45 - 1) * .74 ** g["cooler"] + .30 * g["return"] + .22 * wall - chill * g["mix"]
         warm = np.maximum(warm, .75)
-        full = np.clip((1 + ram + draw) * breath * (1.12 - .14 * (back - draw)), .05, 1.6) * gas * boost / warm
+        full = np.clip((1 + ram + draw) * breath * (1.12 - .14 * (back - draw) - .25 * loose), .05, 1.6) * gas * boost / warm
         fresh = full * (1 - g["return"])
         burnable = np.minimum(1, g["mix"])
         needs = fresh * g["mix"]
         # burning takes time. The spark has to come early enough for the speed, the width and the fuel; returned gas and thin mixtures burn slower
         pace = quick * (.55 + .5 * g["squeeze"]) * (1 - 1.0 * g["return"]) * np.clip(1.25 - 1.6 * np.abs(g["mix"] - 1.05), .25, 1.2) * np.where(fuel == 2, np.clip(.4 + .6 * wall + .2 * boost, .3, 1.5), 1)
         ideal = np.clip(.16 * speed * w / np.maximum(pace, .05), 0, 1.6)
+        jerk = .55 * lump * (full * volume * n / (2 + n * volume * .3 + 7 * g["flywheel"])).clip(0, 1)     # a lumpy push makes the shaft jerk, so the spark is never quite on time
         off = g["spark"] - ideal                                              # above zero: too early
         lit = np.clip(1.25 - ideal, .1, 1) * np.where(ideal > 1.25, .3, 1)
-        good = (1 - ratio ** -.38) * np.where(off > 0, 1 - 4 * off ** 2, 1 - 2.4 * off ** 2).clip(.1) * lit
-        press = 1.05 * full ** .55 * ratio / 8 * warm ** 2.2 * (1 + 1.1 * np.clip(off, -.4, .8)) * (.7 + .35 * wall) * (.8 + .2 * w) * np.clip(1.5 - .5 * g["mix"], .7, 1.2) * (1 - .9 * g["return"])
+        good = (1 - 1.0 * jerk ** 2).clip(.3) * (1 - ratio ** -.38) * np.where(off > 0, 1 - 4 * off ** 2, 1 - 2.4 * off ** 2).clip(.1) * lit
+        press = 1.05 * full ** .42 * ratio / 8 * warm ** 2.2 * (1 + 1.1 * np.clip(off, -.4, .8)) * (.7 + .35 * wall) * (.8 + .2 * w) * np.clip(1.5 - .5 * g["mix"], .7, 1.2) * (1 - .9 * g["return"])
         knock = np.clip(press / calm - 1.0, 0, 3)                             # it goes off by itself before the flame gets there
         good = good * (1 - .30 * np.minimum(knock, 2))
         heat = fresh * burnable * energy
@@ -109,10 +111,12 @@ def run(x, bad=0.0, steps=(90, 200)):
         eats = .11 * through * np.maximum(boost - 1, 0) ** 1.1 + .02 * size * wheel ** 2
         wheel = np.where(size == 0, 0, np.where(by_shaft, wheel + (give * 1.8 - wheel) * .5, np.maximum(wheel + (push - eats) / (12 * size ** 2.2 + 1), 0)))
         wheel = np.minimum(wheel, 3.2)
-        aim = 1 + .30 * wheel ** 2 * np.minimum(1, 5.5 * np.maximum(size, .1) ** 1.6 / through)
+        aim = 1 + .42 * wheel ** 2 * np.minimum(1, 5.5 * np.maximum(size, .1) ** 1.6 / through)
         stall = (size > 0) & (aim > 1.35) & (through < .75 * size ** 1.7 * (aim - 1))          # too little gas for so big a blower: it hiccups
         aim = np.where(stall, 1 + (aim - 1) * (.35 + .5 * (t % 6 < 3)), np.minimum(aim, g["relief"]))
         boost = boost + (aim - boost) * .5
+        loose = .10 * np.minimum(rattle * .75 ** g["feet"], 3) + .012 * g["feet"] * boost       # shaking works the joints loose, but soft feet let the pipes flex and leak too
+        boost = 1 + (boost - 1) * (1 - loose).clip(.3)
         taken_spin = np.where(by_shaft, .16 * through * np.maximum(boost - 1, 0) ** 1.1, 0)
         torque = (work - drag) * volume * n - taken_spin / np.maximum(speed, .2)
         load = .34 * g["gear"] * speed ** 2 * volume.clip(1) ** 0 * 1.6       # the dynamo: a higher gear holds the shaft back
@@ -122,14 +126,15 @@ def run(x, bad=0.0, steps=(90, 200)):
         # heat: into the walls, out through bare skin and fins; neighbours keep each other warm
         inn = lost * speed * volume + .02 * knock * volume
         wall = np.clip(wall + (inn * 1.35 - skin * wall * (.7 + .08 * w)) / (volume * 1.2 + 1) * .6, .05, 4)
-        whip = np.exp(-((speed * shaft ** 1.5 / 42 - 1) / .22) ** 2)                           # every shaft has a speed at which it whips; longer ones reach it sooner
+        whip = np.exp(-((speed * shaft ** 1.5 * (1 + .06 * g["flywheel"] + .05 * g["feet"]) / 42 - 1) / .22) ** 2)                           # every shaft has a speed at which it whips; longer ones reach it sooner
         shake = (lump * work * volume * n ** .8 * .5 / (1 + .35 * g["flywheel"]) + .10 * rock * speed * volume ** .5 + .10 * lump * n * volume * .4 * speed + 1.8 * whip * (.3 + lump + .3 * rock)
                  + .5 * knock * volume ** .5 + .8 * stall)
+        rattle = shake
         made = np.maximum(load * speed, 0) * 1.0
         if t == steps[0] - 1:
             idle = made
         log.append(made)
-        hurt = 2.0 * np.clip(wall - .8, 0, 3) + .6 * knock + .11 * speed ** 2 * stroke ** .7 + .10 * shake + .25 * stall + .05 * g["gear"] * .3
+        hurt = 2.0 * np.clip(wall - .8, 0, 3) + .6 * knock + .11 * speed ** 2 * stroke ** .7 + .10 * shake + .25 * stall + .015 * g["gear"] + .25 * (fuel == 1) * heat
         if t >= sum(steps) - 40:
             worst, total = worst + hurt / 40, total + shake / 40
     log = np.array(log)
@@ -137,9 +142,9 @@ def run(x, bad=0.0, steps=(90, 200)):
     swing = log[-40:].std(0) / (end + .05)
     reached = (log[steps[0]:] >= .85 * end).argmax(0) + 1.0
     noise = total * .72 ** g["feet"] + .5 * blast / (1 + .16 * g["out pipe"] + .5 * size * ~by_shaft) * (.5 + .5 * lump) / pipes ** .3 + .02 * wall * skin * n
-    used = needs * rate * pick(fuel, 1, 1.5, .85, .8)
+    used = needs * rate * pick(fuel, 1, 1.7, .85, .8)
     over = np.clip(worst - 1.6, 0, 9)                                         # beyond this it breaks faster than anyone mends it
-    blocks = (n * w ** 2 * (stroke + 1) + shaft + n * (1 + .5 * g["in pipe"] * .4) + pipes * g["out pipe"] * g["out bore"] ** 1.2 * .8 + 3 * size ** 2 + 4 * g["cooler"] + n * g["fins"] * w * 1.3
+    blocks = (n * w ** 2 * (stroke + 1) + shaft + n * (1 + .5 * g["in pipe"] * .4) + pipes * g["out pipe"] * g["out bore"] ** 1.2 * .8 + 3 * size ** 2 + 3 * g["cooler"] + n * g["fins"] * w * 1.3
               + 5 * g["flywheel"] + g["feet"] + 4)
     return dict(power=end / (1 + over), blocks=blocks, use=used, noise=noise, lag=reached, wear=worst, swing=swing, speed=speed, boost=boost, warm=warm, knock=knock, wall=wall,
                 back=back, off=off, wheel=wheel, shake=total, out=blast, idle=idle, stall=stall * 1.0, full=full, good=good, ratio=ratio, lump=lump, whip=whip, share=end / (used * energy + 1e-3))
@@ -223,7 +228,7 @@ def ties(args):
     for i, a in enumerate(names):
         alone = np.stack([put(x, v) for v in table[a]])
         s = score(alone, job)
-        ok = [j for j in range(len(s)) if home * .3 < s[j] and abs(s[j] / home - 1) > .01]       # changes that still leave a working engine
+        ok = [j for j in range(len(s)) if home * .3 < s[j] and abs(s[j] / home - 1) > .01][:4]       # changes that still leave a working engine
         if not ok:
             continue
         for b in range(len(names)):

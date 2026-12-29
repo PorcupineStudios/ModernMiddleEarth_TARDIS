@@ -40,6 +40,8 @@ The shaft turns a **dynamo**, and that is your power. One chamber, one shaft, on
 | **Mix** | More fuel than the gas can burn cools the chamber and wastes fuel. Less saves fuel, but burns slowly | Spark, heat, knocking |
 | **Fuel** | Bright burns fast and knocks. Thick is slow and hardly knocks. Cool chills the gas going in | Squeeze, spark, blower |
 | **Fins** | Cool the walls | Cold walls steal heat from the fire. Thick fuel needs them warm |
+| **Flywheel** | Evens out the pushes, so the spark lands on time | Heavy, so the engine takes longer to answer |
+| **Rubber feet** | Soak up shaking | A little leaks at the joints, and a soft-mounted shaft whips at a lower speed |
 | **Gear** | Holds the shaft back, or lets it race | Everything tuned to a speed: spark, both pipes, blower, wear |
 
 You see and hear it: walls glow, knocking hammers, a choked pipe coughs, and an early spark kicks.
@@ -56,7 +58,7 @@ Four chambers, two on each side, set up well with plain fuel. Then we bolt on a 
 | | Power | Fuel used | Noise | Time to wake up | Wear |
 |---|---|---|---|---|---|
 | **The good engine** | 7.5 | 22 | 0.9 | 9 | 0.4 |
-| **Blower added, nothing else touched** | 0.4 | 14 | 2.9 | barely runs | 2.7 |
+| **Blower added, nothing else touched** | 0.5 | 13 | 2.6 | barely runs | 2.3 |
 
 What happened, in order:
 1. The blower crams in about half as much gas again, and that gas is hotter.
@@ -68,11 +70,11 @@ So the blower isn't bad. This engine wasn't ready for it. There are several ways
 
 | Way out, then set up again | Power | Fuel used | Noise | Time to wake up | Wear | The engine you end up with |
 |---|---|---|---|---|---|---|
-| **Squeeze less, add a cooler** | 8.9 | 30 | 1.1 | 55 | 0.5 | The strongest, but six times slower to respond and 28 blocks bigger than the first |
-| **Squeeze less, no cooler** | 7.1 | 26 | 1.0 | 42 | 0.5 | No better than before. The cooler was the point |
-| **Drive it from the shaft** | 6.6 | 22 | 1.0 | 7 | 0.6 | Answers fastest, but the blower eats what it gives |
-| **Switch to thick fuel** | 6.2 | 22 | 1.5 | 32 | 0.9 | Runs on cheaper fuel, but still knocks a little |
-| **Send used gas back in** | 5.0 | 17 | 0.6 | 11 | 0.6 | Weaker, but the quietest, and uses the least fuel |
+| **Squeeze less, add a cooler** | 9.4 | 31 | 1.1 | 50 | 0.5 | The strongest, but over five times slower to respond and 24 blocks bigger than the first |
+| **Squeeze less, no cooler** | 7.1 | 26 | 1.0 | 35 | 0.5 | No better than before. The cooler was the point |
+| **Drive it from the shaft** | 6.2 | 22 | 1.1 | 7 | 0.5 | Answers fastest, but the blower eats what it gives |
+| **Switch to thick fuel** | 6.1 | 22 | 1.5 | 30 | 0.8 | Runs on cheaper fuel, but still knocks a little |
+| **Send used gas back in** | 4.9 | 16 | 0.5 | 13 | 0.6 | Weaker, but the quietest, and uses the least fuel |
 
 ## Where you put things matters too
 Same first engine, only moved around:
@@ -80,29 +82,29 @@ Same first engine, only moved around:
 | | Power | Noise | Why |
 |---|---|---|---|
 | **Two on each side** | 7.5 | 0.9 | Their pushes take turns |
-| **All four on one side** | 5.9 | 6.8 | All push at the same moment, and the long shaft starts to whip |
-| **One on each of the four sides** | 6.9 | 1.0 | Shortest and evenly balanced, but the corners between them get no air, so it runs hotter |
-| **Two on each side, a pipe for each side** | 6.7 | 0.7 | Quieter, but each pair now puffs together, so they no longer pull each other's gas out |
+| **All four on one side** | 2.8 | 5.2 | All push at the same moment. The shaking throws the spark off and works the joints loose |
+| **One on each of the four sides** | 6.3 | 1.1 | Shortest and evenly balanced, but the corners between them get no air, so it runs hotter |
+| **Two on each side, a pipe for each side** | 6.6 | 0.7 | Quieter, but each pair now puffs together, so they no longer pull each other's gas out |
 
 ## Is it really tangled?
 We took seven engines, each the best the simulation found at one job, and changed one part. Then we checked which of the other 23 choices were now worth redoing, meaning at least 5% better.
 
-- **On a typical engine, one in five of the other choices had to change.** Counting all seven engines, 58% of all pairs matter somewhere.
-- Changing the blower made 22 of the other 23 worth redoing on at least one engine. Chambers did it for 21, squeeze for 20, and fins and the return valve for 19.
-- **Only two things affect nothing else:** the flywheel and the rubber feet. They need a reason to exist, or they should go.
-- The seven engines are really different. The most powerful one scores 8% at being quiet, and the quiet one 10% at power. They range from two chambers to eight, with and without blowers, coolers and returned gas.
+- **On a typical engine, about one in five of the other choices had to change.** Counting all seven engines, 60% of all pairs matter somewhere.
+- Changing the fins made 21 of the other 23 worth redoing on at least one engine. The return valve and the mix did it for 20, and the blower, stroke and chambers for 19.
+- The flywheel used to affect nothing. Now it changes 12 others, and the rubber feet 4.
+- **Two things still affect nothing else:** what drives the blower, once an engine is built around the other kind, and the relief valve.
+- The seven engines are really different. The most powerful one scores 13% at being quiet, and the quiet one 10% at power. They range from two chambers to eight, with and without blowers, coolers and returned gas.
 
 ## What is still weak
-- The blower only gave 19% more power for a lot of work. It should probably give more.
+- A blower with a cooler gives 26% more power, for a lot of work and a slow answer.
 - Eight chambers, the most allowed, wins at raw power. Bigger is still better there.
-- Bright fuel wins most jobs that aren't about saving fuel.
 - A new player will wreck an engine by adding a blower. That is meant to teach, but only if the game makes the knocking loud and obvious.
 - Tested alone: not yet with whole flights, damage or starting from cold.
 
 Progression test, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
 
 ## The other engines
-Plates, ember, vortex wheel and ring haven't had this treatment. Each needs its own loops, not a copy of these. That waits until this one feels right.
+Plates, ember, vortex wheel and ring now have loops of their own: `tardis-engine-webs.md`.
 
 ## Running it
 In `tardis-engine/`: `chamber_test.py breed 0` breeds the seven engines, `follow` prints the story above, and `tied 0` (about three minutes, after `breed 0`) counts what depends on what.
