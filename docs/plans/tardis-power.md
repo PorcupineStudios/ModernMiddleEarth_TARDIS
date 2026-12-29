@@ -18,6 +18,14 @@ Status: design from a voice call on 2026-12-26. Nothing here is built. Work star
 
 Recharging should not be easy early on.
 
+### How the need grows
+Raised by the owner on 2026-12-29. The collectors are a "maybe", not settled:
+- One Weeping Angel is enough at first. The player keeps adding more as the ship needs more.
+- In time angels aren't enough, and the player has to go to rifts.
+- At first only the TARDIS itself can collect from a rift.
+- Later, maybe, the player builds multiblock collectors outside the TARDIS. They gather rift energy while it is away.
+- Refining would add to the need (liked, not designed here): the more it is refined, the more efficient it is, and the more raw Artron is lost.
+
 ### Weeping Angel farms
 Decided:
 - An angel is fairly easy to "kill", which means draining it into a statue. A drained statue is closer to a block entity
@@ -144,3 +152,4 @@ Oathgates exist only as platforms in the cities so far, and don't carry anyone.
 5. Is a badly laid-out engine only inefficient, or dangerous?
 6. Who can work an Oathgate: only a Radiant or Honorblade bearer, as in the books, or anyone with Stormlight?
 7. How does the player view or open a rift?
+8. Do collectors work on small rifts, which run out, or only on permanent ones? How does their Artron reach the ship?
