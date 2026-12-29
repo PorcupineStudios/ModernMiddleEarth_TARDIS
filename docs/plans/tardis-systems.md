@@ -6,24 +6,19 @@ These are the systems the TARDIS needs to fly, and what each one still needs fro
 
 Readable copy, where the owner answers: the "Systems to decide" tab of https://claude.ai/artifact/Xtq3avkMUQH4AF4rUo8R9u. Read it fresh.
 
-## 1. Taking off and landing
+## 1. Dematerializing
 **What it does:** gets the ship into the vortex and back out.
-**Settled:** a crash leaves you somewhere along your route, and the TARDIS is never lost.
-**Open:**
-- Is it a machine you build, like the engine, or something the TARDIS simply does?
-- What can go wrong on landing? For example, you miss by some blocks, arrive hard and break things, or can't get in at all.
-- Should it eat a big burst of power, so that you must save some for landing?
+**Settled:** it is its own system. A crash leaves you somewhere along your route, and the TARDIS is never lost.
+**Designed, not approved:** five ways to do it, in `tardis-dematerializing.md`.
+**Open:** what does a missed landing do: only put you in the wrong spot, or also break things? Can you land inside a building or a cave?
+**Suggestion:** a small miss only moves you. Only a drop breaks things. Inside places need a landmark you have visited.
 
-**Suggestion:** a machine you build that needs one big burst. A ring or full power cells make landing easy, and a drained ship has to crash-land.
-
-## 2. Who gets power when there isn't enough
-**What it does:** shares the engine's power between thrust, turning, shields, detector and air.
-**Settled:** power runs through conduits with splitters you can control. You start with few connections. Air and gravity don't count towards them.
-**Open:**
-- When power runs short, does everything get weaker together, or do some things switch off first?
-- Can you push a system past its limit for a while, at a price?
-
-**Suggestion:** everything gets weaker together unless you built something smarter. Overloading works, and wears the part.
+## 2. Low power
+**What it does:** decides what happens when the engine makes less than the ship asks for.
+**Settled:** some systems handle it, some shut off, and some get damaged. Power runs through conduits with splitters.
+**Designed, not approved:** which part does what, in `tardis-dematerializing.md`.
+**Open:** can you push a part past its limit for a while, at a price?
+**Suggestion:** yes, and it wears the part.
 
 ## 3. Thrust and turning
 **What it does:** uses the power to move and steer. See the Thrust and turning tab.
