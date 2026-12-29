@@ -8,6 +8,8 @@ run, and working it like a submarine crew) and the principle above. The parts an
 Meant to replace the 20-block engine kit in `tardis-engine.md` and the drive puzzles in `tardis-engine-mechanics.md`, which were
 turned down. A wire still goes to the part it controls. Readable copy: https://claude.ai/artifact/Xtq3avkMUQH4AF4rUo8R9u (change both).
 
+**Newest work: `tardis-engine-loop.md`** (2026-12-29): more parts, three grades, and different engines that each win something.
+
 ## The parts
 
 | Job | Part | What it does | Wires |
