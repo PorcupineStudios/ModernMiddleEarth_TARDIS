@@ -30,7 +30,7 @@ Every part takes some things in and gives some things out: **fuel, heat, spin, c
 | **Vortex wheel** | Speed, and vortex running past | Spin for no fuel | Weak when slow or in still places, sticks out where it gets hit | [Ramjets](https://en.wikipedia.org/wiki/Ramjet), which give no thrust standing still and need something to start them |
 | **Ring** | Charge from a little fuel, cold, calm | Lots of power once it hums, and one big burst | Takes minutes to build up, a jolt sets it back | [Superconducting coils](https://en.wikipedia.org/wiki/SMES): almost no loss, but always cooled |
 
-Each has three kinds. `tardis-engine-layers.md` proposes replacing them with machines built from layers:
+Each has three kinds. For the chamber, `tardis-engine-chamber.md` replaces them with an engine you build and tune yourself:
 
 | | Kinds |
 |---|---|

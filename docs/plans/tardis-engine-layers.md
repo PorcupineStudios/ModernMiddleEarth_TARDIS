@@ -2,6 +2,8 @@
 
 The five ways to make power stay as different as they are. Inside each one, the three fixed kinds are replaced by a machine you build yourself, layer by layer. The same type can become a loud racer, a silent trickle or a slow giant, depending on its size, the order of its layers and how you run it.
 
+**Turned down by the owner on 2026-12-29:** it adds parts, but not interactions. `tardis-engine-chamber.md` replaces its chamber. Kept as a record.
+
 Status: design and simulation, 2026-12-29. Nothing is built or played. Every number is invented, so only comparisons count. The layers and names are suggestions.
 
 ## What the owner asked for (2026-12-29)
