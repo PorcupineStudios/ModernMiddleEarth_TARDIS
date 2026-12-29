@@ -81,6 +81,26 @@ All are Artron, treated differently, so angels and rifts still give the same Art
 In the startup test bright was quickest for every engine, and the miser couldn't be started on thick fuel at all, although thick fuel suits it best once it runs. That makes a real
 two-tank trick: **start on bright, then switch to thick.** Bright wins four jobs, so it should be the hard one to make.
 
+## Refining
+**Owner's idea** (2026-12-29): players refine raw Artron again and again. The more it is refined, the more efficient the fuel, but the more raw Artron is wasted. Refining can also take
+other supplies, such as the ores that decay (`half-life-ores.md`, built), so players go back in time for enough of them. The need for raw Artron keeps growing: one Weeping Angel is
+enough at first, then a farm, then rifts, later machines that gather rift energy while the TARDIS is away (sources belong to `tardis-power.md`).
+
+Suggested: two separate choices. **How often** it is refined decides how much power fits in a tank. **What is added** decides the kind: plain, bright, thick or cool. Bright would take fresh
+ore of a fast-decaying tier, so it is fetched from the past. The ores are reached through the API's tags, so the engine doesn't depend on the LOTR mod.
+
+`refine_test.py`, fine parts, the smallest tank with which 80% of flights arrive, and the raw Artron spent. Assumed: each pass gives 1.6, 2.5 and 3.6 times the power in a tank and keeps 80%, 60% and 40% of the raw.
+
+| Engine and trip | Raw fuel | Refined once | Twice | Three times |
+|---|---|---|---|---|
+| Pocket, hop of 2,400 blocks | 2 tanks, 317 raw | 2, 396 | 2, 528 | 2, 793 |
+| Pocket, 60,000 blocks | can't | 14, 12,721 | 9, 16,226 | 6, 23,744 |
+| Steady, 60,000 blocks | 23, 11,092 | 14, 13,084 | 9, 16,752 | 6, 24,673 |
+
+- On a hop refining only wastes Artron. On the longest trip it saves the steady engine 17 of 80 blocks, and lets the pocket engine go at all. So more refined is not always better.
+- The most refined very long trip costs about 75 times as much raw Artron as a pocket engine's hop. That is what pushes players from one angel to a farm and then to rifts.
+- The racer can't make the longer trips on any fuel. There it is wear that stops it, not range.
+
 ## Heat spreads
 Blocks that touch share heat. Liquid carries it further, and the hotter the liquid, the faster the pipe wears. `heat_test.py`, one engine, 22 to 24 pipes, four blocks of fins each time:
 
@@ -99,7 +119,7 @@ That is a contraption, not a part, which fits. A side loop with fins of its own 
 
 ## Still open
 - How a hopper is filled in flight, and whether room height is enough of a limit in prefab rooms.
-- Who makes bright, thick and cool fuel, and from what.
+- What the refinery looks like and which supplies each kind takes.
 - The startup, the fuels and the heat plan are three separate simulations. They have not run together, and the winners in `tardis-engine-loop.md` had no floor plan.
 
 Progression test, scored by the plan's own author: startup and gravity 2 2 2 1 2 2 1 2 = 14; fuels 1 2 2 2 2 2 2 2 = 15; spreading heat 2 2 2 2 2 2 1 1 = 14.
