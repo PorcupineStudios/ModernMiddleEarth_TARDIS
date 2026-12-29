@@ -39,7 +39,8 @@ DECK = np.array([1, 1, 2, 1, 1, 2, 1, 3, 1, 2])                             # si
 
 RULES = dict(strength=(1, 1.8, 3.2), push=(.85, 1, 1.12), loss=(1.15, 1, .88), cost=(1, 3, 9), room=70.0,
              eta=.30, squeeze_eta=.15, squeeze_heat=.0, warm_eta=.03, turbine_eta=.03, stage_eta=.09, echo_gain=.18, echo_width=.14,
-             speed_power=.6, shake=1.0, need=6.0, skin=.035, squeeze_wear=1.2, stage_share=0.0, warm_hot=0.0, lines_cool=.125, throttle_wear=1.0, trips_out=0, pump_cost=.06, squeeze_pipes=0.0, squeeze_blocks=0.0, long_shake=0.0, squeeze_shake=.5, fin=.11, rough=1.0, without=(), jacket_heat=.07, jacket_blocks=1.5, chain=0.0, split=0.0, pipes=1.2, ride=0.0, jacket=.08, shield=.16, spare=.03, spin=.06, strain=.0018, big_slow=0.0, small_loss=0.0, idle=0.0)
+             speed_power=.6, shake=1.0, need=6.0, skin=.035, squeeze_wear=1.2, stage_share=0.0, warm_hot=0.0, lines_cool=.125, throttle_wear=1.0, trips_out=0, pump_cost=.06, squeeze_pipes=0.0, squeeze_blocks=0.0, long_shake=0.0, squeeze_shake=.5, fin=.11, # what is in the tank (fuel_test.py): share left unburnt, heat, power, fuel used, slag, pitting
+             fuel=(1, 1, 1, 1, 0, 0), rough=1.0, without=(), jacket_heat=.07, jacket_blocks=1.5, chain=0.0, split=0.0, pipes=1.2, ride=0.0, jacket=.08, shield=.16, spare=.03, spin=.06, strain=.0018, big_slow=0.0, small_loss=0.0, idle=0.0)
 ROUNDS = [
     ("first rules", {}),
     ("heat bites: bare chambers cool badly, squeezing and warming cost heat, stages share one flow",
@@ -60,10 +61,14 @@ ROUNDS = [
 ]
 
 
+EXTRA = {}
+
+
 def rules(number):
     out = dict(RULES)
     for _, change in ROUNDS[:number + 1]:
         out.update(change)
+    out.update(EXTRA)
     return out
 
 
@@ -81,18 +86,19 @@ def run(x, grade, r):
     n, a, l, t, m, p = (g[k] for k in ("chambers", "width", "length", "throttle", "mix", "squeeze"))
     volume = n * a * l
     surface = n * (4 * np.sqrt(a) * l + 2 * a)
-    whole = 1 - .45 * np.exp(-(l - 1) / 1.6)                                # a longer chamber burns more of what goes in
+    left, hot, force, use, _, _ = r["fuel"]
+    whole = 1 - .45 * left * np.exp(-(l - 1) / 1.6)                                # a longer chamber burns more of what goes in
     flame = 1 - 1.6 * (m - 1.08) ** 2                                       # a little rich is strongest
     feed = volume / (1 + r["stage_share"] * (g["stages"] - 1))                  # later chambers only use what the first let through
-    fuel = .10 * feed * p ** .7 * m * loss
+    fuel = .10 * feed * p ** .7 * m * loss * use
     apart = np.exp(-((np.array([-.15, 0, .15])[:, None]) / r["echo_width"]) ** 2).mean(0)
     echo = 1 + g["echo pipe"] * (r["echo_gain"] * apart - .04)
     eta = (r["eta"] + r["squeeze_eta"] * np.log2(p) + r["warm_eta"] * g["warmer"] + r["stage_eta"] * (g["stages"] - 1) * np.clip(t * 1.6 - .3, 0, 1)
            - r["small_loss"] / np.sqrt(a)) * push
-    burn = 10 * .10 * feed * p ** .7 * t * whole * flame
+    burn = 10 * .10 * feed * p ** .7 * t * whole * flame * force
     fuel = fuel * t + r["idle"] * volume
     out = burn * eta * echo
-    heat = np.maximum(burn - out, 0) * (1 + r["squeeze_heat"] * (p - 1)) * (1 + .5 * np.clip(1 - m, 0, 1) - .6 * np.clip(m - 1, 0, 1))
+    heat = hot * np.maximum(burn - out, 0) * (1 + r["squeeze_heat"] * (p - 1)) * (1 + .5 * np.clip(1 - m, 0, 1) - .6 * np.clip(m - 1, 0, 1))
     shake = r["shake"] * burn * p ** r["squeeze_shake"] * (l / 3) ** r["long_shake"] * (1 + .3 * g["echo pipe"]) / n ** .8 / (1 + .5 * g["flywheel"]) * .85 ** g["feet"] / 10
     heat = heat + .03 * burn * g["feet"] / 6
     lines = g["lines"]
@@ -138,8 +144,8 @@ def fly(x, grade, trip, seeds, r, step=4.0, better=None, only=None):
     near = np.exp(-g["distance"] / 4)[:, None]
     leak = near * (np.outer(rep(e["shake"]), WEAK[:, 1]) * .35 + np.outer(rep(np.clip(e["temp"] - 3, 0, 9)), WEAK[:, 2]) * .10
                    + np.outer(rep(e["stray"]), WEAK[:, 3]) * .22)
-    leak[:, 0] = rep(e["shake"]) * .15 + (rep(e["temp"]) / e["limit"]) ** 6 + 2.5 * g["warmer"] / 4 * rep(e["temp"]) / e["limit"] + 3 * rep(e["thin"])
-    leak[:, 1] = leak[:, 1] / near[:, 0] + .08 * g["distance"] + 4 * rep(e["rich"])                    # pipes can't get away; rich leaves slag
+    leak[:, 0] = rep(e["shake"]) * .15 + (rep(e["temp"]) / e["limit"]) ** 6 + 2.5 * g["warmer"] / 4 * rep(e["temp"]) / e["limit"] + 3 * rep(e["thin"]) + r["fuel"][5]
+    leak[:, 1] = leak[:, 1] / near[:, 0] + .08 * g["distance"] + 4 * rep(e["rich"]) + r["fuel"][4]                    # pipes can't get away; rich leaves slag
     leak[:, 2] += 3 * rep(e["rich"])
     own = OWN * (.5 + .5 * g["throttle"][:, None]) * g["throttle"][:, None] ** (r["throttle_wear"] - 1) * np.ones((many, 1))
     own[:, 0] *= g["squeeze"] ** r["squeeze_wear"]
