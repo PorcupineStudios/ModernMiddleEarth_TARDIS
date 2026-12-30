@@ -25,6 +25,7 @@ import one_system as one
 UNIT = 3.0          # one engine power is this many of the movers' power
 ENGINES = {**one.ENGINES}
 ENGINES["big ember"] = {**ENGINES["big ember"], "dump": 30}      # with a vent that can take a sudden drop
+ENGINES["plates alone"] = dict(plates=3, flywheel=5, brake=3)
 ROOM = 130          # blocks for engine, pusher and turner together
 SIZED = ("burner", "gas", "ember", "boiler", "steam", "cooler", "wheel", "plates", "ring", "link", "dump", "brake", "flywheel")
 SWIVELS = {"screw": 0, "vent": 1, "coil": 2}
@@ -84,7 +85,7 @@ def flight(engine, pusher, turner, route, size=1.0, ramp=0.06, most=600, change=
     ps = start(push_g, 1)
     _, tblocks, tstart, steer = moves.TURNERS[turner]
     ts = tstart(turn_g, 1)
-    engine_blocks = sum(e.p[k] * w for k, w in dict(burner=.5, gas=.4, ember=.7, boiler=1.2, steam=.7, cooler=.25, wheel=4, plates=3, ring=.12, link=1, flywheel=.6, dump=.1, brake=.4).items())
+    engine_blocks = sum(e.p[k] * w for k, w in dict(burner=.5, gas=.4, ember=.7, boiler=1.2, steam=.7, cooler=.25, wheel=4, plates=5, ring=.12, link=1, flywheel=.6, dump=.1, brake=.4).items())
     weight = 16 + .15 * (blocks(push_g)[0] + tblocks(turn_g)[0] + engine_blocks)
     v, turn, course, throttle, share, last = np.array([1.0]), np.array([0.0]), 0.0, 0.05, 1.0, 1.0
     taken = np.array([0.0])
@@ -139,11 +140,11 @@ def flight(engine, pusher, turner, route, size=1.0, ramp=0.06, most=600, change=
             if log is not None:
                 log.append((t, throttle, asks / UNIT, made, e.spin, e.press, v[0], course, share))
     return dict(done=True, why="", time=t, fuel=e.fuel - fuel0 + own_fuel, wear=wear / t + e.wear, stray=stray, blocks=engine_blocks + blocks(push_g)[0] + tblocks(turn_g)[0],
-                peak=peak, loud=sum(total.values()) / t, sound=total["sound"] / t)
+                scar=e.scar, peak=peak, loud=sum(total.values()) / t, sound=total["sound"] / t)
 
 
 # seconds and fuel to get everything running from cold, with a circuit that has the engine's own numbers (cold_start.py table)
-COLD = {"burner + gas turbine": (16, 244), "+ exhaust boiler": (121, 766), "big ember": (228, 61), "small ember + ring": (300, 200), "wheel + plates": (31, 179), "ember + burner": (184, 1080)}
+COLD = {"burner + gas turbine": (16, 244), "+ exhaust boiler": (121, 766), "big ember": (228, 61), "small ember + ring": (300, 200), "wheel + plates": (33, 414), "plates alone": (28, 435), "ember + burner": (184, 1080)}
 FROM_COLD = "cold" in sys.argv
 
 

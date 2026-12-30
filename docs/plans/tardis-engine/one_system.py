@@ -79,6 +79,9 @@ LIMITS = {
     ("pipe", "hammer"): (1.0, 1, "is hammered loose by water"),
 }
 DT = 0.04
+# plates: seconds fuel takes to seep in, how big a jump they can take (share of all they give), seconds of hunger that kill a plate, what grit does, thirst when pushed,
+# and the raw fuel that goes into one measure of the refined fuel they need
+SEEP, SPARE, SCAR, SOOTY, THIRST, REFINED = 6.0, 0.08, 25.0, 0.02, 0.6, 2.2
 ROOM = 6.0   # heat one block-size of boiler takes for each step of pressure
 
 
@@ -103,6 +106,7 @@ class Engine:
         # what goes wrong from outside, and what the crew can do about it
         self.dirt, self.bent, self.short, self.cold_water, self.fins, self.worn_pipe = 0.0, 0.0, 0.0, 0.0, 1.0, 1.0
         self.seed, self.soot, self.stall, self.damp, self.coil, self.knock = 0.03, 0.05, 0.0, 0.4, 0.3, 0.0
+        self.feed, self.scar = 0.0, 0.0      # fuel in the gaps of the plates, and the share of them that has died
         self.gust, self.wet, self.chiller, self.swap, self.outside = 1.0, 0.0, 1.0, 0.0, 0.0      # outside: shaking from other machines
         self.broken, self.loud = None, dict(heat=0.0, sound=0.0, light=0.0, trace=0.0)
         self.cover, self.last = 0.07, self.press
@@ -187,11 +191,20 @@ class Engine:
         wet = clamp(1 - 1.6 * max(0, self.damp - 0.8), 0.05, 1) * clamp(1 - 1.5 * max(0, 0.3 - self.damp), 0.5, 1)
         if self.chilly and p["plates"]:
             wet *= self.chilly.warm_plates(self)
-        self.plate += (self.hands.get("plates", ask) * p["plates"] * wet - self.plate) * DT / 2.0
+        # fuel seeps into the gaps slowly. Asked for more than has arrived, the sheets starve: they burn themselves, and those spots stay dead
+        call = self.hands.get("plates", ask) * p["plates"] * wet * (1 - self.scar)
+        self.feed += (call - self.feed) * DT / SEEP
+        if p["plates"]:
+            hungry = max(0.0, (call - self.feed) / p["plates"] - SPARE) + SOOTY * max(0.0, self.grit - 0.25)
+            self.scar = min(0.9, self.scar + hungry * DT / SCAR)
+            self.wear += hungry * DT / SCAR
+        self.plate += (min(call, self.feed + SPARE * p["plates"]) - self.plate) * DT / 2.0
         share = self.plate / p["plates"] if p["plates"] else 0.0
         steamy = 0.004 * p["steam"] * max(0, self.shake - 0.7) * self.press
         self.damp += (0.012 + 0.08 * share + steamy + self.wet - (0.03 + 0.1 * p["dryer"] + 0.06 * self.cold) * self.damp) * DT
-        self.fuel += self.plate / 0.5 / max(wet, 0.3) * DT
+        # working close to all they can, the gaps empty faster than they fill, and more of the fuel turns to heat
+        load = share / max(1 - self.scar, 0.1)
+        self.fuel += REFINED * self.plate / (0.5 * (1.1 - THIRST * load ** 2)) / max(wet, 0.3) * DT
         swap = 0.0
         if self.chilly and self.chilly.ring_off:
             self.chilly.cool_ring(self)

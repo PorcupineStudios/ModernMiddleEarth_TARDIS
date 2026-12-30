@@ -37,7 +37,7 @@ Pressure and heat are tied as they are in a real boiler: the higher the pressure
 | **Smaller burner, exhaust boils steam for a second turbine** | 2.2 | 3.8 | to 2.3 | shrugs it off |
 | **Big ember, big boiler, small vent** | 5.3 | 0.7 | to 4.1 | **boiler bursts in 7 seconds** |
 | **Small ember and a ring** | 2.4 | 0.8 | to 4.2, far past what it can hold | vents, 15 times louder |
-| **Vortex wheel, plates and a dummy load** | 3.5 | 0.9 | to 2.3 | the dummy load takes it: silent, a little heat |
+| **Vortex wheel, plates and a dummy load** | 3.4 | 1.9 | to 2.0 | the dummy load takes it: silent, a little heat |
 | **Small ember, burner for the peaks** | 3.5 | 2.6 (1.3 when cruising) | to 3.2 | vents, 3 times louder |
 
 Real plants split the same way. A gas turbine alone is about [30 to 35% efficient and starts in minutes; with a steam turbine on its exhaust it reaches 55 to 60% but is slower](https://uta.pressbooks.pub/poweringlargeloads/chapter/5-natural-gas-generators/). [Warships pair diesels for cruising with a gas turbine for speed](https://en.wikipedia.org/wiki/Combined_diesel_and_gas). In From the Depths, [more piston stages save fuel but make the engine bigger](https://fromthedepths.wiki.gg/wiki/Steam_Engines).
@@ -78,7 +78,7 @@ Blades pull well only at the right speed. Slow the shaft too far and the wheel s
 | Small ring | 0: a wheel can't be turned down, so the ring overfilled and let go |
 
 ### Plates: damp
-Working plates make damp, and too much of it fills the gaps. Pushed from 2.5 to 5, they reach 4.3 and use 35% more fuel for each bit of power. More plates or a stronger dryer fix it. So does a warm ember next door, which dries the room, or a wheel sharing the work. Drying too hard makes the sheets resist, so they use 12% more fuel.
+Working plates make damp, and too much of it fills the gaps. Pushed from 2.5 to 5, they reach 4.1 and use 69% more fuel for each bit of power. More plates fix it. A stronger dryer brings the power back, but they stay thirsty. So does a warm ember next door, which dries the room, or a wheel sharing the work. Drying too hard makes the sheets resist, so they use more fuel still. Sudden pulls also kill patches of the plates, and they need refined fuel: see `tardis-plates-price.md`.
 
 ### Ring: in time, and cold
 Pushes only land in time at one level of fullness, and warm coils hold less. A burner that can't make 4.3 alone was asked for it every other half minute.

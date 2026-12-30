@@ -53,7 +53,7 @@ Take the wheel off the same ships, and start warm:
 
 The plates alone are quicker, just as quiet, and burn a small part of what a burner of the same speed does. The wheel only saves fuel. So the price belongs on the plates, and calm stretches should stay for what they do to other ships, if the owner likes them.
 
-A suggestion for that, not tested: plates wear when their load swings, and are fussy about clean fuel.
+That has been done since, in `tardis-plates-price.md`. The numbers on this page are from before it.
 
 ## What is still weak
 - **A wheel holds the ship back by its size, even when its power isn't used.** That is why a big wheel is slower than a small one, and why a ship with only a wheel gets nowhere with five of the six pushers tried, calm or not.

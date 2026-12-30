@@ -29,6 +29,7 @@ CRANK, CELL, FULL = .07, .5, 20.0      # power of a hand crank, power of a start
 STORE = pathlib.Path(__file__).with_name("cold_start_numbers.json")
 ENGINES = {**one.ENGINES}
 ENGINES["big ember"] = {**ENGINES["big ember"], "dump": 30}
+ENGINES["plates alone"] = dict(plates=3, flywheel=5, brake=3)
 
 
 class Chill:

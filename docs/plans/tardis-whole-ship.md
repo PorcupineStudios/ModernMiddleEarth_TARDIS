@@ -2,7 +2,7 @@
 
 The engine only makes power. The pusher and the turner only take it. Here the shared engine from `tardis-one-engine.md` is connected to the ten machines from `tardis-moving-webs.md`, and the three fly whole trips together.
 
-Status: design and simulation, 2026-12-30. Nothing is built or played. Every number is invented, so only comparisons count. Every trip here starts with a warm engine. `tardis-cold-start.md` flies them from cold, and other engines win.
+Status: design and simulation, 2026-12-30. Nothing is built or played. Every number is invented, so only comparisons count. Every trip here starts with a warm engine. `tardis-cold-start.md` flies them from cold, and other engines win. The searches below were flown before plates had a price (`tardis-plates-price.md` has the newest ones).
 
 ## How they are connected
 Every moment, the pusher and the turner say how much power they want. The engine gives what it can. If that is less than they asked for, both get weaker. Nothing decides for the player who goes short.
@@ -43,9 +43,10 @@ The same trip and the same coil, with other engines:
 | Ember and burner | 222 s | 585 | 15 | 0.5 |
 | Big ember, with the bigger vent | 221 s | 251 | 42 | 0.7 |
 | Small ember and a ring | 241 s | 237 | 9 | 0.4 |
-| Wheel and plates | 321 s | 671 | 1 | 0.2 |
+| Wheel and plates | 402 s | 2,248 | 1 | 0.7 |
+| Plates alone | 260 s | 1,485 | 1 | 0.7 |
 
-They nearly all arrive together. What differs is what the trip costs and who hears it.
+They nearly all arrive together, apart from the wheel, which holds the ship back. What differs is what the trip costs and who hears it.
 
 ## Which ship for which trip
 Four searches through ships of at most 130 blocks: six engines in three sizes, with 25 pushers and 20 turners bred for different things. Each search flew 1,255 to 1,560 trips and kept improving the best.

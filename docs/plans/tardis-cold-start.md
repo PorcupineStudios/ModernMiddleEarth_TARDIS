@@ -24,13 +24,14 @@ That last one gives combinations a new use: **a quick source can carry the ship 
 ## What you have to start with
 A hand crank keeps the shaft turning. A start cell is stronger, but small. The first engine only needs those two and a burner.
 
-## Six engines from cold
+## Seven engines from cold
 Two times each: when it first carries a small ship's power, and when everything runs. A practised person is a second late and a little off with every lever. A new person has a rough idea of the numbers, is slower, and is further off. Percentages are the tries that work.
 
 | Engine | Practised person | New person | Circuit with gauges, own numbers | Circuit without gauges, own numbers | One safe setting for all engines |
 |---|---|---|---|---|---|
 | **Burner on a turbine** | 17 s | 20 s, 95% | 16 s | 16 s | 29 s |
-| **Wheel and plates** | 31 s | 31 s, 60% | 31 s | 31 s | 85 s |
+| **Wheel and plates** | 33 s | 33 s, 68% | 33 s | 33 s | 87 s |
+| **Plates alone** | 28 s | 28 s, 68% | 28 s | 28 s | 82 s |
 | **Burner with an exhaust boiler** | 26 s, all 112 s | 27 s, all 152 s, 35% | 34 s, all 121 s | fails | fails |
 | **Ember and burner** | 46 s, all 185 s, 96% | 38 s, all 426 s, 42% | 36 s, all 184 s | 153 s, all 178 s | 34 s, all 236 s |
 | **Big ember** | 231 s, 79% | 431 s, 45% | 228 s | 228 s | 238 s |
@@ -49,7 +50,8 @@ This is the choice after every landing.
 | Practised person | Off for 1 minute | 5 minutes | 20 minutes | Fuel to start | Fuel to keep it running for 10 minutes |
 |---|---|---|---|---|---|
 | **Burner** | 15 s | 17 s | 17 s | 244 | 3,150 |
-| **Wheel and plates** | 16 s | 19 s | 31 s | 179 | none |
+| **Wheel and plates** | 17 s | 26 s | 33 s | 414 | none |
+| **Plates alone** | 16 s | 18 s | 28 s | 435 | 272 |
 | **Exhaust boiler** | 21 s | 80 s, 83% | 115 s | 766 | 1,326 |
 | **Ember and burner** | 35 s | 103 s | 184 s | 1,080 | 332 |
 | **Big ember** | fails with the cold numbers | 135 s | 228 s | 61 | 315, venting all the time |
@@ -60,7 +62,7 @@ A half-warm engine is a trap of its own. The pipe cools before the boiler does. 
 ## Does this give the ember and ring a price?
 Yes, on short trips. `tardis-whole-ship.md` flew every trip with a warm engine. Here every trip starts cold, so the time and fuel of the start count too.
 
-Two searches, each from another random start, five routes each. So every line is out of 10.
+These searches were flown before plates had a price. `tardis-plates-price.md` has newer ones, where the wheel and plates no longer wins. Two searches, each from another random start, five routes each. So every line is out of 10.
 
 | | Best on fuel | Quietest to the ear | Best at everything together |
 |---|---|---|---|
@@ -88,7 +90,7 @@ One part changed at a time, each with new numbers. Everything running, unless it
 The ring's chiller is what holds it up, so changing the boiler hardly helps. A helper source gives early power at best, because the ring still has to get cold.
 
 ## What is still weak
-- **The crown moved instead of vanishing.** Counting the start, the wheel and plates is now the best at everything together on nearly every route. Its start is quick, it burns nothing while parked, and nothing here makes the vortex calm. It needs its own price. `tardis-calm.md` tries calm stretches, which help only a little, and finds that the plates are what is too good.
+- **The crown moved instead of vanishing.** Counting the start, the wheel and plates is now the best at everything together on nearly every route. Its start is quick, it burns nothing while parked, and nothing here makes the vortex calm. It needs its own price. `tardis-calm.md` tries calm stretches, which help only a little, and finds that the plates are what is too good. `tardis-plates-price.md` gives those a price.
 - **The burner is still fastest and longest lasting on every route.** Cold starts help it further.
 - **On long trips the price fades.** Five minutes of starting matters on a five-minute trip, and hardly on an hour. That may be right: slow engines for long journeys.
 - **Knowing the numbers does nearly everything.** With good numbers a circuit without gauges is as fast as one with them on four engines. So starting is hard to learn, but maybe too easy to automate once learned.
