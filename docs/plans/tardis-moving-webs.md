@@ -1,5 +1,7 @@
 # TARDIS thrust and turning, where every part changes the others
 
+> The numbers here are from before the pushers and turners were balanced in `tardis-engine/moves_deep.py`. Running the script now gives different ones.
+
 The ten ways to push and turn from `tardis-moving.md`, given the same treatment as the engines (`tardis-engine-chamber.md`, `tardis-engine-webs.md`). No part gives a bonus. Each machine is bolted to a simple ship and flown in a simulation: pushers start from a standstill, cruise, get little power during a bend, then cruise again. Turners fly a long bend, a second bend the same way, then a zigzag.
 
 Status: design and simulation, 2026-12-29. Nothing is built or played. Every number is invented, so only comparisons count. The parts and names are suggestions. This replaces the three fixed kinds of each in `tardis-moving.md`.

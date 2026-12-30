@@ -2,9 +2,13 @@
 
 Like engines_deep.py: no part gives a bonus, and trouble comes out of each machine's own loops. Every machine is bolted to a simple ship and flown:
 pushers start from a standstill, cruise, get little power for a bend, then cruise again; turners fly a long bend and a zigzag.
+`compare push|turn [seed]` sets the best of each machine side by side at every job, about five minutes.
 All numbers are invented: only comparisons mean anything.
 Run: python3 moves_deep.py breed|follow|tied <screw|vent|coil|sail|kicker|vane|gyro|sidevent|swivel|hook> [seed]        breed and tied: about a minute each on four cores
 """
+import multiprocessing
+import sys
+
 import numpy as np
 
 import engines_deep as deep
@@ -63,11 +67,11 @@ VENT = {"feed": (.2, 4, 0), "heat": (1, 14, 0), "throat": (.2, 2.5, 0), "bell": 
 
 
 def vent_blocks(g):
-    return g["vents"] * (1.5 + g["throat"] + .7 * g["bell"] * (.5 + .5 * g["throat"]) + .8 * g["wall"] + 1.2 * g["loop"]) + g["gap"] * (g["vents"] - 1) * .7 + 1.5 * g["pump"] + .45 * g["heat"] + 2 + g["choke"]
+    return g["vents"] * (1.5 + g["throat"] + .7 * g["bell"] * (.5 + .5 * g["throat"]) + .8 * g["wall"] + 1.2 * g["loop"]) + g["gap"] * (g["vents"] - 1) * .7 + 1.5 * g["pump"] + .45 * g["heat"] + 2 + g["choke"] + 5 * g["feed"]      # it throws its fuel away, so it has to carry a lot
 
 
 def vent_start(g, m):
-    return dict(temp=np.full(m, .5), press=np.full(m, .3), into=np.full(m, .1), wall=np.full(m, .4), line=np.full(m, .1))
+    return dict(temp=np.full(m, .5), press=np.full(m, .3), haze=np.zeros(m), into=np.full(m, .1), wall=np.full(m, .4), line=np.full(m, .1))
 
 
 def vent(g, s, ask, v, flow, t):
@@ -77,12 +81,12 @@ def vent(g, s, ask, v, flow, t):
     want = g["feed"] * (.25 + .75 * ask)
     gives = np.maximum(g["pump"] - s["press"], 0)                                      # pressure in the chamber leans against the pump
     aim = np.minimum(want, gives ** .5 * (1.9 - 1.1 * g["choke"]))
-    s["line"] = s["line"] + (aim - s["line"]) * (.55 - .25 * g["choke"])
+    s["line"] = s["line"] + (aim - s["line"]) * np.where(aim > s["line"], .25 / (.4 + g["pump"] * .9), .55) * (1 - .45 * g["choke"])      # a big pump takes time to spin up
     s["into"] = s["into"] + (s["line"] - s["into"]) * .35                              # fuel takes a moment to boil: feed and pressure chase each other
     warm = g["loop"] * np.minimum(s["wall"], 2.5) * .35
     power = np.minimum(g["heat"], SUPPLY) * ask
     hot = clip(power * .55 / np.maximum(s["into"], .08) / 2.2 + warm + .25, .1, 7)
-    s["temp"] = s["temp"] + (hot - s["temp"]) * .2
+    s["temp"] = s["temp"] + (hot - s["temp"]) * np.where(hot > s["temp"], .05 + .10 * exp(-s["into"]), .2)      # fuel that keeps coming into a cold chamber drowns it, so it wakes slowly
     s["press"] = s["press"] + (s["into"] * s["temp"] ** .5 * light * 1.5 / np.maximum(hole, .2) - s["press"]) * .45
     fast = (s["temp"] * light) ** .5
     outside = flow * (.10 + .00025 * v ** 2)                                           # a fast ship drags a thicker vortex round its tail
@@ -91,7 +95,9 @@ def vent(g, s, ask, v, flow, t):
     peel = clip((long - .7) * .7, 0, 1)                                                # too long a bell and the jet peels off the wall and flaps
     gain = .72 + .42 * (1 - exp(-np.minimum(g["bell"], ideal) / 1.7)) - .35 * peel
     crowd = (g["vents"] > 1) * exp(-g["gap"] / 1.1)
-    push = s["into"] * fast * gain * 3.5 * (1 + .06 * crowd * (g["vents"] - 1) ** .5) * clip(1.05 - .25 / np.maximum(s["press"], .15), .1, 1) + 0 * v
+    push = s["into"] * fast * gain * 3.5 * (1 + .06 * crowd * (g["vents"] - 1) ** .5) * clip(1.05 - .25 / np.maximum(s["press"], .15), .1, 1)
+    s["haze"] = s["haze"] + (.06 * push / (1 + .12 * v) - s["haze"]) * .1                 # a slow ship sits in its own hot haze, and the jet has less to push against
+    push = push / (1 + s["haze"])
     heat_in = s["temp"] ** 1.3 * (.35 + .25 * s["press"]) * (1 + .3 * crowd * (g["vents"] - 1) ** .7)
     cooled = (.18 + 1.5 * g["loop"] * s["into"] / g["vents"] ** .5 / (1 + .10 * g["bell"]) + .10 * g["bell"] ** .5) * s["wall"]
     s["wall"] = clip(s["wall"] + (heat_in - cooled) * .10 / (1 + .8 * g["wall"]), .1, 9)
@@ -141,7 +147,7 @@ def coil(g, s, ask, v, flow, t):
     waste = .030 * g["current"] ** 2 * resist * turns ** .35 * ask * s["sag"] ** 2 + .09 * strong * (1 - hit) * ask
     s["hot"] = clip(s["hot"] + (waste * 3.2 / (1 + .15 * n) ** .3 - s["hot"] * (.14 + .22 * g["chill"] / n ** .4) / (1 + .25 * g["shell"])) * .10, .05, 6)
     pulse = (1 - .12 * np.minimum(g["cells"], 5)) * draw / 14
-    return push, np.minimum(used, SUPPLY), .03 + .05 * strong * (1 - hit) + .25 * pulse * .55 ** g["shell"] + .05 * g["chill"], .05 + .5 * clip(s["hot"] - 1.6, 0, 5) + .10 * strong * (1 - hit) + .25 * pulse + .015 * strong ** 1.3
+    return push, np.minimum(used, SUPPLY), .03 + .05 * strong * (1 - hit) + .55 * pulse * .55 ** g["shell"] + .05 * g["chill"], .05 + .5 * clip(s["hot"] - 1.6, 0, 5) + .10 * strong * (1 - hit) + .25 * pulse + .015 * strong ** 1.3
 
 
 SAIL = {"area": (2, 40, 0), "sails": (1, 5, 1), "gap": (.5, 5, 0), "belly": (0, 1, 0), "stiff": (0, 1, 0), "mast": (1, 8, 0), "bend": (0, 1, 0), "trim": (0, 1, 0), "self trim": (0, 1, 1), "holes": (0, .6, 0), "keel": (0, 4, 1), "power": (0, 6, 0)}
@@ -152,38 +158,41 @@ def sail_blocks(g):
 
 
 def sail_start(g, m):
-    return dict(full=np.full(m, .3), lean=np.zeros(m), flap=np.zeros(m), set=g["trim"].copy(), charged=np.zeros(m))
+    return dict(full=np.full(m, .3), lean=np.zeros(m), flap=np.zeros(m), round=np.zeros(m), set=g["trim"].copy(), charged=np.zeros(m))
 
 
 def sail(g, s, ask, v, flow, t):
     """The current comes from behind and to one side. The faster the ship goes, the further round to the front it seems to come from, so yesterday's trim is wrong."""
     gust = 1 + .22 * np.sin(t * .37) * np.sin(t * .11 + 1)
     wind = 26 * flow * gust
-    ax, ay = wind * np.cos(1.15) - v, wind * np.sin(1.15)                               # what the ship feels
+    s["round"] = s["round"] + ((ask < .9) * 1.6 - s["round"]) * .2                       # in a bend the ship swings, so the current comes from somewhere else
+    ax, ay = wind * np.cos(1.15 + s["round"]) - v, wind * np.sin(1.15 + s["round"])                               # what the ship feels
     felt, angle = np.hypot(ax, ay), np.arctan2(ay, ax)                                  # 0 = from right behind, pi = from the front
     best = clip(1 - angle / 3.0, 0, 1)
-    s["set"] = s["set"] + np.where(g["self trim"] == 1, clip(best - s["set"], -.02, .02), 0)
+    haul = .022 / (1 + .10 * g["area"] / g["sails"]) * (1 + 1.5 * g["self trim"])        # let out for a bend, then hauled in again: big cloth is slow to haul
+    s["set"] = s["set"] + np.where(ask < .9, -.05, clip(np.where(g["self trim"] == 1, best, g["trim"]) - s["set"], -haul, haul))
+    s["set"] = np.maximum(s["set"], 0)
     charged = 1 + .10 * np.minimum(g["power"], SUPPLY) * ask / (1 + .04 * g["area"])       # power through the cloth thickens the vortex round it
     area = g["area"] / g["sails"]
     lean = s["lean"]
     shade = 1 - .55 * (1 - 1 / g["sails"]) * exp(-g["gap"] / (.45 * area ** .5)) * (1 - .6 * g["holes"])
     aim = clip(g["belly"] * (1.2 - .7 * g["stiff"]) + .02 * felt * (1 - g["stiff"]) * charged - .5 * g["holes"], 0, 1.3)
-    s["full"] = s["full"] + (aim - s["full"]) * .2                                      # the harder it blows the deeper it bellies
+    s["full"] = s["full"] + (aim * (1 - s["flap"]) - s["full"]) * np.where(s["flap"] > .15, .3, .04 + .10 * g["stiff"])                                      # the harder it blows the deeper it bellies
     off = s["set"] - best
     flat = clip(.32 - s["full"], 0, 1)
     flapping = clip(3 * (np.abs(off) - .16 - .15 * s["full"] - .15 * g["holes"]) + 1.2 * flat * felt / 25 * (1 - g["stiff"]), 0, 1)
     s["flap"] = s["flap"] + (flapping - s["flap"]) * .3
     grip = (.45 + 1.1 * s["full"] - .55 * s["full"] ** 2) * clip(1 - 2.2 * np.maximum(np.abs(off) - .05, 0), .05, 1) * (1 - .6 * s["flap"]) * (1 - .55 * g["holes"])
-    force = .0012 * felt ** 2 * area * g["sails"] * shade * grip * charged * clip(1.1 - lean * .7, .2, 1.05)
+    force = .00095 * felt ** 2 * area * g["sails"] * shade * grip * charged * clip(1.1 - lean * .7, .2, 1.05)
     ahead = clip(np.cos(angle * .5) * (1.15 - .35 * s["full"] * (angle > 1.6)), 0, 1.1)
     drag = .0006 * felt ** 1.5 * area * g["sails"] * (.2 + s["full"] ** 2 + g["holes"] * .4) * (angle > 1.7)
     side = force * np.sin(angle * .5) * 1.0
-    slide = side / (3 + 3.5 * g["keel"])                                               # pushed sideways, the ship scrapes along at an angle
-    push = force * ahead - drag - .55 * slide * (v / 12) - .0010 * g["keel"] * v ** 2 * .5
+    slide = side / (3 + 3.5 * g["keel"] * clip(v / 14, .05, 1.2))                                               # pushed sideways, the ship scrapes along at an angle
+    push = force * ahead - drag - 3 * slide * (np.maximum(v, 14) / 12) - .0010 * g["keel"] * v ** 2 * .5
     tall = area ** .5 * 1.4
     give = (.25 + g["bend"]) / g["mast"] ** 1.1
-    s["lean"] = s["lean"] + (clip(force / g["sails"] * tall * give * .06, 0, 1.5) - s["lean"]) * .25     # a mast that bends spills the gust by itself
-    stress = force / g["sails"] * tall / g["mast"] ** 1.5 * (1 - .55 * g["bend"]) * .28
+    s["lean"] = s["lean"] + (clip(force / g["sails"] * tall * give * .14, 0, 1.5) - s["lean"]) * .25     # a mast that bends spills the gust by itself
+    stress = force / g["sails"] * tall / g["mast"] ** 1.5 * (1 - .55 * g["bend"]) * .5
     used = np.minimum(g["power"], SUPPLY) * ask + .3 * g["self trim"]
     return push, used, .04 + .5 * s["flap"] * (area * g["sails"]) ** .3 + .012 * felt * g["holes"] + .03 * g["power"], .05 + .8 * clip(stress - .7, 0, 5) + .5 * s["flap"] * (1 - .3 * g["stiff"]) + .08 * lean + .012 * g["area"] ** .7 + .10 * g["self trim"]
 
@@ -225,7 +234,7 @@ def kicker(g, s, ask, v, flow, t):
     speed = (2 * energy / np.maximum(n, 1) / g["weight"]) ** .5 * 14                     # light weights fly off fast
     grips = clip(1.15 - v / np.maximum(speed, 1) * .75, 0, 1) * clip(1.3 - speed / 90, .3, 1) * flow ** .5     # slower than the ship: no push. Too fast: it tears through
     timing = clip(1 + .30 * s["going"], .35, 1.5)                                      # landing as the mount swings forward helps, swinging back it's wasted
-    kick = (2 * energy * n * g["weight"]) ** .5 * 4.5 * grips * timing                    # the same energy pushes harder on a heavy, slow weight, until the ship outruns it
+    kick = (2 * energy * n * g["weight"]) ** .5 * 6.4 * grips * timing                    # the same energy pushes harder on a heavy, slow weight, until the ship outruns it
     stiff = .15 + 2.2 * g["mount"] ** 2
     s["going"] = s["going"] + (-stiff * s["at"] - (.10 + .8 * g["damper"]) * s["going"]) * .5 - kick * .045
     s["at"] = clip(s["at"] + s["going"] * .5, -6, 6)
@@ -252,8 +261,10 @@ def fly(kind, g, case):
         v = clip(v + (push - (.007 + .00002 * size) * v ** 2 - .02 * v) / mass, 0, 80)
         log.append(push)
         way.append(v)
+        if t < 190:
+            wear = wear + hurt / 190                                                    # getting going is hard on everything
         if 130 <= t < 190:
-            used, noise, wear = used + power / 60, noise + loud / 60, wear + hurt / 60
+            used, noise = used + power / 60, noise + loud / 60
     log, way = np.array(log), np.array(way)
     end = log[130:190].mean(0)
     lag = clip((end - log[220:300]).sum(0) / np.maximum(end, .1), 0, 80)                # how many moments of push went missing after the bend
@@ -341,7 +352,7 @@ def gyro(g, s, want, turn, v, t):
     idle = np.abs(want) < .05
     rate = np.where(idle, clip(-s["lean"] * 2, -1, 1) * g["unwind"] * .35, push * g["tilt"]) / (1 + .12 * inside)
     rate = np.where((np.abs(s["lean"]) > 1.45) & (np.sign(rate) == np.sign(s["lean"])), 0, rate)
-    force = rate * inside * left * g["wheels"] * 2.2                                     # standing it up again pushes the ship back
+    force = rate * inside * left * g["wheels"] * 2.2 - np.where(idle, turn * inside * g["wheels"] * .5, 0)      # spinning wheels hold the ship straight; standing it up again pushes the ship back
     lost = np.abs(rate) * inside * .10 + rub * s["spin"]
     s["spin"] = clip(s["spin"] + (clip((g["spin"] - s["spin"]) * 4, 0, 1) * power / g["wheels"] * .30 - lost) * .10 / g["weight"] ** .9, .05, 3.2)
     s["lean"] = clip(s["lean"] + rate * .10, -1.57, 1.57)
@@ -362,7 +373,7 @@ def sidevent_blocks(g):
 
 
 def sidevent_start(g, m):
-    return dict(gas=.6 * g["tank"], temp=np.full(m, 1.0), open=np.zeros(m), hammer=np.zeros(m))
+    return dict(gas=.6 * g["tank"], temp=np.full(m, 1.0), open=np.zeros(m), ice=np.zeros(m), stuck=np.zeros(m), hammer=np.zeros(m))
 
 
 def sidevent(g, s, want, turn, v, t):
@@ -372,17 +383,23 @@ def sidevent(g, s, want, turn, v, t):
     ask = np.abs(clip(want * g["eager"] - .5 * turn, -1, 1))
     side = np.sign(want * g["eager"] - .5 * turn)
     ask = np.where(g["pulse"] == 1, np.where((t % 6) < 6 * ask, 1.0, 0.0), ask)
-    move = clip(ask - s["open"], -g["valve"], g["valve"])
+    s["ice"] = clip(s["ice"] + (clip(.95 - s["temp"], 0, 1) * 1.2 - s["ice"] * .5) * .15, 0, 1)     # cold gas ices up the valve: it moves slowly and doesn't quite shut
+    quick = g["valve"] * (1 - .85 * s["ice"])
+    move = clip(ask - s["open"], -quick, quick)
+    s["stuck"] = np.where(np.abs(want) > .05, side * s["open"], s["stuck"] * .97)
     s["open"] = s["open"] + move
-    out = s["open"] * g["throat"] * g["vents"] * press * .16
+    leak = np.where(np.abs(want) > .05, 0, .5 * s["ice"] * s["stuck"])
+    out = np.abs(side * s["open"] + leak) * g["throat"] * g["vents"] * press * .16
+    side = np.sign(side * s["open"] + leak)
     slam = np.abs(move) * press * g["throat"] ** .5 * 1.5
     s["hammer"] = s["hammer"] * .7 + slam * (1 - .3 * g["thick"])
     limit = 1.3 + .7 * g["thick"]
-    into = np.minimum(g["pump"], SUPPLY) * .055 * clip(1.4 * (1 + .3 * g["thick"]) - press, 0, 1)      # the fuller the tank the harder to press more in
+    into = np.minimum(g["pump"], SUPPLY) * .047 * clip(1.4 * (1 + .3 * g["thick"]) - press, 0, 1)      # the fuller the tank the harder to press more in
     s["temp"] = clip(s["temp"] + (into * .5 - out * .55 * s["temp"]) / np.maximum(s["gas"], .2) + np.minimum(g["heater"], SUPPLY) * .012 / (1 + .3 * s["gas"]) - (s["temp"] - 1) * .04, .15, 3)
     s["gas"] = np.maximum(s["gas"] + into - out, .02)
     swept = (v / 20) ** 1.5 * .55 / (1 + 1.1 * g["tunnel"]) / np.maximum(press * s["temp"], .15) ** .5            # the vortex rushing past bends the jet flat
-    force = side * out * 17 * s["temp"] ** .5 / (1 + swept) * arm * (1 - .10 * g["tunnel"]) * clip(1.1 - .06 * g["throat"] ** 2, .5, 1)
+    puff = 2.0 * s["hammer"] * np.sin(t * 1.9)                                         # the hammering keeps puffing at the vent after it shuts
+    force = puff * g["throat"] ** .5 + .5 * swept * g["vents"] * g["throat"] ** .5 * np.sin(t * .9) + side * out * 17 * s["temp"] ** .5 / (1 + swept) * arm * (1 - .10 * g["tunnel"]) * clip(1.1 - .06 * g["throat"] ** 2, .5, 1)
     heat = np.minimum(g["heater"], SUPPLY) * (s["temp"] < 2.5)
     burst = clip(press - limit, 0, 3)
     return force, np.minimum(g["pump"], SUPPLY) * clip(into * 20, .1, 1) + heat + out * 5, .02 + .7 * s["hammer"] + .5 * out * press ** .5, .03 + .9 * s["hammer"] + 1.5 * burst + .5 * clip(.5 - s["temp"], 0, 1) + .15 * out, .05 * g["tunnel"] * g["vents"] * (v / 20) ** 2
@@ -413,7 +430,7 @@ def swivel(g, s, want, turn, v, t):
     hold = .8 + 3.0 * (1 - g["springy"])
     s["going"] = clip((s["going"] + clip((aim - s["at"]) * hold, -1, 1) * reach * .05 / (.5 + .04 * g["push"]) - .05 * thrust * .03 * np.sin(s["at"])) * (.93 - .55 * g["damper"]), -.4, .4)
     s["at"] = clip(s["at"] + s["going"], -1.3, 1.3)
-    force = thrust * np.sin(s["at"]) * arm * .85
+    force = thrust * np.sin(s["at"]) * arm * 1.05
     rub = np.abs(s["going"]) * thrust * .5 / (1 + g["ring"])
     return force, .35 * thrust * np.abs(np.sin(s["at"])) + .15 * g["motor"] + np.maximum(s["power"] - 1, 0) * g["push"] * .6, .03 + .8 * np.abs(s["going"]) * thrust ** .5 * (1 - .5 * g["springy"]) + pick(g["kind"], .06, .12, .02) * np.maximum(s["power"] - 1, 0) * g["push"] + .3 * s["leak"], \
         .03 + rub + .05 * np.abs(force) / (1 + .6 * g["ring"]) * (1 - .4 * g["springy"]) + .8 * s["leak"] + .02 * g["back"], thrust * (1 - np.cos(s["at"])) * 1.0
@@ -450,7 +467,7 @@ def hook(g, s, want, turn, v, t):
     lever = .35 + .22 * g["wing"]
     bounce = g["stretch"] * (1 - .75 * g["damper"]) * .35 * np.sin(t * .8 / (1 + .15 * s["long"])) * s["pull"]
     after = np.where(~on, s["pull"] * np.maximum(g["stretch"], .9 * s["held"]) * (1 - .8 * g["damper"]), 0)             # a stretched line lets the ship go with a snap
-    force = np.sign(want + 1e-9) * (s["pull"] * on * lever * 1.6 + bounce * on) + np.sign(turn) * after * .35
+    force = np.sign(want + 1e-9) * (s["pull"] * on * lever * 1.35 + bounce * on) + np.sign(turn) * after * .35
     strain = s["pull"] / (g["hooks"] * g["thick"])
     tears = slides * g["bite"] * .20
     return force, np.minimum(g["reel"], SUPPLY) * on * .8 + .1, .03 + .10 * slides + .5 * jerk * .3 + .05 * np.abs(bounce), .03 + .9 * clip(strain - .9, 0, 5) + .25 * jerk + tears + .4 * clip(s["hot"] - 1.2, 0, 3) + .04 * s["pull"] * (.5 + .12 * g["wing"]), .12 * slides + .05 * g["hooks"] * g["claws"] ** .5 * on * (v / 20) ** 2 + .07 * g["wing"] * (v / 20) ** 2
@@ -540,5 +557,21 @@ def follow(name):
         print(f"{n:38}" + "".join(f"{o[k][i]:7.2f}" for k in keys + ["use", "noise", "wear", "blocks"]))
 
 
+def compare(which, seed=0, quick=False):
+    """The best of each machine at each job, as a share of the best any of them can do there."""
+    names, kind = (PUSHERS, Pusher) if which == "push" else (TURNERS, Turner)
+    if quick:
+        kind.people, kind.rounds = 220, 14
+    with multiprocessing.Pool(4) as pool:
+        best = pool.map(deep.breed, [(machine, n, j, seed) for n in names for j in kind.jobs], chunksize=1)
+    table = np.array([b[1] for b in best]).reshape(len(names), -1)
+    print(which, seed, "\n" + " " * 10 + "".join(f"{j:>10}" for j in kind.jobs))
+    for n, r in zip(names, table / table.max(0) * 100):
+        print(f"{n:10}" + "".join(f"{v:10.0f}" for v in r), flush=True)
+
+
 if __name__ == "__main__":
-    deep.main(machine, follow)
+    if sys.argv[1] == "compare":
+        compare(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 0, len(sys.argv) > 4)
+    else:
+        deep.main(machine, follow)
