@@ -5,6 +5,7 @@ The engine only makes power. The pusher and turner only take it: each moment the
 what is missing makes them weaker. Nothing else passes, except shaking through the frame and the ship's speed at a vortex wheel's blades.
 
   whole_ship.py table          every engine (three sizes) with every pusher and turner on five routes; about five minutes on four cores
+  whole_ship.py search 0 cold  the same, but every trip starts with a cold engine
   whole_ship.py machines       breed several pushers and turners of each kind, each good at something else, into whole_ship_machines.json
   whole_ship.py swap           one ship that bursts when it stops, and what saves it; each row changes one thing
   whole_ship.py search [seed]  mix those with engines of three sizes and look for the best ship for every route and wish
@@ -126,8 +127,17 @@ def flight(engine, pusher, turner, route, size=1.0, ramp=0.06, most=600, change=
                 peak=peak, loud=sum(total.values()) / t, sound=total["sound"] / t)
 
 
+# seconds and fuel to get everything running from cold, with a circuit that has the engine's own numbers (cold_start.py table)
+COLD = {"burner + gas turbine": (16, 244), "+ exhaust boiler": (121, 766), "big ember": (228, 61), "small ember + ring": (300, 200), "wheel + plates": (31, 179), "ember + burner": (184, 1080)}
+FROM_COLD = "cold" in sys.argv
+
+
 def one_flight(a):
-    return a, flight(*a)
+    o = flight(*a)
+    if FROM_COLD and o["done"]:
+        secs, fuel = COLD[a[0]]
+        o.update(time=o["time"] + secs, fuel=o["fuel"] + fuel)
+    return a, o
 
 
 def all_ships():

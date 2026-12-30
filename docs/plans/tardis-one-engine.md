@@ -184,7 +184,7 @@ A small ember for cruising and a burner for sharp changes already works as one e
 - The causes and cures were made to match. The test shows that they stay matched when everything affects everything, not that players will find it fun.
 - An ember run close to its best swings up and down by itself. A player needs a gauge that shows the last few minutes to understand it.
 - A stalled wheel or a choked ember makes an engine weak without turning a gauge red. Players need another way to spot them.
-- Starting from cold is a fixed slow climb. The fourth fuel (cool) isn't in it.
+- Starting from cold is on its own page, `tardis-cold-start.md`. The fourth fuel (cool) isn't in it.
 
 Progression test, scored by the plan's own author: 2 2 2 2 2 2 2 1 = 15.
 

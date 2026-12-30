@@ -2,7 +2,7 @@
 
 The engine only makes power. The pusher and the turner only take it. Here the shared engine from `tardis-one-engine.md` is connected to the ten machines from `tardis-moving-webs.md`, and the three fly whole trips together.
 
-Status: design and simulation, 2026-12-30. Nothing is built or played. Every number is invented, so only comparisons count.
+Status: design and simulation, 2026-12-30. Nothing is built or played. Every number is invented, so only comparisons count. Every trip here starts with a warm engine. `tardis-cold-start.md` flies them from cold, and other engines win.
 
 ## How they are connected
 Every moment, the pusher and the turner say how much power they want. The engine gives what it can. If that is less than they asked for, both get weaker. Nothing decides for the player who goes short.
@@ -77,12 +77,12 @@ The ember and ring is the quietest to the ear, but the ring can be found with a 
 Hiding from something with good ears and hiding from something with a detector take different ships.
 
 ## What is still weak
-- **The small ember and ring is too good.** It wins on fuel and on sound on almost every route, and it was the best all-round ship on four of the five routes in both searches that looked for one. It needs a real price: detectors are one, and slow, difficult cold starts could be another, but starting cold is not in this simulation.
+- **The small ember and ring is too good when it starts warm.** It wins on fuel and on sound on almost every route, and it was the best all-round ship on four of the five routes in both searches that looked for one. It needs a real price. Detectors are one, and cold starts are the other: counting the start, it wins on fuel once in ten and stays best for long, quiet trips (`tardis-cold-start.md`).
 - **The big ember, the exhaust boiler and the ember with a burner rarely win.** They come second at many things. The exhaust boiler lasts almost as long as the plain burner on about half the fuel, so it may still be a favourite.
 - **Engines hardly change how fast you arrive.** Apart from wheel and plates, most reach 80% or more of the best speed on most routes.
 - **Sails lose on every trip with turns or stops.** They only did well going straight.
 - **The searches don't agree on everything.** The same kinds of ship come back, but the fastest straight trip was 193 s in two searches and 201 s and 208 s in the others. There may be better ships nobody found.
-- **Nothing breaks halfway through and gets repaired.** There is no danger from outside, no crew and no cold start.
+- **Nothing breaks halfway through and gets repaired.** There is no danger from outside and no crew.
 
 Progression test, scored by the plan's own author: 2 2 2 1 2 2 1 1 = 13.
 

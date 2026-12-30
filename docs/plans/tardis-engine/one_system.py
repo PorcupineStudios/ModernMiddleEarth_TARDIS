@@ -73,6 +73,10 @@ LIMITS = {
     ("plates", "damp"): (1.0, 10, "drown"),
     ("wire", "damp"): (1.3, 8, "shorts out"),
     ("ring", "heat"): (1.0, 4, "goes warm"),
+    # only while starting (cold_start.py)
+    ("chamber", "heat"): (1.0, 2, "burns its lining"),
+    ("chamber", "flare"): (1.0, 0.3, "coughs up a fireball"),
+    ("pipe", "hammer"): (1.0, 1, "is hammered loose by water"),
 }
 DT = 0.04
 ROOM = 6.0   # heat one block-size of boiler takes for each step of pressure
@@ -102,6 +106,7 @@ class Engine:
         self.gust, self.wet, self.chiller, self.swap, self.outside = 1.0, 0.0, 1.0, 0.0, 0.0      # outside: shaking from other machines
         self.broken, self.loud = None, dict(heat=0.0, sound=0.0, light=0.0, trace=0.0)
         self.cover, self.last = 0.07, self.press
+        self.hands, self.starter, self.chilly = {}, 0.0, None      # levers held by a person or circuit, crank or cell on the shaft, and cold_start.py's Chill
 
     def step(self, want):
         p = self.p
@@ -116,10 +121,13 @@ class Engine:
         # burner: fuel in, but it only burns with the air the shaft's own blower brings
         air = clamp(self.spin, 0, 1.3) ** 2
         asked = clamp((ask - 0.55) / 0.45, 0, 1) if p["ember"] else ask   # beside an ember, the burner only covers what the steam can't
+        asked = self.hands.get("fuel", asked)
         self.burn += (asked * p["burner"] - self.burn) * DT / 0.8
         energy, sooty, stands, price = FUELS[p["fuel"]]
         heat = min(self.burn, p["burner"] * air) * energy if p["burner"] else 0.0
         self.fuel += self.burn * price * DT
+        if self.chilly and p["burner"]:
+            heat = self.chilly.flame(self, heat, self.burn * energy, air)
         # squeezed hard, with warm air, the fuel goes off by itself: a knock the whole shaft feels
         hard = p["squeeze"] * (1 + 0.5 * (self.cold - 0.2)) * (0.6 + 0.4 * self.burn / p["burner"]) if p["burner"] and p["gas"] else 0.0
         self.knock += (max(0.0, hard - stands) - self.knock) * DT
@@ -138,20 +146,26 @@ class Engine:
             climbing = (self.press - self.last) / DT
             self.last = self.press
             goal = clamp(self.cover + 0.6 * (1.2 - self.press) - 12 * climbing, p["awake"], 1.0)
+            goal = self.hands.get("cover", goal)
             self.cover += clamp(goal - self.cover, -0.02 * DT, 0.02 * DT)
             # glowing leaves ash, but late; ash eats the rays; only a strong glow burns it off again
             bright = self.glow / p["ember"]
             self.seed += (bright - self.seed) * DT / 40
             self.soot += (0.9 * p["ash"] * self.seed - self.soot * (0.06 + 1.4 * bright)) * DT / 25
             lets = clamp(1.35 - self.soot, 0.05, 1)
-            self.glow += (p["ember"] * max(0.07, self.cover * lets) - self.glow) * DT / 12
+            if self.chilly and self.chilly.asleep:
+                self.chilly.wake(self)
+            else:
+                self.glow += (p["ember"] * max(0.07, self.cover * lets) - self.glow) * DT / 12
             self.fuel += 0.25 * self.glow * DT
         heat_in = self.glow + caught
+        if self.chilly and p["boiler"]:
+            heat_in = self.chilly.soak(self, heat_in)
 
         # boiler: steam's pressure and heat are one number. hotter steam works better, but weakens the boiler
         steam_work = used = dumped = 0.0
         if p["boiler"]:
-            aim = self.valve if self.stuck else ask
+            aim = self.valve if self.stuck else self.hands.get("valve", ask)
             self.valve += clamp(aim - self.valve, -1.5 * DT, 1.5 * DT)
             used = p["steam"] * self.valve * self.press
             leak = 0.03 + 0.1 * p["steam"] * max(0, self.shake - 0.7)      # shaken seals let steam by
@@ -171,13 +185,17 @@ class Engine:
         # charge: plates fill it, the ring lends to or borrows from the shaft
         # plates make damp as they work. too wet: the gaps fill. too dry: the sheets resist
         wet = clamp(1 - 1.6 * max(0, self.damp - 0.8), 0.05, 1) * clamp(1 - 1.5 * max(0, 0.3 - self.damp), 0.5, 1)
-        self.plate += (ask * p["plates"] * wet - self.plate) * DT / 2.0
+        if self.chilly and p["plates"]:
+            wet *= self.chilly.warm_plates(self)
+        self.plate += (self.hands.get("plates", ask) * p["plates"] * wet - self.plate) * DT / 2.0
         share = self.plate / p["plates"] if p["plates"] else 0.0
         steamy = 0.004 * p["steam"] * max(0, self.shake - 0.7) * self.press
         self.damp += (0.012 + 0.08 * share + steamy + self.wet - (0.03 + 0.1 * p["dryer"] + 0.06 * self.cold) * self.damp) * DT
         self.fuel += self.plate / 0.5 / max(wet, 0.3) * DT
         swap = 0.0
-        if p["ring"]:
+        if self.chilly and self.chilly.ring_off:
+            self.chilly.cool_ring(self)
+        elif p["ring"]:
             swap = clamp((self.spin - 1.0) * 12 * p["link"] + 0.15 * (0.5 * p["ring"] - self.held), -p["link"], p["link"])
             if swap < 0 and self.held <= 0:
                 swap = 0.0
@@ -196,7 +214,7 @@ class Engine:
         wind = p["wheel"] * self.gust ** 2 * (pull * (1 - self.stall) + (0.05 + 0.4 * p["angle"]) * min(1, self.spin) * self.stall)
         given = (want + self.short) * clamp((self.spin - 0.45) / 0.5, 0, 1)
         dummy = p["brake"] * clamp((self.spin - 1.06) / 0.05, 0, 1)
-        push = gas_work + steam_work + wind + self.plate - blower - given - swap - dummy - (0.004 * p["chill"] * p["ring"] ** 0.7 if p["ring"] else 0) - 0.05 * p["dryer"] - (0.04 + 0.05 * self.bearing) * self.spin ** 2
+        push = gas_work + steam_work + wind + self.plate - blower - given - swap - dummy - (0.004 * p["chill"] * p["ring"] ** 0.7 if p["ring"] else 0) - 0.05 * p["dryer"] + self.starter - (0.04 + 0.05 * self.bearing) * self.spin ** 2
         self.spin = max(0.05, self.spin + push * DT / (inertia * max(self.spin, 0.3)))
         self.others(inertia, used, dumped, given, swap, heat, air)
         self.made = given
@@ -247,6 +265,8 @@ def _others(self, inertia, used, dumped, given, swap, heat, air):
         ("boiler", "shock"): self.shock,
     }
     self.stress = {k: v for k, v in values.items() if have[k[0]]}
+    if self.chilly:
+        self.chilly.feel(self, used)
     for k, v in self.stress.items():
         self.over[k] = max(0.0, self.over.get(k, 0.0) + (DT if v > 1 else -DT / 4))
         if self.over[k] > LIMITS[k][1]:

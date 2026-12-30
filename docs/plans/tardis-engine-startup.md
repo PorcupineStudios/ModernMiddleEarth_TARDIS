@@ -3,6 +3,8 @@
 A cold engine is hard to start, and every engine is started with its own numbers. The first engines are fed by gravity, so what matters is how much you
 pour. Fuels differ, and heat spreads to whatever is near, pipes included.
 
+The engine that came after this one starts differently: see `tardis-cold-start.md`.
+
 Status: design and simulation, 2026-12-29. Nothing is built or played. Numbers are invented, so only comparisons count. Continues `tardis-engine-loop.md`.
 Readable copy: the "Starting, fuel and heat" tab of https://claude.ai/artifact/Xtq3avkMUQH4AF4rUo8R9u (change both).
 
