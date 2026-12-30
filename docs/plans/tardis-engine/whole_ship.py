@@ -5,10 +5,10 @@ The engine only makes power. The pusher and turner only take it: each moment the
 what is missing makes them weaker. Nothing else passes, except shaking through the frame and the ship's speed at a vortex wheel's blades.
 
   whole_ship.py table          every engine (three sizes) with every pusher and turner on five routes; about five minutes on four cores
-  whole_ship.py search 0 cold  the same, but every trip starts with a cold engine
   whole_ship.py machines       breed several pushers and turners of each kind, each good at something else, into whole_ship_machines.json
   whole_ship.py swap           one ship that bursts when it stops, and what saves it; each row changes one thing
   whole_ship.py search [seed]  mix those with engines of three sizes and look for the best ship for every route and wish
+  whole_ship.py search 0 cold "one calm"   the same, starting cold, with a calm on the way (either can be left out)
 """
 import functools
 import itertools
@@ -48,6 +48,18 @@ ROUTES = {
 }
 
 
+# How hard the vortex blows. Currents are fixed and can be charted: this is one trip across them. (share of the way, how hard)
+CALM = {"even": [(1, 1.0)], "one calm": [(.4, 1.0), (.3, .35), (.3, 1.0)], "three calms": [(.15, 1.0), (.1, .35)] * 3 + [(.25, 1.0)], "wide calm": [(.2, 1.0), (.6, .35), (.2, 1.0)]}
+VORTEX = next((c for c in CALM if c in sys.argv), "even")
+
+
+def blows(way, vortex):
+    """it changes over 5% of the trip, not at a line"""
+    ends = np.cumsum([s for s, _ in CALM[vortex]])
+    now = lambda x: CALM[vortex][min(int(np.searchsorted(ends, x)), len(ends) - 1)][1]
+    return float(np.mean([now(np.clip(way + d, 0, 1)) for d in (-.025, -.0125, 0, .0125, .025)]))
+
+
 def genes(name, **change):
     """a machine by name: "screw" is the one from the stories, "screw/quiet" one bred for a job"""
     if "/" in name:
@@ -57,7 +69,9 @@ def genes(name, **change):
     return {k: np.array([float(v)]) for k, v in good.items()}
 
 
-def flight(engine, pusher, turner, route, size=1.0, ramp=0.06, most=600, change=None, log=None, fall=1.0):
+def flight(engine, pusher, turner, route, size=1.0, ramp=0.06, most=600, change=None, log=None, fall=1.0, vortex=None, longer=1.0):
+    """longer: a detour. vortex: a row of CALM"""
+    vortex, whole, been = vortex or VORTEX, sum(x[0] for x in ROUTES[route]) * longer, 0.0
     parts = {k: v * size if k in SIZED else v for k, v in ENGINES[engine].items()} | (change or {})
     e = one.Engine(**parts)
     push_g, turn_g = genes(pusher), genes(turner)
@@ -81,7 +95,7 @@ def flight(engine, pusher, turner, route, size=1.0, ramp=0.06, most=600, change=
     peak = dict.fromkeys(e.loud, 0.0)
     total = dict.fromkeys(e.loud, 0.0)
     for far, bend, stop in ROUTES[route]:
-        course, gone, wait = course + bend, 0.0, stop
+        course, gone, wait, far = course + bend, 0.0, stop, far * longer
         while gone < far:
             if t >= most:
                 return dict(done=False, why="too slow", time=most)
@@ -96,13 +110,13 @@ def flight(engine, pusher, turner, route, size=1.0, ramp=0.06, most=600, change=
             throttle = max(throttle, 0.0 if wait > 0 else .05)
             want = np.array([float(np.clip(-off * 2.0, -1, 1)) if abs(off) > .04 else 0.0])
             force, tp, tn, tw, drag = steer(turn_g, ts, want * share, turn, v, t)
-            p, pp, pn, pw = push(push_g, ps, np.array([max(throttle, .001) * share]), v, 1.0, t)
+            p, pp, pn, pw = push(push_g, ps, np.array([max(throttle, .001) * share]), v, blows(been / whole, vortex), t)
             if turner == "swivel":
                 turn_g["push"] = np.clip(p, .5, 14)
             own = 1.6 * ps["into"][0] if pusher == "vent" else 0.0                         # fuel a vent throws out is not power
             asks = (max(pp[0], 0) - own) / max(share, .3) + max(tp[0], 0)
             e.outside = min(.05 * (pn[0] + tn[0]), .5)
-            e.gust = float(np.clip(.7 + .015 * v[0], .7, 1.4)) if parts.get("wheel") else 1.0
+            e.gust = blows(been / whole, vortex) * float(np.clip(.7 + .015 * v[0], .7, 1.4)) if parts.get("wheel") else 1.0
             made = 0.0
             for _ in range(int(1 / one.DT)):
                 e.step(asks / UNIT)
@@ -115,6 +129,7 @@ def flight(engine, pusher, turner, route, size=1.0, ramp=0.06, most=600, change=
             turn = np.clip(turn + (force - (1.5 + .12 * v) * turn * 3) / (weight * .8), -3, 3)
             course -= turn[0] * .12
             gone += v[0] * max(np.cos(course), 0)
+            been += v[0] * max(np.cos(course), 0)
             stray += abs(v[0] * np.sin(course))
             own_fuel, wear, t = own_fuel + own / UNIT, wear + (pw[0] + tw[0]), t + 1
             now = dict(e.loud)
@@ -244,6 +259,8 @@ def search(seed=0, start=140, rounds=5):
                         y[i] = pick(shelf[min(i, 3)])
                         todo.append(tuple(y))
             fly(todo)
+    if "keep" in sys.argv:
+        pathlib.Path(sys.argv[-1]).write_text(json.dumps([[x, o] for x, o in known.items()], default=float))
     print(f"seed {seed}: {len(known)} flights")
     for r in ROUTES:
         for g in GOALS:

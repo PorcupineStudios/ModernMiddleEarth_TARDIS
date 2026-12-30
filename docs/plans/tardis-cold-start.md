@@ -88,7 +88,7 @@ One part changed at a time, each with new numbers. Everything running, unless it
 The ring's chiller is what holds it up, so changing the boiler hardly helps. A helper source gives early power at best, because the ring still has to get cold.
 
 ## What is still weak
-- **The crown moved instead of vanishing.** Counting the start, the wheel and plates is now the best at everything together on nearly every route. Its start is quick, it burns nothing while parked, and nothing here makes the vortex calm. It needs its own price next.
+- **The crown moved instead of vanishing.** Counting the start, the wheel and plates is now the best at everything together on nearly every route. Its start is quick, it burns nothing while parked, and nothing here makes the vortex calm. It needs its own price. `tardis-calm.md` tries calm stretches, which help only a little, and finds that the plates are what is too good.
 - **The burner is still fastest and longest lasting on every route.** Cold starts help it further.
 - **On long trips the price fades.** Five minutes of starting matters on a five-minute trip, and hardly on an hour. That may be right: slow engines for long journeys.
 - **Knowing the numbers does nearly everything.** With good numbers a circuit without gauges is as fast as one with them on four engines. So starting is hard to learn, but maybe too easy to automate once learned.
