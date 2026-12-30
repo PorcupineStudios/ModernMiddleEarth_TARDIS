@@ -38,7 +38,7 @@ PARTS = dict(
     strong=2.2,      # pressure the boiler stands when cool
     pipe=0.0,        # width of the steam pipe (0: half again what the steam turbine needs)
     wire=0.0,        # thickness of the wires (0: plenty)
-    filter=0.3,      # how fast grit is caught
+    filter=0.3,      # how fast gunk is caught
     damper=0.5,      # rubber feet under the shaft
     brake=0.0,       # resistor bank: dummy load that comes in when the shaft runs fast
     # what each source is picky about
@@ -64,11 +64,13 @@ LIMITS = {
     ("bearing", "heat"): (1.0, 10, "seizes"),
     ("bearing", "shaking"): (1.0, 8, "shakes loose"),
     ("seal", "shaking"): (1.15, 8, "shakes loose"),
-    ("cooler", "grit"): (1.0, 10, "clogs"),
-    ("filter", "grit"): (1.1, 10, "clogs"),
+    ("cooler", "gunk"): (1.0, 10, "clogs"),
+    ("filter", "gunk"): (1.1, 10, "clogs"),
     ("wire", "charge"): (1.0, 6, "burns through"),
     ("ring", "charge"): (1.0, 0.5, "lets go"),
-    ("pipe", "flow"): (1.0, 15, "wears through"),
+    ("pipe", "erosion"): (1.0, 15, "wears through"),
+    ("cooler", "corrosion"): (1.0, 20, "rusts through"),
+    ("boiler", "corrosion"): (1.4, 20, "rusts through"),
     ("boiler", "shock"): (1.0, 2, "cracks"),
     ("plates", "damp"): (1.0, 10, "drown"),
     ("wire", "damp"): (1.3, 8, "shorts out"),
@@ -79,7 +81,7 @@ LIMITS = {
     ("pipe", "hammer"): (1.0, 1, "is hammered loose by water"),
 }
 DT = 0.04
-# plates: seconds fuel takes to seep in, how big a jump they can take (share of all they give), seconds of hunger that kill a plate, what grit does, thirst when pushed,
+# plates: seconds fuel takes to seep in, how big a jump they can take (share of all they give), seconds of hunger that kill a plate, what gunk does, thirst when pushed,
 # and the raw fuel that goes into one measure of the refined fuel they need
 SEEP, SPARE, SCAR, SOOTY, THIRST, REFINED = 6.0, 0.08, 25.0, 0.02, 0.6, 2.2
 ROOM = 6.0   # heat one block-size of boiler takes for each step of pressure
@@ -99,13 +101,14 @@ class Engine:
         self.flow, self.integral, self.plate = 0.0, 0.5, 0.0
         self.valve, self.fuel, self.made, self.wear = 0.5, 0.0, 0.0, 0.0
         self.stuck = False
-        self.grit, self.shake, self.shock, self.bearing = 0.05, 0.1, 0.0, 0.3
+        self.gunk, self.shake, self.shock, self.bearing = 0.05, 0.1, 0.0, 0.3
         self.pipe = p["pipe"] or 1.5 * max(p["steam"], 0.1)
         self.wire = p["wire"] or 1e9
         self.over, self.stress = {}, {}
         # what goes wrong from outside, and what the crew can do about it
         self.dirt, self.bent, self.short, self.cold_water, self.fins, self.worn_pipe = 0.0, 0.0, 0.0, 0.0, 1.0, 1.0
         self.seed, self.soot, self.stall, self.damp, self.coil, self.knock = 0.03, 0.05, 0.0, 0.4, 0.3, 0.0
+        self.erosion, self.rot, self.acid, self.treated = 0.0, 0.15, 0.0, 0.0      # rot: corrosion. acid: bad water in the boiler
         self.feed, self.scar = 0.0, 0.0      # fuel in the gaps of the plates, and the share of them that has died
         self.gust, self.wet, self.chiller, self.swap, self.outside = 1.0, 0.0, 1.0, 0.0, 0.0      # outside: shaking from other machines
         self.broken, self.loud = None, dict(heat=0.0, sound=0.0, light=0.0, trace=0.0)
@@ -137,7 +140,7 @@ class Engine:
         self.knock += (max(0.0, hard - stands) - self.knock) * DT
         # leading exhaust through a boiler pushes back on the gas turbine
         into_gas = min(heat, p["gas"])
-        gas_work = into_gas * 0.34 * p["squeeze"] ** 0.5 * (1 - 0.5 * min(self.knock, 1)) * (1 - 0.15 * min(self.grit, 2)) * (1 - 0.12 * p["recover"])
+        gas_work = into_gas * 0.34 * p["squeeze"] ** 0.5 * (1 - 0.5 * min(self.knock, 1)) * (1 - 0.15 * min(self.gunk, 2)) * (1 - 0.12 * p["recover"])
         exhaust = heat - gas_work
         caught = exhaust * p["recover"] if p["boiler"] else 0.0
         straight = heat if p["boiler"] and not p["gas"] else 0.0   # burner under the boiler, no gas turbine
@@ -174,13 +177,13 @@ class Engine:
             used = p["steam"] * self.valve * self.press
             leak = 0.03 + 0.1 * p["steam"] * max(0, self.shake - 0.7)      # shaken seals let steam by
             hot = 1.0 + 0.55 * self.press ** 0.5
-            good = clamp(1 - (0.75 + self.cold) / hot, 0, 0.5) * 0.85 * (1 - 0.15 * min(self.grit, 2))
+            good = clamp(1 - (0.75 + self.cold) / hot, 0, 0.5) * 0.85 * (1 - 0.15 * min(self.gunk, 2))
             steam_work = used * good
             if p["dump"] and self.press > p["dump_at"]:
                 dumped = p["dump"] * self.press * clamp((self.press - p["dump_at"]) / 0.15, 0, 1)
             self.press = max(0.0, self.press + (heat_in - used - dumped - leak * self.press - self.cold_water * 0.2 * p["steam"]) * DT / (ROOM * p["boiler"]))
         to_cooler = used - steam_work + (dumped if p["dump_to"] == "cooler" else 0)
-        shed = p["cooler"] * self.cold * self.fins / (1 + 0.6 * self.grit)   # grit coats the fins
+        shed = p["cooler"] * self.cold * self.fins / (1 + 0.6 * self.gunk)   # gunk coats the fins
         self.cold = clamp(self.cold + (to_cooler - shed) * DT / (1 + 2 * p["cooler"]), 0, 1.2)
         if p["dump_to"] == "hull":
             self.hull += dumped * DT / 6
@@ -195,7 +198,7 @@ class Engine:
         call = self.hands.get("plates", ask) * p["plates"] * wet * (1 - self.scar)
         self.feed += (call - self.feed) * DT / SEEP
         if p["plates"]:
-            hungry = max(0.0, (call - self.feed) / p["plates"] - SPARE) + SOOTY * max(0.0, self.grit - 0.25)
+            hungry = max(0.0, (call - self.feed) / p["plates"] - SPARE) + SOOTY * max(0.0, self.gunk - 0.25)
             self.scar = min(0.9, self.scar + hungry * DT / SCAR)
             self.wear += hungry * DT / SCAR
         self.plate += (min(call, self.feed + SPARE * p["plates"]) - self.plate) * DT / 2.0
@@ -241,23 +244,28 @@ class Engine:
 
 
 def _others(self, inertia, used, dumped, given, swap, heat, air):
-    """flow, grit, shaking, shock and the bearing: what the first four do to each other through the parts"""
+    """erosion, corrosion, gunk, shaking, shock and the bearing: what the first four do to each other through the parts"""
     p = self.p
     flow = used / (self.pipe * self.worn_pipe)
     # soot from a burner short of air, dust from the ore, metal torn off by fast steam; venting blows some of it out
-    made = 0.004 + (0.02 * max(0, 1 - air) + 0.012 * FUELS[p["fuel"]][1]) * (heat > 0.1) + 0.003 * self.soot * (p["ember"] > 0) + 0.01 * max(0, flow - 0.8) + self.dirt
-    self.grit += (made - (0.02 + 0.1 * p["filter"]) * self.grit - 0.002 * dumped * self.grit) * DT
+    made = 0.004 + (0.02 * max(0, 1 - air) + 0.012 * FUELS[p["fuel"]][1]) * (heat > 0.1) + 0.003 * self.soot * (p["ember"] > 0) + 0.01 * max(0, flow - 0.8) + 0.01 * max(0, self.rot - 0.8) + self.dirt
+    self.gunk += (made - (0.02 + 0.1 * p["filter"]) * self.gunk - 0.002 * dumped * self.gunk) * DT
+    # erosion: fast steam wears the pipe from the inside, and gunk in it scrapes. corrosion: slow rot, fed by damp and heat, and by bad water.
+    # Erosion strips the skin that protects metal, so the rot goes faster; rot leaves the metal weak under pressure, and its flakes are gunk
+    self.erosion = flow * (1 + 0.3 * max(0, self.gunk - 0.3))
+    if p["boiler"]:
+        self.rot += (0.0015 + 0.02 * max(0, self.damp - 0.6) * (0.5 + self.cold) + 0.004 * max(0, self.erosion - 0.8) + self.acid - (0.01 + 0.1 * self.treated) * self.rot) * DT
     # every shaft has a speed it hums at: heavy ones low, light ones just above running speed
     hum = 1.75 / inertia ** 0.12
     near = 1 / (1 + 40 * (self.spin - hum) ** 2)
-    shake = (0.12 + self.bent) * self.spin ** 2 * (1 + 1.5 * near) + 0.25 * self.grit * self.spin + 0.25 * max(0, self.bearing - 0.6) + 2.5 * self.knock + self.outside + 0.35 * self.stall * (p["wheel"] > 0)
+    shake = (0.12 + self.bent) * self.spin ** 2 * (1 + 1.5 * near) + 0.25 * self.gunk * self.spin + 0.25 * max(0, self.bearing - 0.6) + 2.5 * self.knock + self.outside + 0.35 * self.stall * (p["wheel"] > 0)
     self.shake += (shake / (0.7 + 0.6 * p["damper"]) - self.shake) * DT / 2
-    # the bearing warms with shaking, grit and stray charge, and warm grease carries less
+    # the bearing warms with shaking, gunk and stray charge, and warm grease carries less
     stray = 0.15 * (given + abs(swap)) / self.wire + 0.01 * abs(swap)
-    warm = 0.18 * self.spin ** 2 + 0.3 * self.shake + 0.15 * self.grit + 0.1 * stray + 0.2 * max(0, self.cold - 0.3)
+    warm = 0.18 * self.spin ** 2 + 0.3 * self.shake + 0.15 * self.gunk + 0.1 * stray + 0.2 * max(0, self.cold - 0.3)
     self.bearing += (warm - self.bearing) * DT / 15
     self.shock = self.cold_water * (0.4 + 0.5 * self.press)
-    tired = 0.25 * max(0, self.press - 1)          # hot metal is weaker, and steam's heat rises with its pressure
+    tired = 0.25 * max(0, self.press - 1) + 0.4 * max(0, self.rot - 0.5)          # hot metal is weaker, and steam's heat rises with its pressure
     have = dict(boiler=p["boiler"], pipe=p["boiler"], turbine=1, cooler=p["boiler"], bearing=1, seal=p["boiler"], filter=1, wire=1, ring=p["ring"], plates=p["plates"])
     values = {
         ("boiler", "pressure"): (self.press + tired) / (LIMITS["boiler", "pressure"][0] + p["strong"] - PARTS["strong"]),
@@ -267,14 +275,16 @@ def _others(self, inertia, used, dumped, given, swap, heat, air):
         ("bearing", "heat"): self.bearing / LIMITS["bearing", "heat"][0],
         ("bearing", "shaking"): self.shake / LIMITS["bearing", "shaking"][0],
         ("seal", "shaking"): self.shake / LIMITS["seal", "shaking"][0],
-        ("cooler", "grit"): self.grit / LIMITS["cooler", "grit"][0],
-        ("filter", "grit"): self.grit / LIMITS["filter", "grit"][0],
+        ("cooler", "gunk"): self.gunk / LIMITS["cooler", "gunk"][0],
+        ("filter", "gunk"): self.gunk / LIMITS["filter", "gunk"][0],
         ("wire", "charge"): (given + 0.5 * abs(swap)) / self.wire,
         ("ring", "charge"): self.held / max(p["ring"] * clamp(1.3 - 0.6 * self.coil, 0.2, 1), 1e-9),
         ("ring", "heat"): self.coil / LIMITS["ring", "heat"][0],
         ("plates", "damp"): self.damp / LIMITS["plates", "damp"][0],
         ("wire", "damp"): self.damp / LIMITS["wire", "damp"][0],
-        ("pipe", "flow"): flow,
+        ("pipe", "erosion"): self.erosion,
+        ("cooler", "corrosion"): self.rot / LIMITS["cooler", "corrosion"][0],
+        ("boiler", "corrosion"): self.rot / LIMITS["boiler", "corrosion"][0],
         ("boiler", "shock"): self.shock,
     }
     self.stress = {k: v for k, v in values.items() if have[k[0]]}
@@ -417,6 +427,7 @@ CAUSES = {
     "pipe squashed": lambda e: dict(worn_pipe=0.45),
     "room full of steam": lambda e: dict(wet=0.09),
     "chiller dies": lambda e: dict(chiller=0.0),
+    "bad water in the boiler": lambda e: dict(acid=0.025),
     "wrong fuel, it knocks": lambda e: dict(wrong_fuel=True),
 }
 
@@ -430,9 +441,9 @@ def cure(e, name):
         p["brake"] = 1.0 * p["steam"]
     elif name == "spare cooler on":
         e.fins += 0.9
-    elif name == "flush the grit":
+    elif name == "flush the gunk":
         p["filter"] += 1.5
-        e.grit *= 0.4
+        e.gunk *= 0.4
     elif name == "stiffen the mounts":
         p["damper"] += 3.0
     elif name == "cut the bad wire":
@@ -445,17 +456,20 @@ def cure(e, name):
         p["link"], e.held = 0.0, min(e.held, 0.5 * p["ring"])
     elif name == "warm the feed water":
         e.cold_water *= 0.3
+    elif name == "treat the water":
+        e.acid *= 0.1
+        e.treated = 1.0
     elif name == "open a second pipe":
         e.pipe *= 2.2
 
 
-CURES = ["dry the room", "spare chiller on", "ground the ring", "open a big vent", "brake with a dummy load", "spare cooler on", "flush the grit", "stiffen the mounts", "cut the bad wire",
-         "warm the feed water", "open a second pipe"]
+CURES = ["dry the room", "spare chiller on", "ground the ring", "open a big vent", "brake with a dummy load", "spare cooler on", "flush the gunk", "stiffen the mounts", "cut the bad wire",
+         "warm the feed water", "open a second pipe", "treat the water"]
 
 
 # the manual: which value is in the red says what to do, whatever caused it
-MANUAL = dict(pressure="open a big vent", spin="brake with a dummy load", heat="spare cooler on", grit="flush the grit",
-              shaking="stiffen the mounts", charge="cut the bad wire", shock="warm the feed water", flow="open a second pipe", damp="dry the room")
+MANUAL = dict(pressure="open a big vent", spin="brake with a dummy load", heat="spare cooler on", gunk="flush the gunk",
+              shaking="stiffen the mounts", charge="cut the bad wire", shock="warm the feed water", erosion="open a second pipe", corrosion="treat the water", damp="dry the room")
 MANUAL_RING = "ground the ring"
 WARN = 0.9       # a gauge shows red from here on
 

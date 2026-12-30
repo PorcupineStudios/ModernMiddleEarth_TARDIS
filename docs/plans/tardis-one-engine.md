@@ -1,6 +1,6 @@
 # TARDIS engine: one system, not five engines
 
-There are no engine types. There are sources, machines and stores, and every one of them shares the same nine values. What kind of engine you have is decided by what you connect to what.
+There are no engine types. There are sources, machines and stores, and every one of them shares the same ten values. What kind of engine you have is decided by what you connect to what.
 
 Status: design and simulation, 2026-12-29. Nothing is built or played. The numbers are invented, so only comparisons count. This replaces the five separate engines in `tardis-engine-chamber.md` and `tardis-engine-webs.md`. What made each of them special is now in here.
 
@@ -14,19 +14,22 @@ The engine only makes power. Pushing and turning are other systems that use it (
 | **Hold something back** | boiler room (pressure), flywheel (spin), ring (charge) |
 | **Get rid of it** | cooler, vent outside, vent into the hull, dummy load |
 
-## Nine values
+## Ten values
 
 | Value | Too much of it | What it does to the others |
 |---|---|---|
 | **Heat** | melts the cooler, warms the ring until it lets go | weakens metal, so it bursts at lower pressure |
-| **Pressure** | bursts boilers and pipes | makes steam hotter, drives more flow |
+| **Pressure** | bursts boilers and pipes | makes steam hotter, drives it faster |
 | **Spin** | the turbine throws its blades | brings the burner more air, shakes more |
 | **Charge** | burns wires, overfills the ring | warms the bearings and the ring |
-| **Flow** | wears pipes thin | tears off metal, which becomes grit |
-| **Grit** | clogs coolers and filters | coats the cooler, so heat climbs |
+| **Erosion** | fast steam, with gunk in it, wears pipes thin from the inside | torn-off metal becomes gunk, and bare metal rots faster |
+| **Corrosion** | slowly rots coolers and boilers through | weak metal bursts at lower pressure, and flakes become gunk; damp, heat and bad water feed it |
+| **Gunk** | clogs coolers and filters | coats the cooler, so heat climbs; scrapes the pipes |
 | **Shaking** | loosens bearings and seals | loose seals leak steam, bearings warm up |
 | **Damp** | drowns plates, shorts wires | comes from leaking steam and from plates; heat dries it |
-| **Sudden temperature change** | cracks the boiler | comes from cold water on hot metal |
+| **Thermal shock** | cracks the boiler | comes from cold water on hot metal |
+
+The names thermal shock and gunk, and having both erosion and corrosion, are the owner's choice. **Proposed, not decided:** how the two differ. Erosion is quick wear from speed and gunk, and a second pipe cures it. Corrosion is slow rot from damp, heat and bad water, and treating the water cures it.
 
 Pressure and heat are tied as they are in a real boiler: the higher the pressure, the hotter the steam. Hotter steam gives more power from the same fuel, so running close to the limit is tempting.
 
@@ -141,37 +144,39 @@ Every part has its own limit for each value that can hurt it. How long it lasts 
 
 | Part | Its limits, with seconds it lasts above them |
 |---|---|
-| **Boiler** | pressure (1), sudden temperature change (2) |
-| **Pipe** | pressure (1), flow (15) |
+| **Boiler** | pressure (1), thermal shock (2), corrosion (20) |
+| **Pipe** | pressure (1), erosion (15) |
 | **Turbine** | spin (1) |
-| **Cooler** | heat (10), grit (10) |
+| **Cooler** | heat (10), gunk (10), corrosion (20) |
 | **Bearing** | heat (10), shaking (8) |
 | **Seal** | shaking (8) |
 | **Wire** | charge (6), damp (8) |
 | **Ring** | charge (half a second), heat (4) |
 | **Plates** | damp (10) |
-| **Filter** | grit (10) |
+| **Filter** | gunk (10) |
 
-This was tested on 160 random engines. Each got eleven kinds of trouble, one at a time:
+This was tested on 160 random engines. Each got twelve kinds of trouble, one at a time:
 
 | Trouble | What broke, when something broke | The cure that belongs to it |
 |---|---|---|
-| **Dirty fuel** | cooler clogs, 100% | flush the grit |
+| **Dirty fuel** | cooler clogs, 100% | flush the gunk |
 | **Bent shaft** | bearing shakes loose, 100% | stiffen the mounts |
-| **Wrong fuel, it knocks** | bearing shakes loose, 96% | stiffen the mounts |
+| **Wrong fuel, it knocks** | bearing shakes loose, 95% | stiffen the mounts |
 | **Cold water in a hot boiler** | boiler cracks, 100% | warm the water first |
 | **Cooler fins torn off** | cooler melts, 100% | spare cooler |
+| **Bad water in the boiler** (proposed) | cooler rusts through, 100% | treat the water |
 | **Squashed pipe** | pipe wears through, 98% | second pipe |
 | **Short circuit** | wire burns through, 97% | cut the wire |
-| **Room full of steam** | wire shorts out, 64%; plates drown, 36% | dry the room |
-| **Ring's chiller dies** | ring goes warm, 97% | spare chiller |
-| **Load gone** | boiler bursts, 88%; ring or turbine otherwise | big vent |
+| **Room full of steam** | wire shorts out, 60%; plates drown, 35%; cooler rusts through, 5% | dry the room |
+| **Ring's chiller dies** | ring goes warm, 96% | spare chiller |
+| **Load gone** | boiler bursts, 87%; ring or turbine otherwise | big vent |
 | **Load gone, valve stuck** | turbine throws its blades, 72%; ring otherwise | dummy load |
 
-- **The gauge tells you.** In about 96% of the breakages, the part that broke was the one whose gauge went red first.
-- **One rule is enough.** Answering each red gauge with its own cure, whatever caused it, saved 1,267 of 1,270 engines that would have broken. Most needed one cure. Some needed two or three, because the first trouble had already started another.
+- **The gauge tells you.** In about 95% of the breakages, the part that broke was the one whose gauge went red first.
+- **One rule is enough.** Answering each red gauge with its own cure, whatever caused it, saved 1,439 of 1,442 engines that would have broken. Most needed one cure. Some needed two or three, because the first trouble had already started another.
 - **Two causes can share a cure.** A bent shaft and the wrong fuel both show up as shaking, and stiffer mounts save both. The cure buys time; the bad fuel is still in the tank.
-- **Another value's cure rarely helps**, with one clear exception: a pipe wearing thin is often an overheating cooler. A hot cooler makes the turbine weaker, so it swallows more steam. That one takes a second look.
+- **Another value's cure rarely helps**, with one clear exception: a pipe wearing thin is often an overheating cooler. A hot cooler makes the turbine weaker, so it swallows more steam. A cooler clogged with gunk does the same. That one takes a second look.
+- **Corrosion is the slow one.** A crew that needs 20 seconds still saves nearly every engine from it.
 - **Speed matters.** With a crew that needs 5 seconds, about 9 in 10 or more survive most troubles. After the load goes, only 4 in 10 do, and 2 in 10 if the valve sticks. A cracked boiler gives no time at all.
 
 So slow trouble is for hands, and fast trouble is for valves and circuits you set up beforehand.
