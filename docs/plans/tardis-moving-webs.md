@@ -1,10 +1,8 @@
 # TARDIS thrust and turning, where every part changes the others
 
-> The numbers here are from before the pushers and turners were balanced in `tardis-engine/moves_deep.py`. Running the script now gives different ones.
-
 The ten ways to push and turn from `tardis-moving.md`, given the same treatment as the engines (`tardis-engine-chamber.md`, `tardis-engine-webs.md`). No part gives a bonus. Each machine is bolted to a simple ship and flown in a simulation: pushers start from a standstill, cruise, get little power during a bend, then cruise again. Turners fly a long bend, a second bend the same way, then a zigzag.
 
-Status: design and simulation, 2026-12-29. Nothing is built or played. Every number is invented, so only comparisons count. The parts and names are suggestions. This replaces the three fixed kinds of each in `tardis-moving.md`.
+Status: design and simulation, numbers redone after balancing on 2026-12-30. For the same machines fed by a real engine through whole flights, see `tardis-whole-ship.md`. Nothing is built or played. Every number is invented, so only comparisons count. The parts and names are suggestions. This replaces the three fixed kinds of each in `tardis-moving.md`.
 
 In every table, each row starts again from the spoiled machine and changes only what the row says. Rows in bold are ways out that work.
 
@@ -21,14 +19,14 @@ Blades that push against the vortex. They have to turn faster than the ship move
 
 | | Push | Noise | Wear |
 |---|---|---|---|
-| The good screw | 5.5 | 0.5 | 0.1 |
-| Blades half as wide | 1.5 | 2.5 | 1.9 |
-| Bigger screw | 1.6 | 2.6 | 1.9 |
-| Rubber mount | 1.5 | 1.1 | 1.4 |
-| **More blades** | 5.2 | 0.5 | 0.1 |
-| **Thicker blades** | 5.0 | 0.5 | 0.2 |
+| The good screw | 5.5 | 0.5 | 0.2 |
+| Blades half as wide | 1.5 | 2.5 | 0.9 |
+| Bigger screw | 1.6 | 2.6 | 0.9 |
+| Rubber mount | 1.5 | 1.1 | 0.7 |
+| **More blades** | 5.2 | 0.5 | 0.2 |
+| **Thicker blades** | 5.0 | 0.5 | 0.3 |
 | **Steeper blades** | 4.9 | 0.5 | 0.1 |
-| **Second screw** | 4.8 | 0.5 | 0.1 |
+| **Second screw** | 4.8 | 0.5 | 0.2 |
 | **Give it less power** | 4.2 | 0.5 | 0.1 |
 
 Less power gives nearly three times the push, because the blades stop tearing hollows.
@@ -43,12 +41,12 @@ Power heats fuel, and the hot fuel rushes out through a narrow **throat** and a 
 
 | | Push | Power and fuel used | Wear |
 |---|---|---|---|
-| The good vent | 9.0 | 14.2 | 0.4 |
-| Much narrower throat | 2.7 | 10.9 | 4.7 |
-| More heat | 2.7 | 14.9 | 5.1 |
-| Bigger pump | 3.1 | 11.2 | 4.7 |
-| **Less heat** | 3.8 | 5.7 | 1.1 |
-| **Five vents instead of two** | 7.8 | 12.8 | 1.0 |
+| The good vent | 8.0 | 14.2 | 0.6 |
+| Much narrower throat | 2.4 | 10.9 | 4.3 |
+| More heat | 2.4 | 14.9 | 4.7 |
+| Bigger pump | 2.7 | 11.2 | 4.3 |
+| **Less heat** | 3.5 | 5.7 | 0.9 |
+| **Five vents instead of two** | 6.9 | 12.8 | 1.0 |
 
 ## Coil: switch too late and it pulls backwards
 Rings pull a slug of vortex along, one after the other. Each has to switch just as the slug passes.
@@ -62,12 +60,12 @@ Rings pull a slug of vortex along, one after the other. Each has to switch just 
 | | Push | Power used | Wear |
 |---|---|---|---|
 | The good coil | 2.8 | 2.9 | 0.2 |
-| More than twice the windings | -2.2, it pulls backwards | 8.5 | 3.0 |
-| More current | -3.0 | 14.0 | 3.5 |
-| Chill it | -0.3 | 6.3 | 1.2 |
-| Rings that listen for the slug | 0.3 | 7.5 | 2.3 |
-| **Narrower rings** | 1.0 | 5.7 | 1.2 |
-| **Switch earlier** | 2.5 | 3.6 | 0.4 |
+| More than twice the windings | -2.2, it pulls backwards | 8.5 | 2.4 |
+| More current | -3.0 | 14.0 | 3.2 |
+| Chill it | -0.3 | 6.3 | 0.9 |
+| Rings that listen for the slug | 0.3 | 7.5 | 1.1 |
+| **Narrower rings** | 1.0 | 5.7 | 0.6 |
+| **Switch earlier** | 2.5 | 3.6 | 0.2 |
 
 ## Sail: the wind moves as you do
 Cloth in the vortex current. The faster the ship goes, the further forward the current seems to come from.
@@ -76,17 +74,21 @@ Cloth in the vortex current. The faster the ship goes, the further forward the c
 - A mast that bends spills the gusts by itself, but gives away pull.
 - Sails close together steal each other's wind. A keel stops the ship sliding sideways, but drags.
 
-**Follow one:** two stiff sails. You swap in soft cloth, to save weight.
+**Follow one:** three deep sails of stiff cloth. You cut them flat, so they drag less.
 
-| | Push | Wear |
-|---|---|---|
-| The good sail | 4.2 | 0.1 |
-| Soft cloth | 2.2 | 0.1 |
-| Taller mast | 2.3 | 0.1 |
-| More power through the cloth | 2.3 | 0.1 |
-| Trims itself | 2.4 | 0.2 |
-| **Three times the cloth** | 3.0 | 0.7 |
-| **Cut the same soft cloth flat** | 4.2 | 0.1 |
+| | Push | Noise | Wear |
+|---|---|---|---|
+| The good sail | 3.5 | 0.3 | 0.3 |
+| Cut flat | 1.3 | 0.9 | 0.4 |
+| More cloth | 1.6 | 0.9 | 0.4 |
+| Taller mast | 1.2 | 1.0 | 0.4 |
+| More power through the cloth | 1.4 | 1.0 | 0.4 |
+| One more sail | 1.3 | 1.0 | 0.4 |
+| **Softer cloth** | 3.5 | 0.3 | 0.4 |
+| **Let it out a little** | 3.1 | 0.3 | 0.2 |
+| **Trims itself** | 3.0 | 0.3 | 0.3 |
+
+A flat sail only works at exactly the right angle, so it flaps. Soft cloth bellies out by itself and forgives a wrong angle.
 
 ## Kicker: the kick comes back
 Wind up a spring, let go, and throw a weight at the vortex.
@@ -100,15 +102,15 @@ Wind up a spring, let go, and throw a weight at the vortex.
 
 | | Push | Noise | Wear |
 |---|---|---|---|
-| The good kickers | 3.3 | 0.3 | 0.2 |
-| Heavy weights | 1.4 | 0.2 | 0.1 |
-| Wind harder | 1.6 | 0.2 | 0.2 |
-| More damping | 1.5 | 0.2 | 0.1 |
-| Keep only one kicker | 1.0 | 0.1 | 0.1 |
-| **Longer throw** | 3.1, but slower to get going | 0.3 | 0.2 |
-| **Stronger springs** | 3.0 | 0.3 | 0.2 |
-| **One more kicker** | 2.1 | 0.2 | 0.2 |
-| **Let go only when full** | 2.0 | 0.2 | 0.2 |
+| The good kickers | 4.1 | 0.3 | 0.2 |
+| Heavy weights | 1.5 | 0.2 | 0.2 |
+| Wind harder | 1.7 | 0.2 | 0.2 |
+| More damping | 1.6 | 0.2 | 0.2 |
+| Keep only one kicker | 1.1 | 0.1 | 0.1 |
+| **Stronger springs** | 3.5 | 0.3 | 0.2 |
+| **Longer throw** | 2.9, but slower to get going | 0.3 | 0.2 |
+| **One more kicker** | 2.2 | 0.2 | 0.2 |
+| **Let go only when full** | 2.1 | 0.2 | 0.2 |
 
 # Turning
 
@@ -142,11 +144,11 @@ Tilt a heavy spinning wheel and the ship turns the other way.
 
 | | First bend | Second bend, same way | Zigzag | Drifting when it should fly straight | Wear |
 |---|---|---|---|---|---|
-| The good gyro | 0.2 | 0.1 | 1.5 | 0.07 | 0.1 |
-| Never stands up | 0.2 | 0.0 | 1.5 | 0.01 | 0.1 |
-| Heavier wheels | 0.4 | 0.0 | 2.3 | 0.02 | 0.2 |
-| Faster wheels | 0.4 | 0.0 | 1.7 | 0.01 | 1.2 |
-| **Stand up fast** | 0.2 | 0.4 | 1.5 | 0.23 | 0.1 |
+| The good gyro | 0.2 | 0.1 | 1.5 | 0.05 | 0.1 |
+| Never stands up | 0.2 | 0.0 | 1.5 | 0.00 | 0.1 |
+| Heavier wheels | 0.4 | 0.0 | 2.3 | 0.00 | 0.2 |
+| Faster wheels | 0.4 | 0.0 | 1.7 | 0.00 | 1.2 |
+| **Stand up fast** | 0.2 | 0.4 | 1.5 | 0.17 | 0.1 |
 
 ## Side vent: the tank goes cold
 A tank of pressed gas, and a valve. Open it and the ship is shoved sideways.
@@ -158,12 +160,12 @@ A tank of pressed gas, and a valve. Open it and the ship is shoved sideways.
 
 | | Turning | Power used |
 |---|---|---|
-| The good side vents | 1.3 | 12.1 |
-| Tiny cold tank | 1.1 | 7.1 |
-| Wider throat | 0.8 | 7.4 |
-| More vents | 1.0 | 8.5 |
-| **Heat it again** | 1.2 | 10.1 |
-| **Big tank, still cold** | 1.2 | 9.2 |
+| The good side vents | 1.1 | 12.2 |
+| Tiny cold tank | 0.9 | 7.3 |
+| Wider throat | 0.7 | 8.0 |
+| More vents | 0.8 | 9.3 |
+| **Heat it again** | 1.0 | 10.0 |
+| **Big tank, still cold** | 1.0 | 9.2 |
 
 Letting out more gas at once turns the ship less, because the pressure drops away.
 
@@ -178,12 +180,12 @@ Tilts the pusher you already have.
 
 | | Turning | Zigzag | Noise | Wear |
 |---|---|---|---|---|
-| On a coil | 1.1 | 0.8 | 0.1 | 0.2 |
-| On a screw | 0.7 | 0.4 | 0.2 | 0.2 |
-| Push harder | 0.6 | 0.4 | 0.3 | 0.2 |
-| **Bigger motor** | 0.8 | 0.6 | 0.2 | 0.2 |
-| **Take the damper off** | 0.8 | 0.7, but it keeps swinging afterwards | 0.4 | 0.3 |
-| **Mount it further back** | 0.9 | 0.6 | 0.2 | 0.3 |
+| On a coil | 1.4 | 1.0 | 0.1 | 0.3 |
+| On a screw | 0.8 | 0.5 | 0.2 | 0.2 |
+| Push harder | 0.8 | 0.4 | 0.3 | 0.2 |
+| **Bigger motor** | 0.9 | 0.8 | 0.2 | 0.2 |
+| **Take the damper off** | 0.9 | 0.9, but it keeps swinging afterwards | 0.3 | 0.3 |
+| **Mount it further back** | 1.1 | 0.7 | 0.2 | 0.3 |
 
 ## Hook: slipping makes it slip
 Throw a line into the vortex and swing round it.
@@ -196,41 +198,54 @@ Throw a line into the vortex and swing round it.
 
 | | Turning | Noise | Wear |
 |---|---|---|---|
-| The good hooks | 1.6 | 0.1 | 0.3 |
+| The good hooks | 1.4 | 0.1 | 0.3 |
 | One claw each | 0.1 | 0.5 | 1.2 |
 | Another hook | 0.2 | 0.5 | 1.2 |
 | Thicker line | 0.1 | 0.5 | 1.2 |
-| Deeper claws | 0.3 | 0.5 | 1.7 |
-| **Longer line** | 0.4 | 0.2 | 0.6 |
-| **Stop reeling in** | 0.8 | 0.1 | 0.2 |
+| Deeper claws | 0.2 | 0.5 | 1.7 |
+| **Longer line** | 0.3 | 0.2 | 0.6 |
+| **Stop reeling in** | 0.7 | 0.1 | 0.2 |
 
 # Is it really tangled?
 Take the best machine found at each of eight jobs and change one part. Then check which other choices are now worth changing too, meaning they win back at least 5% of its score. A machine only counts as good if it still works with its dials slightly off.
 
 | | Pairs that matter somewhere | On a typical machine |
 |---|---|---|
-| **Screw** | 75% | 34% |
-| **Vent** | 90% | 34% |
-| **Kicker** | 100% | 61% |
-| **Sail** | 52% | 17% |
-| **Coil** | 46% | 16% |
+| **Kicker** | 100% | 58% |
+| **Vent** | 94% | 36% |
+| **Screw** | 67% | 31% |
+| **Sail** | 64% | 19% |
+| **Coil** | 35% | 14% |
 | **Vane** | 94% | 50% |
-| **Hook** | 50% | 22% |
-| **Gyro** | 56% | 18% |
-| **Side vent** | 56% | 16% |
-| **Swivel** | 54% | 14% |
+| **Hook** | 52% | 21% |
+| **Swivel** | 58% | 15% |
+| **Gyro** | 48% | 16% |
+| **Side vent** | 45% | 15% |
 
-This is one search per machine. An earlier kicker let one weak spring take any amount of winding, so a single one won at speed, size and weak vortex. That was a hole in the simulation. In two new searches, each of the eight jobs has a different kicker, though the quickest one comes within 5% of the fastest at speed. The burning engine, by the same test, is at 66% and 23%.
+This is one search per machine. The burning engine, by the same test, is at 66% and 23%.
+
+**Which is best at what**, the same in two searches. No pusher and no turner is best at everything.
+
+| | Best at |
+|---|---|
+| **Screw** | being small |
+| **Vent** | speed, and pushing in a weak vortex. The hungriest |
+| **Coil** | answering quickly |
+| **Sail** | using little power, and being quiet |
+| **Kicker** | heavy ships, and lasting long |
+| **Vane** | using little power, being quiet, lasting long |
+| **Gyro** | holding steady |
+| **Side vent** | slow ships |
+| **Swivel** | sharp bends |
+| **Hook** | fast ships, and being small |
 
 The pushing jobs were fast, heavy ship, small, thrifty, quiet, quick to answer, long-lasting and a weak vortex. The turning jobs were sharp bends, a slow ship, a fast ship, small, thrifty, quiet, steady and long-lasting.
 
 # What is still weak
-- **Vents and sails beat the other pushers too often.** Side by side, the vent is best at four of the eight jobs (fast, small, quick, weak vortex) and the sail at three (heavy ship, thrifty, quiet). The kicker is best only at lasting, and the screw and coil at nothing, though both come within 7% at lasting.
-- **Some jobs want the same machine.** The fast, quick and weak-vortex coils are nearly identical, and so are the thrifty and quiet sails.
-- **Coil, sail, gyro, side vent and swivel are the least tangled.** They need another feedback each.
-- **These changed nothing else:** the coil's listening rings and power cells, the sail that trims itself, the gyro's standing up, and the hook's damper. The gyro's standing up still matters by itself, as its table shows.
+- **Coil, gyro, side vent, swivel and sail are the least tangled.** They need another feedback each.
+- **Side vents only go a little wrong.** Even the spoiled one keeps 80% of its turning.
 - **Hooks made for fast ships fail on slow ones.** That may be good, but a slow ship needs a hook built only for it.
-- Tested alone, on one simple ship each: not yet with an engine feeding them, whole flights, damage or starting from cold.
+- These are tests of one machine alone. Whole flights with an engine are in `tardis-whole-ship.md`. Damage and starting from cold are not in either.
 
 Progression test, scored by the plan's own author: 2 2 2 2 2 2 1 1 = 14.
 

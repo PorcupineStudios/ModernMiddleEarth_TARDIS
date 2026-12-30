@@ -274,12 +274,12 @@ def breed(job):
 
 
 HAND = {      # engines thought up by hand, which every search may start from
-    "racer": dict(chambers=2, width=4, length=3, throttle=1, mix=1.1, squeeze=2, fins=18, lines=2, valves=1, coolant=3, distance=2, tank=6),
+    "high output": dict(chambers=2, width=4, length=3, throttle=1, mix=1.1, squeeze=2, fins=18, lines=2, valves=1, coolant=3, distance=2, tank=6),
     "miser": dict(chambers=3, width=2, length=4, stages=3, throttle=.7, mix=.85, squeeze=1.6, warmer=2, turbine=1, fins=10, distance=3, tank=8),
     "mule": dict(chambers=6, width=1, length=3, throttle=.7, mix=1, squeeze=1.2, fins=14, lines=3, valves=1, discs=2, feet=2, distance=5, tank=12),
     "fort": dict(chambers=4, width=2, length=3, throttle=.8, mix=1.05, squeeze=1.4, fins=12, lines=2, valves=1, discs=2, jacket=4, tank=8, shield=.2),
     "pocket": dict(chambers=2, width=2, length=3, throttle=.9, mix=1, squeeze=1.5, fins=7, lines=1, tank=5),
-    "sprinter": dict(chambers=2, width=4, length=3, throttle=.7, mix=1.1, squeeze=2, flywheel=4, coolant=8, fins=12, lines=1, tank=5),
+    "burst": dict(chambers=2, width=4, length=3, throttle=.7, mix=1.1, squeeze=2, flywheel=4, coolant=8, fins=12, lines=1, tank=5),
 }
 
 

@@ -4,7 +4,7 @@ There are no engine types. There are sources, machines and stores, and every one
 
 Status: design and simulation, 2026-12-29. Nothing is built or played. The numbers are invented, so only comparisons count. This replaces the five separate engines in `tardis-engine-chamber.md` and `tardis-engine-webs.md`. What made each of them special is now in here.
 
-The engine only makes power. Pushing and turning are other systems that use it (`tardis-moving.md`).
+The engine only makes power. Pushing and turning are other systems that use it (`tardis-moving.md`). `tardis-whole-ship.md` connects them.
 
 ## What you connect
 | | Parts |

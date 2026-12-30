@@ -135,8 +135,8 @@ Weight is the price behind most of them.
 
 | Ship | Long trip | Very long trip | Time for the long trip |
 |---|---|---|---|
-| Racer, one engine | 54% | 17% | 375 s |
-| Racer, two small engines | 92% | 58% | 464 s |
+| High output, one engine | 54% | 17% | 375 s |
+| High output, two small engines | 92% | 58% | 464 s |
 | Balanced, one engine | 71% | 29% | 725 s |
 | Balanced, two small engines | 100% | 92% | 787 s |
 
@@ -191,15 +191,15 @@ longer in the vortex, so it meets more events, which stops "ever safer" from pay
 
 | Design | One cracked pipe | Medium trip | Long trip | Time for the long trip |
 |---|---|---|---|---|
-| Racer: one coolant line, no valves | 0% | 73% | 43% | 330 s |
-| Racer: two lines, no valves | 0% | 72% | 33% | 360 s |
-| Racer: two lines with valves | 100% | 82% | 52% | 375 s |
+| High output: one coolant line, no valves | 0% | 73% | 43% | 330 s |
+| High output: two lines, no valves | 0% | 72% | 33% | 360 s |
+| High output: two lines with valves | 100% | 82% | 52% | 375 s |
 | The same with spare coolant | 100% | 83% | 53% | 435 s |
 | Middle: two valved lines, spare coolant | 100% | 100% | 78% | 725 s |
 | Tank: three valved lines, lots of coolant | 100% | 100% | 83% | 1183 s |
 
 Every design got through every short trip. The valves make the second line a backup: without them both lines share the leak. Any backup needs a way to
-cut the broken part off. Spare coolant hardly helped the racer. Weights and distances are test numbers, not a balance proposal.
+cut the broken part off. Spare coolant hardly helped the high-output engine. Weights and distances are test numbers, not a balance proposal.
 Progression test, scored by the plan's own author: 2 2 2 2 2 1 2 1 = 14.
 
 ## Layers you can run by hand

@@ -66,10 +66,10 @@ a generator (crankshaft, cylinders on it, carburettors, injectors and radiators 
 | Engine | Blocks | Power | Power per Artron | Overheats |
 |---|---|---|---|---|
 | Starter | 9 | 12 | 1.2 | Never |
-| Sprinter | 16 | 72 | 0.69 | In 15 s |
+| Burst | 16 | 72 | 0.69 | In 15 s |
 | Long-hauler | 26 | 40 | 1.67 | Never |
 
-Destroying the Sprinter's middle spine block cuts it from 72 power to 36.
+Destroying the burst engine's middle spine block cuts it from 72 power to 36.
 
 ## If a wire is cut in flight
 Both behaviours are decided; which port gets which is a suggestion.

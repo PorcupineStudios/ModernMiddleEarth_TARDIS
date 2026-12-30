@@ -14,7 +14,7 @@ import events_test as events
 
 SMALL = 0.6                        # weight of a half-size engine's parts, next to the full-size one
 TRIPS = {"medium": 12.0, "long": 30.0, "very long": 60.0}
-BUILDS = {"racer": ("AB", True, 1.0, 0.0), "balanced": ("AB", True, 0.6, 200.0)}
+BUILDS = {"high output": ("AB", True, 1.0, 0.0), "balanced": ("AB", True, 0.6, 200.0)}
 
 
 def fly(job):

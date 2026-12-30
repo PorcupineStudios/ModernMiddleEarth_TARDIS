@@ -4,7 +4,7 @@ NUM = dict(cell=(2, 2, 1), surge=(8, 12, 6), steady=(4, 3, 2), feeds=2, recycled
 
 ENGINES = {  # seen from above: O core, = spine, C cell, S surge feed, T steady feed, R recycler, F fins
     "Starter": ["..TCF", ".O==.", "..FCT"],
-    "Sprinter": [".SCSCS", "O=====", ".SCSCS"],
+    "Burst": [".SCSCS", "O=====", ".SCSCS"],
     "Long-hauler": [".FRFRF", ".TCTCT", "O=====", ".TCTCT", ".FRFRF"],
 }
 
@@ -44,4 +44,4 @@ def measure(g):
 
 if __name__ == "__main__":
     for n, r in ENGINES.items(): print(n, measure(parts(r)))
-    g = parts(ENGINES["Sprinter"]); del g[(3, 1)]; print("Sprinter, middle spine block destroyed", measure(g))
+    g = parts(ENGINES["Burst"]); del g[(3, 1)]; print("Burst, middle spine block destroyed", measure(g))

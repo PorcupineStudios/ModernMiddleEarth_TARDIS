@@ -35,12 +35,12 @@ A drowned chamber is drained and tried again. A cracked one is patched. A failed
 | Engine | New player, valve | Practised, valve | One safe circuit for all engines | Simple circuit, own numbers | Full circuit, own numbers |
 |---|---|---|---|---|---|
 | Pocket | 66 s | 45 s | 76 s | 43 s | 30 s |
-| Racer | 71 s | 48 s | 54 s | 34 s | 31 s |
+| High output | 71 s | 48 s | 54 s | 34 s | 31 s |
 | Steady | 127 s | 84 s | 93 s | 60 s | 53 s |
 | Miser | 219 s, works 57% of the time | 250 s | 160 s | 227 s | 158 s |
 
 - A practised person beats the circuit with safe numbers for every engine, except on the slow miser. Finding your own numbers beats both.
-- **Another engine's numbers often fail.** The pocket's circuit drowns the racer, the miser and the steady engine. The miser's careful numbers work everywhere, but take
+- **Another engine's numbers often fail.** The pocket's circuit drowns the high-output engine, the miser and the steady engine. The miser's careful numbers work everywhere, but take
   up to two and a half times as long.
 - Nothing is slowed on purpose: people and circuits read the same needles. The safe circuit is slow because it has to suit the weakest engine.
 - A simple circuit of about six nodes is nearly as good as the full one of about twenty, except on the pocket and the miser. So the best circuit is not yet complicated enough to be worth its size.
@@ -52,9 +52,9 @@ A drowned chamber is drained and tried again. A cracked one is patched. A failed
 | 1. Hopper | Pour scoops into a hopper above the chamber. No valve | How much, and when. Fuel can't be taken back | Small engines only |
 | 2. Raised tank and valve | The tank stands higher than the chamber. The higher and fuller, the harder it pushes | The valve, more open as the tank runs low | Bigger engines, if the room is high enough |
 | 3. Pump | Pushes at any height, for power | A pump that stops, and pipes under pressure | Tank anywhere, even below |
-| 4. Press | Pushes harder than any height could | Heat and wear | The racer and the sprinter |
+| 4. Press | Pushes harder than any height could | Heat and wear | The high-output engine and the burst engine |
 
-With scoops, a practised player started the pocket in 65 s, the steady engine in 136 s and the miser in 338 s. New players could only start the pocket, and nobody could start the racer.
+With scoops, a practised player started the pocket in 65 s, the steady engine in 136 s and the miser in 338 s. New players could only start the pocket, and nobody could start the high-output engine.
 So **the first engine is a tank or hopper, a pipe, a chamber and fins. The valve is no longer needed**, only better.
 
 ## Fuels
@@ -63,7 +63,7 @@ All are Artron, treated differently, so angels and rifts still give the same Art
 | Fuel | How it behaves | Best for |
 |---|---|---|
 | **Plain** | Forgiving, never the best, always close | The first engines |
-| **Bright** | Lights at once and burns fast and hot. A tank of it doesn't last, and it pits the chamber | Racer, fort, pocket, sprinter |
+| **Bright** | Lights at once and burns fast and hot. A tank of it doesn't last, and it pits the chamber | High output, fort, pocket, burst |
 | **Thick** | A tank of it lasts, but it burns slowly and leaves slag. Hard to light | Miser |
 | **Cool** | Weak and gentle | Steady |
 
@@ -99,7 +99,7 @@ ore of a fast-decaying tier, so it is fetched from the past. The ores are reache
 
 - On a hop refining only wastes Artron. On the longest trip it saves the steady engine 17 of 80 blocks, and lets the pocket engine go at all. So more refined is not always better.
 - The most refined very long trip costs about 75 times as much raw Artron as a pocket engine's hop. That is what pushes players from one angel to a farm and then to rifts.
-- The racer can't make the longer trips on any fuel. There it is wear that stops it, not range.
+- The high-output engine can't make the longer trips on any fuel. There it is wear that stops it, not range.
 
 ## Heat spreads
 Blocks that touch share heat. Liquid carries it further, and the hotter the liquid, the faster the pipe wears. `heat_test.py`, one engine, 22 to 24 pipes, four blocks of fins each time:

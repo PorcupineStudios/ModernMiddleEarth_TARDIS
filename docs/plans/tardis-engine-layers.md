@@ -1,6 +1,6 @@
 # TARDIS engine: building each type out of layers
 
-The five ways to make power stay as different as they are. Inside each one, the three fixed kinds are replaced by a machine you build yourself, layer by layer. The same type can become a loud racer, a silent trickle or a slow giant, depending on its size, the order of its layers and how you run it.
+The five ways to make power stay as different as they are. Inside each one, the three fixed kinds are replaced by a machine you build yourself, layer by layer. The same type can become a loud high-output engine, a silent trickle or a slow giant, depending on its size, the order of its layers and how you run it.
 
 **Turned down by the owner on 2026-12-29:** it adds parts, but not interactions. `tardis-engine-chamber.md` replaces its chamber. Kept as a record.
 

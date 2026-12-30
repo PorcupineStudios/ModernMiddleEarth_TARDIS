@@ -58,12 +58,12 @@ Bred in the middle grade in a room for 70 blocks, `engine_loop.py 9 1 24`. Each 
 
 | Engine | Fast | Thrifty | Calm | Tough | Small | Burst | What it is |
 |---|---|---|---|---|---|---|---|
-| Racer | 100% | 29% | 1% | 52% | 48% | 55% | Six long chambers, full throttle, hard press, 18 fins, a turbine |
+| High output | 100% | 29% | 1% | 52% | 48% | 55% | Six long chambers, full throttle, hard press, 18 fins, a turbine |
 | Miser | 29% | 100% | 1% | 48% | 21% | 18% | Three thin chambers in a row, thin fuel, warming coil, echo pipe, almost no fins |
 | Steady | 55% | 46% | 100% | 79% | 43% | 51% | Six long chambers at 60% throttle, two valved coolant lines, weak discs, big tank |
 | Fort | 87% | 37% | 5% | 100% | 57% | 60% | Six chambers far from the other systems, two rubber feet, some power to the shield |
 | Pocket | 54% | 39% | 1% | 45% | 100% | 31% | Four short chambers, full throttle, 33 blocks in all |
-| Sprinter | 62% | 30% | 1% | 66% | 54% | 100% | Big flywheel, stored coolant, hardest press |
+| Burst | 62% | 30% | 1% | 66% | 54% | 100% | Big flywheel, stored coolant, hardest press |
 | All-rounder | 67% | 58% | 61% | 70% | 60% | 59% | A bit of everything, second at most jobs |
 
 "Calm" is few repairs on a trip of 24,000 blocks, which only the steady engine and the all-rounder can finish with their tanks. "Tough" is a trip that is 75% danger.
@@ -72,12 +72,12 @@ Bred in the middle grade in a room for 70 blocks, `engine_loop.py 9 1 24`. Each 
 
 | Engine | Scrap: speed, repairs, arrives | Middle | Fine |
 |---|---|---|---|
-| Racer | 28 blocks/s, 20, 71% | 37, 7, 96% | 40, 2, 100% |
+| High output | 28 blocks/s, 20, 71% | 37, 7, 96% | 40, 2, 100% |
 | Miser | 9, 37, 33% | 11, 12, 100% | 12, 3, 100% |
 | Steady | 15, 13, 92% | 17, 2, 100% | 19, 0, 100% |
 | Fort | 22, 12, 92% | 27, 2, 100% | 29, 1, 100% |
 
-A miser in scrap parts still uses less fuel (83 for 1,000 blocks) than a racer in fine ones (154). In scrap, short hops of 2,400 blocks worked for 92% to 100%
+A miser in scrap parts still uses less fuel (83 for 1,000 blocks) than a high-output engine in fine ones (154). In scrap, short hops of 2,400 blocks worked for 92% to 100%
 of flights. About two thirds of all failures were mild, three in ten bad and one in twenty-five severe.
 What breaks follows the danger: storms hit wiring, power, detector and shield; echoes the helm; wreckage pipes and tanks; still places the air.
 The chamber and the pipes break most everywhere, from ordinary wear.
@@ -99,8 +99,8 @@ The chamber and the pipes break most everywhere, from ordinary wear.
 | 10 | The same rules in a room twice as big | 2 | 32%, 48% |
 
 ## Trying to break it
-- **Two jobs at once.** Engines bred for a pair of jobs reached 61% to 87% of both records. In a second run with other random numbers one engine was the best racer
-  **and** the best sprinter, and fast with tough reached 92%, calm with tough 94%. So racer and sprinter are the weakest split.
+- **Two jobs at once.** Engines bred for a pair of jobs reached 61% to 87% of both records. In a second run with other random numbers one engine was the best at high output
+  **and** the best at bursts, and fast with tough reached 92%, calm with tough 94%. So high output and bursts are the weakest split.
 - **A room twice as big** (round 10) did not produce one engine for everything: the best reached 36% to 79%.
 - **Scrap and fine parts** (tried in round 8) gave the same kinds of winner. In scrap the differences are smaller: one engine reached 44% to 106%.
 - **Dropped:** an armour jacket round the engine. No winner used it in any version.
@@ -112,6 +112,6 @@ and no second engine; a ship that "doesn't arrive" is one that ran dry, lost its
 Progression test, scored by the plan's own author: 2 2 2 1 2 2 1 2 = 14.
 
 ## Choices for the owner
-1. **How often things break.** A racer in middle parts now needs about 7 repairs on a four-minute flight, a steady engine about 2 on a nine-minute one. Every number moves together, so more or less is easy.
+1. **How often things break.** A high-output engine in middle parts now needs about 7 repairs on a four-minute flight, a steady engine about 2 on a nine-minute one. Every number moves together, so more or less is easy.
 2. **What the best grade is.** One line from scrap to fine, or a last step that splits into kinds, such as light, tough and cool-running. Tested: one line only.
 3. **A rough version to play**, which is the only way to learn whether it is fun.

@@ -99,7 +99,7 @@ class Engine:
         # what goes wrong from outside, and what the crew can do about it
         self.dirt, self.bent, self.short, self.cold_water, self.fins, self.worn_pipe = 0.0, 0.0, 0.0, 0.0, 1.0, 1.0
         self.seed, self.soot, self.stall, self.damp, self.coil, self.knock = 0.03, 0.05, 0.0, 0.4, 0.3, 0.0
-        self.gust, self.wet, self.chiller, self.swap = 1.0, 0.0, 1.0, 0.0
+        self.gust, self.wet, self.chiller, self.swap, self.outside = 1.0, 0.0, 1.0, 0.0, 0.0      # outside: shaking from other machines
         self.broken, self.loud = None, dict(heat=0.0, sound=0.0, light=0.0, trace=0.0)
         self.cover, self.last = 0.07, self.press
 
@@ -219,7 +219,7 @@ def _others(self, inertia, used, dumped, given, swap, heat, air):
     # every shaft has a speed it hums at: heavy ones low, light ones just above running speed
     hum = 1.75 / inertia ** 0.12
     near = 1 / (1 + 40 * (self.spin - hum) ** 2)
-    shake = (0.12 + self.bent) * self.spin ** 2 * (1 + 1.5 * near) + 0.25 * self.grit * self.spin + 0.25 * max(0, self.bearing - 0.6) + 2.5 * self.knock + 0.35 * self.stall * (p["wheel"] > 0)
+    shake = (0.12 + self.bent) * self.spin ** 2 * (1 + 1.5 * near) + 0.25 * self.grit * self.spin + 0.25 * max(0, self.bearing - 0.6) + 2.5 * self.knock + self.outside + 0.35 * self.stall * (p["wheel"] > 0)
     self.shake += (shake / (0.7 + 0.6 * p["damper"]) - self.shake) * DT / 2
     # the bearing warms with shaking, grit and stray charge, and warm grease carries less
     stray = 0.15 * (given + abs(swap)) / self.wire + 0.01 * abs(swap)

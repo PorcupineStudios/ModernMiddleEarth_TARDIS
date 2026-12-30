@@ -15,10 +15,10 @@ EVERY = 120.0                                          # seconds between events
 TRIPS = {"short": 2.4, "medium": 12.0, "long": 30.0, "one crack": 24.0}    # distance; speed 0.05 covers 2.4 in 48 s
 
 DESIGNS = {                                            # pipes, valves on them, throttle, spare coolant
-    "racer: one pipe, no valves, no spare": ("A", False, 1.0, 0.0),
-    "racer with two pipes, no valves": ("AB", False, 1.0, 0.0),
-    "racer with two pipes and valves": ("AB", True, 1.0, 0.0),
-    "racer, two valved pipes, spare coolant": ("AB", True, 1.0, 200.0),
+    "high output: one pipe, no valves, no spare": ("A", False, 1.0, 0.0),
+    "high output with two pipes, no valves": ("AB", False, 1.0, 0.0),
+    "high output with two pipes and valves": ("AB", True, 1.0, 0.0),
+    "high output, two valved pipes, spare coolant": ("AB", True, 1.0, 200.0),
     "middle: two valved pipes, spare coolant": ("AB", True, 0.6, 200.0),
     "tank: three valved pipes, much coolant": ("ABC", True, 0.45, 400.0),
 }

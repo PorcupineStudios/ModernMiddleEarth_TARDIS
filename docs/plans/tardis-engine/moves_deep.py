@@ -528,8 +528,8 @@ STORIES = {
         ("more heat", dict(heat=14)), ("bigger pump", dict(pump=5)), ("longer bell", dict(bell=4.5)), ("less heat", dict(heat=4.2)), ("more vents", dict(vents=5))], 0),
     "coil": (dict(rings=13, apart=1, stretch=.7, turns=2, lead=.3, listening=.2, current=1.4, cells=3, chill=.2, bore=1.5, shell=0), dict(turns=5), [
         ("more current", dict(current=2.4)), ("chill it", dict(chill=4)), ("rings listen", dict(listening=1)), ("narrower rings", dict(bore=.5)), ("switch earlier", dict(lead=.75))], 0),
-    "sail": (dict(area=13.5, sails=2, gap=3.8, belly=.6, stiff=.9, mast=5.9, bend=.3, trim=.3, holes=.1, keel=2, power=4.4) | {"self trim": 0}, dict(stiff=0), [
-        ("taller mast", dict(mast=8)), ("more power", dict(power=6)), ("trims itself", {"self trim": 1}), ("three times the cloth", dict(area=40)), ("cut it flat", dict(belly=0))], 0),
+    "sail": (dict(area=34.9, sails=3, gap=1.5, belly=.9, stiff=.9, mast=4.4, bend=.2, trim=.2, holes=.3, keel=4, power=5.3) | {"self trim": 0}, dict(belly=0), [
+        ("more cloth", dict(area=40)), ("taller mast", dict(mast=8)), ("more power", dict(power=6)), ("one more sail", dict(sails=4)), ("no holes", dict(holes=0)), ("soft cloth", dict(stiff=0)), ("let it out a little", dict(trim=.33)), ("trims itself", {"self trim": 1})], 0),
     "kicker": (dict(kickers=5, weight=.9, spring=1.4, wind=13.8, mount=.3, damper=.8, fins=4, stroke=1.4, catch=.5) | {"let go": .8, "in turn": .2}, dict(weight=6), [
         ("wind harder", dict(wind=14)), ("more damping", dict(damper=1)), ("stronger springs", dict(spring=4.6)), ("longer throw", dict(stroke=3)), ("only one kicker", dict(kickers=1)), ("one more kicker", dict(kickers=6)), ("let go only when full", {"let go": 1.0})], 0),
     "vane": (dict(vanes=3, area=5.6, narrow=0, hinge=.2, motor=.9, most=1, slot=0, stiff=1, back=4, stop=.6, eager=1.6), dict(hinge=0), [

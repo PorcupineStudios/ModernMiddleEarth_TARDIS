@@ -14,7 +14,7 @@ STEP = 0.1
 # walls: heat it takes to warm up; bite: how fast warm fuel burns; crack: fastest safe heating, degrees a second; and where the zones start
 ENGINES = {
     "pocket": dict(walls=1.0, bite=.8, feed=1.2, cool=.030, crack=4.0, drown=9.0, zones=(45, 70, 85, 100)),
-    "racer": dict(walls=1.8, bite=.9, feed=4.0, cool=.060, crack=4.5, drown=14.0, zones=(55, 78, 90, 100)),
+    "high output": dict(walls=1.8, bite=.9, feed=4.0, cool=.060, crack=4.5, drown=14.0, zones=(55, 78, 90, 100)),
     "miser": dict(walls=1.6, bite=.25, feed=1.0, cool=.018, crack=1.6, drown=7.0, zones=(60, 68, 80, 100)),
     "steady": dict(walls=4.5, bite=.5, feed=4.0, cool=.060, crack=1.6, drown=22.0, zones=(40, 72, 88, 100)),
 }                                                                       # zones: green, yellow, red, danger

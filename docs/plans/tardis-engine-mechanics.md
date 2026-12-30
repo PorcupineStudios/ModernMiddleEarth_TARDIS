@@ -49,7 +49,7 @@ Hot Artron passes through several chambers in a row. Each takes some pressure, s
 
 - Copying a chamber gains nothing. Growing the next one gives about 70% more power from the same fuel, and a third
   chamber doubles it.
-- Going from 24 to 36 cells adds only 3%, and the big engine is useless at low throttle. A cruiser and a sprinter differ.
+- Going from 24 to 36 cells adds only 3%, and the big engine is useless at low throttle. An engine for steady output and one for bursts differ.
 - It only works if a core supplies limited flow; without that, one huge chamber wins. Copying the whole engine with a
   second core still works, so cores must be scarce.
 

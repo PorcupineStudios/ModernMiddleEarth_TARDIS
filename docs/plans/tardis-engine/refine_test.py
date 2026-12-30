@@ -13,7 +13,7 @@ ENGINES = {
     "pocket": dict(chambers=4, width=1, length=4, throttle=1, mix=1.14, squeeze=1.85, fins=7, lines=1, discs=2),
     "steady": dict(chambers=6, width=1, length=5, throttle=.6, mix=1, squeeze=1.57, flywheel=1, feet=2, warmer=1, fins=9, coolant=2, lines=2, valves=1, discs=3,
                    distance=3, shield=.07),
-    "racer": dict(chambers=6, width=1, length=5, throttle=1, mix=1.1, squeeze=2.87, feet=1, turbine=1, fins=18, lines=2, valves=1, discs=3, distance=1),
+    "high output": dict(chambers=6, width=1, length=5, throttle=1, mix=1.1, squeeze=2.87, feet=1, turbine=1, fins=18, lines=2, valves=1, discs=3, distance=1),
 }
 ROOM = 85
 
