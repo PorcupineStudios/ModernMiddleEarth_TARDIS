@@ -7,6 +7,7 @@ physical rules run for all of them. Numbers are invented (1 power = what a small
   one_system.py engines   five plumbings: fuel use, how fast they answer, what a sudden drop does
   one_system.py drop      the big ember, load suddenly gone, saved (or not) in different ways
   one_system.py build     start with a burner on a turbine and add one part at a time
+  one_system.py quirks    what each source is picky about: ash, blade angle, damp, tuning, knocking
   one_system.py trace NAME  second by second through the drop
   one_system.py doctor [N] [SEED]   N random engines, eight causes, eight cures: does the same cause break the same kind of
                             part, and does the cure that belongs to that breakage save it?
@@ -40,7 +41,19 @@ PARTS = dict(
     filter=0.3,      # how fast grit is caught
     damper=0.5,      # rubber feet under the shaft
     brake=0.0,       # resistor bank: dummy load that comes in when the shaft runs fast
+    # what each source is picky about
+    fuel="plain",    # burner: plain, bright, thick
+    squeeze=1.0,     # burner: how hard the air is squeezed first. more work from the same fuel, until it knocks
+    ash=1.0,         # ember: how much ash the ore makes (spread-out ore makes less)
+    awake=0.07,      # ember: the cover never closes further than this
+    angle=0.4,       # wheel: 0 flat blades (fast, strong, hard to start), 1 steep (slow, weak, hard to stall)
+    gear=1.0,        # wheel: how fast the blades turn for each turn of the shaft
+    dryer=0.3,       # warm air through the room, takes damp away
+    chill=1.0,       # ring: strength of its chiller
+    tune=0.5,        # ring: how full it is when its pushers are in time
 )
+# fuel: heat in it, soot it leaves, how hard it can be squeezed before it knocks, price
+FUELS = dict(plain=(1.0, 1.0, 1.45, 1.0), bright=(1.35, 0.3, 1.1, 1.5), thick=(0.85, 2.5, 2.2, 0.7))
 
 # Every part has its own limit for each value that can hurt it: (part, value): (limit, seconds over it before it breaks, damage)
 LIMITS = {
@@ -57,6 +70,9 @@ LIMITS = {
     ("ring", "charge"): (1.0, 0.5, "lets go"),
     ("pipe", "flow"): (1.0, 15, "wears through"),
     ("boiler", "shock"): (1.0, 2, "cracks"),
+    ("plates", "damp"): (1.0, 10, "drown"),
+    ("wire", "damp"): (1.3, 8, "shorts out"),
+    ("ring", "heat"): (1.0, 4, "goes warm"),
 }
 DT = 0.04
 ROOM = 6.0   # heat one block-size of boiler takes for each step of pressure
@@ -82,6 +98,8 @@ class Engine:
         self.over, self.stress = {}, {}
         # what goes wrong from outside, and what the crew can do about it
         self.dirt, self.bent, self.short, self.cold_water, self.fins, self.worn_pipe = 0.0, 0.0, 0.0, 0.0, 1.0, 1.0
+        self.seed, self.soot, self.stall, self.damp, self.coil, self.knock = 0.03, 0.05, 0.0, 0.4, 0.3, 0.0
+        self.gust, self.wet, self.chiller, self.swap = 1.0, 0.0, 1.0, 0.0
         self.broken, self.loud = None, dict(heat=0.0, sound=0.0, light=0.0, trace=0.0)
         self.cover, self.last = 0.07, self.press
 
@@ -99,25 +117,34 @@ class Engine:
         air = clamp(self.spin, 0, 1.3) ** 2
         asked = clamp((ask - 0.55) / 0.45, 0, 1) if p["ember"] else ask   # beside an ember, the burner only covers what the steam can't
         self.burn += (asked * p["burner"] - self.burn) * DT / 0.8
-        heat = min(self.burn, p["burner"] * air) if p["burner"] else 0.0
-        self.fuel += self.burn * DT
+        energy, sooty, stands, price = FUELS[p["fuel"]]
+        heat = min(self.burn, p["burner"] * air) * energy if p["burner"] else 0.0
+        self.fuel += self.burn * price * DT
+        # squeezed hard, with warm air, the fuel goes off by itself: a knock the whole shaft feels
+        hard = p["squeeze"] * (1 + 0.5 * (self.cold - 0.2)) * (0.6 + 0.4 * self.burn / p["burner"]) if p["burner"] and p["gas"] else 0.0
+        self.knock += (max(0.0, hard - stands) - self.knock) * DT
         # leading exhaust through a boiler pushes back on the gas turbine
         into_gas = min(heat, p["gas"])
-        gas_work = into_gas * 0.34 * (1 - 0.15 * min(self.grit, 2)) * (1 - 0.12 * p["recover"])
+        gas_work = into_gas * 0.34 * p["squeeze"] ** 0.5 * (1 - 0.5 * min(self.knock, 1)) * (1 - 0.15 * min(self.grit, 2)) * (1 - 0.12 * p["recover"])
         exhaust = heat - gas_work
         caught = exhaust * p["recover"] if p["boiler"] else 0.0
         straight = heat if p["boiler"] and not p["gas"] else 0.0   # burner under the boiler, no gas turbine
         if straight:
             caught, exhaust = straight * 0.85, straight * 0.15
-        blower = 0.10 * p["burner"] * self.spin ** 3 if p["gas"] else 0.0
+        blower = 0.10 * p["burner"] * self.spin ** 3 * p["squeeze"] ** 0.7 if p["gas"] else 0.0
 
         # ember: the cover crawls toward what the boiler needs; the ore follows later still; never under 7%
         if p["ember"]:
             climbing = (self.press - self.last) / DT
             self.last = self.press
-            goal = clamp(self.cover + 0.6 * (1.2 - self.press) - 12 * climbing, 0.07, 1.0)
+            goal = clamp(self.cover + 0.6 * (1.2 - self.press) - 12 * climbing, p["awake"], 1.0)
             self.cover += clamp(goal - self.cover, -0.02 * DT, 0.02 * DT)
-            self.glow += (p["ember"] * max(0.07, self.cover) - self.glow) * DT / 12
+            # glowing leaves ash, but late; ash eats the rays; only a strong glow burns it off again
+            bright = self.glow / p["ember"]
+            self.seed += (bright - self.seed) * DT / 40
+            self.soot += (0.9 * p["ash"] * self.seed - self.soot * (0.06 + 1.4 * bright)) * DT / 25
+            lets = clamp(1.35 - self.soot, 0.05, 1)
+            self.glow += (p["ember"] * max(0.07, self.cover * lets) - self.glow) * DT / 12
             self.fuel += 0.25 * self.glow * DT
         heat_in = self.glow + caught
 
@@ -142,19 +169,34 @@ class Engine:
         self.hull -= self.hull * DT / 15
 
         # charge: plates fill it, the ring lends to or borrows from the shaft
-        self.plate += (ask * p["plates"] - self.plate) * DT / 2.0
-        self.fuel += self.plate / 0.5 * DT
+        # plates make damp as they work. too wet: the gaps fill. too dry: the sheets resist
+        wet = clamp(1 - 1.6 * max(0, self.damp - 0.8), 0.05, 1) * clamp(1 - 1.5 * max(0, 0.3 - self.damp), 0.5, 1)
+        self.plate += (ask * p["plates"] * wet - self.plate) * DT / 2.0
+        share = self.plate / p["plates"] if p["plates"] else 0.0
+        steamy = 0.004 * p["steam"] * max(0, self.shake - 0.7) * self.press
+        self.damp += (0.012 + 0.08 * share + steamy + self.wet - (0.03 + 0.1 * p["dryer"] + 0.06 * self.cold) * self.damp) * DT
+        self.fuel += self.plate / 0.5 / max(wet, 0.3) * DT
         swap = 0.0
         if p["ring"]:
             swap = clamp((self.spin - 1.0) * 12 * p["link"] + 0.15 * (0.5 * p["ring"] - self.held), -p["link"], p["link"])
             if swap < 0 and self.held <= 0:
                 swap = 0.0
-            self.held += (swap * (0.95 if swap > 0 else 1.05)) * DT
+            # a full ring hums lower: pushes that no longer land in time turn into heat, and warm coils hold less
+            off = abs(self.held / p["ring"] - p["tune"])
+            self.held += (swap * (0.95 - 1.2 * off if swap > 0 else 1.05)) * DT
+            busy = abs(swap) / p["link"] if p["link"] else 0
+            warmth = 0.12 + 0.3 * busy * (1 + 3 * off) + 0.4 * self.cold
+            self.coil += (warmth - (0.1 + 0.9 * p["chill"] * self.chiller) * self.coil) * DT / 15
+        self.swap = swap
 
-        wind = p["wheel"] * clamp(1.6 - 0.6 * self.spin, 0, 1.2)
+        # wheel: blades pull well only if they meet the vortex at the right angle, and that depends on how fast they turn
+        meets = self.spin * p["gear"] / self.gust / (1.25 - 0.7 * p["angle"])
+        self.stall += ((1.0 if meets < 0.78 else 0.0) - self.stall) * DT / 1.5
+        pull = (1.3 - 0.5 * p["angle"]) * clamp(1 - ((meets - 1) / 0.5) ** 2, 0, 1)
+        wind = p["wheel"] * self.gust ** 2 * (pull * (1 - self.stall) + (0.05 + 0.4 * p["angle"]) * min(1, self.spin) * self.stall)
         given = (want + self.short) * clamp((self.spin - 0.45) / 0.5, 0, 1)
         dummy = p["brake"] * clamp((self.spin - 1.06) / 0.05, 0, 1)
-        push = gas_work + steam_work + wind + self.plate - blower - given - swap - dummy - (0.04 + 0.05 * self.bearing) * self.spin ** 2
+        push = gas_work + steam_work + wind + self.plate - blower - given - swap - dummy - (0.004 * p["chill"] * p["ring"] ** 0.7 if p["ring"] else 0) - 0.05 * p["dryer"] - (0.04 + 0.05 * self.bearing) * self.spin ** 2
         self.spin = max(0.05, self.spin + push * DT / (inertia * max(self.spin, 0.3)))
         self.others(inertia, used, dumped, given, swap, heat, air)
         self.made = given
@@ -172,12 +214,12 @@ def _others(self, inertia, used, dumped, given, swap, heat, air):
     p = self.p
     flow = used / (self.pipe * self.worn_pipe)
     # soot from a burner short of air, dust from the ore, metal torn off by fast steam; venting blows some of it out
-    made = 0.004 + 0.02 * max(0, 1 - air) * (heat > 0) + 0.01 * max(0, flow - 0.8) + self.dirt
+    made = 0.004 + (0.02 * max(0, 1 - air) + 0.012 * FUELS[p["fuel"]][1]) * (heat > 0.1) + 0.003 * self.soot * (p["ember"] > 0) + 0.01 * max(0, flow - 0.8) + self.dirt
     self.grit += (made - (0.02 + 0.1 * p["filter"]) * self.grit - 0.002 * dumped * self.grit) * DT
     # every shaft has a speed it hums at: heavy ones low, light ones just above running speed
     hum = 1.75 / inertia ** 0.12
     near = 1 / (1 + 40 * (self.spin - hum) ** 2)
-    shake = (0.12 + self.bent) * self.spin ** 2 * (1 + 1.5 * near) + 0.25 * self.grit * self.spin + 0.25 * max(0, self.bearing - 0.6)
+    shake = (0.12 + self.bent) * self.spin ** 2 * (1 + 1.5 * near) + 0.25 * self.grit * self.spin + 0.25 * max(0, self.bearing - 0.6) + 2.5 * self.knock + 0.35 * self.stall * (p["wheel"] > 0)
     self.shake += (shake / (0.7 + 0.6 * p["damper"]) - self.shake) * DT / 2
     # the bearing warms with shaking, grit and stray charge, and warm grease carries less
     stray = 0.15 * (given + abs(swap)) / self.wire + 0.01 * abs(swap)
@@ -185,7 +227,7 @@ def _others(self, inertia, used, dumped, given, swap, heat, air):
     self.bearing += (warm - self.bearing) * DT / 15
     self.shock = self.cold_water * (0.4 + 0.5 * self.press)
     tired = 0.25 * max(0, self.press - 1)          # hot metal is weaker, and steam's heat rises with its pressure
-    have = dict(boiler=p["boiler"], pipe=p["boiler"], turbine=1, cooler=p["boiler"], bearing=1, seal=p["boiler"], filter=1, wire=1, ring=p["ring"])
+    have = dict(boiler=p["boiler"], pipe=p["boiler"], turbine=1, cooler=p["boiler"], bearing=1, seal=p["boiler"], filter=1, wire=1, ring=p["ring"], plates=p["plates"])
     values = {
         ("boiler", "pressure"): (self.press + tired) / (LIMITS["boiler", "pressure"][0] + p["strong"] - PARTS["strong"]),
         ("pipe", "pressure"): (self.press + tired) / LIMITS["pipe", "pressure"][0],
@@ -197,7 +239,10 @@ def _others(self, inertia, used, dumped, given, swap, heat, air):
         ("cooler", "grit"): self.grit / LIMITS["cooler", "grit"][0],
         ("filter", "grit"): self.grit / LIMITS["filter", "grit"][0],
         ("wire", "charge"): (given + 0.5 * abs(swap)) / self.wire,
-        ("ring", "charge"): self.held / max(p["ring"], 1e-9),
+        ("ring", "charge"): self.held / max(p["ring"] * clamp(1.3 - 0.6 * self.coil, 0.2, 1), 1e-9),
+        ("ring", "heat"): self.coil / LIMITS["ring", "heat"][0],
+        ("plates", "damp"): self.damp / LIMITS["plates", "damp"][0],
+        ("wire", "damp"): self.damp / LIMITS["wire", "damp"][0],
         ("pipe", "flow"): flow,
         ("boiler", "shock"): self.shock,
     }
@@ -214,7 +259,7 @@ Engine.others = _others
 ENGINES = {
     "burner + gas turbine": dict(burner=16, gas=16),
     "+ exhaust boiler": dict(burner=10, gas=10, recover=0.8, boiler=6, steam=5, cooler=9, dump=6),
-    "big ember": dict(ember=30, boiler=12, steam=22, cooler=60, dump=2.5),
+    "big ember": dict(ember=30, boiler=12, steam=22, cooler=60, dump=4),
     "small ember + ring": dict(ember=11, boiler=6, steam=9, cooler=22, ring=70, link=5, dump=9),
     "wheel + plates": dict(wheel=1.5, plates=2.5, flywheel=5, brake=3),
     "ember + burner": dict(ember=11, boiler=6, steam=9, cooler=22, burner=8, gas=8, dump=9),
@@ -316,7 +361,13 @@ def random_engine(rng):
     if rng.random() < 0.4:
         parts.update(ring=rng.uniform(30, 90), link=rng.uniform(1, 4))
     if rng.random() < 0.3:
-        parts["wheel"] = rng.uniform(0.3, 1)
+        parts.update(wheel=rng.uniform(0.3, 1), angle=rng.uniform(0.2, 0.7))
+    if rng.random() < 0.3:
+        parts["plates"] = rng.uniform(0.5, 1.5)
+    if "gas" in parts:
+        parts["squeeze"] = rng.uniform(0.9, 1.3)
+    if "ember" in parts:
+        parts["ash"] = rng.uniform(0.6, 1.3)
     power = steam * rng.uniform(0.16, 0.24)
     parts["wire"] = power * rng.uniform(1.25, 1.8)
     return kind, parts, power
@@ -331,6 +382,9 @@ CAUSES = {
     "short circuit": lambda e: dict(short=1.0),
     "cold water in a hot boiler": lambda e: dict(cold_water=1.4),
     "pipe squashed": lambda e: dict(worn_pipe=0.45),
+    "room full of steam": lambda e: dict(wet=0.09),
+    "chiller dies": lambda e: dict(chiller=0.0),
+    "wrong fuel, it knocks": lambda e: dict(wrong_fuel=True),
 }
 
 
@@ -350,6 +404,10 @@ def cure(e, name):
         p["damper"] += 3.0
     elif name == "cut the bad wire":
         e.short = 0.0
+    elif name == "dry the room":
+        p["dryer"] += 2.0
+    elif name == "spare chiller on":
+        e.chiller += 1.0
     elif name == "ground the ring":
         p["link"], e.held = 0.0, min(e.held, 0.5 * p["ring"])
     elif name == "warm the feed water":
@@ -358,19 +416,19 @@ def cure(e, name):
         e.pipe *= 2.2
 
 
-CURES = ["ground the ring", "open a big vent", "brake with a dummy load", "spare cooler on", "flush the grit", "stiffen the mounts", "cut the bad wire",
+CURES = ["dry the room", "spare chiller on", "ground the ring", "open a big vent", "brake with a dummy load", "spare cooler on", "flush the grit", "stiffen the mounts", "cut the bad wire",
          "warm the feed water", "open a second pipe"]
 
 
 # the manual: which value is in the red says what to do, whatever caused it
 MANUAL = dict(pressure="open a big vent", spin="brake with a dummy load", heat="spare cooler on", grit="flush the grit",
-              shaking="stiffen the mounts", charge="cut the bad wire", shock="warm the feed water", flow="open a second pipe")
+              shaking="stiffen the mounts", charge="cut the bad wire", shock="warm the feed water", flow="open a second pipe", damp="dry the room")
 MANUAL_RING = "ground the ring"
 WARN = 0.9       # a gauge shows red from here on
 
 
 def remedy(k):
-    return MANUAL_RING if k == ("ring", "charge") else MANUAL[k[1]]
+    return {("ring", "charge"): MANUAL_RING, ("ring", "heat"): "spare chiller on"}.get(k) or MANUAL[k[1]]
 
 
 def suffer(ready, power, cause, fix=None, secs=240, late=0):
@@ -379,7 +437,10 @@ def suffer(ready, power, cause, fix=None, secs=240, late=0):
     change = dict(CAUSES[cause](e))
     want = power * change.pop("want", 1.0)
     for k, v in change.items():
-        setattr(e, k, v * power if k == "short" else v)
+        if k == "wrong_fuel":
+            e.p.update(fuel="bright", squeeze=max(2.0, e.p["squeeze"] * 1.6))
+        else:
+            setattr(e, k, v * power if k == "short" else v)
     first, given, seen = None, set(), {}
     for i in range(int(secs / DT)):
         e.step(want)
@@ -441,6 +502,58 @@ def doctor(n, seed):
             print("      lost even with the manual:", dict(lost))
 
 
+# --- what each source is picky about, each followed once -----------------------------------------------------------------
+def tell(parts, plan, change=None, at=None):
+    """run a plan; `change` hits when part `at` of the plan starts. Prints what the last leg delivered"""
+    e, t0, out = Engine(**parts), 0.0, []
+    for i, (secs, want) in enumerate(plan):
+        if i == at:
+            for k, v in change.items():
+                setattr(e, k, v)
+        for n in range(int(secs / DT)):
+            e.step(want)
+            out.append((e.made, e.fuel, e.loud["sound"], e.shake, e.soot, e.damp, e.coil, e.press, e.spin))
+    last = out[-int(plan[-1][0] / DT):]
+    want = plan[-1][1]
+    back = next((i * DT for i in range(len(last)) if min(o[0] for o in last[i::25]) > 0.9 * want), None)
+    short = sum(o[0] < 0.9 * want for o in last) * DT
+    got = sum(o[0] for o in last[-500:]) / 500
+    return (f"power at the end {got:.2f} of {want:.2f}, " + ("never gets there" if back is None else f"there after {back:.0f} s")
+            + f", short of power for {short:.0f} s, lowest {min(o[0] for o in last):.1f}"
+            + f" | fuel/power {(last[-1][1] - last[0][1]) / plan[-1][0] / max(got, .01):.2f} loudest {max(o[2] for o in out[-int((plan[-1][0] + plan[-2][0]) / DT):]):.1f}"
+            f" shake {last[-1][3]:.2f} ash {max(o[4] for o in last):.2f} damp {last[-1][5]:.2f} coil {max(o[6] for o in last):.2f} spin {last[-1][8]:.2f} {e.broken or ''}")
+
+
+def quirks():
+    big = dict(ember=24, boiler=12, steam=22, cooler=60, dump=30, dump_at=1.5)
+    print("EMBER: full power, a pause, then full power again")
+    plan = lambda pause: climb(3.4, 200) + ([(pause, 0.2)] if pause else []) + [(240, 3.4)]
+    for name, parts, pause in [("no pause", {}, 0), ("pause of 20 s", {}, 20), ("pause of 90 s", {}, 90), ("pause of 200 s", {}, 200), ("pause of 600 s", {}, 600), ("more ore", dict(ember=34), 90), ("bigger boiler", dict(boiler=30), 90),
+                               ("cover kept a third open", dict(awake=0.35), 90), ("spread-out ore", dict(ash=0.6), 90), ("small burner beside it", dict(burner=9, gas=9), 90),
+                               ("ring beside it", dict(ring=150, link=4), 90)]:
+        print(f"  {name:26s}", tell({**big, **parts}, plan(pause)))
+    print("WHEEL: cruising, a pull of five seconds, then back to cruising")
+    w = dict(wheel=4, brake=4, angle=0.2, gear=1.0)
+    for name, parts in [("no pull", None), ("the pull", {}), ("bigger wheel", dict(wheel=5, brake=8)), ("steeper blades", dict(angle=0.7)), ("steeper blades, slower gear", dict(angle=0.7, gear=0.8)),
+                        ("faster gear", dict(gear=1.15)), ("heavy flywheel", dict(flywheel=30)), ("small ring", dict(ring=30, link=3)), ("big ring", dict(ring=150, link=3)), ("small burner beside it", dict(burner=5, gas=5))]:
+        pull = 3.6 if parts is None else 5.6
+        print(f"  {name:26s}", tell({**w, **(parts or {})}, climb(3.6, 60) + [(5, pull), (90, 3.6)]))
+    print("PLATES: twice the power asked")
+    q = dict(plates=6, flywheel=3)
+    for name, parts, want in [("before", {}, 2.5), ("asked for 5", {}, 5), ("more plates", dict(plates=9), 5), ("stronger dryer", dict(dryer=0.8), 5), ("far too strong a dryer", dict(dryer=3), 5),
+                              ("beside a small ember", dict(ember=6, boiler=4, steam=5, cooler=14, dump=6), 5), ("beside a wheel", dict(wheel=1.5, brake=4), 5)]:
+        print(f"  {name:26s}", tell({**q, **parts}, climb(2.5, 60) + [(60, 2.5), (300, want)]))
+    print("RING: filled and emptied over and over (30 s high, 30 s low), on a burner")
+    b = dict(burner=16, gas=16, ring=130, link=3)
+    for name, parts in [("no ring", dict(ring=0, link=0)), ("ring", {}), ("tuned for full", dict(tune=0.9)), ("weak chiller", dict(chill=0.15)), ("weak chiller, twice the ring", dict(chill=0.15, ring=260)),
+                        ("stronger link", dict(link=6)), ("stronger link and chiller", dict(link=6, chill=2))]:
+        print(f"  {name:26s}", tell({**b, **parts}, climb(2.4, 30) + [(30, 4.3), (30, 0.5)] * 5 + [(30, 4.3)]))
+    print("BURNER: squeeze and fuel")
+    for name, parts in [("plain", {}), ("squeezed harder", dict(squeeze=1.4)), ("squeezed too hard", dict(squeeze=1.9)), ("bright", dict(fuel="bright")), ("bright, squeezed", dict(fuel="bright", squeeze=1.4)),
+                        ("thick", dict(fuel="thick")), ("thick, squeezed hard", dict(fuel="thick", squeeze=1.9)), ("thick, squeezed, big filter", dict(fuel="thick", squeeze=1.9, filter=1))]:
+        print(f"  {name:26s}", tell({**dict(burner=16, gas=16), **parts}, climb(2.6, 60) + [(60, 2.6), (240, 2.6)]))
+
+
 def say_drop(d):
     end = f"{d['broken']} after {d['at']:.0f} s" if d["broken"] else "survives"
     return (f"{end:30s} spin {d['spin']:.2f} pressure {d['press']:.2f} cooler {d['cold']:.2f} hull {d['hull']:.1f}  "
@@ -478,6 +591,8 @@ def main():
             print(f"{name:22s} most {top:.1f} fuel/power {fuel_use(q, top * .8):.2f} follows {answers(q, top):.0%} burst {burst(q, top):.1f} |", say_drop(drop(q, top * .9)))
     elif mode == "doctor":
         doctor(int(sys.argv[2]) if len(sys.argv) > 2 else 40, int(sys.argv[3]) if len(sys.argv) > 3 else 0)
+    elif mode == "quirks":
+        quirks()
     elif mode == "trace":
         parts = ENGINES[sys.argv[2]]
         top = most(parts)
