@@ -1,5 +1,7 @@
 # TARDIS engine: plates, ember, vortex wheel and ring, where every part changes the others
 
+> Replaced by `tardis-one-engine.md`, where all sources share one system. Kept for the behaviour of single parts.
+
 The same treatment as the burning engine (`tardis-engine-chamber.md`): no part gives a bonus. Parts only move or change something real, and the trouble comes out of what they do to each other. Each of the four goes wrong in its own way, so knowing one doesn't teach you the next.
 
 Status: design and simulation, 2026-12-29. Nothing is built or played. Every number is invented, so only comparisons count. The parts and names are suggestions.

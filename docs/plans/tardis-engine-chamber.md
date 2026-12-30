@@ -1,5 +1,7 @@
 # TARDIS engine: the burning engine, where every part changes the others
 
+> Replaced by `tardis-one-engine.md`, where all sources share one system. Kept for the behaviour of single parts.
+
 One engine worked out in depth. No part gives a bonus. Parts only move gas, fuel, heat and spin, so changing one changes what all the others have to deal with. Bolt a blower onto a good engine and it nearly stops, until you change something else to suit it.
 
 Status: design and simulation, 2026-12-29. Nothing is built or played. Every number is invented, so only comparisons count. The parts and names are suggestions.
