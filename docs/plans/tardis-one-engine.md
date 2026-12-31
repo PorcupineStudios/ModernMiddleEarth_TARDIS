@@ -6,6 +6,20 @@ Status: design and simulation, 2026-12-29. Nothing is built or played. The numbe
 
 The engine only makes power. Pushing and turning are other systems that use it (`tardis-moving.md`). `tardis-whole-ship.md` connects them.
 
+## Where this is heading (2026-12-31, still being discussed)
+The owner's direction for the next version. It changes the model below, which is not rewritten yet.
+
+- **Simulate each part, not the whole engine.** Today `one_system.py` keeps one gunk, one corrosion, one damp and one shaking value for the whole engine. Each part should hold its own.
+- **The liquid carries things.** The liquid in each pipe has its own heat and gunk, and swaps them with whatever it is in. No full fluid dynamics; Oxygen Not Included is the example.
+- **Heat is never deleted, only moved.** It leaves only with material thrown out into the void. Today the cooler simply removes heat, so it has to change.
+- **Cooling coils are ordinary pipes** laid around a part. The more faces they touch, the faster it cools.
+- **The filter is changed by hand** at first, like an air filter.
+- **Early cooling** is either slow natural cooling or ice that you keep refilling. Which one is open.
+- **A boiler's shape matters** the way it does in real life, through the ten values.
+- **Multi-blocks mesh into one machine**, in both texture and model.
+- **Later, not now:** what venting leaves behind (a trail, hazards), and rooms that warm the engine and are warmed by it.
+- It has to stay cheap to run.
+
 ## What you connect
 | | Parts |
 |---|---|
