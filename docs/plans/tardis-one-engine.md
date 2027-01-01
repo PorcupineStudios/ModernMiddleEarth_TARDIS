@@ -14,7 +14,6 @@ The owner's direction for the next version. It changes the model below, which is
 - **Heat is never deleted, only moved.** It leaves only with material thrown out into the void. Today the cooler simply removes heat, so it has to change.
 - **Cooling coils are ordinary pipes** laid around a part. The more faces they touch, the faster it cools.
 - **The filter is changed by hand** at first, like an air filter.
-- **Early cooling** is either slow natural cooling or ice that you keep refilling. Which one is open.
 - **A boiler's shape matters** the way it does in real life, through the ten values.
 - **Multi-blocks mesh into one machine**, in both texture and model.
 - **Later, not now:** what venting leaves behind (a trail, hazards), and rooms that warm the engine and are warmed by it.
@@ -34,6 +33,18 @@ The owner's direction for the next version. It changes the model below, which is
 - The result is a very cold liquid that **must be kept cold**. Warming it ruins it for good and leaves waste, so it is never warmed up to make power.
 - Freezing too slowly gives a weaker **grade**.
 - **Open:** how the cold liquid gives up its energy, what the waste does, what else a grade changes, what happens when grades mix, and whether there is a piston part.
+- **Not the boiler's partner.** The boiler suits the Create style and does ordinary mechanical work; Artron is what the TARDIS itself runs on. They share the pipe and fluid rules. A boiler that runs a chiller for the Artron was turned down.
+- **Starting the engine can't cost Artron**, because the engine is how you get it.
+
+**Heating, cooling and pipes**
+- Three pipes for now: **standard**, **thermal reactive** (passes heat fast) and **insulated**.
+- Early cooling is a tank of very cold water kept cold with **ice**. How fast heat moves matters as much as how cold it gets. The better something is insulated, the less it cools by itself.
+- Set aside for now: what the thermal reactive pipe costs you, and what heats the first batch.
+
+**Automation and sensors**
+- **Everything is automated through the player's logic, never by a special part.** Parts only do physical things. Valves and pumps can take a signal, but there is no "auto" block.
+- **One sensor body with swappable heads**; the head decides what it reads. It gives a raw number, never a verdict such as "danger".
+- **Proposed, not decided:** heads for temperature, pressure, flow, level and contamination; a head reads only the block it touches; sensors foul, drift and overheat; cheap ones cover a narrow range. Open: whether these heads and the detector's filters are one shared set.
 
 ## What you connect
 | | Parts |
