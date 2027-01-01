@@ -20,6 +20,21 @@ The owner's direction for the next version. It changes the model below, which is
 - **Later, not now:** what venting leaves behind (a trail, hazards), and rooms that warm the engine and are warmed by it.
 - It has to stay cheap to run.
 
+**Fluids are data, and every part is generic** (agreed in principle)
+- **Every fluid is a property sheet**: density, boiling point, heat capacity, volatility, and what it becomes when heated or cooled. All fluids use the same pipes and tanks; they feel different because their numbers differ.
+- **A boiler is just a tank with heat going into it.** A tank holds a mix of fluids with one shared temperature and its gunk. Whatever is past its boiling point turns to vapour and raises the pressure. The mix sorts by density, so a high pipe draws vapour and a low one draws liquid. The simulation decides where that line is, so liquid can come out of the top.
+- **Machines are generic parts plus requirements**, such as a turbine that wants gas above some pressure.
+- **Build in any order**, with no fixed first block. Any pipe joins any outside face. Only joins that make no sense are refused; a poor match connects and then fails.
+- **Inside a tank** you can build tubes (they heat or cool depending on what runs through them) and thicker walls. No baffles. A tube that bursts inside mixes the two fluids.
+- **Gunk** is scraped out by hand through a hatch, or flushed with more plumbing. Most engines still need scraping.
+- **Some failures show before they happen** (extreme heat tints the part red); others are only seen when the part breaks.
+
+**Artron**
+- It starts as a fluid. Extreme heat and pressure turn it into plasma, and flash freezing that primes it, in batches. Any way of freezing it fast enough works.
+- The result is a very cold liquid that **must be kept cold**. Warming it ruins it for good and leaves waste, so it is never warmed up to make power.
+- Freezing too slowly gives a weaker **grade**.
+- **Open:** how the cold liquid gives up its energy, what the waste does, what else a grade changes, what happens when grades mix, and whether there is a piston part.
+
 ## What you connect
 | | Parts |
 |---|---|
