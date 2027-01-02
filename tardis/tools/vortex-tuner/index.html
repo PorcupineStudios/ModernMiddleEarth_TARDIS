@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vortex map tuner</title>
+<meta name="claude:search" content="A map editor for a game's time vortex. It draws currents and dangers on one zoomable chart and lets a designer tune every number with sliders, add new kinds of danger, test routes and loops, and save the settings files. Dark, full-screen tool with a large map, an inspector on the right and live measurements along the bottom, like a game engine's inspector or a noise-map editor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#121817;--panel:#1a2221;--raise:#243030;--line:#33413f;--ink:#edf3ef;--soft:#a7b8b2;--accent:#8ce0c6;--good:#8ce0c6;--bad:#ff8d7a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Bahnschrift,"Segoe UI",system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 416px;overflow:hidden}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:20px;line-height:1.1;margin:0 8px 0 0;font-weight:600}
+h2{font-size:16px;margin:0 0 6px;font-weight:600}h3{font-size:14px;margin:14px 0 4px;font-weight:600}
+p{margin:0 0 8px;color:var(--soft)}
+.gap{flex:1}
+label.field{display:flex;gap:6px;align-items:center;color:var(--soft)}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:6px;min-height:32px;padding:4px 10px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#0c1513}
+button.bare{background:none;border-color:transparent;padding:4px 7px;color:var(--soft)}button.bare:hover:not(:disabled){color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[type=checkbox]{min-height:0;width:17px;height:17px;accent-color:var(--accent);margin:0;flex:none}
+input[type=color]{padding:2px;width:34px;flex:none}
+input[type=range]{padding:0;min-height:24px;background:none;border:0;width:100%;accent-color:var(--accent);margin:0}
+input.num{width:92px;text-align:right;font-variant-numeric:tabular-nums}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+#map{position:relative;overflow:hidden;background:#0e1413;min-height:220px}
+#map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#map canvas+canvas{pointer-events:none}
+.float{position:absolute;background:#121817e0;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+#tools{left:10px;top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:calc(100% - 20px)}
+#hover{pointer-events:none;max-width:280px;z-index:3}#hover b{font-weight:600}
+#legend{right:10px;bottom:10px;max-width:220px}
+#note{right:10px;top:10px;max-width:min(400px,46%)}
+.ramp{height:8px;border-radius:4px;margin:4px 0 2px}.ends{display:flex;justify-content:space-between;color:var(--soft);font-size:13px}
+.key{display:flex;align-items:center;gap:7px}.dot{width:11px;height:11px;border-radius:3px;flex:none}.dot.ring{border-radius:50%;background:none;border:2px solid var(--bad)}.dot.round{border-radius:50%}
+aside{grid-row:2/4;grid-column:2;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column}
+nav{display:flex;border-bottom:1px solid var(--line);padding:8px 10px;gap:3px;flex-wrap:wrap}nav button{flex:1 0 auto;padding:4px 6px}
+#panel{overflow-y:auto;padding:12px 14px 40px;flex:1}
+details{border-top:1px solid var(--line)}details>summary{cursor:pointer;padding:9px 2px;font-weight:600;list-style-position:outside;margin-left:14px}
+details>div{padding:0 0 12px 4px}
+details>div>input[type=text]{width:100%}details details{margin-left:4px}details details>summary{font-weight:500;color:var(--soft)}
+.kind>summary{display:flex;align-items:center;gap:8px;margin-left:0}.kind>summary span.name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kind>summary small,.kind .pct{color:var(--soft);font-variant-numeric:tabular-nums;font-size:13px}
+.kind.off>summary .name{opacity:.5}
+.row{padding:5px 0}.row .top{display:flex;align-items:center;gap:6px}.row .name{flex:1;background:none;border:0;padding:0;min-height:0;text-align:left;color:var(--ink)}.row .name:hover{color:var(--accent)}
+.row .unit{color:var(--soft);font-size:13px;width:66px;white-space:nowrap}.row .more{background:var(--bg);border-radius:6px;padding:8px 10px;margin-top:4px;color:var(--soft);font-size:13px}
+.row .more input{width:84px}.reset{visibility:hidden}.reset.on{visibility:visible}
+.line{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}label.line{flex-wrap:nowrap}.line input[type=text]{flex:1 1 90px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 66px 32px;gap:5px;align-items:center}
+.grid button{padding:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:4px 6px;border-top:1px solid var(--line);font-weight:400}th:first-child,td:first-child{text-align:left}thead th{color:var(--soft);border:0}
+textarea{width:100%;height:120px;font:13px/1.4 Consolas,monospace}
+#strip{grid-column:1;display:grid;grid-template-columns:1.15fr 1.1fr 1.1fr 1.25fr;background:var(--panel);border-top:1px solid var(--line)}
+#strip section{padding:9px 14px 11px;border-left:1px solid var(--line)}#strip section:first-child{border:0}
+#strip h2{font-size:13px;color:var(--soft);font-weight:500;margin:0}
+.big{font-size:34px;line-height:1.1;font-weight:600}.big small{font-size:14px;color:var(--soft);font-weight:400}
+.big.in{color:var(--good)}.big.out{color:var(--bad)}
+.stale{opacity:.55}
+.bars{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;gap:1px 7px;align-items:center;font-size:13px;max-height:150px;overflow-y:auto}.bars i{display:block;height:8px;border-radius:0 4px 4px 0}
+.pairs{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:13px}.pairs span{color:var(--soft)}
+svg{display:block;width:100%}svg text{fill:var(--soft);font-size:12px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#0c1513;border-radius:8px;padding:9px 14px;z-index:9;max-width:80vw}#toast:empty{display:none}
+#drop{position:fixed;inset:0;background:#121817d9;display:none;place-items:center;font-size:24px;z-index:8}#drop.on{display:grid}
+@media(max-width:1180px){#strip{grid-template-columns:1fr 1fr}#strip section:nth-child(3){border-left:0}}
+@media(max-width:860px){html,body{height:auto}body{display:block;overflow:auto}#map{height:58vh}aside{border:0}#panel{overflow:visible}#note{display:none}}
+@media(max-width:480px){#strip{grid-template-columns:1fr}#strip section{border-left:0;border-top:1px solid var(--line)}#legend{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Vortex map tuner</h1>
+  <label class="field">Seed <input id="seed" size="18" spellcheck="false"></label>
+  <button id="random">Random seed</button>
+  <label class="field">World <input id="dimension" list="dimensions" size="22" spellcheck="false"></label>
+  <datalist id="dimensions"><option value="minecraft:overworld"><option value="lotr_port:middle_earth"><option value="stormlight_archive:roshar"></datalist>
+  <span class="gap"></span>
+  <button id="undo" title="Ctrl+Z">Undo</button><button id="redo" title="Ctrl+Y">Redo</button>
+  <button id="open">Open file</button><input id="file" type="file" accept=".json,application/json" hidden multiple>
+  <button id="save" title="Ctrl+S">Save files</button>
+</header>
+<main id="map">
+  <canvas id="base" aria-label="Map of the vortex"></canvas><canvas id="over"></canvas>
+  <div id="tools" class="float">
+    <div class="seg" id="click" role="group" aria-label="What a click does"></div>
+    <div class="seg"><button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
+  </div>
+  <div id="note" class="float" hidden></div>
+  <div id="legend" class="float"></div>
+  <div id="hover" class="float" hidden></div>
+</main>
+<aside><nav id="tabs" role="tablist"></nav><div id="panel"></div></aside>
+<div id="strip">
+  <section id="s-loops"></section><section id="s-calm"></section><section id="s-kinds"></section><section id="s-trip"></section>
+</div>
+<div id="toast" role="status"></div><div id="drop">Drop a settings file anywhere</div>
+<script id="core">
+// The vortex's maths: currents (a copy of Currents.java), dangers (a proposal, nothing in the mod reads them yet), loops and
+// routes. No page code here: the same text runs in the page, in its workers and in Node (test.mjs).
+const C = (() => {
+  // ---- Minecraft's noise, exactly as the mod uses it ----
+  const MASK48 = (1n << 48n) - 1n;
+
+  class LegacyRandom {                       // java.util.Random's generator
+    constructor(seed) { this.s = (BigInt.asUintN(64, seed) ^ 0x5DEECE66Dn) & MASK48; }
+    next(bits) {
+      this.s = (this.s * 0x5DEECE66Dn + 0xBn) & MASK48;
+      return Number(BigInt.asIntN(32, this.s >> BigInt(48 - bits)));
+    }
+    nextDouble() { return (this.next(26) * 2 ** 27 + this.next(27)) * 2 ** -53; }
+    nextInt(bound) {
+      if ((bound & (bound - 1)) === 0) return Number((BigInt(bound) * BigInt(this.next(31))) >> 31n);
+      let bits, value;
+      do { bits = this.next(31); value = bits % bound; } while (((bits - value + (bound - 1)) | 0) < 0);
+      return value;
+    }
+  }
+
+  const GX = [1, -1, 1, -1, 1, -1, 1, -1, 0, 0, 0, 0], GY = [1, 1, -1, -1, 0, 0, 0, 0, 1, -1, 1, -1];
+  const F2 = 0.5 * (Math.sqrt(3) - 1), G2 = (3 - Math.sqrt(3)) / 6;
+  const corner = (g, x, y) => {
+    let t = 0.5 - x * x - y * y;
+    if (t < 0) return 0;
+    t *= t;
+    return t * t * (GX[g] * x + GY[g] * y);
+  };
+
+  class SimplexNoise {
+    constructor(seed) {
+      const random = new LegacyRandom(seed);
+      this.xo = random.nextDouble() * 256;
+      this.yo = random.nextDouble() * 256;
+      random.nextDouble();                   // a third shift, unused: draw it all the same
+      const p = this.p = new Uint8Array(256);
+      for (let i = 0; i < 256; i++) p[i] = i;
+      for (let i = 0; i < 256; i++) {
+        const j = i + random.nextInt(256 - i), t = p[i];
+        p[i] = p[j]; p[j] = t;
+      }
+    }
+    value(x, y) {
+      const p = this.p, s = (x + y) * F2, i = Math.floor(x + s), j = Math.floor(y + s);
+      const t = (i + j) * G2, x0 = x - (i - t), y0 = y - (j - t);
+      const a = x0 > y0 ? 1 : 0, b = 1 - a, ii = i & 255, jj = j & 255;
+      return 70 * (corner(p[(ii + p[jj]) & 255] % 12, x0, y0)
+        + corner(p[(ii + a + p[(jj + b) & 255]) & 255] % 12, x0 - a + G2, y0 - b + G2)
+        + corner(p[(ii + 1 + p[(jj + 1) & 255]) & 255] % 12, x0 - 1 + 2 * G2, y0 - 1 + 2 * G2));
+    }
+  }
+
+  const noises = new Map();
+  function noise(seed) {
+    let n = noises.get(seed);
+    if (!n) {
+      if (noises.size > 300) noises.clear();
+      noises.set(seed, n = new SimplexNoise(seed));
+    }
+    return n;
+  }
+
+  // ---- The currents ----
+  const SLOPE = 2.98, STEP = 1e-3;
+  const clamp01 = (t) => Math.min(1, Math.max(0, t));
+  const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);   // Minecraft's Mth.smoothstep
+  function textHash(text) {                                  // Java's String.hashCode()
+    let h = 0;
+    for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
+    return h;
+  }
+  // The seed box as Minecraft reads it: a number that fits a long, else the text's hash.
+  function parseSeed(text) {
+    text = String(text).trim();
+    if (/^[+-]?\d{1,19}$/.test(text)) {
+      const n = BigInt(text.replace(/^\+/, ""));
+      if (BigInt.asIntN(64, n) === n) return n;
+    }
+    return BigInt(textHash(text));
+  }
+  const fieldSeed = (worldSeed, dimension) => BigInt.asIntN(64, worldSeed * 31n + BigInt(textHash(dimension)));
+
+  // Smooth patches of noise over `above`, easing in over `edge`: 0..1 at a spot.
+  function patchAt(seed, p) {
+    const n = noise(seed);
+    return (x, z) => ease(clamp01((n.value(x / p.scale + n.xo, z / p.scale + n.yo) - p.above) / p.edge));
+  }
+
+  // (x, z, out) -> out = [east, south, broken], blocks a second and 0..1. skip(layer, index) leaves a layer out, keeping the
+  // others' patterns as they are.
+  function makeField(settings, seed, skip) {
+    const layers = settings.layers.map((l, i) => ({ l, i })).filter(({ l, i }) => l.strength !== 0 && !(skip && skip(l, i)))
+      .map(({ l, i }) => ({ scale: l.scale, k: l.strength / SLOPE / (2 * STEP), noise: noise(seed + BigInt(i) * 7919n) }));
+    const b = settings.broken, patch = b.strength > 0 ? patchAt(seed - 104729n, b) : null;
+    return (x, z, out = [0, 0, 0]) => {
+      let vx = 0, vz = 0;
+      for (const l of layers) {
+        const n = l.noise, u = x / l.scale + n.xo, v = z / l.scale + n.yo;
+        vx += (n.value(u, v + STEP) - n.value(u, v - STEP)) * l.k;
+        vz -= (n.value(u + STEP, v) - n.value(u - STEP, v)) * l.k;
+      }
+      const broken = patch ? b.strength * patch(x, z) : 0;
+      if (broken > 0) {
+        const turn = broken * Math.PI / 2, c = Math.cos(turn), s = Math.sin(turn), old = vx;
+        vx = vx * c - vz * s;
+        vz = old * s + vz * c;
+      }
+      out[0] = vx; out[1] = vz; out[2] = broken;
+      return out;
+    };
+  }
+
+  // ---- The dangers ----
+  // Each kind has its own seed from its id, so adding, removing or reordering kinds never moves the others.
+  const kindSeed = (seed, id) => BigInt.asIntN(64, seed * 31n + BigInt(textHash("danger:" + id)));
+  const MAX_KINDS = 31;                      // one bit each in a mask
+  const MEASURES = ["push", "shear", "squeeze", "spread", "spin", "broken"];
+
+  // What a list of settings means in one world. time is in seconds and only moves the kinds that drift.
+  function makeWorld(cfg, seedText, offset = 0, time = 0) {
+    const seed = fieldSeed(parseSeed(seedText) + BigInt(offset), cfg.dimension);
+    const { currents, dangers } = cfg, cell = dangers.cell, field = makeField(currents, seed), groups = new Map();
+    const kinds = dangers.kinds.slice(0, MAX_KINDS).map((kind, bit) => {
+      const p = kind.place, k = { kind, bit: (1 << bit) >>> 0, seed: kindSeed(seed, kind.id) };
+      if (!kind.enabled) return k;
+      if (p.type === "currents") {
+        const wide = Math.max(0, Math.round(p.smooth / cell)), key = p.layers + "/" + wide;
+        if (!groups.has(key)) groups.set(key, { wide, field: makeField(currents, seed, (l, i) => i >= p.layers) });
+        k.group = groups.get(key);
+      }
+      return k;
+    });
+    const s = dangers.strong_places, strong = s.times === 1 ? () => 1 : ((at) => (x, z) => 1 + (s.times - 1) * at(x, z))(patchAt(seed - 224737n, s));
+    return { cfg, seed, currents, dangers, cell, field, groups: [...groups.values()], kinds, strong, time };
+  }
+
+  // The current's measures on a grid of cell centres, each averaged over the squares around it.
+  function measures(g, cell, i0, j0, nx, nz) {
+    const w = g.wide, pad = w + 1, px = nx + 2 * pad, pz = nz + 2 * pad, v = [0, 0, 0];
+    const vx = new Float64Array(px * pz), vz = new Float64Array(px * pz), br = new Float64Array(px * pz);
+    for (let j = 0, n = 0; j < pz; j++) for (let i = 0; i < px; i++, n++) {
+      g.field((i0 - pad + i + 0.5) * cell, (j0 - pad + j + 0.5) * cell, v);
+      vx[n] = v[0]; vz[n] = v[1]; br[n] = v[2];
+    }
+    const raw = { push: new Float64Array(px * pz), shear: new Float64Array(px * pz), spread: new Float64Array(px * pz), spin: new Float64Array(px * pz), broken: br };
+    for (let j = 1; j < pz - 1; j++) for (let i = 1; i < px - 1; i++) {
+      const n = j * px + i, d = 2 * cell;
+      const xx = (vx[n + 1] - vx[n - 1]) / d, xz = (vx[n + px] - vx[n - px]) / d, zx = (vz[n + 1] - vz[n - 1]) / d, zz = (vz[n + px] - vz[n - px]) / d;
+      raw.push[n] = Math.hypot(vx[n], vz[n]);
+      raw.shear[n] = Math.hypot(xz + zx, xx - zz);
+      raw.spread[n] = xx + zz;
+      raw.spin[n] = Math.abs(zx - xz);
+    }
+    const out = { i0, j0, nx, nz }, size = (2 * w + 1) ** 2;
+    for (const [name, a] of Object.entries(raw)) {
+      const sum = new Float64Array((px + 1) * (pz + 1)), avg = out[name] = new Float32Array(nx * nz);
+      for (let j = 0; j < pz; j++) for (let i = 0, row = 0; i < px; i++) {
+        row += a[j * px + i];
+        sum[(j + 1) * (px + 1) + i + 1] = sum[j * (px + 1) + i + 1] + row;
+      }
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+        const a0 = i + pad - w, b0 = j + pad - w, a1 = a0 + 2 * w + 1, b1 = b0 + 2 * w + 1, q = px + 1;
+        avg[j * nx + i] = (sum[b1 * q + a1] - sum[b0 * q + a1] - sum[b1 * q + a0] + sum[b0 * q + a0]) / size;
+      }
+    }
+    return out;
+  }
+  function bilinear(m, a, cell, x, z) {
+    const u = Math.min(m.nx - 1.000001, Math.max(0, x / cell - 0.5 - m.i0)), v = Math.min(m.nz - 1.000001, Math.max(0, z / cell - 0.5 - m.j0));
+    const i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, n = j * m.nx + i;
+    return (a[n] * (1 - f) + a[n + 1] * f) * (1 - g) + (a[n + m.nx] * (1 - f) + a[n + m.nx + 1] * f) * g;
+  }
+
+  // Round places of one kind that touch a box: [x, z, radius]. One may lie in each square of the spacing. Drifting ones are
+  // born, ride the whole current for `life` seconds and die, and a new one is born elsewhere in the square.
+  function spotsIn(world, k, x0, z0, x1, z1) {
+    const p = k.kind.place, s = p.spacing, big = Math.max(p.min_size, p.max_size) * (1 + p.ragged), moves = p.drift > 0;
+    const fast = Math.sqrt(world.currents.layers.reduce((a, l) => a + l.strength ** 2, 0)) * 2.5;
+    const reach = big + (moves ? Math.min(p.life * p.drift * fast, 40 * s) : 0), out = [];
+    const a0 = Math.floor((x0 - reach) / s), a1 = Math.floor((x1 + reach) / s), b0 = Math.floor((z0 - reach) / s), b1 = Math.floor((z1 + reach) / s);
+    if ((a1 - a0 + 1) * (b1 - b0 + 1) > 60000) return out;
+    const v = [0, 0, 0];
+    for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) {
+      const seed = k.seed + BigInt(a) * 341873128712n + BigInt(b) * 132897987541n;
+      let r = new LegacyRandom(seed), age = 0;
+      r.nextDouble();
+      if (moves) {
+        const at = world.time / p.life + r.nextDouble(), n = Math.floor(at);
+        age = (at - n) * p.life;
+        r = new LegacyRandom(seed + BigInt(n) * 9176263n + 1n);
+        r.nextDouble();
+      }
+      if (r.nextDouble() >= p.chance) continue;
+      let x = (a + r.nextDouble()) * s, z = (b + r.nextDouble()) * s, size = p.min_size + (p.max_size - p.min_size) * r.nextDouble();
+      if (moves) {
+        const steps = Math.ceil(age / 5), h = steps ? age / steps * p.drift : 0;
+        for (let i = 0; i < steps; i++) {
+          world.field(x, z, v);
+          world.field(x + v[0] * h / 2, z + v[1] * h / 2, v);
+          x += v[0] * h; z += v[1] * h;
+        }
+        size *= Math.min(1, age / p.life * 8, (1 - age / p.life) * 8);
+      }
+      const e = size * (1 + p.ragged);
+      if (x + e >= x0 && x - e <= x1 && z + e >= z0 && z - e <= z1) out.push([x, z, size]);
+    }
+    return out;
+  }
+
+  // Which dangers lie where in a box: (x, z) -> a bit for every kind. sparse reads the currents at the spot itself instead of
+  // on the grid, which is quicker for a box far larger than the number of spots asked for, and a little rougher.
+  function dangersIn(world, x0, z0, x1, z1, sparse) {
+    const { cell } = world, i0 = Math.floor(x0 / cell - 0.5), j0 = Math.floor(z0 / cell - 0.5);
+    const nx = Math.max(2, Math.floor(x1 / cell - 0.5) - i0 + 2), nz = Math.max(2, Math.floor(z1 / cell - 0.5) - j0 + 2), grids = new Map();
+    if (!sparse) for (const g of world.groups) grids.set(g, measures(g, cell, i0, j0, nx, nz));
+    const tests = [];
+    for (const k of world.kinds) {
+      if (!k.kind.enabled) continue;
+      const p = k.kind.place;
+      if (p.type === "currents") {
+        const when = p.when.map((w) => ({ name: w.measure === "squeeze" ? "spread" : w.measure, sign: w.measure === "squeeze" ? -1 : 1, above: w.is !== "below", value: w.value }));
+        if (!when.length) continue;
+        tests.push([k.bit, (x, z, here) => {
+          const m = sparse ? here(k.group) : grids.get(k.group);
+          for (const w of when) {
+            const value = w.sign * (sparse ? m[w.name] : bilinear(m, m[w.name], cell, x, z));
+            if (w.above ? !(value > w.value) : !(value < w.value)) return false;
+          }
+          return true;
+        }]);
+      } else if (p.type === "patches") {
+        const n = noise(k.seed);
+        tests.push([k.bit, (x, z) => n.value(x / p.scale + n.xo, z / p.scale + n.yo) > p.above]);
+      } else {
+        const list = spotsIn(world, k, x0, z0, x1, z1), n = noise(k.seed), rough = Math.max(16, (p.min_size + p.max_size) / 3);
+        if (!list.length) continue;
+        const bin = Math.max(64, 2 * p.max_size), bins = new Map(), key = (a, b) => a * 1e6 + b;
+        for (const s of list) {
+          const e = s[2] * (1 + p.ragged);
+          for (let a = Math.floor((s[0] - e) / bin); a <= Math.floor((s[0] + e) / bin); a++)
+            for (let b = Math.floor((s[1] - e) / bin); b <= Math.floor((s[1] + e) / bin); b++) {
+              const q = key(a, b);
+              if (!bins.has(q)) bins.set(q, []);
+              bins.get(q).push(s);
+            }
+        }
+        tests.push([k.bit, (x, z) => {
+          const near = bins.get(key(Math.floor(x / bin), Math.floor(z / bin)));
+          if (!near) return false;
+          const grow = p.ragged > 0 ? 1 + p.ragged * n.value(x / rough + n.xo, z / rough + n.yo) : 1;
+          for (const s of near) if (Math.hypot(x - s[0], z - s[1]) < s[2] * grow) return true;
+          return false;
+        }]);
+      }
+    }
+    return (x, z) => {
+      let bits = 0, memo = null;
+      const here = (g) => {
+        memo ??= new Map();
+        if (!memo.has(g)) memo.set(g, measuresAt(g, cell, x, z));
+        return memo.get(g);
+      };
+      for (const [bit, test] of tests) if (test(x, z, here)) bits |= bit;
+      return bits >>> 0;
+    };
+  }
+  // The same measures around one spot, averaged over 9 points instead of the whole square.
+  function measuresAt(g, cell, x, z) {
+    const o = { push: 0, shear: 0, spread: 0, spin: 0, broken: 0 }, far = g.wide * cell * 0.7, v = [0, 0, 0], side = g.wide ? [-1, 0, 1] : [0];
+    for (const a of side) for (const b of side) {
+      const px = x + a * far, pz = z + b * far, d = 2 * cell;
+      g.field(px + cell, pz, v); const ex = v[0], ez = v[1];
+      g.field(px - cell, pz, v); const wx = v[0], wz = v[1];
+      g.field(px, pz + cell, v); const sx = v[0], sz = v[1];
+      g.field(px, pz - cell, v); const nx = v[0], nz = v[1];
+      g.field(px, pz, v);
+      const xx = (ex - wx) / d, zx = (ez - wz) / d, xz = (sx - nx) / d, zz = (sz - nz) / d;
+      o.push += Math.hypot(v[0], v[1]); o.broken += v[2];
+      o.shear += Math.hypot(xz + zx, xx - zz); o.spread += xx + zz; o.spin += Math.abs(zx - xz);
+    }
+    for (const k in o) o[k] /= side.length ** 2;
+    return o;
+  }
+
+  // ---- Loops (the designer's "way out and way back") ----
+  function loopStep(currents, test) {
+    const sizes = currents.layers.filter((l) => l.strength > 0).map((l) => l.scale);
+    return Math.max(2, Math.min(sizes.length ? Math.min(...sizes) / 7 : Infinity, test.nearBase / 5));
+  }
+  function followLoop(flow, test, bx, bz, x, z) {
+    const h = test.step, max = Math.floor(test.maxLength / h), path = [[x, z]], a = [0, 0, 0], b = [0, 0, 0];
+    let reach = 0, strong = 0, slow = 0;
+    for (let n = 1; n <= max; n++) {
+      flow(x, z, a);
+      const am = Math.hypot(a[0], a[1]);
+      if (am < 1e-3) return null;
+      flow(x + a[0] / am * h / 2, z + a[1] / am * h / 2, b);
+      const bm = Math.hypot(b[0], b[1]);
+      if (bm < 1e-3) return null;
+      x += b[0] / bm * h; z += b[1] / bm * h;
+      path.push([x, z]);
+      if (bm >= test.usefulPush) strong++;
+      slow += h / (test.shipSpeed + bm);
+      const away = Math.hypot(x - bx, z - bz);
+      reach = Math.max(reach, away);
+      if (reach >= test.minReach && away <= test.nearBase)
+        return strong / n >= test.usefulShare ? { reach, length: n * h, saved: 1 - slow / (n * h / test.shipSpeed), path } : null;
+    }
+    return null;
+  }
+  function bestLoop(flow, test, bx, bz) {
+    let best = null;
+    for (const [ring, count] of [[0, 1], [0.5, 6], [0.95, 10]])
+      for (let i = 0; i < count; i++) {
+        const a = 2 * Math.PI * i / count, r = ring * test.nearBase;
+        const loop = followLoop(flow, test, bx, bz, bx + Math.cos(a) * r, bz + Math.sin(a) * r);
+        if (loop && (!best || loop.length < best.length)) best = loop;
+      }
+    return best;
+  }
+  // How much of a path lies in any danger, 0..1, and which kinds it meets.
+  function pathDanger(world, path) {
+    const xs = path.map((p) => p[0]), zs = path.map((p) => p[1]);
+    const at = dangersIn(world, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+    let bad = 0, met = 0;
+    for (const [x, z] of path) { const m = at(x, z); if (m) bad++; met |= m; }
+    return { share: bad / path.length, met: met >>> 0 };
+  }
+
+  // ---- Trips ----
+  // What a path does to a ship: seconds, blocks in danger, hits and damage of each kind.
+  function flyPath(world, test, path, at) {
+    const out = { length: 0, time: 0, trouble: 0, crossed: 0, hits: {}, damage: {} }, v = [0, 0, 0], step = world.cell / 2;
+    let before = 0;
+    for (let i = 1; i < path.length; i++) {
+      const [ax, az] = path[i - 1], [bx, bz] = path[i], full = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(full / step)), d = full / n;
+      if (!full) continue;
+      for (let j = 0; j < n; j++) {
+        const t = (j + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
+        world.field(x, z, v);
+        const ground = Math.max(1, test.shipSpeed + (v[0] * (bx - ax) + v[1] * (bz - az)) / full), dt = d / ground, m = at(x, z);
+        out.length += d; out.time += dt;
+        if (m) out.trouble += d;
+        if (m) for (const k of world.kinds) {
+          if (!(m & k.bit)) continue;
+          if (!(before & k.bit)) out.crossed++;
+          const kind = k.kind, hits = dt / kind.beat;
+          const force = kind.strength * world.strong(x, z) * (1 - kind.speed_effect + kind.speed_effect * ground / test.shipSpeed);
+          out.hits[kind.id] = (out.hits[kind.id] || 0) + hits;
+          for (const [name, amount] of Object.entries(kind.throws)) out.damage[name] = (out.damage[name] || 0) + Math.abs(amount) * force * hits;
+        }
+        before = m;
+      }
+    }
+    return out;
+  }
+  // The quickest way over a grid when a second in danger counts as `avoid` more. The current helps or hinders if it is ridden.
+  function findRoute(world, test, a, b, at, box, cell) {
+    const nx = Math.ceil((box[2] - box[0]) / cell), nz = Math.ceil((box[3] - box[1]) / cell), N = nx * nz;
+    const index = (p) => Math.min(nz - 1, Math.max(0, Math.floor((p[1] - box[1]) / cell))) * nx + Math.min(nx - 1, Math.max(0, Math.floor((p[0] - box[0]) / cell)));
+    const X = (n) => box[0] + (n % nx + 0.5) * cell, Z = (n) => box[1] + (Math.floor(n / nx) + 0.5) * cell;
+    const vx = new Float32Array(N), vz = new Float32Array(N), bad = new Uint8Array(N), v = [0, 0, 0];
+    for (let n = 0; n < N; n++) {
+      if (test.rideCurrents) { world.field(X(n), Z(n), v); vx[n] = v[0]; vz[n] = v[1]; }
+      bad[n] = at(X(n), Z(n)) ? 1 : 0;
+    }
+    const start = index(a), end = index(b), cost = new Float64Array(N).fill(Infinity), came = new Int32Array(N).fill(-1), heap = [[0, start]];
+    cost[start] = 0;
+    const push = (e) => {
+      let i = heap.length;
+      heap.push(e);
+      while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= e[0]) break; heap[i] = heap[p]; i = p; }
+      heap[i] = e;
+    };
+    const pop = () => {
+      const top = heap[0], e = heap.pop();
+      if (heap.length) {
+        let i = 0;
+        for (;;) {
+          let c = 2 * i + 1;
+          if (c >= heap.length) break;
+          if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++;
+          if (heap[c][0] >= e[0]) break;
+          heap[i] = heap[c]; i = c;
+        }
+        heap[i] = e;
+      }
+      return top;
+    };
+    while (heap.length) {
+      const [d, n] = pop();
+      if (n === end) break;
+      if (d > cost[n]) continue;
+      const i = n % nx, j = (n - i) / nx;
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dz || i + dx < 0 || i + dx >= nx || j + dz < 0 || j + dz >= nz) continue;
+        const m = n + dz * nx + dx, l = Math.hypot(dx, dz), ground = Math.max(1, test.shipSpeed + (vx[n] * dx + vz[n] * dz) / l);
+        const c = d + l * cell / ground * (1 + test.avoid * bad[m]);
+        if (c < cost[m]) { cost[m] = c; came[m] = n; push([c, m]); }
+      }
+    }
+    const path = [b];
+    for (let n = came[end]; n >= 0 && n !== start; n = came[n]) path.push([X(n), Z(n)]);
+    path.push(a);
+    return path.reverse();
+  }
+  function trip(world, test, a, b) {
+    const far = Math.hypot(b[0] - a[0], b[1] - a[1]), pad = Math.max(600, far * 0.35), cell = Math.max(world.cell, far * 1.7 / 220);
+    const box = [Math.min(a[0], b[0]) - pad, Math.min(a[1], b[1]) - pad, Math.max(a[0], b[0]) + pad, Math.max(a[1], b[1]) + pad];
+    const at = dangersIn(world, ...box), careful = findRoute(world, test, a, b, at, box, cell);
+    return { straight: { path: [a, b], ...flyPath(world, test, [a, b], at) }, careful: { path: careful, ...flyPath(world, test, careful, at) } };
+  }
+
+  // ---- Measuring ----
+  function repeatable(seed) {                // mulberry32: the same spots every time, so a change in the numbers is the setting's
+    return () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const AREA = 60000, WINDOW = 6000, WINDOWS = 12;
+  function testSpots(offset, from, to) {
+    const r = repeatable(9001 + offset), out = [];
+    for (let i = 0; i < to; i++) { const p = [(r() - 0.5) * AREA, (r() - 0.5) * AREA]; if (i >= from) out.push(p); }
+    return out;
+  }
+  // The n-th of the twelve sample windows: three in each of four worlds.
+  function windowBox(n) {
+    const r = repeatable(77 + n), x = n ? (r() - 0.5) * (AREA - WINDOW) : 0, z = n ? (r() - 0.5) * (AREA - WINDOW) : 0;
+    return [x - WINDOW / 2, z - WINDOW / 2, x + WINDOW / 2, z + WINDOW / 2];
+  }
+
+  // ---- Jobs: what the page asks of a worker. Each is short, so a new setting never waits long. ----
+  const jobs = {
+    // One band of the map, a sample every `step` blocks.
+    band({ cfg, seed, time, x0, z0, step, w, h, view, smooth }) {
+      const world = makeWorld(cfg, seed, 0, time), n = w * h, v = [0, 0, 0];
+      const field = view.solo >= 0 ? makeField(cfg.currents, world.seed, (l, i) => i !== view.solo) : world.field;
+      const known = view.chart ? makeField(cfg.currents, world.seed, (l) => l.charted_only) : null;
+      const at = view.dangers ? dangersIn(world, x0, z0, x0 + w * step, z0 + h * step, step > 6 * world.cell) : null;
+      const out = { vx: new Float32Array(n), vz: new Float32Array(n), push: new Float32Array(n), broken: new Float32Array(n), mask: new Uint32Array(n), strong: new Float32Array(n) };
+      if (known) { out.kx = new Float32Array(n); out.kz = new Float32Array(n); }
+      for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) {
+        const x = x0 + (i + 0.5) * step, z = z0 + (j + 0.5) * step;
+        field(x, z, v);
+        out.vx[k] = v[0]; out.vz[k] = v[1]; out.broken[k] = v[2]; out.push[k] = Math.hypot(v[0], v[1]);
+        if (smooth) {                        // zoomed far out: an average, not whichever small current lies under the pixel
+          for (const [a, b] of [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]]) { field(x + a * step, z + b * step, v); out.push[k] += Math.hypot(v[0], v[1]); }
+          out.push[k] /= 5;
+        }
+        if (known) { known(x, z, v); out.kx[k] = v[0]; out.kz[k] = v[1]; }
+        if (at) out.mask[k] = at(x, z);
+        out.strong[k] = world.strong(x, z);
+      }
+      return out;
+    },
+    // Loops for a list of bases.
+    loops({ cfg, seed, time, offset = 0, from, to, points, danger }) {
+      const world = makeWorld(cfg, seed, offset, time), test = { ...cfg.test, step: loopStep(cfg.currents, cfg.test) };
+      return (points || testSpots(offset, from, to)).map(([x, z]) => {
+        const loop = bestLoop(world.field, test, x, z);
+        if (!loop) return null;
+        const { path, ...rest } = loop;
+        return danger ? { ...rest, danger: pathDanger(world, path).share } : rest;
+      });
+    },
+    base({ cfg, seed, time, x, z }) {
+      const world = makeWorld(cfg, seed, 0, time), loop = bestLoop(world.field, { ...cfg.test, step: loopStep(cfg.currents, cfg.test) }, x, z);
+      return loop && { ...loop, danger: pathDanger(world, loop.path) };
+    },
+    trip({ cfg, seed, time, a, b }) { return trip(makeWorld(cfg, seed, 0, time), cfg.test, a, b); },
+    // Dangers, push and trips in one sample window.
+    sample({ cfg, seed, time, n }) {
+      const world = makeWorld(cfg, seed, n % 4, time), box = windowBox(n), cell = world.cell, side = Math.min(400, Math.round(WINDOW / cell)), at = dangersIn(world, ...box);
+      const grid = WINDOW / side, mask = new Uint32Array(side * side), cover = world.kinds.map(() => 0), runs = [], push = [], v = [0, 0, 0];
+      let any = 0, broken = 0;
+      for (let j = 0; j < side; j++) {
+        let run = 0;
+        for (let i = 0; i < side; i++) {
+          const x = box[0] + (i + 0.5) * grid, z = box[1] + (j + 0.5) * grid, m = mask[j * side + i] = at(x, z);
+          if (m) { any++; run++; world.kinds.forEach((k, q) => { if (m & k.bit) cover[q]++; }); } else if (run) { runs.push(run * grid); run = 0; }
+          if (i % 3 === 0 && j % 3 === 0) { world.field(x, z, v); push.push(Math.hypot(v[0], v[1])); if (v[2] > 0) broken++; }
+        }
+        if (run) runs.push(run * grid);
+      }
+      const r = repeatable(31 + n), trips = [], calm = (p) => !at(p[0], p[1]);
+      for (let tries = 0; trips.length < 3 && tries < 400; tries++) {
+        const pick = () => [box[0] + WINDOW * (0.04 + 0.92 * r()), box[1] + WINDOW * (0.04 + 0.92 * r())], a = pick(), b = pick();
+        if (Math.hypot(a[0] - b[0], a[1] - b[1]) < WINDOW / 2 || !calm(a) || !calm(b)) continue;
+        const safe = findRoute(world, cfg.test, a, b, at, box, Math.max(grid, 40));
+        trips.push({ straight: flyPath(world, cfg.test, [a, b], at), careful: flyPath(world, cfg.test, safe, at) });
+      }
+      const total = side * side;
+      return { any: any / total, cover: cover.map((c) => c / total), broken: broken / push.length, runs, push, trips };
+    },
+    // How far every sample spot is from being one of a kind's places: the kind covers a share s of the map when its limits are
+    // moved by the (1 - s) quantile of these. currents: a factor on every limit; patches: the noise itself.
+    scores({ cfg, seed, id, n }) {
+      const world = makeWorld({ ...cfg, dangers: { ...cfg.dangers, kinds: cfg.dangers.kinds.map((k) => ({ ...k, enabled: k.id === id })) } }, seed, n % 4);
+      const k = world.kinds.find((q) => q.kind.id === id), p = k.kind.place, box = windowBox(n), cell = world.cell, out = [];
+      if (p.type === "patches") {
+        const q = noise(k.seed);
+        for (let z = box[1]; z < box[3]; z += 100) for (let x = box[0]; x < box[2]; x += 100) out.push(q.value(x / p.scale + q.xo, z / p.scale + q.yo));
+      } else if (p.type === "currents" && p.when.length) {
+        const side = Math.min(400, Math.round(WINDOW / cell)), m = measures(k.group, cell, Math.floor(box[0] / cell), Math.floor(box[1] / cell), side, side);
+        for (let i = 0; i < side * side; i++) {
+          let score = Infinity;
+          for (const w of p.when) {
+            const value = Math.max(1e-9, w.measure === "squeeze" ? -m.spread[i] : m[w.measure][i]), limit = Math.max(1e-9, w.value);
+            score = Math.min(score, w.is !== "below" ? value / limit : limit / value);
+          }
+          out.push(score);
+        }
+      }
+      return new Float32Array(out);
+    },
+  };
+  const run = (type, payload) => jobs[type](payload);
+
+  return { LegacyRandom, SimplexNoise, textHash, parseSeed, fieldSeed, makeField, makeWorld, measures, spotsIn, dangersIn, loopStep, followLoop, bestLoop, pathDanger,
+    flyPath, findRoute, trip, windowBox, testSpots, run, MEASURES, MAX_KINDS, WINDOWS };
+})();
+</script>
+<script id="defaults">
+// Where everything starts. The currents are the mod's own vortex.json; the dangers are the design's numbers (docs/plans/tardis-dangers.md).
+const START = (() => {
+  const currents = {
+    _comment: "Everything that shapes the currents. They are fixed for each world. Each layer is a pattern of currents about scale blocks across, pushing about strength blocks per second; one with charted_only shows on the chart only where the ship has charted. broken: patches about scale blocks across where currents don't close into loops, wherever the patch noise (-1 to 1) is over above, easing in over edge; strength 0 turns them off. wander: a small push that differs each flight, changing over about wander_seconds; 0 turns it off.",
+    layers: [{ scale: 1600, strength: 4 }, { scale: 700, strength: 3, charted_only: true }, { scale: 280, strength: 1.5, charted_only: true }],
+    broken: { scale: 1500, above: 0.3, edge: 0.2, strength: 1 },
+    wander: 0.3,
+    wander_seconds: 25,
+  };
+  const flow = (...when) => ({ type: "currents", layers: 2, smooth: 120, when: when.map(([measure, is, value]) => ({ measure, is, value })) });
+  const patches = (scale, above) => ({ type: "patches", scale, above });
+  const spots = (spacing, chance, min_size, max_size, ragged, drift = 0, life = 900) => ({ type: "spots", spacing, chance, min_size, max_size, ragged, drift, life });
+  const cards = (text) => text.split("; ").map((c) => { const [, what, way, n] = c.match(/^(.+) \((.+)\) (\d+)$/); return { what, way, cards: +n }; });
+  const kind = (id, name, color, note, place, beat, throws, breaks, speed_effect = 0, enabled = true) =>
+    ({ id, name, color, enabled, note, place, strength: 1, beat, speed_effect, throws, breaks: cards(breaks) });
+  const kinds = () => [
+    kind("storm", "Storm", "#e6e04d", "Drifts along the currents. A strike after five seconds of warning.", spots(2000, 0.67, 250, 350, 0.3, 1, 900), 14, { charge: 4, force: 1 },
+      "tripped machine (drive) 4; blind gauge (wall) 3; arcing cell (fins) 2; reversed pump (drive) 1; flash (fuel) 1"),
+    kind("wreckage", "Wreckage", "#b9a48c", "A knock every few seconds. Salvage floats here.", patches(500, 0.78), 6, { force: 4, wear: 1 },
+      "dented pipe (wall) 3; torn fin (fins) 2; jammed vent (vents) 2; blocked drive (drive) 2; hole in the wall (wall) 1", 1),
+    kind("bloom", "Bloom", "#f08ad0", "Around rifts. Tanks and cells fill by themselves.", spots(1800, 0.72, 140, 220, 0.3), 12, { charge: 2, heat: 1 },
+      "flooded chamber (fuel) 4; overcharged cell (fins) 3; surging fuel (fuel) 3; hot spot (drive) 1"),
+    kind("nanites", "Nanites", "#9fb4c0", "Small machines that keep chewing the hull after you leave. Flying into heat burns them off. Where they lie isn't decided, so this kind starts switched off.",
+      spots(3000, 0.5, 150, 350, 0.5), 6, { wear: 2 }, "hole in the wall (wall) 8; torn fin (fins) 1", 0, false),
+    kind("thin_water", "Thin water", "#58a6ff", "Currents pull apart. Fins chill and the drive slips.", flow(["spread", "above", 0.0207]), 12, { cold: 3 },
+      "crusted fins (fins) 5; flame-out (drive) 3; clogged pipe (fuel) 2; cracked chamber (fins) 1"),
+    kind("hot_water", "Hot water", "#ef4550", "Currents press together. Fins shed only half their heat.", flow(["squeeze", "above", 0.0207]), 12, { heat: 3, force: 1 },
+      "hot spot (drive) 5; steam lock (fins) 3; burst pipe (wall) 2; flooded chamber (fuel) 1"),
+    kind("still_water", "Still water", "#2fb37c", "The middle of big loops. Something living takes hold.", flow(["push", "below", 2.35], ["spin", "below", 0.0307]), 15, { life: 3 },
+      "power leech (wall) 4; clogged pipe (vents) 3; nest in the tank (vents) 2; blocked drive (drive) 2"),
+    kind("shear", "Shear", "#c9a227", "Seams between two currents. Front and back of the ship age at different speeds.", flow(["shear", "above", 0.061]), 9, { force: 3, wear: 1 },
+      "loose joint (wall) 4; drive out of step (drive) 4; stiff valve (wall) 2; split tank (wall) 1", 1),
+    kind("time_wind", "Time wind", "#f08a3c", "Fast streams. Whatever faces out wears, harder the faster you fly.", flow(["push", "above", 6.7]), 10, { wear: 3, force: 1 },
+      "cracked pipe (wall) 5; torn fin (fins) 2; loose joint (wall) 2; drifting gauge (wall) 1; knocked off heading (drive) 1", 1),
+    kind("echo", "Echo", "#a77bf3", "Small tight whirls. The last ten seconds of signals play again.", flow(["spin", "above", 0.036], ["push", "below", 3.6]), 12, { echo: 3 },
+      "repeating valve (drive) 5; late gauge (wall) 3; surging fuel (fuel) 2; reversed pump (drive) 1"),
+  ];
+  const dangers = (list = kinds()) => ({
+    _comment: "The vortex's dangers, written by the vortex tuner (tardis/tools/vortex-tuner). A proposal: nothing in the mod reads this file yet. How each number is used: tardis/tools/vortex-tuner/README.md.",
+    format: 1,
+    cell: 40,
+    strong_places: { scale: 3000, above: 0.35, edge: 0.2, times: 1 },
+    damage: ["wear", "force", "heat", "cold", "charge", "life", "echo"],
+    deck: 12,
+    kinds: list,
+  });
+  const crowded = () => kinds().map((k) => {
+    const limits = { thin_water: [0.026], hot_water: [0.026], still_water: [1.4, 0.045], shear: [0.072], time_wind: [6.3], echo: [0.06, 3.5] }[k.id];
+    if (limits) Object.assign(k.place, { layers: 3, smooth: 0, when: k.place.when.map((w, i) => ({ ...w, value: limits[i] })) });
+    return k;
+  });
+  const test = { nearBase: 200, minReach: 600, maxLength: 12000, usefulPush: 2, usefulShare: 0.7, shipSpeed: 30, chartRadius: 256, avoid: 6, rideCurrents: true, loopsFrom: null, loopsTo: null, calmFrom: null, calmTo: null };
+  return { currents, dangers, test, kind, spots, flow, patches,
+    sets: { "Nine dangers, fewer and larger (the design document)": () => dangers(), "Crowded (the design's first map)": () => dangers(crowded()), "Empty, to build your own": () => dangers([]) } };
+})();
+</script>
+<script id="checks">
+// The same checks run from the page's Files tab and in Node.
+const CHECKS = (C, START) => {
+  const A = "minecraft:overworld", B = "lotr_port:middle_earth", S = "-4172144997902289642", at = [[0, 0], [1234.5, -987.25], [-250000, 81000], [5000, 5000]];
+  const table = [["1", A, [[4.733761, 1.690998, .291454], [-.018923, -.539341, 0], [5.317845, -.083119, .831328], [2.274074, 3.943107, 0]]],
+    ["1", B, [[1.40386, 2.626364, 1], [-.727608, 8.560109, 0], [1.735116, -2.778571, 0], [-6.345413, .983012, 0]]],
+    [S, A, [[.969411, -1.639397, 0], [-6.009146, -5.054129, .999831], [-1.336907, 3.222105, 0], [2.457655, .26819, 0]]],
+    [S, B, [[1.978475, 7.34087, 1], [2.520079, 2.723556, 0], [6.027426, 5.612718, 0], [-.533303, 2.935376, .53011]]]];
+  const out = [];
+  let worst = 0;
+  for (const [seed, dimension, rows] of table) {
+    const field = C.makeField(START.currents, C.fieldSeed(C.parseSeed(seed), dimension));
+    rows.forEach((row, i) => field(...at[i]).forEach((v, j) => { worst = Math.max(worst, Math.abs(v - row[j])); }));
+  }
+  out.push(["Currents match the game at 16 spots", worst < 1e-5, `worst difference ${worst.toExponential(1)}`]);
+  const cfg = { currents: START.currents, dangers: START.dangers(), test: START.test, dimension: A }, points = [];
+  for (let z = -4500; z <= 4500; z += 1000) for (let x = -4500; x <= 4500; x += 1000) points.push([x, z]);
+  const loops = C.run("loops", { cfg, seed: "1", points }), first = loops[0];
+  out.push(["31 of 100 bases have a loop in the check world", loops.filter(Boolean).length === 31, `${loops.filter(Boolean).length}`]);
+  out.push(["The first base's loop is 1,760 blocks long and reaches 858.1", !!first && Math.round(first.length) === 1760 && Math.abs(first.reach - 858.1) < .06, first && `${first.length.toFixed(0)}, ${first.reach.toFixed(1)}`]);
+  // a danger must not move when the box it is asked for, or the list around it, changes
+  const masks = (kinds, box) => { const at = C.dangersIn(C.makeWorld({ ...cfg, dangers: { ...cfg.dangers, kinds } }, "1", 0, 500), ...box); return (x, z) => at(x, z); };
+  const all = cfg.dangers.kinds, wide = masks(all, [-3000, -3000, 3000, 3000]), small = masks(all, [-500, -700, 900, 800]);
+  let same = 0, n = 0;
+  for (let z = -690; z < 790; z += 37) for (let x = -490; x < 890; x += 37) { n++; if (wide(x, z) === small(x, z)) same++; }
+  out.push(["Dangers don't depend on the part of the map asked for", same === n, `${same} of ${n} spots`]);
+  let kept = 0;
+  const back = [...all].reverse(), turned = masks(back, [-3000, -3000, 3000, 3000]);
+  const names = (list, m) => list.filter((k, i) => m >>> i & 1).map((k) => k.id).sort().join();
+  for (let i = 0; i < 400; i++) { const x = (i % 20 - 10) * 290, z = (Math.floor(i / 20) - 10) * 290; if (names(all, wide(x, z)) === names(back, turned(x, z))) kept++; }
+  out.push(["Reordering the kinds moves nothing", kept === 400, `${kept} of 400 spots`]);
+  out.push(["Long seeds keep every digit", C.parseSeed(S).toString() === S]);
+  out.push(["Text seeds hash as in Minecraft", C.parseSeed("glacier") === BigInt(C.textHash("glacier")) && C.textHash("hello") === 99162322]);
+  return out;
+};
+</script>
+<script id="ui">
+{
+  // ---- Small helpers ----
+  const $ = (id) => document.getElementById(id);
+  const h = (tag, props = {}, ...kids) => {            // text always goes in as text, never as markup
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else if (k === "style" || k === "class" || k.includes("-")) e.setAttribute(k === "class" ? "class" : k, v);
+      else e[k] = v;
+    }
+    e.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
+    return e;
+  };
+  const svg = (tag, props = {}, ...kids) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(props)) e.setAttribute(k, v); e.append(...kids); return e; };
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const fmt = (v, d = 0) => Number(v).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+  const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
+  const tidy = (v) => Number(Number(v).toPrecision(4));
+  const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const quantile = (sorted, q) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))] : 0;
+  const get = (path) => path.reduce((o, k) => o?.[k], S);
+  const put = (path, v) => { const o = path.slice(0, -1).reduce((q, k) => q[k], S); o[path.at(-1)] = v; };
+  let toastTimer;
+  const toast = (text) => { $("toast").textContent = text; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 5000); };
+
+  // ---- State: cfg parts are what undo covers; the rest is the way you look at them ----
+  const KEY = "vortex-tuner-project";
+  const fresh = () => ({ currents: clone(START.currents), dangers: START.dangers(), test: clone(START.test) });
+  const S = { ...fresh(), seed: "1", dimension: "minecraft:overworld", view: { x: 0, z: 0, scale: 0 }, width: 8000, minutes: 0,
+    show: { push: true, flow: true, broken: true, dangers: true, names: true, bases: false, dots: false, chart: false, solo: -1 }, hidden: [], soloKind: "",
+    base: [0, 0], trip: [[-2600, 2200], [2600, -1800]], path: [[-2600, 2200], [0, 400], [2600, -1800]], tab: "dangers", mode: "trip", presets: {}, slots: {}, ranges: {}, open: { "kind:time_wind": true, layers: true } };
+  const PROJECT = Object.keys(S);
+  const snapshot = () => JSON.stringify({ currents: S.currents, dangers: S.dangers, test: S.test });
+  const project = () => ({ format: "vortex-tuner-project", version: 1, ...Object.fromEntries(PROJECT.map((k) => [k, S[k]])) });
+  const cfg = () => ({ currents: S.currents, dangers: S.dangers, test: S.test, dimension: S.dimension });
+  function loadProject(p) {
+    for (const k of PROJECT) if (p[k] !== undefined && typeof p[k] === typeof S[k]) S[k] = k === "currents" ? readCurrents(p[k]) : k === "dangers" ? readDangers(p[k]) : k === "test" || k === "show" ? { ...S[k], ...p[k] } : p[k];
+  }
+
+  // ---- Reading files: every problem is named, and a bad file changes nothing ----
+  const number = (where, v, lo = -Infinity, hi = Infinity) => {
+    if (typeof v !== "number" || !isFinite(v)) throw new Error(`${where} must be a number`);
+    if (v < lo || v > hi) throw new Error(`${where} must be between ${lo} and ${hi}, not ${v}`);
+    return v;
+  };
+  function readCurrents(raw) {
+    const c = clone(raw), d = START.currents;
+    c.layers ??= clone(d.layers);
+    if (!Array.isArray(c.layers)) throw new Error("layers must be a list");
+    c.layers.forEach((l, i) => { number(`layer ${i + 1} scale`, l.scale, 16, 1048576); number(`layer ${i + 1} strength`, l.strength); });
+    c.broken = { ...d.broken, ...c.broken };
+    number("broken.scale", c.broken.scale, 16, 1048576); number("broken.above", c.broken.above); number("broken.edge", c.broken.edge, 0.001, 2); number("broken.strength", c.broken.strength, 0, 1);
+    c.wander ??= d.wander; number("wander", c.wander);
+    c.wander_seconds ??= d.wander_seconds; number("wander_seconds", c.wander_seconds, 0.1, 1048576);
+    return c;
+  }
+  const PLACES = { currents: () => START.flow(["push", "above", 6]), patches: () => START.patches(500, 0.7), spots: () => START.spots(2000, 0.7, 150, 300, 0.3) };
+  function readDangers(raw) {
+    const d = START.dangers([]), c = { ...d, ...clone(raw) };
+    number("cell", c.cell, 8, 1000);
+    c.strong_places = { ...d.strong_places, ...c.strong_places };
+    const s = c.strong_places;
+    number("strong_places.scale", s.scale, 16, 1048576); number("strong_places.above", s.above); number("strong_places.edge", s.edge, 0.001, 2); number("strong_places.times", s.times);
+    if (!Array.isArray(c.kinds)) throw new Error("kinds must be a list");
+    if (c.kinds.length > C.MAX_KINDS) throw new Error(`there can be at most ${C.MAX_KINDS} kinds of danger`);
+    if (!Array.isArray(c.damage)) throw new Error("damage must be a list");
+    c.damage = c.damage.map(String);
+    const ids = new Set();
+    c.kinds = c.kinds.map((k, i) => {
+      const where = k.name || `danger ${i + 1}`;
+      k = { ...START.kind("danger", "Danger", "#cccccc", "", null, 10, {}, "nothing (wall) 0"), breaks: [], ...k };
+      k.id = String(k.id); k.name = String(k.name); k.note = String(k.note);
+      if (ids.has(k.id)) throw new Error(`two dangers have the id ${k.id}`);
+      ids.add(k.id);
+      if (!/^#[0-9a-f]{6}$/i.test(k.color)) k.color = "#cccccc";
+      if (!PLACES[k.place?.type]) throw new Error(`${where}: place.type must be currents, patches or spots`);
+      k.place = { ...PLACES[k.place.type](), ...k.place };
+      const p = k.place;
+      if (p.type === "currents") {
+        number(`${where} layers`, p.layers, 1); number(`${where} smooth`, p.smooth, 0, 4000);
+        p.when.forEach((w) => { if (!C.MEASURES.includes(w.measure)) throw new Error(`${where}: unknown measure ${w.measure}`); number(`${where} ${w.measure}`, w.value); });
+      } else if (p.type === "patches") { number(`${where} scale`, p.scale, 16, 1048576); number(`${where} above`, p.above); } else {
+        number(`${where} spacing`, p.spacing, 50, 1048576); number(`${where} chance`, p.chance, 0, 1); number(`${where} min_size`, p.min_size, 1); number(`${where} max_size`, p.max_size, 1); number(`${where} ragged`, p.ragged, 0, 1); number(`${where} drift`, p.drift, 0); number(`${where} life`, p.life, 1);
+      }
+      number(`${where} beat`, k.beat, 0.05); number(`${where} strength`, k.strength); number(`${where} speed_effect`, k.speed_effect, 0, 1);
+      for (const [n, v] of Object.entries(k.throws)) { number(`${where} ${n}`, v); if (!c.damage.includes(n)) c.damage.push(n); }
+      k.breaks.forEach((b) => { b.what = String(b.what); b.way = String(b.way ?? ""); number(`${where} cards`, b.cards, 0); });
+      return k;
+    });
+    return c;
+  }
+
+  // ---- Workers ----
+  const pool = (() => {
+    const queue = [], workers = [], want = Math.max(1, Math.min(12, (navigator.hardwareConcurrency || 4) - 1));
+    let id = 0;
+    const next = (w) => {
+      if (w.job || !queue.length) return;
+      let best = 0;
+      for (let i = 1; i < queue.length; i++) if (queue[i].level < queue[best].level) best = i;
+      const job = w.job = queue.splice(best, 1)[0];
+      w.post(job);
+    };
+    const done = (w, result, error) => {
+      const job = w.job;
+      w.job = null;
+      if (error) { console.error(error); job.fail(new Error(error)); } else job.ok(result);
+      next(w);
+    };
+    const slow = () => { const w = { post: (job) => setTimeout(() => { let r, e; try { r = C.run(job.type, job.payload); } catch (x) { e = String(x.stack || x); } done(w, r, e); }) }; return w; };
+    try {
+      const code = $("core").textContent + "\nonmessage=(e)=>{const{type,payload}=e.data;try{const r=C.run(type,payload);postMessage({r},r&&typeof r==='object'?Object.values(r).filter(v=>ArrayBuffer.isView(v)).map(v=>v.buffer):[])}catch(x){postMessage({error:String(x.stack||x)})}}";
+      const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+      for (let i = 0; i < want; i++) {
+        const worker = new Worker(url), w = { post: (job) => worker.postMessage({ type: job.type, payload: job.payload }) };
+        worker.onmessage = (e) => done(w, e.data.r, e.data.error);
+        worker.onerror = (e) => { if (w.job) done(w, null, e.message || "worker failed"); w.post = slow().post; };
+        workers.push(w);
+      }
+    } catch { workers.length = 0; workers.push(slow()); }
+    return {
+      size: workers.length,
+      run: (group, level, type, payload) => new Promise((ok, fail) => { queue.push({ id: id++, group, level, type, payload, ok, fail }); workers.forEach(next); }),
+      drop: (group) => { for (let i = queue.length - 1; i >= 0; i--) if (queue[i].group === group) queue.splice(i, 1); },
+    };
+  })();
+
+  // ---- The map picture ----
+  const base = $("base"), over = $("over"), g = base.getContext("2d"), o = over.getContext("2d");
+  let W = 0, H = 0, dpr = 1, frame = null, mapRun = 0, drawn = null;
+  const toX = (px) => S.view.x + (px - W / 2) * S.view.scale, toZ = (py) => S.view.z + (py - H / 2) * S.view.scale;
+  const px = (x) => (x - S.view.x) / S.view.scale + W / 2, py = (z) => (z - S.view.z) / S.view.scale + H / 2;
+  const RAMP = [[16, 24, 25], [24, 46, 50], [37, 76, 80], [66, 116, 116], [134, 176, 168]];
+  const ramp = (t) => { t = Math.min(0.9999, Math.max(0, t)) * 4; const i = Math.floor(t), f = t - i; return RAMP[i].map((c, k) => c + (RAMP[i + 1][k] - c) * f); };
+  const RAMP_TABLE = Array.from({ length: 256 }, (_, i) => ramp(i / 255));
+  const topPush = () => Math.max(1, Math.sqrt(S.currents.layers.reduce((a, l, i) => a + (S.show.solo < 0 || S.show.solo === i ? l.strength ** 2 : 0), 0)) * 2);
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const visibleKind = (k) => k.enabled && (S.soloKind ? S.soloKind === k.id : !S.hidden.includes(k.id));
+
+  // Settings changed: draw it rough at once, then sharp. Old work is dropped.
+  let waiting = false;
+  function redraw() {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(() => { waiting = false; drawMap(); });
+  }
+  async function drawMap() {
+    const run = ++mapRun;
+    pool.drop("map");
+    paint();
+    for (const pixel of [8, 4, 2]) {
+      const step = pixel * S.view.scale, w = Math.ceil(W / pixel), hh = Math.ceil(H / pixel), x0 = toX(0), z0 = toZ(0);
+      const rows = Math.max(4, Math.ceil(hh / (pool.size * (pixel === 8 ? 1 : 3))));
+      const smallest = Math.min(...S.currents.layers.filter((l) => l.strength).map((l) => l.scale)), payload = { cfg: cfg(), seed: S.seed, time: S.minutes * 60, step, w, view: { solo: S.show.solo, chart: S.show.chart, dangers: S.show.dangers }, smooth: pixel === 2 && step > smallest / 4 };
+      const f = { x0, z0, step, w, h: hh }, names = ["vx", "vz", "push", "broken", "mask", "strong", ...(S.show.chart ? ["kx", "kz"] : [])];
+      for (const n of names) f[n] = n === "mask" ? new Uint32Array(w * hh) : new Float32Array(w * hh);
+      const jobs = [];
+      for (let r = 0; r < hh; r += rows) jobs.push(pool.run("map", pixel === 8 ? 0 : pixel === 4 ? 2 : 4, "band", { ...payload, x0, z0: z0 + r * step, h: Math.min(rows, hh - r) }).then((b) => { for (const n of names) f[n].set(b[n], r * w); }));
+      await Promise.all(jobs);
+      if (run !== mapRun) return;
+      frame = f;
+      f.blur = S.view.scale * 2 > smallest / 4;
+      paint();
+    }
+  }
+  const sample = (f, a, x, z) => { const i = Math.floor((x - f.x0) / f.step), j = Math.floor((z - f.z0) / f.step); return i < 0 || j < 0 || i >= f.w || j >= f.h ? NaN : a[j * f.w + i]; };
+  const charted = (x, z) => { const r = S.test.chartRadius; return S.path.some((p, i) => { const q = S.path[i + 1]; if (!q) return Math.hypot(x - p[0], z - p[1]) < r; const dx = q[0] - p[0], dz = q[1] - p[1], t = Math.min(1, Math.max(0, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - p[0] - t * dx, z - p[1] - t * dz) < r; }); };
+
+  // Colours the numbers. Switching a layer on or off only comes here: nothing is worked out again.
+  function paint() {
+    const f = frame;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = "#0e1413"; g.fillRect(0, 0, W, H);
+    if (!f) return overlay();
+    const key = f, image = new ImageData(f.w, f.h), d = image.data, top = topPush(), kinds = S.dangers.kinds.slice(0, C.MAX_KINDS);
+    const shown = kinds.map((k, i) => ({ bit: (1 << i) >>> 0, rgb: rgb(k.color), moves: k.place.type === "spots" && k.place.drift > 0, on: visibleKind(k) })).filter((k) => k.on);
+    let all = 0; for (const k of shown) all |= k.bit;
+    const top1 = (m) => { for (const k of shown) if (m & k.bit) return k; return null; };
+    f.seen = f.seen?.length === f.w * f.h ? f.seen : new Uint8Array(f.w * f.h);
+    f.ux = f.vx; f.uz = f.vz;
+    if (S.show.chart && f.kx) { f.ux = Float32Array.from(f.vx); f.uz = Float32Array.from(f.vz); }
+    for (let j = 0, n = 0; j < f.h; j++) for (let i = 0; i < f.w; i++, n++) {
+      let push = f.push[n], known = true;
+      if (S.show.chart && f.kx) {
+        known = charted(f.x0 + (i + .5) * f.step, f.z0 + (j + .5) * f.step);
+        if (!known) { f.ux[n] = f.kx[n]; f.uz[n] = f.kz[n]; push = Math.hypot(f.kx[n], f.kz[n]); }
+      }
+      f.seen[n] = known ? 1 : 0;
+      let c = S.show.push ? RAMP_TABLE[Math.min(255, Math.max(0, push / top * 255 | 0))] : RAMP_TABLE[30], [r, gr, b] = c;
+      if (S.show.broken && known && f.broken[n] > 0) { const a = .3 * f.broken[n]; r += (190 - r) * a; gr += (60 - gr) * a; b += (80 - b) * a; }
+      const m = f.mask[n] & all;
+      if (S.show.dangers && m && known) {
+        const k = top1(m), edge = i && j && i < f.w - 1 && j < f.h - 1 && (top1(f.mask[n - 1] & all) !== k || top1(f.mask[n + 1] & all) !== k || top1(f.mask[n - f.w] & all) !== k || top1(f.mask[n + f.w] & all) !== k);
+        const a = edge ? 1 : k.moves && (i + j) % 8 < 3 ? .85 : Math.min(.85, .5 * (1 + .5 * (f.strong[n] - 1)));
+        r += (k.rgb[0] - r) * a; gr += (k.rgb[1] - gr) * a; b += (k.rgb[2] - b) * a;
+      }
+      if (!known) { r *= .55; gr *= .55; b *= .55; }
+      const q = n * 4; d[q] = r; d[q + 1] = gr; d[q + 2] = b; d[q + 3] = 255;
+    }
+    drawn ??= document.createElement("canvas");
+    drawn.width = f.w; drawn.height = f.h;
+    drawn.getContext("2d").putImageData(image, 0, 0);
+    g.imageSmoothingEnabled = true;
+    const size = f.step / S.view.scale;
+    g.drawImage(drawn, px(f.x0), py(f.z0), f.w * size, f.h * size);
+    if (S.show.flow) flowLines(key);
+    if (S.show.dangers && S.show.names) kindNames(f, shown, all, kinds);
+    legend(top);
+    overlay();
+  }
+  function flowLines(f) {
+    const gap = 38, s = S.view.scale;
+    g.lineCap = "round";
+    const ox = Math.ceil(toX(0) / (gap * s)) * gap * s, oz = Math.ceil(toZ(0) / (gap * s)) * gap * s, top = topPush();
+    for (let z = oz; z < toZ(H); z += gap * s) for (let x = ox; x < toX(W); x += gap * s) {
+      const points = [[x, z]];
+      for (const way of [1, -1]) {
+        let a = x, b = z;
+        for (let i = 0; i < 5; i++) {
+          const u = sample(f, f.ux, a, b), v = sample(f, f.uz, a, b), m = Math.hypot(u, v);
+          if (!(m > 1e-3)) break;
+          a += u / m * 3.2 * s * way; b += v / m * 3.2 * s * way;
+          way > 0 ? points.push([a, b]) : points.unshift([a, b]);
+        }
+      }
+      if (points.length < 4) continue;
+      const push = Math.hypot(sample(f, f.ux, x, z), sample(f, f.uz, x, z));
+      g.strokeStyle = g.fillStyle = `rgba(226,242,234,${.25 + .5 * Math.min(1, push / top)})`;
+      g.lineWidth = 1.2;
+      g.beginPath(); points.forEach((p, i) => i ? g.lineTo(px(p[0]), py(p[1])) : g.moveTo(px(p[0]), py(p[1]))); g.stroke();
+      const e = points.at(-1), q = points.at(-2), t = Math.atan2(e[1] - q[1], e[0] - q[0]), ex = px(e[0]), ez = py(e[1]);
+      g.beginPath(); g.moveTo(ex + 3 * Math.cos(t), ez + 3 * Math.sin(t)); g.lineTo(ex + 4 * Math.cos(t + 2.4), ez + 4 * Math.sin(t + 2.4)); g.lineTo(ex + 4 * Math.cos(t - 2.4), ez + 4 * Math.sin(t - 2.4)); g.fill();
+    }
+  }
+  // Writes each kind's name on its largest places in view, so colour is never the only way to tell them apart.
+  function kindNames(f, shown, all, kinds) {
+    const c = Math.max(1, Math.round(12 / (f.step / S.view.scale))), w = Math.floor(f.w / c), hh = Math.floor(f.h / c), seen = new Int16Array(w * hh).fill(-1), places = [];
+    for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) { const q = (j * c + (c >> 1)) * f.w + i * c + (c >> 1), m = f.mask[q] & all; if (m && f.seen[q]) seen[j * w + i] = kinds.findIndex((k, b) => m & all & (1 << b)); }
+    const was = seen.slice();
+    for (let n = 0; n < seen.length; n++) {
+      const kind = was[n];
+      if (kind < 0) continue;
+      const stack = [n], cells = [];
+      was[n] = -1;
+      while (stack.length) { const q = stack.pop(); cells.push(q); for (const [d, ok] of [[1, q % w < w - 1], [-1, q % w > 0], [w, q + w < seen.length], [-w, q >= w]]) if (ok && was[q + d] === kind) { was[q + d] = -1; stack.push(q + d); } }
+      if (cells.length >= 7) places.push({ kind, cells });
+    }
+    places.sort((a, b) => b.cells.length - a.cells.length);
+    const used = [], count = {};
+    g.font = "600 12px Bahnschrift,'Segoe UI',system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+    for (const p of places) {
+      if ((count[p.kind] = (count[p.kind] || 0) + 1) > 4) continue;
+      const mx = mean(p.cells.map((q) => q % w)), my = mean(p.cells.map((q) => Math.floor(q / w))), at = p.cells.reduce((b, q) => { const d = Math.hypot(q % w - mx, Math.floor(q / w) - my); return d < b[0] ? [d, q] : b; }, [1e9, 0])[1];
+      const size = c * f.step / S.view.scale, x = px(f.x0) + (at % w + .5) * size, y = py(f.z0) + (Math.floor(at / w) + .5) * size, text = kinds[p.kind].name, tw = g.measureText(text).width / 2 + 5;
+      if (x < tw || x > W - tw || y < 60 || y > H - 10 || used.some((u) => Math.abs(u[0] - x) < u[2] + tw && Math.abs(u[1] - y) < 17)) continue;
+      used.push([x, y, tw]);
+      g.strokeStyle = "#0c1513e0"; g.lineWidth = 4; g.strokeText(text, x, y); g.fillStyle = "#fff"; g.fillText(text, x, y);
+    }
+  }
+  function legend(top) {
+    const one = S.show.solo >= 0 ? `Push of layer ${S.show.solo + 1} alone` : "Push of the current";
+    $("legend").replaceChildren(h("div", {}, one), h("div", { class: "ramp", style: `background:linear-gradient(90deg,${RAMP.map((c) => `rgb(${c})`).join()})` }), h("div", { class: "ends" }, h("span", {}, "0"), h("span", {}, `${fmt(top, 1)}+ blocks/s`)),
+      ...[S.show.broken && h("div", { class: "key" }, h("span", { class: "dot", style: "background:#7a3f4c" }), "Broken patch"), S.show.dangers && S.dangers.kinds.some((k) => visibleKind(k) && k.place.drift > 0) && h("div", { class: "key" }, h("span", { class: "dot", style: "background:repeating-linear-gradient(135deg,#e6e04d 0 3px,#6d6c36 3px 6px)" }), "Striped: it drifts"),
+        S.show.bases && h("div", { class: "key" }, h("span", { class: "dot round", style: "background:#8ce0c6" }), "Base with a loop"), S.show.bases && h("div", { class: "key" }, h("span", { class: "dot ring" }), "Base without one")].filter(Boolean),
+      ...(frame?.blur ? [h("div", { class: "ends" }, "Zoomed out: small currents are blurred")] : []));
+  }
+
+  // ---- What lies over the map: bases, trips, paths, scale bar, moving dots ----
+  let loop = null, route = null, bases = [], dots = [];
+  const outline = (draw, colour, width) => { o.strokeStyle = "#0c1513"; o.lineWidth = width + 3; draw(); o.stroke(); o.strokeStyle = colour; o.lineWidth = width; draw(); o.stroke(); };
+  const line = (points) => () => { o.beginPath(); points.forEach((p, i) => i ? o.lineTo(px(p[0]), py(p[1])) : o.moveTo(px(p[0]), py(p[1]))); };
+  const pin = (p, text, colour = "#fff") => { o.beginPath(); o.arc(px(p[0]), py(p[1]), 6, 0, 7); o.fillStyle = colour; o.fill(); o.lineWidth = 2; o.strokeStyle = "#0c1513"; o.stroke(); if (text) { o.font = "600 13px Bahnschrift,'Segoe UI',system-ui,sans-serif"; o.textBaseline = "middle"; o.lineWidth = 4; o.lineJoin = "round"; o.strokeText(text, px(p[0]) + 11, py(p[1])); o.fillStyle = "#fff"; o.fillText(text, px(p[0]) + 11, py(p[1])); } };
+  function overlay() {
+    o.setTransform(dpr, 0, 0, dpr, 0, 0); o.clearRect(0, 0, W, H); o.lineJoin = o.lineCap = "round"; o.setLineDash([]);
+    if (S.show.dots) { o.fillStyle = "#ffffffd0"; for (const d of dots) { o.beginPath(); o.arc(px(d[0]), py(d[1]), 1.7, 0, 7); o.fill(); } }
+    if (S.show.bases) for (const b of bases) { o.beginPath(); o.arc(px(b.x), py(b.z), b.ok ? 5 : 4.5, 0, 7); o.lineWidth = 2; if (b.ok) { o.fillStyle = "#8ce0c6"; o.fill(); o.strokeStyle = "#0c1513"; } else o.strokeStyle = "#ff8d7a"; o.stroke(); }
+    if (S.mode === "trip" && S.trip.length) {
+      if (route && S.trip.length === 2) { o.setLineDash([7, 6]); outline(line(route.straight.path), "#ffffffb0", 1.6); o.setLineDash([]); outline(line(route.careful.path), "#fff", 2.6); }
+      pin(S.trip[0], "Start"); if (S.trip[1]) pin(S.trip[1], "End");
+    }
+    if (S.mode === "base" && S.base) {
+      o.setLineDash([4, 4]); outline(() => { o.beginPath(); o.arc(px(S.base[0]), py(S.base[1]), S.test.nearBase / S.view.scale, 0, 7); }, "#ffffffb0", 1.4); o.setLineDash([]);
+      if (loop) outline(line(loop.path), "#8ce0c6", 3);
+      pin(S.base, loop ? "Base" : "Base, no loop", loop ? "#8ce0c6" : "#ff8d7a");
+    }
+    if (S.mode === "path" && S.path.length) { outline(line(S.path), "#fff", 2); pin(S.path[0], "Flown path"); }
+    const room = 110 * S.view.scale, p = 10 ** Math.floor(Math.log10(room)), size = [5, 2, 1].map((m) => m * p).find((v) => v <= room), long = size / S.view.scale, y = H - 14, x = W / 2 - long / 2;
+    outline(() => { o.beginPath(); o.moveTo(x, y - 5); o.lineTo(x, y); o.lineTo(x + long, y); o.lineTo(x + long, y - 5); }, "#fff", 1.6);
+    o.font = "13px Bahnschrift,'Segoe UI',system-ui,sans-serif"; o.textAlign = "center"; o.textBaseline = "alphabetic"; o.lineWidth = 4; o.strokeStyle = "#0c1513"; o.strokeText(`${fmt(size)} blocks`, W / 2, y - 7); o.fillStyle = "#fff"; o.fillText(`${fmt(size)} blocks`, W / 2, y - 7); o.textAlign = "left";
+  }
+  let dotTime = 0;
+  function moveDots(now) {
+    if (!S.show.dots) { dotTime = 0; return; }
+    const dt = Math.min(.05, (now - (dotTime || now)) / 1000) * 25 * Math.max(1, S.view.scale / 8);
+    dotTime = now;
+    while (dots.length < 700) dots.push([toX(Math.random() * W), toZ(Math.random() * H), Math.random() * 4]);
+    if (frame) for (const d of dots) {
+      const u = sample(frame, frame.ux, d[0], d[1]), v = sample(frame, frame.uz, d[0], d[1]);
+      d[2] -= 1 / 60;
+      if (!(Math.hypot(u, v) > .01) || d[2] < 0) { d[0] = toX(Math.random() * W); d[1] = toZ(Math.random() * H); d[2] = 2 + Math.random() * 4; } else { d[0] += u * dt; d[1] += v * dt; }
+    }
+    overlay();
+    requestAnimationFrame(moveDots);
+  }
+  const names = (mask) => S.dangers.kinds.filter((k, i) => mask >>> i & 1).map((k) => k.name);
+  const note = (...lines) => { $("note").hidden = !lines.length; $("note").replaceChildren(...lines.map((l) => h("div", {}, l))); };
+
+  // ---- Probes: the clicked base and trip follow every change ----
+  let probeRun = 0;
+  async function probe() {
+    const run = ++probeRun;
+    pool.drop("probe");
+    const common = { cfg: cfg(), seed: S.seed, time: S.minutes * 60 };
+    if (S.mode === "base" && S.base) {
+      const r = await pool.run("probe", 1, "base", { ...common, x: S.base[0], z: S.base[1] });
+      if (run !== probeRun) return;
+      loop = r;
+      note(...(r ? [`Loop: ${fmt(r.length)} blocks long, reaches ${fmt(r.reach)} blocks away.`, `Riding it saves ${pct(r.saved)} of the time. ${r.danger.share ? `${pct(r.danger.share)} of it is in danger: ${names(r.danger.met).join(", ")}.` : "No danger on the way."}`] : ["No usable loop from this base. Click elsewhere to try another."]));
+    } else if (S.mode === "trip") {
+      if (S.trip.length < 2) { route = null; note("Click where the trip ends."); return overlay(); }
+      const r = await pool.run("probe", 1, "trip", { ...common, a: S.trip[0], b: S.trip[1] });
+      if (run !== probeRun) return;
+      route = r;
+      const say = (name, t) => h("tr", {}, h("td", {}, name), h("td", {}, fmt(t.length)), h("td", {}, fmt(t.time) + " s"), h("td", {}, fmt(t.trouble)), h("td", {}, fmt(Object.values(t.hits).reduce((a, b) => a + b, 0), 1)));
+      $("note").hidden = false;
+      $("note").replaceChildren(h("table", {}, h("thead", {}, h("tr", {}, ...["Trip", "Blocks", "Time", "In danger", "Hits"].map((t) => h("th", {}, t)))), h("tbody", {}, say("Straight", r.straight), say("Careful", r.careful))));
+    } else if (S.mode === "path") note("Click to add points to a flight. Turn on Player's chart under View to see what it would have charted.");
+    overlay();
+  }
+  let baseRun = 0;
+  async function testBases() {
+    const run = ++baseRun;
+    pool.drop("bases");
+    if (!S.show.bases) return;
+    const gap = Math.max(200, 62 * S.view.scale), unit = 10 ** Math.floor(Math.log10(gap)), step = [1, 2, 5, 10].map((m) => m * unit).find((v) => v >= gap), points = [];
+    for (let z = Math.ceil(toZ(0) / step) * step; z < toZ(H); z += step) for (let x = Math.ceil(toX(0) / step) * step; x < toX(W); x += step) points.push([x, z]);
+    bases = [];
+    for (let i = 0; i < points.length; i += 12) {
+      const part = points.slice(i, i + 12);
+      pool.run("bases", 3, "loops", { cfg: cfg(), seed: S.seed, points: part }).then((r) => { if (run !== baseRun) return; r.forEach((l, k) => bases.push({ x: part[k][0], z: part[k][1], ok: !!l })); overlay(); });
+    }
+  }
+
+  // ---- Measuring: 12 sample windows for dangers and trips, 1,000 bases for loops, always the same spots ----
+  const M = { loops: [], tested: 0, samples: [], before: null, last: null, done: false };
+  let measureRun = 0, measureTimer, lastShown = null;
+  function measure() {
+    clearTimeout(measureTimer);
+    measureTimer = setTimeout(startMeasure, 120);
+  }
+  const summary = () => {
+    const l = M.loops, s = M.samples.filter(Boolean), trips = s.flatMap((q) => q.trips), push = s.flatMap((q) => Array.from(q.push)).sort((a, b) => a - b), share = M.tested ? l.length / M.tested : 0;
+    const lengths = l.map((q) => q.length).sort((a, b) => a - b), hits = (t) => Object.values(t.hits).reduce((a, b) => a + b, 0), damage = {};
+    for (const t of trips) for (const [k, v] of Object.entries(t.straight.damage)) damage[k] = (damage[k] || 0) + v / trips.length;
+    return { share, margin: M.tested ? 2 * Math.sqrt(share * (1 - share) / M.tested) : 1, tested: M.tested, lengths, reach: l.map((q) => q.reach).sort((a, b) => a - b), saved: mean(l.map((q) => q.saved)), loopDanger: mean(l.map((q) => q.danger ?? 0)), safeLoops: l.length ? l.filter((q) => !q.danger).length / l.length : 0,
+      push: [mean(push), quantile(push, .1), quantile(push, .9)], broken: mean(s.map((q) => q.broken)), calm: 1 - mean(s.map((q) => q.any)), cover: S.dangers.kinds.map((k, i) => mean(s.map((q) => q.cover[i] ?? 0))), across: quantile(s.flatMap((q) => q.runs).sort((a, b) => a - b), .5),
+      trips: trips.length, damage, straight: ["length", "trouble", "crossed", "time"].reduce((a, k) => ({ ...a, [k]: mean(trips.map((t) => t.straight[k])) }), { hits: mean(trips.map((t) => hits(t.straight))) }), careful: ["length", "trouble", "crossed", "time"].reduce((a, k) => ({ ...a, [k]: mean(trips.map((t) => t.careful[k])) }), { hits: mean(trips.map((t) => hits(t.careful))) }) };
+  };
+  async function startMeasure(spots = 1000, worlds = 4) {
+    const run = ++measureRun, common = { cfg: cfg(), seed: S.seed, time: S.minutes * 60 };
+    pool.drop("measure");
+    if (M.done && M.last) M.before = M.last;
+    M.loops = []; M.tested = 0; M.samples = []; M.done = false; M.goal = spots;
+    strip();
+    const jobs = [];
+    for (let n = 0; n < C.WINDOWS; n++) jobs.push(pool.run("measure", 3, "sample", { ...common, n }).then((r) => { if (run === measureRun) { M.samples[n] = r; strip(); } }));
+    const each = spots / worlds, chunk = 10;
+    for (let i = 0; i < each; i += chunk) for (let w = 0; w < worlds; w++) jobs.push(pool.run("measure", i * worlds < 200 ? 3.5 : 5, "loops", { ...common, offset: w, from: i, to: Math.min(each, i + chunk), danger: true }).then((r) => { if (run === measureRun) { M.tested += r.length; M.loops.push(...r.filter(Boolean)); strip(); } }));
+    await Promise.all(jobs);
+    if (run !== measureRun) return;
+    M.done = true; M.last = summary(); strip(true);
+    testBases(); saveLocal();
+  }
+  let stripWait = false;
+  function strip(now) {
+    if (now) return drawStrip();
+    if (!stripWait) { stripWait = true; setTimeout(() => { stripWait = false; if (!M.done) drawStrip(); }, 90); }
+  }
+  const delta = (now, before, good) => { if (before === undefined || !M.done || Math.abs(now - before) < .005) return ""; return ` ${now > before ? "+" : "−"}${Math.abs((now - before) * 100).toFixed(0)} from before`; };
+  const band = (v, from, to) => from === null && to === null ? "" : v * 100 >= (from ?? -1) && v * 100 <= (to ?? 101) ? " in" : " out";
+  function drawStrip() {
+    const m = M.done ? M.last : summary(), b = M.before, T = S.test, stale = M.done ? "" : " stale", enough = m.tested >= 200 || M.done;
+    lastShown = m;
+    const pairs = (rows) => h("div", { class: "pairs" }, ...rows.flatMap(([k, v]) => [h("span", {}, k), h("b", { style: "font-weight:500" }, v)]));
+    $("s-loops").replaceChildren(h("h2", {}, "Bases with a usable loop"), h("div", { class: `big${band(m.share, T.loopsFrom, T.loopsTo)}${stale}` }, enough ? pct(m.share) : "…", h("small", {}, enough ? ` ±${(m.margin * 100).toFixed(0)}${delta(m.share, b?.share)}` : " measuring")),
+      pairs([["Typical loop", enough ? `${fmt(quantile(m.lengths, .5))} blocks` : "…"], ["Most are between", enough ? `${fmt(quantile(m.lengths, .1))} to ${fmt(quantile(m.lengths, .9))}` : "…"], ["Time it saves", enough ? pct(m.saved) : "…"], ["Clear of danger", enough ? pct(m.safeLoops) : "…"]]));
+    $("s-calm").replaceChildren(h("h2", {}, "Map free of danger"), h("div", { class: `big${band(m.calm, T.calmFrom, T.calmTo)}${stale}` }, M.samples.length ? pct(m.calm) : "…", h("small", {}, delta(m.calm, b?.calm))),
+      pairs([["Typical danger", `${fmt(m.across)} blocks`], ["Average push", `${m.push[0].toFixed(1)} blocks/s`], ["Mostly between", `${m.push[1].toFixed(1)} to ${m.push[2].toFixed(1)}`], ["Broken patches", pct(m.broken)]]));
+    const max = Math.max(.01, ...m.cover), list = S.dangers.kinds.map((k, i) => [k, m.cover[i]]).filter(([k]) => k.enabled).sort((a, c) => c[1] - a[1]);
+    $("s-kinds").replaceChildren(h("h2", {}, "Share of the map, by danger"), list.length ? h("div", { class: `bars${stale}` }, ...list.flatMap(([k, v]) => [h("span", {}, k.name), h("i", { style: `width:${Math.max(1, v / max * 100)}%;background:${k.color}`, title: `${k.name}: ${pct(v, 1)}` }), h("span", {}, pct(v, 1))])) : h("p", {}, "No dangers yet. Add one under Dangers."));
+    const dmg = Object.entries(m.damage).sort((a, c) => c[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(", ");
+    $("s-trip").replaceChildren(h("h2", {}, `Average trip, ${fmt(m.straight.length)} blocks`), h("table", { class: stale }, h("thead", {}, h("tr", {}, ...["", "Straight", "Careful"].map((t) => h("th", {}, t)))), h("tbody", {}, ...[["Blocks in danger", fmt(m.straight.trouble), fmt(m.careful.trouble)], ["Hits", m.straight.hits.toFixed(1), m.careful.hits.toFixed(1)], ["Seconds", fmt(m.straight.time), fmt(m.careful.time)]].map((r) => h("tr", {}, ...r.map((t) => h("td", {}, m.trips ? t : "…")))))), dmg ? h("div", { class: "ends" }, `Damage flying straight: ${dmg}`) : "");
+    for (const u of covers) u(m);
+  }
+  let covers = [];
+
+  // ---- Undo ----
+  let history = [snapshot()], spot = 0;
+  function commit() {
+    const s = snapshot();
+    if (s === history[spot]) return;
+    history = history.slice(Math.max(0, spot - 150), spot + 1); history.push(s); spot = history.length - 1;
+    buttons(); saveLocal();
+  }
+  const buttons = () => { $("undo").disabled = spot === 0; $("redo").disabled = spot >= history.length - 1; };
+  const goTo = (n) => { if (n < 0 || n >= history.length) return; spot = n; Object.assign(S, JSON.parse(history[n])); buttons(); changed(true); saveLocal(); };
+  // Everything that depends on the settings. rebuild: the inspector's rows themselves changed.
+  function changed(rebuild) { rebuild ? inspector() : syncs.forEach((f) => f()); redraw(); probe(); measure(); }
+  const edit = (f, rebuild = true) => { f(); commit(); changed(rebuild); };
+  let localTimer;
+  const saveLocal = () => { clearTimeout(localTimer); localTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(project())); } catch { /* private window: the files still work */ } }, 400); };
+
+  // ---- Inspector rows ----
+  let syncs = [];
+  // One number: slider, box, unit, help, reset. Click its name for help, the slider's range and a sweep.
+  function row({ path, name, unit = "", min, max, log, step, lo = -Infinity, hi = Infinity, help = "", start, read, write, done = commit, sweep = true, scale = 1 }) {
+    const id = path ? path.join(".") : name, key = id.replace(/kinds\.\d+/, () => "kinds." + S.dangers.kinds[path[2]]?.id), own = S.ranges[key] || {};
+    const value = read || (() => get(path) * scale), set = write || ((v) => put(path, v / scale));
+    let a = own.min ?? min, b = own.max ?? max;
+    const toSlider = (v) => log ? (Math.log(Math.max(a, v)) - Math.log(a)) / (Math.log(b) - Math.log(a)) * 1000 : (v - a) / (b - a) * 1000, fromSlider = (t) => { const v = log ? Math.exp(Math.log(a) + t / 1000 * (Math.log(b) - Math.log(a))) : a + t / 1000 * (b - a); return step ? Number((Math.round(v / step) * step).toPrecision(10)) : tidy(v); };
+    const slider = h("input", { type: "range", min: 0, max: 1000, step: "any", "aria-label": name }), box = h("input", { class: "num", type: "number", step: "any", "aria-label": `${name}, exact value` }), reset = h("button", { class: "bare reset", title: "Back to the starting value", "aria-label": `Reset ${name}` }, "↺");
+    const sync = () => { const v = value(); if (document.activeElement !== box) box.value = tidy(v); if (document.activeElement !== slider || !slider.matches(":active")) slider.value = toSlider(v); reset.classList.toggle("on", start !== undefined && Math.abs(start - v) > 1e-9); };
+    const live = (v) => { set(Math.min(hi, Math.max(lo, v))); changed(false); };
+    slider.addEventListener("input", () => { live(fromSlider(+slider.value)); });
+    slider.addEventListener("change", () => done());
+    box.addEventListener("change", () => { const v = parseFloat(box.value); if (!isFinite(v) || v < lo || v > hi) { toast(`${name} must be ${lo > -Infinity ? `at least ${lo}` : "a number"}${hi < Infinity ? ` and at most ${hi}` : ""}`); box.value = tidy(value()); return; } live(v); done(); box.blur(); syncs.forEach((f) => f()); });
+    reset.addEventListener("click", () => { live(start); done(); });
+    const more = h("div", { class: "more", hidden: true }), top = h("div", { class: "top" }, h("button", { class: "name", title: "Help, slider range and sweep", onclick: () => { more.hidden = !more.hidden; } }, name), reset, box, h("span", { class: "unit" }, unit));
+    const end = (which) => { const i = h("input", { type: "number", step: "any", value: which === "min" ? a : b, "aria-label": `Slider ${which}` }); i.addEventListener("change", () => { const v = parseFloat(i.value), [na, nb] = which === "min" ? [v, b] : [a, v]; if (!(na < nb) || log && na <= 0) { toast("That range can't work"); return; } a = na; b = nb; S.ranges[key] = { min: a, max: b }; sync(); saveLocal(); }); return i; };
+    more.append(h("div", {}, help), h("div", { class: "line" }, "Slider from", end("min"), "to", end("max"), path && sweep && h("button", { onclick: () => startSweep({ path, name, unit, a, b, log, scale }) }, "Sweep it")));
+    syncs.push(sync); sync();
+    return h("div", { class: "row" }, top, slider, more);
+  }
+  const fold = (key, title, ...kids) => { const d = h("details", { open: !!S.open[key] }, h("summary", {}, title), h("div", {}, ...kids)); d.addEventListener("toggle", () => { S.open[key] = d.open; }); return d; };
+  const check = (text, on, set) => { const i = h("input", { type: "checkbox", checked: on }); i.addEventListener("change", () => set(i.checked)); return h("label", { class: "line" }, i, text); };
+  const text = (value, set, label) => { const i = h("input", { type: "text", value, "aria-label": label }); i.addEventListener("change", () => set(i.value)); return i; };
+  const choose = (options, value, set, label) => { const i = h("select", { "aria-label": label }, ...options.map(([v, t]) => h("option", { value: v, selected: v === value }, t))); i.addEventListener("change", () => set(i.value)); return i; };
+  // Settings the tool has never heard of: shown, editable, saved, and you can add your own.
+  function others(path, known, key) {
+    const it = get(path), rows = Object.entries(it).filter(([k]) => !known.includes(k) && !k.startsWith("_"));
+    const name = h("input", { type: "text", placeholder: "New value's name", "aria-label": "New value's name" });
+    return fold("other:" + key, `Your own values (${rows.length})`, h("p", {}, "Extra numbers saved in the file for the mod to use later. They don't change the map."),
+      ...rows.map(([k, v]) => typeof v === "number" ? h("div", {}, row({ path: [...path, k], name: k, min: Math.min(0, v * 2), max: Math.max(1, Math.abs(v) * 3), sweep: false, help: "Saved in the file as it is." }), h("button", { class: "bare", onclick: () => edit(() => { delete it[k]; }) }, `Remove ${k}`)) : h("p", {}, `${k}: ${JSON.stringify(v).slice(0, 120)} (kept as it is)`)),
+      h("div", { class: "line" }, name, h("button", { onclick: () => { const k = name.value.trim(); if (!k || k.startsWith("_") || k in it || k === "__proto__") return toast("Use a new name"); edit(() => { it[k] = 1; }); } }, "Add value")));
+  }
+
+  // ---- Inspector tabs ----
+  const TABS = { dangers: "Dangers", currents: "Currents", test: "Goals", view: "View", compare: "Compare", files: "Files" };
+  function inspector() {
+    syncs = []; covers = [];
+    const at = $("panel").scrollTop;
+    $("tabs").replaceChildren(...Object.entries(TABS).map(([k, t]) => h("button", { role: "tab", "aria-selected": S.tab === k, onclick: () => { S.tab = k; inspector(); $("panel").scrollTop = 0; saveLocal(); } }, t)));
+    $("panel").replaceChildren(...{ currents: currentsTab, dangers: dangersTab, test: testTab, view: viewTab, compare: compareTab, files: filesTab }[S.tab]());
+    $("panel").scrollTop = at;
+    if (lastShown) for (const u of covers) u(lastShown);
+  }
+  function currentsTab() {
+    const c = S.currents, d = START.currents, size = ["big", "medium", "small"];
+    return [fold("layers", "Layers of current", ...c.layers.map((l, i) => h("div", {}, h("h3", {}, `Layer ${i + 1}${size[i] ? `: ${size[i]} currents` : ""}`),
+      row({ path: ["currents", "layers", i, "scale"], name: "Size", unit: "blocks", min: [200, 100, 50][i] ?? 50, max: [20000, 8000, 3000][i] ?? 20000, log: true, lo: 16, hi: 1048576, start: d.layers[i]?.scale, help: "How large this layer's currents are." }),
+      row({ path: ["currents", "layers", i, "strength"], name: "Push", unit: "blocks/s", min: 0, max: 20, start: d.layers[i]?.strength, help: "How hard it pushes. 0 switches the layer off without changing the others." }),
+      check("Shows on the player's chart only where they have flown", !!l.charted_only, (v) => edit(() => { v ? l.charted_only = true : delete l.charted_only; })))),
+      h("div", { class: "line" }, h("button", { onclick: () => edit(() => c.layers.push({ scale: 500, strength: 1, charted_only: true })) }, "Add layer"), c.layers.length > 1 && h("button", { onclick: () => edit(() => c.layers.pop()) }, "Remove last layer")),
+      h("p", {}, "Layers are added and removed at the end, because a layer's pattern comes from its place in the list.")),
+    fold("broken", "Broken patches, where loops don't close",
+      row({ path: ["currents", "broken", "above"], name: "How rare", min: -1, max: 1, start: d.broken.above, help: "Higher is rarer. This changes the share of usable loops the most." }),
+      row({ path: ["currents", "broken", "scale"], name: "Size", unit: "blocks", min: 200, max: 20000, log: true, lo: 16, hi: 1048576, start: d.broken.scale, help: "How large the patches are." }),
+      row({ path: ["currents", "broken", "edge"], name: "Softness of the edge", min: .01, max: 1, lo: .001, hi: 2, start: d.broken.edge, help: "How gradually a patch begins." }),
+      row({ path: ["currents", "broken", "strength"], name: "How broken", min: 0, max: 1, lo: 0, hi: 1, start: d.broken.strength, help: "1 breaks loops fully in the middle of a patch. 0 turns patches off." })),
+    fold("wander", "Small push that differs each flight",
+      row({ path: ["currents", "wander"], name: "Push", unit: "blocks/s", min: 0, max: 3, start: d.wander, sweep: false, help: "Not part of the map, so nothing here moves when you change it." }),
+      row({ path: ["currents", "wander_seconds"], name: "Changes over", unit: "seconds", min: 1, max: 300, log: true, lo: .1, hi: 1048576, start: d.wander_seconds, sweep: false, help: "How quickly that push changes." })),
+    others(["currents"], ["layers", "broken", "wander", "wander_seconds"], "currents")];
+  }
+
+  // The three main dials of a danger work on whatever its places are made from.
+  const scoreCache = new Map();
+  async function scoresFor(k) {
+    const shape = clone(k.place), key = JSON.stringify([k.id, k.place.type === "patches" ? k.place.scale : shape, S.currents, S.dangers.cell, S.seed, S.dimension]);
+    if (!scoreCache.has(key)) {
+      if (scoreCache.size > 20) scoreCache.clear();
+      scoreCache.set(key, Promise.all(Array.from({ length: C.WINDOWS }, (_, n) => pool.run("score", 1, "scores", { cfg: cfg(), seed: S.seed, id: k.id, n }))).then((parts) => { const all = new Float32Array(parts.reduce((a, p) => a + p.length, 0)); let at = 0; for (const p of parts) { all.set(p, at); at += p.length; } return { sorted: all.sort(), shape }; }));
+    }
+    return scoreCache.get(key);
+  }
+  const spotArea = (p) => Math.PI * (p.min_size ** 2 + p.min_size * p.max_size + p.max_size ** 2) / 3;
+  const held = new Map();                               // a drag keeps working from where it began
+  async function setShare(k, share) {
+    const p = k.place;
+    share = Math.min(.95, Math.max(0, share));
+    if (p.type === "spots") { p.spacing = tidy(Math.max(50, Math.sqrt(Math.max(.01, p.chance) * spotArea(p) * (p.drift ? .8 : 1) / -Math.log(1 - Math.max(.0005, share))))); return true; }
+    const hold = held.get(k.id) || await scoresFor(k);
+    held.set(k.id, hold);
+    const q = quantile(hold.sorted, 1 - share);
+    if (p.type === "patches") p.above = tidy(q);
+    else p.when = p.when.map((w, i) => { const was = hold.shape.when[i]; return { ...w, value: tidy(was.is === "below" ? was.value / q : was.value * q) }; });
+    return true;
+  }
+  const shareNow = (k) => lastShown?.cover[S.dangers.kinds.indexOf(k)] ?? 0;
+  const currentKind = (id) => S.dangers.kinds.find((k) => k.id === id);
+  function shareDial(k) {
+    const slider = h("input", { type: "range", min: 0, max: 40, step: .1, "aria-label": "How common" }), box = h("input", { class: "num", type: "number", min: 0, max: 95, step: "any", "aria-label": "Share of the map, percent" }), id = k.id;
+    let busy = false, next = null, touched = 0;
+    const go = async (v, end) => {
+      touched = performance.now(); next = v;
+      if (busy) return end && finish();
+      busy = true;
+      while (next !== null) { const s = next; next = null; const kind = currentKind(id); if (!kind) break; await setShare(kind, s / 100); changed(false); }
+      busy = false;
+      if (end) finish();
+    };
+    const finish = () => { const wait = setInterval(() => { if (busy) return; clearInterval(wait); held.delete(id); commit(); }, 20); };
+    slider.addEventListener("input", () => { box.value = slider.value; go(+slider.value); });
+    slider.addEventListener("change", () => go(+slider.value, true));
+    box.addEventListener("change", () => { const v = parseFloat(box.value); if (isFinite(v)) { slider.value = v; go(v, true); } });
+    covers.push((m) => { const i = S.dangers.kinds.findIndex((q) => q.id === id); if (!M.done || performance.now() - touched < 300 || slider.matches(":active") || document.activeElement === box) return; const v = (m.cover[i] ?? 0) * 100; slider.value = v; box.value = v.toFixed(1); });
+    return h("div", { class: "row" }, h("div", { class: "top" }, h("span", { class: "name" }, "How common"), box, h("span", { class: "unit" }, "% of map")), slider);
+  }
+  function sizeDial(k) {
+    const p = k.place, id = k.id, start = startKind(id)?.place, same = start?.type === p.type ? start : null;
+    if (p.type === "patches") return row({ name: "How large", unit: "blocks", min: 50, max: 5000, log: true, lo: 16, hi: 1048576, start: same?.scale, read: () => currentKind(id).place.scale, write: (v) => { currentKind(id).place.scale = v; }, help: "Size of the pattern. The share of the map stays about the same." });
+    if (p.type === "spots") return row({ name: "How large", unit: "blocks", min: 20, max: 2000, log: true, lo: 2, start: same && (same.min_size + same.max_size), read: () => currentKind(id).place.min_size + currentKind(id).place.max_size, write: (v) => { const q = currentKind(id).place, f = v / (q.min_size + q.max_size), old = q.spacing; q.min_size = tidy(q.min_size * f); q.max_size = tidy(q.max_size * f); q.spacing = tidy(Math.max(50, old * f)); }, help: "Width of a typical place. Places also move apart, so the share of the map stays about the same." });
+    return row({ name: "How large", unit: "blocks", min: 0, max: 600, step: 20, lo: 0, hi: 4000, start: same?.smooth, read: () => currentKind(id).place.smooth, write: (v) => resize(id, v), done: resized, help: "Averages the current over this far each way. Higher gives fewer, larger places. The share of the map stays about the same." });
+  }
+  // New averaging needs new limits to cover the same share: the share is read once when a drag begins and then held.
+  const sizing = { busy: false, next: null, ended: false, share: null };
+  async function resize(id, v) {
+    sizing.next = v;
+    if (sizing.busy) return;
+    sizing.busy = true;
+    try {
+      while (sizing.next !== null) {
+        const k = currentKind(id), to = sizing.next;
+        sizing.next = null;
+        if (!k) break;
+        if (sizing.share === null) { const s = (await scoresFor(k)).sorted; sizing.share = s.filter((q) => q >= 1).length / s.length; }
+        k.place.smooth = to;
+        const s = await scoresFor(k);
+        if (currentKind(id) !== k) break;       // undone or replaced meanwhile
+        if (sizing.share > 0) { held.set(id, s); await setShare(k, sizing.share); held.delete(id); }
+        changed(false);
+      }
+    } finally { sizing.busy = false; if (sizing.ended) resized(); }
+  }
+  const resized = () => { if (sizing.busy) { sizing.ended = true; return; } sizing.ended = false; sizing.share = null; commit(); };
+  const startKind = (id) => START.dangers().kinds.find((k) => k.id === id);
+  const MEASURE_NAMES = { push: ["Push", "blocks/s", 0, 15], shear: ["Shear between currents", "", 0, .2], squeeze: ["Currents pressing together", "", 0, .08], spread: ["Currents pulling apart", "", 0, .08], spin: ["Whirl", "", 0, .15], broken: ["Broken patch", "", 0, 1] };
+  function placeRows(k, i) {
+    const p = k.place, path = ["dangers", "kinds", i, "place"], s = startKind(k.id)?.place, same = s?.type === p.type ? s : {};
+    const type = h("div", { class: "line" }, "Made from", choose([["currents", "The shape of the currents"], ["patches", "Scattered patches"], ["spots", "Round places, still or drifting"]], p.type, (v) => edit(() => { k.place = PLACES[v](); }), "What its places are made from"));
+    if (p.type === "patches") return [type, h("p", {}, "Patches with their own pattern, wherever a noise from −1 to 1 is high."), row({ path: [...path, "above"], name: "Limit", min: -1, max: 1, start: same.above, help: "Higher is rarer. How common sets this for you." })];
+    if (p.type === "spots") return [type,
+      row({ path: [...path, "spacing"], name: "Spacing", unit: "blocks", min: 100, max: 20000, log: true, lo: 50, hi: 1048576, start: same.spacing, help: "At most one place in each square this wide." }),
+      row({ path: [...path, "chance"], name: "Chance a square has one", min: 0, max: 1, lo: 0, hi: 1, start: same.chance, help: "1 spreads them evenly, lower leaves gaps." }),
+      row({ path: [...path, "min_size"], name: "Smallest radius", unit: "blocks", min: 10, max: 2000, log: true, lo: 1, start: same.min_size }), row({ path: [...path, "max_size"], name: "Largest radius", unit: "blocks", min: 10, max: 2000, log: true, lo: 1, start: same.max_size }),
+      row({ path: [...path, "ragged"], name: "Ragged edge", min: 0, max: 1, lo: 0, hi: 1, start: same.ragged, help: "0 is a clean circle." }),
+      row({ path: [...path, "drift"], name: "Drifts with the current", unit: "× speed", min: 0, max: 3, lo: 0, start: same.drift, help: "0 stays put for ever, so it can be charted. 1 moves as fast as the current. Move Time under View to watch it." }),
+      row({ path: [...path, "life"], name: "Lives for", unit: "seconds", min: 60, max: 7200, log: true, lo: 1, start: same.life, help: "Only for drifting ones: then it fades and another begins elsewhere." })];
+    return [type, h("p", {}, "It lies wherever all of these are true."),
+      ...p.when.map((w, j) => { const [, unit, min, max] = MEASURE_NAMES[w.measure]; return h("div", {}, h("div", { class: "line" }, choose(Object.entries(MEASURE_NAMES).map(([v, t]) => [v, t[0]]), w.measure, (v) => edit(() => { w.measure = v; w.value = tidy((MEASURE_NAMES[v][2] + MEASURE_NAMES[v][3]) / 2); }), "Measure"), choose([["above", "is above"], ["below", "is below"]], w.is, (v) => edit(() => { w.is = v; }), "Above or below"), h("button", { class: "bare", "aria-label": "Remove this condition", onclick: () => edit(() => p.when.splice(j, 1)) }, "Remove")), row({ path: [...path, "when", j, "value"], name: "Limit", unit, min, max, start: same.when?.[j]?.measure === w.measure ? same.when[j].value : undefined, help: "How common moves every limit of this danger together." })); }),
+      h("button", { onclick: () => edit(() => p.when.push({ measure: "push", is: "above", value: 3 })) }, "Add condition"),
+      row({ path: [...path, "layers"], name: "Reads the first layers", unit: "layers", min: 1, max: Math.max(3, S.currents.layers.length), step: 1, lo: 1, start: same.layers, sweep: false, help: "2 ignores the small currents, which keeps places large." })];
+  }
+  function kindBox(k, i) {
+    const path = ["dangers", "kinds", i], s = startKind(k.id) || {}, list = S.dangers.kinds, share = h("span", { class: "pct" }, ""), D = S.dangers;
+    covers.push((m) => { share.textContent = k.enabled ? pct(m.cover[i] ?? 0, 1) : "off"; });
+    const blank = Math.max(0, D.deck - k.breaks.reduce((a, b) => a + b.cards, 0)), colour = h("input", { type: "color", value: k.color, "aria-label": "Colour" });
+    colour.addEventListener("input", () => { k.color = colour.value; paint(); }); colour.addEventListener("change", () => edit(() => {}));
+    const box = fold("kind:" + k.id, k.name, h("div", { class: "line" }, colour, text(k.name, (v) => edit(() => { k.name = v || k.name; }), "Name"), check("On", k.enabled, (v) => edit(() => { k.enabled = v; }))),
+      text(k.note, (v) => edit(() => { k.note = v; }), "What it is"),
+      shareDial(k), sizeDial(k), row({ path: [...path, "strength"], name: "How strong", unit: "× damage", min: 0, max: 5, start: s.strength ?? 1, help: "Multiplies everything it throws." }),
+      fold("where:" + k.id, "Where it lies", ...placeRows(k, i)),
+      fold("does:" + k.id, "What it does", row({ path: [...path, "beat"], name: "A hit every", unit: "seconds", min: 1, max: 60, log: true, lo: .05, start: s.beat, help: "While the ship is inside." }),
+        row({ path: [...path, "speed_effect"], name: "Harder when flying fast", min: 0, max: 1, lo: 0, hi: 1, start: s.speed_effect, help: "0: speed doesn't matter. 1: a hit grows in step with the ship's speed." }),
+        h("h3", {}, "Damage in one hit"), ...D.damage.map((n) => row({ name: n, min: 0, max: 10, lo: 0, start: s.throws ? s.throws[n] ?? 0 : undefined, read: () => currentKind(k.id).throws[n] ?? 0, write: (v) => { const t = currentKind(k.id).throws; v ? t[n] = v : delete t[n]; } })),
+        h("h3", {}, "What can break"), h("p", {}, `Cards out of ${D.deck}: more cards, more common. ${blank} blank, so nothing breaks.`),
+        h("div", { class: "grid" }, ...k.breaks.flatMap((b, j) => { const n = h("input", { type: "number", min: 0, step: 1, value: b.cards, "aria-label": "Cards" }); n.addEventListener("change", () => edit(() => { b.cards = Math.max(0, Math.round(+n.value || 0)); })); return [text(b.what, (v) => edit(() => { b.what = v; }), "What breaks"), text(b.way, (v) => edit(() => { b.way = v; }), "Way in"), n, h("button", { class: "bare", "aria-label": `Remove ${b.what}`, onclick: () => edit(() => k.breaks.splice(j, 1)) }, "×")]; })),
+        h("div", { class: "line" }, h("button", { onclick: () => edit(() => k.breaks.push({ what: "new damage", way: "wall", cards: 1 })) }, "Add damage"))),
+      others(path, ["id", "name", "color", "enabled", "note", "place", "strength", "beat", "speed_effect", "throws", "breaks"], k.id),
+      h("div", { class: "line" }, h("button", { onclick: () => { S.soloKind = S.soloKind === k.id ? "" : k.id; inspector(); paint(); } }, S.soloKind === k.id ? "Show all again" : "Show only this"), h("button", { onclick: () => edit(() => { const copy = clone(k); copy.id = newId(k.id); copy.name = k.name + " copy"; list.splice(i, 0, copy); S.open["kind:" + copy.id] = true; }) }, "Duplicate"),
+        h("button", { disabled: !i, title: "Where two overlap, the upper one's colour shows", onclick: () => edit(() => list.splice(i - 1, 0, ...list.splice(i, 1))) }, "Move up"), h("button", { onclick: () => edit(() => { list.splice(i, 1); if (S.soloKind === k.id) S.soloKind = ""; }) }, "Delete")));
+    box.className = "kind" + (k.enabled ? "" : " off");
+    const see = h("input", { type: "checkbox", checked: !S.hidden.includes(k.id), title: "Show on the map", "aria-label": `Show ${k.name} on the map` });
+    see.addEventListener("click", (e) => e.stopPropagation());
+    see.addEventListener("change", () => { S.hidden = see.checked ? S.hidden.filter((q) => q !== k.id) : [...S.hidden, k.id]; paint(); saveLocal(); });
+    box.firstChild.replaceChildren(see, h("span", { class: "dot", style: `background:${k.color}` }), h("span", { class: "name" }, k.name), share);
+    return box;
+  }
+  const newId = (from) => { const root = from.toLowerCase().replace(/_\d+$/, "").replace(/[^a-z0-9]+/g, "_") || "danger"; let n = 2, id = root; while (S.dangers.kinds.some((k) => k.id === id)) id = `${root}_${n++}`; return id; };
+  function dangersTab() {
+    const D = S.dangers, d = START.dangers([]), sp = ["dangers", "strong_places"], name = h("input", { type: "text", placeholder: "New danger's name", "aria-label": "New danger's name" }), dmg = h("input", { type: "text", placeholder: "New kind of damage", "aria-label": "New kind of damage" });
+    const add = () => { if (D.kinds.length >= C.MAX_KINDS) return toast(`${C.MAX_KINDS} kinds is the most`); edit(() => { const n = name.value.trim() || "New danger", id = newId(n), hues = ["#7de3f4", "#ffffff", "#b5e655", "#d0588a", "#7a8cff", "#ffc9a3"], hue = hues.find((q) => !D.kinds.some((k) => k.color === q)) ?? hues[D.kinds.length % hues.length]; D.kinds.unshift({ ...START.kind(id, n, hue, "", PLACES.spots(), 10, { [D.damage[0] ?? "wear"]: 2 }, "x (wall) 0"), breaks: [] }); S.open["kind:" + id] = true; }); };
+    return [h("p", {}, "The game has no dangers yet. These are saved in a file for it to read once they are built."), h("div", { class: "line" }, name, h("button", { onclick: add }, "Add danger")), ...D.kinds.map(kindBox),
+      fold("strong", "Strong places", h("p", {}, "Large areas where every danger hits harder."), row({ path: [...sp, "times"], name: "How much harder", unit: "× damage", min: 1, max: 5, start: d.strong_places.times, help: "1 turns them off." }), row({ path: [...sp, "above"], name: "How rare", min: -1, max: 1, start: d.strong_places.above }), row({ path: [...sp, "scale"], name: "Size", unit: "blocks", min: 200, max: 20000, log: true, lo: 16, hi: 1048576, start: d.strong_places.scale }), row({ path: [...sp, "edge"], name: "Softness of the edge", min: .01, max: 1, lo: .001, hi: 2, start: d.strong_places.edge })),
+      fold("damage", "Kinds of damage", ...D.damage.map((n, i) => h("div", { class: "line" }, text(n, (v) => { v = v.trim(); if (!v || D.damage.includes(v)) return inspector(); edit(() => { D.damage[i] = v; for (const k of D.kinds) if (n in k.throws) { k.throws[v] = k.throws[n]; delete k.throws[n]; } }); }, "Kind of damage"), h("button", { class: "bare", onclick: () => edit(() => { D.damage.splice(i, 1); for (const k of D.kinds) delete k.throws[n]; }) }, "Remove"))), h("div", { class: "line" }, dmg, h("button", { onclick: () => { const v = dmg.value.trim(); if (!v || D.damage.includes(v)) return toast("Use a new name"); edit(() => D.damage.push(v)); } }, "Add"))),
+      fold("rules", "Shared rules", row({ path: ["dangers", "cell"], name: "Grid", unit: "blocks", min: 20, max: 200, step: 1, lo: 8, hi: 1000, start: d.cell, sweep: false, help: "How finely the currents are read for dangers. Coarser is cheaper for the game and smoother." }), row({ path: ["dangers", "deck"], name: "Cards in a deck", unit: "cards", min: 6, max: 52, step: 1, lo: 1, start: d.deck, sweep: false })),
+      others(["dangers"], ["format", "cell", "strong_places", "damage", "deck", "kinds"], "dangers"),
+      h("h3", {}, "Start over from"), ...Object.entries(START.sets).map(([n, make]) => h("div", { class: "line" }, h("button", { onclick: () => edit(() => { S.dangers = make(); S.hidden = []; S.soloKind = ""; }) }, n)))];
+  }
+  function testTab() {
+    const t = (key, name, unit, min, max, help, more = {}) => row({ path: ["test", key], name, unit, min, max, start: START.test[key], help, ...more }), goal = (key, label) => { const i = h("input", { class: "num", type: "number", placeholder: "any", value: S.test[key] ?? "", "aria-label": label }); i.addEventListener("change", () => edit(() => { S.test[key] = i.value === "" ? null : +i.value; }, false)); return i; };
+    return [h("p", {}, "These change what the tool measures, never the game's files."),
+      fold("goals", "Goals", h("p", {}, "The big numbers turn green inside the goal and red outside it."), h("div", { class: "line" }, "Usable loops from", goal("loopsFrom", "Loops from"), "to", goal("loopsTo", "Loops to"), "%"), h("div", { class: "line" }, "Free of danger from", goal("calmFrom", "Calm from"), "to", goal("calmTo", "Calm to"), "%")),
+      fold("loop", "What counts as a good loop", t("nearBase", "Distance from the base", "blocks", 50, 2000, "How far a player will go to join or leave the current.", { log: true, lo: 5 }), t("minReach", "Must reach at least", "blocks", 100, 10000, "How far from the base the loop must get.", { log: true, lo: 1 }), t("maxLength", "Longest loop that counts", "blocks", 1000, 100000, "", { log: true, lo: 100 }), t("usefulPush", "Push that counts as helping", "blocks/s", 0, 20, ""), t("usefulShare", "Share with that push", "", 0, 1, "", { lo: 0, hi: 1 })),
+      fold("ship", "Ship and trips", t("shipSpeed", "Ship's own speed", "blocks/s", 5, 100, "full_speed in the mod's blind_flight/settings.json. Change it there too.", { lo: 1 }), t("chartRadius", "Charted around the ship", "blocks", 32, 4000, "chart_radius in the same file.", { log: true, lo: 1 }), t("avoid", "Careful pilot avoids danger", "× time", 0, 30, "How many extra seconds the careful route would fly to avoid one second in danger. 0 is simply the fastest way.", { lo: 0 }), check("Careful route rides the currents", S.test.rideCurrents, (v) => edit(() => { S.test.rideCurrents = v; }))),
+      h("div", { class: "line" }, h("button", { onclick: () => { toast("Testing 10,000 bases in ten worlds. This takes a while."); startMeasure(10000, 10); } }, "Measure loops carefully"))];
+  }
+  function viewTab() {
+    const s = S.show, see = (k, t, again) => check(t, s[k], (v) => { s[k] = v; if (k === "dots") requestAnimationFrame(moveDots); if (k === "bases") testBases(); again ? redraw() : paint(); saveLocal(); });
+    const box = (label, value, set) => { const i = h("input", { class: "num", type: "number", value: Math.round(value), "aria-label": label }); i.addEventListener("change", () => { const v = +i.value; if (isFinite(v)) { set(v); moved(); } }); return h("label", { class: "line" }, h("span", { style: "flex:1" }, label), i); };
+    return [h("h2", {}, "On the map"), see("push", "Push, dark to bright"), see("flow", "Flow lines"), see("broken", "Broken patches"), see("dangers", "Dangers", true), see("names", "Names of the dangers"), see("bases", "Test a grid of bases for loops"), see("dots", "Moving dots"), see("chart", "Player's chart: only what the drawn path has charted", true),
+      h("div", { class: "line" }, "Layers", choose([["-1", "All together"], ...S.currents.layers.map((l, i) => [String(i), `Only layer ${i + 1}`])], String(s.solo), (v) => { s.solo = +v; redraw(); }, "Layers shown")),
+      h("h2", { style: "margin-top:16px" }, "Time"), row({ name: "Minutes into the world", unit: "minutes", min: 0, max: 120, lo: 0, start: 0, read: () => S.minutes, write: (v) => { S.minutes = v; }, help: "Only drifting dangers move." }),
+      h("h2", { style: "margin-top:16px" }, "Part of the map"), box("Centre X", S.view.x, (v) => { S.view.x = v; }), box("Centre Z", S.view.z, (v) => { S.view.z = v; }), box("Blocks across", W * S.view.scale, (v) => { S.view.scale = Math.min(200000, Math.max(200, v)) / W; })];
+  }
+
+  // ---- Compare: A and B, presets, sweep ----
+  let sweep = null;
+  async function startSweep({ path, name, unit, a, b, log, scale }) {
+    S.tab = "compare";
+    const mine = sweep = { name, unit, points: [], now: get(path) * scale }, seed = S.seed, time = S.minutes * 60;
+    pool.drop("sweep"); inspector();
+    for (let i = 0; i < 10; i++) {
+      const v = tidy(log ? Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * i / 9) : a + (b - a) * i / 9), c = clone(cfg()), q = path.slice(0, -1).reduce((r, k) => r[k], c);
+      q[path.at(-1)] = path.at(-1) === "layers" ? Math.round(v) : v / scale;
+      const loops = Array.from({ length: 20 }, (_, n) => pool.run("sweep", 6, "loops", { cfg: c, seed, time, offset: n % 4, from: Math.floor(n / 4) * 15, to: Math.floor(n / 4) * 15 + 15 })), calm = Array.from({ length: 6 }, (_, n) => pool.run("sweep", 6, "sample", { cfg: c, seed, time, n: n * 2 }));
+      Promise.all([Promise.all(loops), Promise.all(calm)]).then(([l, s]) => { if (sweep !== mine) return; const all = l.flat(); mine.points.push({ v, loops: all.filter(Boolean).length / all.length, calm: 1 - mean(s.map((r) => r.any)) }); mine.points.sort((x, y) => x.v - y.v); if (S.tab === "compare") inspector(); }, () => {});
+    }
+  }
+  function sweepChart(s, key, title) {
+    const w = 350, hh = 130, L = 36, B = 22, pts = s.points, lo = pts[0].v, hi = pts.at(-1).v, log = lo > 0 && hi / lo > 20, x = (v) => L + 8 + (w - L - 20) * (log ? Math.log(v / lo) / Math.log(hi / lo || 2) : (v - lo) / (hi - lo || 1)), y = (v) => 8 + (hh - B - 8) * (1 - v), out = h("div", { class: "ends" }, "Point at the line for numbers");
+    const say = (p) => { out.textContent = `${fmt(p.v, 3)} ${s.unit}: ${pct(p[key])}`; }, chart = svg("svg", { viewBox: `0 0 ${w} ${hh}`, role: "img", "aria-label": title });
+    for (const t of [0, .5, 1]) { chart.append(svg("line", { x1: L, x2: w, y1: y(t), y2: y(t), stroke: "#33413f" }), svg("text", { x: L - 5, y: y(t) + 4, "text-anchor": "end" }, pct(t))); }
+    if (s.now >= lo && s.now <= hi) chart.append(svg("line", { x1: x(s.now), x2: x(s.now), y1: 8, y2: hh - B, stroke: "#a7b8b2", "stroke-dasharray": "6 4", "stroke-width": 1.5 }), svg("text", { x: x(s.now) + 4, y: 18 }, "now"));
+    chart.append(svg("path", { d: pts.map((p, i) => `${i ? "L" : "M"}${x(p.v)} ${y(p[key])}`).join(""), fill: "none", stroke: "#8ce0c6", "stroke-width": 2, "stroke-linejoin": "round" }), svg("text", { x: L + 4, y: hh - 5 }, fmt(lo, 3)), svg("text", { x: w - 4, y: hh - 5, "text-anchor": "end" }, `${fmt(hi, 3)} ${s.unit}`));
+    for (const p of pts) { const c = svg("circle", { cx: x(p.v), cy: y(p[key]), r: 4, fill: "#8ce0c6", stroke: "#1a2221", "stroke-width": 2 }), hit = svg("circle", { cx: x(p.v), cy: y(p[key]), r: 14, fill: "transparent", tabindex: 0, "aria-label": `${fmt(p.v, 3)}: ${pct(p[key])}` }); hit.addEventListener("pointerenter", () => say(p)); hit.addEventListener("focus", () => say(p)); chart.append(c, hit); }
+    return h("div", {}, h("h3", {}, title), chart, out);
+  }
+  const RESULTS = [["Usable loops", (m) => pct(m.share)], ["Typical loop", (m) => fmt(m.typical)], ["Free of danger", (m) => pct(m.calm)], ["Place across", (m) => fmt(m.across)], ["Hits, straight", (m) => m.hits.toFixed(1)], ["Hits, careful", (m) => m.careful.toFixed(1)], ["Average push", (m) => m.push.toFixed(1)]];
+  const keep = () => { const m = lastShown; return { share: m.share, typical: quantile(m.lengths, .5), calm: m.calm, across: m.across, hits: m.straight.hits, careful: m.careful.hits, push: m.push[0] }; };
+  const store = (slot) => { if (!M.done) return toast("Wait for the measurement to finish"); S.slots[slot] = { settings: snapshot(), stats: keep() }; inspector(); saveLocal(); toast(`Kept as ${slot}`); };
+  const use = (settings) => edit(() => Object.assign(S, JSON.parse(settings)));
+  const flip = () => { const { A, B } = S.slots; if (!A || !B) return toast("Keep an A and a B first, under Compare"); use(snapshot() === A.settings ? B.settings : A.settings); toast(snapshot() === A.settings ? "Showing A" : "Showing B"); };
+  function compareTab() {
+    const { A, B } = S.slots, name = h("input", { type: "text", placeholder: "Preset's name", "aria-label": "Preset's name" });
+    return [h("h2", {}, "A and B"), h("p", {}, "Keep two versions and flip between them with the C key."), h("div", { class: "line" }, h("button", { onclick: () => store("A") }, "Keep as A"), h("button", { onclick: () => store("B") }, "Keep as B"), h("button", { disabled: !A || !B, onclick: flip }, "Flip (C)")),
+      A || B ? h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, "A"), h("th", {}, "B"))), h("tbody", {}, ...RESULTS.map(([n, f]) => h("tr", {}, h("td", {}, n), h("td", {}, A ? f(A.stats) : ""), h("td", {}, B ? f(B.stats) : ""))))) : "",
+      h("h2", { style: "margin-top:18px" }, "Presets"), h("div", { class: "line" }, name, h("button", { onclick: () => { const n = name.value.trim(); if (!n || n === "__proto__") return toast("Give the preset a name"); S.presets[n] = snapshot(); inspector(); saveLocal(); } }, "Save preset")), ...Object.keys(S.presets).map((n) => h("div", { class: "line" }, h("span", { style: "flex:1" }, n), h("button", { onclick: () => use(S.presets[n]) }, "Load"), h("button", { class: "bare", onclick: () => { delete S.presets[n]; inspector(); saveLocal(); } }, "Delete"))),
+      h("h2", { style: "margin-top:18px" }, "Sweep"), ...(!sweep ? [h("p", {}, "Click any setting's name and choose Sweep it. The tool tries ten values across the slider's range and shows what each does.")] : [h("p", {}, `${sweep.name}: ${sweep.points.length} of 10 values tried, with 300 bases each (give or take 5%).`), ...(sweep.points.length > 1 ? [sweepChart(sweep, "loops", "Bases with a usable loop"), sweepChart(sweep, "calm", "Map free of danger")] : [])])];
+  }
+
+  // ---- Files ----
+  const handles = {}, NAMES = { currents: "vortex.json", dangers: "vortex-dangers.json", project: "vortex-tuner-project.json", pack: "vortex-tuning.zip" };
+  const WHERE = { currents: "data/tardis_rb/tardis/currents/vortex.json", dangers: "data/tardis_rb/tardis/dangers/vortex.json" };
+  const json = (k) => JSON.stringify(k === "project" ? project() : S[k], null, 2) + "\n";
+  const downloads = window.claude?.use ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+  async function give(name, data) {
+    const d = await downloads;
+    if (d) { await d.save({ filename: name, data: typeof data === "string" ? data : new Blob([data]) }); return; }
+    const url = URL.createObjectURL(new Blob([data])), a = h("a", { href: url, download: name });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+  async function save(k) {
+    try {
+      if (handles[k]) { const w = await handles[k].createWritable(); await w.write(json(k)); await w.close(); return toast(`Saved ${handles[k].name}`); }
+      await give(NAMES[k], json(k)); toast(`${NAMES[k]} is in your downloads`);
+    } catch (e) { if (e.name !== "AbortError") toast(`Couldn't save: ${e.message || e.code}. Use Copy as text under Files.`); }
+  }
+  async function pick(k) {
+    try { handles[k] = await window.showSaveFilePicker({ suggestedName: NAMES[k], types: [{ accept: { "application/json": [".json"] } }] }); await save(k); inspector(); } catch (e) { if (e.name !== "AbortError") toast("This browser can't write straight to a file. Use Download."); }
+  }
+  // A zip with nothing compressed: the two settings files and pack.mcmeta.
+  function zip(files) {
+    const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }), crc = (b) => { let c = ~0; for (const x of b) c = table[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; }, enc = new TextEncoder(), parts = [], dir = [];
+    let at = 0;
+    for (const [name, content] of Object.entries(files)) {
+      const n = enc.encode(name), b = enc.encode(content), head = (local) => { const v = new DataView(new ArrayBuffer(local ? 30 : 46)); let p = 0; const s = (x) => { v.setUint16(p, x, true); p += 2; }, l = (x) => { v.setUint32(p, x, true); p += 4; }; l(local ? 0x04034b50 : 0x02014b50); if (!local) s(20); s(20); s(0x0800); s(0); s(0); s(33); l(crc(b)); l(b.length); l(b.length); s(n.length); s(0); if (!local) { s(0); s(0); s(0); l(0); l(at); } return new Uint8Array(v.buffer); };
+      dir.push(head(false), n); const h1 = head(true); parts.push(h1, n, b); at += h1.length + n.length + b.length;
+    }
+    const size = dir.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22)), count = Object.keys(files).length;
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, count, true); e.setUint16(10, count, true); e.setUint32(12, size, true); e.setUint32(16, at, true);
+    const all = [...parts, ...dir, new Uint8Array(e.buffer)], out = new Uint8Array(all.reduce((a, b) => a + b.length, 0)); let p = 0; for (const b of all) { out.set(b, p); p += b.length; } return out;
+  }
+  const pack = () => zip({ "pack.mcmeta": JSON.stringify({ pack: { pack_format: 48, description: "Vortex currents and dangers from the vortex map tuner" } }, null, 2), [WHERE.currents]: json("currents"), [WHERE.dangers]: json("dangers") });
+  // Tells the three kinds of file apart by what is in them.
+  function take(content, handle) {
+    let raw;
+    try { raw = JSON.parse(content); } catch { return toast("That isn't a JSON file"); }
+    try {
+      if (!raw || typeof raw !== "object") throw new Error("nothing to read");
+      if (raw.format === "vortex-tuner-project") { const old = JSON.stringify(project()); try { loadProject(raw); } catch (e) { loadProject(JSON.parse(old)); throw e; } if (handle) handles.project = handle; start(); toast("Opened the project"); } else if (Array.isArray(raw.kinds)) { const d = readDangers(raw); if (handle) handles.dangers = handle; edit(() => { S.dangers = d; }); toast(`Opened ${d.kinds.length} dangers`); } else if (raw.layers || raw.broken || raw.wander !== undefined) { const c = readCurrents(raw); if (handle) handles.currents = handle; edit(() => { S.currents = c; }); toast("Opened the currents"); } else throw new Error("no currents, dangers or project in it");
+      saveLocal();
+    } catch (e) { toast(`Nothing changed: ${e.message}`); }
+  }
+  function filesTab() {
+    const box = h("textarea", { "aria-label": "Settings as text", placeholder: "Paste a settings file here, then press Use this text" }), one = (k, title, about) => h("div", {}, h("h3", {}, title), h("p", {}, about), h("div", { class: "line" }, h("button", { onclick: () => save(k) }, handles[k] ? `Save ${handles[k].name}` : "Download"), window.showSaveFilePicker && window === top && h("button", { onclick: () => pick(k) }, "Save to a file…"), h("button", { onclick: async () => { box.value = json(k); try { await navigator.clipboard.writeText(box.value); toast("Copied"); } catch { box.select(); toast("Press Ctrl+C to copy"); } } }, "Copy as text")));
+    const list = h("div", {});
+    return [one("currents", "Currents", `The game reads this one: ${WHERE.currents}`), one("dangers", "Dangers", `For the game to read once dangers are built: ${WHERE.dangers}`), one("project", "This whole project", "Both files plus goals, presets, A and B, seed and view. Open it to carry on later or on another PC."),
+      h("h3", {}, "Data pack"), h("p", {}, "A zip for a world's datapacks folder. /reload applies it in a running game."), h("div", { class: "line" }, h("button", { onclick: () => give(NAMES.pack, pack()).catch((e) => toast(`Couldn't save: ${e.message || e.code}`)) }, "Download data pack")),
+      h("h3", {}, "As text"), box, h("div", { class: "line" }, h("button", { onclick: () => take(box.value) }, "Use this text")), h("h3", {}, "Is the maths right?"), h("p", {}, "Compares this page with numbers from the game itself."), h("button", { onclick: () => { list.textContent = "Checking…"; setTimeout(() => list.replaceChildren(...CHECKS(C, START).map(([n, ok, x]) => h("div", {}, `${ok ? "Passed" : "FAILED"}: ${n}${x ? ` (${x})` : ""}`))), 30); } }, "Run the checks"), list,
+      h("h3", {}, "Everything"), h("button", { onclick: () => edit(() => Object.assign(S, fresh())) }, "Reset all settings")];
+  }
+
+  // ---- Map input ----
+  const MODES = { trip: "Test a trip", base: "Test a base", path: "Draw a flight" };
+  const modes = () => $("click").replaceChildren(...Object.entries(MODES).map(([k, t]) => h("button", { "aria-pressed": S.mode === k, onclick: () => { S.mode = k; if (k === "path" && S.show.chart) S.path = []; modes(); probe(); } }, t)), S.mode === "path" ? h("button", { onclick: () => { S.path = []; paint(); } }, "Clear") : "");
+  let moveTimer;
+  function moved() { redraw(); overlay(); clearTimeout(moveTimer); moveTimer = setTimeout(() => { testBases(); saveLocal(); }, 250); }
+  const zoom = (by, x = W / 2, y = H / 2) => { const a = toX(x), b = toZ(y); S.view.scale = Math.min(200000 / W, Math.max(200 / W, S.view.scale * by)); S.view.x = a - (x - W / 2) * S.view.scale; S.view.z = b - (y - H / 2) * S.view.scale; moved(); };
+  const pointers = new Map();
+  let drag = null, far = 0, pinch = 0;
+  const spotOf = (e) => { const r = base.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  base.addEventListener("pointerdown", (e) => { base.setPointerCapture(e.pointerId); pointers.set(e.pointerId, spotOf(e)); drag = spotOf(e); if (pointers.size === 1) far = 0; pinch = 0; });
+  base.addEventListener("pointermove", (e) => {
+    const [x, y] = spotOf(e);
+    if (pointers.has(e.pointerId)) {
+      pointers.set(e.pointerId, [x, y]);
+      if (pointers.size === 2) { const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(pinch / d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; far = 99; return; }
+      far += Math.hypot(x - drag[0], y - drag[1]);
+      if (far > 5) { S.view.x -= (x - drag[0]) * S.view.scale; S.view.z -= (y - drag[1]) * S.view.scale; moved(); }
+      drag = [x, y];
+    }
+    hover(x, y);
+  });
+  const up = (e) => { const was = pointers.delete(e.pointerId); pinch = 0; if (!was || e.type === "pointercancel" || far > 5) return; const [x, y] = spotOf(e), p = [Math.round(toX(x)), Math.round(toZ(y))]; if (S.mode === "base") S.base = p; else if (S.mode === "trip") S.trip = S.trip.length >= 2 ? [p] : [...S.trip, p]; else { S.path.push(p); if (S.show.chart) paint(); } probe(); saveLocal(); };
+  base.addEventListener("pointerup", up); base.addEventListener("pointercancel", up);
+  base.addEventListener("pointerleave", () => { $("hover").hidden = true; });
+  base.addEventListener("wheel", (e) => { e.preventDefault(); zoom(Math.exp(Math.sign(e.deltaY) * Math.min(.35, Math.abs(e.deltaY) / 400)), ...spotOf(e)); }, { passive: false });
+  const WAYS = ["east", "southeast", "south", "southwest", "west", "northwest", "north", "northeast"];
+  function hover(x, y) {
+    const f = frame, box = $("hover"), a = toX(x), b = toZ(y);
+    if (!f || !isFinite(sample(f, f.ux, a, b))) { box.hidden = true; return; }
+    const u = sample(f, f.ux, a, b), v = sample(f, f.uz, a, b), broken = sample(f, f.broken, a, b), known = sample(f, f.seen, a, b), m = S.show.dangers && known ? sample(f, f.mask, a, b) : 0, strong = sample(f, f.strong, a, b);
+    const met = S.dangers.kinds.filter((k, i) => m >>> i & 1);
+    box.replaceChildren(h("div", { class: "ends" }, `X ${fmt(a)}, Z ${fmt(b)}`), h("div", {}, h("b", {}, `${Math.hypot(u, v).toFixed(1)} blocks/s `), `${WAYS[(Math.round(Math.atan2(v, u) / Math.PI * 4) + 8) % 8]}`), known && broken > 0 ? h("div", {}, `${pct(broken)} broken`) : "", ...met.map((k) => h("div", {}, h("div", { class: "key" }, h("span", { class: "dot", style: `background:${k.color}` }), h("b", {}, k.name)), h("div", { class: "ends" }, `Every ${fmt(k.beat, 1)} s: ${Object.entries(k.throws).map(([n, q]) => `${n} ${fmt(q * k.strength * strong, 1)}`).join(", ") || "no damage"}`))), known ? "" : h("div", { class: "ends" }, "Not charted"));
+    box.hidden = false;
+    box.style.left = (x + 300 > W ? Math.max(0, x - box.offsetWidth - 14) : x + 16) + "px"; box.style.top = (y + box.offsetHeight + 20 > H ? Math.max(0, y - box.offsetHeight - 12) : y + 16) + "px";
+  }
+
+  // ---- Top bar, keys, start ----
+  const world = () => { S.seed = $("seed").value.trim() || "0"; S.dimension = $("dimension").value.trim() || "minecraft:overworld"; $("seed").value = S.seed; $("dimension").value = S.dimension; changed(false); saveLocal(); };
+  $("seed").addEventListener("change", world); $("dimension").addEventListener("change", world);
+  $("random").addEventListener("click", () => { const r = crypto.getRandomValues(new BigInt64Array(1))[0]; $("seed").value = r.toString(); world(); });
+  $("undo").addEventListener("click", () => goTo(spot - 1)); $("redo").addEventListener("click", () => goTo(spot + 1));
+  $("zoomin").addEventListener("click", () => zoom(1 / 1.5)); $("zoomout").addEventListener("click", () => zoom(1.5));
+  $("fit").addEventListener("click", () => { S.view = { x: 0, z: 0, scale: 8000 / Math.min(W, H) }; moved(); });
+  $("save").addEventListener("click", async () => { await save("currents"); await save("dangers"); });
+  $("open").addEventListener("click", async () => {
+    if (window.showOpenFilePicker && window === top) try { for (const f of await window.showOpenFilePicker({ multiple: true, types: [{ accept: { "application/json": [".json"] } }] })) take(await (await f.getFile()).text(), f); return; } catch (e) { if (e.name === "AbortError") return; }
+    $("file").click();
+  });
+  $("file").addEventListener("change", async () => { for (const f of $("file").files) take(await f.text()); $("file").value = ""; });
+  addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("on"); });
+  addEventListener("dragleave", (e) => { if (!e.relatedTarget) $("drop").classList.remove("on"); });
+  addEventListener("drop", async (e) => { e.preventDefault(); $("drop").classList.remove("on"); for (const f of e.dataTransfer.files) take(await f.text()); });
+  addEventListener("keydown", (e) => {
+    const typing = /^(text|number|)$/.test(e.target.type ?? "x") || e.target.tagName === "TEXTAREA", k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === "s") { e.preventDefault(); $("save").click(); }
+    if (typing) return;
+    if ((e.ctrlKey || e.metaKey) && (k === "y" || k === "z" && e.shiftKey)) { e.preventDefault(); goTo(spot + 1); } else if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); goTo(spot - 1); } else if (k === "c" && !e.ctrlKey && !e.metaKey) flip();
+  });
+  function resizeMap() {
+    const r = $("map").getBoundingClientRect();
+    if (!r.width || (r.width === W && r.height === H)) return;
+    W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
+    for (const c of [base, over]) { c.width = W * dpr; c.height = H * dpr; }
+    if (!S.view.scale) S.view.scale = 8000 / Math.min(W, H);
+    redraw();
+  }
+  function start() {
+    $("seed").value = S.seed; $("dimension").value = S.dimension;
+    history = [snapshot()]; spot = 0; buttons(); modes(); inspector(); redraw(); probe(); measure();
+    if (S.show.dots) requestAnimationFrame(moveDots);
+  }
+  try { const old = localStorage.getItem(KEY); if (old) loadProject(JSON.parse(old)); } catch (e) { console.warn("the last session could not be restored", e); }
+  const watchMap = new ResizeObserver(resizeMap);
+  watchMap.observe($("map"));
+  resizeMap(); start();
+}
+</script>
+</body>
+</html>
