@@ -2,9 +2,15 @@
 
 There are no engine types. There are sources, machines and stores, and every one of them shares the same ten values. What kind of engine you have is decided by what you connect to what.
 
-Status: design and simulation, 2026-12-29. Nothing is built or played. The numbers are invented, so only comparisons count. This replaces the five separate engines in `tardis-engine-chamber.md` and `tardis-engine-webs.md`. What made each of them special is now in here.
+Status: design and simulation, 2026-12-29. The five engines on this page are not built; the generic parts are (next section). The numbers are invented, so only comparisons count. This replaces the five separate engines in `tardis-engine-chamber.md` and `tardis-engine-webs.md`. What made each of them special is now in here.
 
 The engine only makes power. Pushing and turning are other systems that use it (`tardis-moving.md`). `tardis-whole-ship.md` connects them.
+
+## First playable version (2027-01-02)
+
+The mod `engine/` (`tardis_engine`) builds the direction below: tanks of any shape, three pipes, valve, pump, filter, release, insulation, sensors with swappable heads, and Artron from raw fluid to plasma to cold liquid. Its GameTest runs a whole batch in the game. High-grade Artron costs both ways, as decided: it spoils at a lower temperature, and it leaves the tap harder.
+
+Provisional: the Artron Tap and Lamp, raw cells (creative only), averaging mixed grades, waste without a use, and redstone in place of the wires and logic panels. Next: connect valves, pumps and sensors to those. How the code works: `engine/CLAUDE.md`.
 
 ## Where this is heading (2026-12-31, still being discussed)
 The owner's direction for the next version. It changes the model below, which is not rewritten yet.

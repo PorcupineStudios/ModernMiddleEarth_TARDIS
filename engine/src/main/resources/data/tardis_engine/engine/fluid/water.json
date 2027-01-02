@@ -1,0 +1,4 @@
+{
+  "density": 1.0, "heat_capacity": 4.0, "boiling_point": 100, "latent_heat": 2000, "volatility": 5000, "gas_pressure": 12,
+  "changes": [{"to": "ice", "below": -1, "latent_heat": -320}]
+}

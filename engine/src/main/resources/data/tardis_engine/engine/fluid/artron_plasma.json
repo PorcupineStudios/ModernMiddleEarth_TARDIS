@@ -1,0 +1,4 @@
+{
+  "density": 0.2, "heat_capacity": 0.4, "boiling_point": 150, "latent_heat": 60, "volatility": 4000, "gas_pressure": 12,
+  "changes": [{"to": "quenching_artron", "below": 800, "latent_heat": -150}]
+}

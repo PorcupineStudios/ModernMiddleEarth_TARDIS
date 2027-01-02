@@ -1,0 +1,9 @@
+{
+  "loads": [
+    {"item": "tardis_engine:raw_artron_cell", "fluid": "raw_artron", "buckets": 1, "temperature": 20, "leaves": "tardis_engine:empty_cell"},
+    {"item": "minecraft:water_bucket", "fluid": "water", "buckets": 4, "temperature": 15, "leaves": "minecraft:bucket"},
+    {"item": "minecraft:ice", "fluid": "ice", "buckets": 1, "temperature": -5},
+    {"item": "minecraft:packed_ice", "fluid": "ice", "buckets": 2, "temperature": -20},
+    {"item": "minecraft:blue_ice", "fluid": "ice", "buckets": 4, "temperature": -40}
+  ]
+}

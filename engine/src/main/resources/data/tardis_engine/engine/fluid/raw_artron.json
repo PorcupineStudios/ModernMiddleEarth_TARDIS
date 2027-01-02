@@ -1,0 +1,4 @@
+{
+  "density": 1.3, "heat_capacity": 0.4, "boiling_point": 150, "latent_heat": 60, "volatility": 4000, "gas_pressure": 12,
+  "changes": [{"to": "artron_plasma", "above": 900, "min_pressure": 8, "latent_heat": 150, "gunk": 0.02}]
+}

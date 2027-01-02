@@ -15,4 +15,5 @@ rootProject.name = 'RingBearer'
 // harness: hitching animals to Create: Aeronautics vehicles (needs Aeronautics); depends on neither mod.
 // ringrealms: colonies and kingdoms (docs/plans/ring-realms.md); depends only on api, LOTR content arrives as data files.
 // stormlight_archive: Roshar (docs/plans/stormlight-archive.md); depends only on api.
-include 'api', 'tardis', 'lotr', 'harness', 'ringrealms', 'stormlight_archive'
+// engine: the build-it-yourself TARDIS engine (engine/CLAUDE.md); depends on nothing, so its jar can be added on its own.
+include 'api', 'tardis', 'lotr', 'harness', 'ringrealms', 'stormlight_archive', 'engine'

@@ -1,0 +1,109 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "trim": "tardis_engine:block/trim",
+    "particle": "tardis_engine:block/trim"
+  },
+  "elements": [
+    {
+      "from": [
+        13,
+        -0.02,
+        0
+      ],
+      "to": [
+        16,
+        0,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "cullface": "down",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        16,
+        0
+      ],
+      "to": [
+        16,
+        16.02,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "cullface": "up",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        -0.02
+      ],
+      "to": [
+        16,
+        16,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "cullface": "north",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        16
+      ],
+      "to": [
+        16,
+        16,
+        16.02
+      ],
+      "faces": {
+        "south": {
+          "texture": "#trim",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "cullface": "south",
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

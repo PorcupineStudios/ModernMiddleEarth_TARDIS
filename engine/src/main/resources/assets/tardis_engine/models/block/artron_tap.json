@@ -1,0 +1,146 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "s": "tardis_engine:block/artron_tap",
+    "p": "tardis_engine:block/pipe_band",
+    "particle": "tardis_engine:block/artron_tap"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        2,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        12
+      ],
+      "to": [
+        12,
+        12,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#p",
+          "uv": [
+            2,
+            2,
+            10,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#p",
+          "uv": [
+            2,
+            2,
+            10,
+            6
+          ]
+        },
+        "north": {
+          "texture": "#p",
+          "uv": [
+            2,
+            2,
+            10,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#p",
+          "uv": [
+            2,
+            2,
+            10,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#p",
+          "uv": [
+            2,
+            2,
+            10,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#p",
+          "uv": [
+            2,
+            2,
+            10,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "values": [
+    "tardis_engine:tank_wall",
+    "tardis_engine:thick_tank_wall",
+    "tardis_engine:cleaning_hatch",
+    "tardis_engine:pipe",
+    "tardis_engine:thermal_reactive_pipe",
+    "tardis_engine:insulated_pipe",
+    "tardis_engine:valve",
+    "tardis_engine:pump",
+    "tardis_engine:filter",
+    "tardis_engine:release",
+    "tardis_engine:insulation",
+    "tardis_engine:sensor",
+    "tardis_engine:artron_tap",
+    "tardis_engine:conduit",
+    "tardis_engine:artron_lamp"
+  ]
+}

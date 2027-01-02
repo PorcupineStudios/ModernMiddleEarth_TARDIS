@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "tardis_engine:block/sensor",
+      "x": 90
+    },
+    "facing=up": {
+      "model": "tardis_engine:block/sensor",
+      "x": 270
+    },
+    "facing=north": {
+      "model": "tardis_engine:block/sensor"
+    },
+    "facing=south": {
+      "model": "tardis_engine:block/sensor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "tardis_engine:block/sensor",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "tardis_engine:block/sensor",
+      "y": 90
+    }
+  }
+}

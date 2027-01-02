@@ -1,0 +1,4 @@
+{
+  "density": 0.9, "heat_capacity": 2.0, "solid": true,
+  "changes": [{"to": "water", "above": 0, "latent_heat": 320}]
+}

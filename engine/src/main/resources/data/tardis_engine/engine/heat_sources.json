@@ -1,0 +1,11 @@
+{
+  "sources": [
+    {"block": "minecraft:lava", "temperature": 1300, "conduct": 0.15},
+    {"block": "minecraft:magma_block", "temperature": 600, "conduct": 0.08},
+    {"block": "#minecraft:campfires", "temperature": 450, "conduct": 0.06},
+    {"block": "lotr_port:ithilite_ore", "temperature": 950, "conduct": 0.08},
+    {"block": "lotr_port:westernesse_crystal_ore", "temperature": 1100, "conduct": 0.10},
+    {"block": "lotr_port:treelight_shard_ore", "temperature": 1300, "conduct": 0.12},
+    {"block": "lotr_port:song_stone", "temperature": 1600, "conduct": 0.15}
+  ]
+}

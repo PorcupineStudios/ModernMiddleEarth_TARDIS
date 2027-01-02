@@ -1,0 +1,110 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "glow": "0",
+        "open": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/cleaning_hatch"
+      }
+    },
+    {
+      "when": {
+        "glow": "1",
+        "open": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/cleaning_hatch_hot1"
+      }
+    },
+    {
+      "when": {
+        "glow": "2",
+        "open": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/cleaning_hatch_hot2"
+      }
+    },
+    {
+      "when": {
+        "glow": "3",
+        "open": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/cleaning_hatch_hot3"
+      }
+    },
+    {
+      "when": {
+        "open": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/cleaning_hatch_open"
+      }
+    },
+    {
+      "when": {
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/trim_down"
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/trim_up"
+      }
+    },
+    {
+      "when": {
+        "north": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/trim_north"
+      }
+    },
+    {
+      "when": {
+        "south": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/trim_south"
+      }
+    },
+    {
+      "when": {
+        "west": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/trim_west"
+      }
+    },
+    {
+      "when": {
+        "east": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/trim_east"
+      }
+    },
+    {
+      "when": {
+        "broken": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/crack"
+      }
+    }
+  ]
+}
