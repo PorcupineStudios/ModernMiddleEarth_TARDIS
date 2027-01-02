@@ -1,0 +1,92 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "glow": "0"
+      },
+      "apply": {
+        "model": "tardis_engine:block/thick_tank_wall"
+      }
+    },
+    {
+      "when": {
+        "glow": "1"
+      },
+      "apply": {
+        "model": "tardis_engine:block/thick_tank_wall_hot1"
+      }
+    },
+    {
+      "when": {
+        "glow": "2"
+      },
+      "apply": {
+        "model": "tardis_engine:block/thick_tank_wall_hot2"
+      }
+    },
+    {
+      "when": {
+        "glow": "3"
+      },
+      "apply": {
+        "model": "tardis_engine:block/thick_tank_wall_hot3"
+      }
+    },
+    {
+      "when": {
+        "down": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/trim_down"
+      }
+    },
+    {
+      "when": {
+        "up": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/trim_up"
+      }
+    },
+    {
+      "when": {
+        "north": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/trim_north"
+      }
+    },
+    {
+      "when": {
+        "south": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/trim_south"
+      }
+    },
+    {
+      "when": {
+        "west": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/trim_west"
+      }
+    },
+    {
+      "when": {
+        "east": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/trim_east"
+      }
+    },
+    {
+      "when": {
+        "broken": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/crack"
+      }
+    }
+  ]
+}

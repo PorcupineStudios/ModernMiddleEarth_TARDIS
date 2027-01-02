@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "level=0": {
+      "model": "tardis_engine:block/artron_lamp"
+    },
+    "level=1": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=2": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=3": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=4": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=5": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=6": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=7": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=8": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=9": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=10": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=11": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=12": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=13": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=14": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    },
+    "level=15": {
+      "model": "tardis_engine:block/artron_lamp_lit"
+    }
+  }
+}

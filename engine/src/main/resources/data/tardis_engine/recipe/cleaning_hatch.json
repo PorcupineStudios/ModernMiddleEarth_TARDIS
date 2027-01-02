@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " I ",
+    "IWI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "W": {
+      "item": "tardis_engine:tank_wall"
+    }
+  },
+  "result": {
+    "id": "tardis_engine:cleaning_hatch",
+    "count": 1
+  }
+}

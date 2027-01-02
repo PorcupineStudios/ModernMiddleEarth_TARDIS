@@ -28,6 +28,7 @@
 | 💍 | **LOTR Port** (`lotr/`) | The Lord of the Rings Mod (1.7.10) rebuilt from scratch for Minecraft 1.21.1: a full-size Middle-earth with its lands, peoples and landmarks, in modern code. |
 | 🏰 | **Ring Realms** (`ringrealms/`) | Colonies and kingdoms: colonists of many races with needs and moods, policies and rule blocks, real work in the world, research, markets, caravans and justice. |
 | 🐴 | **Ring Bearer: Harness** (`harness/`) | Hitch horses and other animals to Create: Aeronautics vehicles: wagons, carts and sleighs they really pull. |
+| ⚙️ | **TARDIS Engine** (`engine/`) | Build an engine from tanks, pipes, valves and sensors: every part is simulated, so heat, pressure and flow decide what happens. First playable version. |
 | ⚙️ | **Ring Bearer API** (`api/`) | The shared core: world history log, block and entity recorders, time layers, paradox, ages, mob variants, conditions and providers. |
 
 Each folder has its own README and CHANGELOG. More documentation: [`docs/`](docs/README.md).
@@ -84,6 +85,7 @@ tardis/       TARDIS: Ring Bearer
 lotr/         LOTR Port
 ringrealms/   Ring Realms
 harness/      Ring Bearer: Harness
+engine/       TARDIS Engine
 converter/    tools that turn LOTR 1.7.10 data into the port's generated resources
 tools/        build and content scripts
 docs/plans/   design documents and roadmaps

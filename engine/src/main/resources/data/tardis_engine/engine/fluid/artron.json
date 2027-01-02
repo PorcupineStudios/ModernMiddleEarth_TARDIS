@@ -1,0 +1,4 @@
+{
+  "density": 1.5, "heat_capacity": 0.4, "power": 400000,
+  "spoils": {"to": "artron_waste", "limit": 22, "per_grade": 26, "rate": 0.0006}
+}

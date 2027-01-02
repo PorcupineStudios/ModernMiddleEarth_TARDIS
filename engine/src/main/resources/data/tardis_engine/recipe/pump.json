@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " R ",
+    "PBP"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "B": {
+      "item": "minecraft:piston"
+    },
+    "P": {
+      "item": "tardis_engine:pipe"
+    }
+  },
+  "result": {
+    "id": "tardis_engine:pump",
+    "count": 1
+  }
+}

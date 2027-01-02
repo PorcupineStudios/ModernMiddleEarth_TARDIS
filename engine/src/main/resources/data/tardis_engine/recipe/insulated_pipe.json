@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PWP",
+    "WWW",
+    "PWP"
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "P": {
+      "item": "tardis_engine:pipe"
+    }
+  },
+  "result": {
+    "id": "tardis_engine:insulated_pipe",
+    "count": 4
+  }
+}

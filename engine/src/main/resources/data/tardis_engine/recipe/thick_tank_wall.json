@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "IWI",
+    "W W",
+    "IWI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "W": {
+      "item": "tardis_engine:tank_wall"
+    }
+  },
+  "result": {
+    "id": "tardis_engine:thick_tank_wall",
+    "count": 4
+  }
+}

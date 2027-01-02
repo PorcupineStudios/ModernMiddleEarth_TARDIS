@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "L",
+    "P"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:lever"
+    },
+    "P": {
+      "item": "tardis_engine:pipe"
+    }
+  },
+  "result": {
+    "id": "tardis_engine:valve",
+    "count": 1
+  }
+}

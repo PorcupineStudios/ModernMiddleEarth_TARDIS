@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "p": "tardis_engine:block/insulated_pipe_band",
+    "particle": "tardis_engine:block/insulated_pipe"
+  },
+  "elements": [
+    {
+      "from": [
+        2.5,
+        2.5,
+        -0.4
+      ],
+      "to": [
+        13.5,
+        13.5,
+        0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#p",
+          "uv": [
+            2,
+            0,
+            13,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#p",
+          "uv": [
+            2,
+            0,
+            13,
+            1
+          ]
+        },
+        "north": {
+          "texture": "#p",
+          "uv": [
+            2,
+            2,
+            13,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#p",
+          "uv": [
+            2,
+            0,
+            13,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#p",
+          "uv": [
+            2,
+            0,
+            13,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#p",
+          "uv": [
+            2,
+            0,
+            13,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

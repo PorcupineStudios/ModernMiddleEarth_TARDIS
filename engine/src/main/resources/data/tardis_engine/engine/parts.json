@@ -1,0 +1,28 @@
+{
+  "parts": {
+    "tank_wall":             {"strength": 22, "metal": 0.15, "conduct": 0.30, "shock": 260},
+    "thick_tank_wall":       {"strength": 46, "metal": 0.40, "conduct": 0.12, "shock": 140},
+    "cleaning_hatch":        {"strength": 22, "metal": 0.15, "conduct": 0.30, "shock": 260},
+    "pipe":                  {"strength": 24, "metal": 0.10, "conduct": 0.03},
+    "thermal_reactive_pipe": {"strength": 18, "metal": 0.10, "conduct": 0.12},
+    "insulated_pipe":        {"strength": 24, "metal": 0.10, "conduct": 0.0015},
+    "valve":                 {"strength": 24, "metal": 0.10, "conduct": 0.03},
+    "pump":                  {"strength": 24, "metal": 0.10, "conduct": 0.03, "push": 3},
+    "filter":                {"strength": 20, "metal": 0.10, "conduct": 0.03, "catches": 0.9},
+    "release":               {"strength": 99, "metal": 0.10, "conduct": 0.03, "leak": 3}
+  },
+  "tank": {"buckets_per_block": 4, "buckets_per_pipe": 0.25, "largest": 512, "hatch_pressure": 0.5, "hatch_contents": 0.25, "load_pressure": 1.0},
+  "air": {"bare": 0.006, "covered": 0.0004, "blocked": 0.003},
+  "gunk": {"clogs_pipe": 0.5, "clogs_filter": 0.6, "scrape": 0.12},
+  "tap": {"buckets_per_second": 0.02, "calm": 0.25, "punch": 2.0, "excess_heat": 0.0005},
+  "conduit": {"limit": 300},
+  "lamp": {"uses": 200},
+  "glow": [450, 750, 1050],
+  "heads": {
+    "temperature": [[0, 1500], [0, 300], [-50, 50]],
+    "pressure": [[0, 15], [0, 30], [0, 60]],
+    "level": [[0, 100]],
+    "gunk": [[0, 1], [0, 5]],
+    "grade": [[0, 100]]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "lit": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_core_lit"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_arm_lit",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_arm_lit",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_arm_lit"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_arm_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_arm_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_arm_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "false"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_core"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_arm",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "up": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_arm"
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "broken": "true"
+      },
+      "apply": {
+        "model": "tardis_engine:block/conduit_burnt"
+      }
+    }
+  ]
+}
